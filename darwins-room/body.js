@@ -6,18 +6,32 @@ const TAU = Math.PI * 2, sin = Math.sin, cos = Math.cos, TILT = .4;
 const BONE = [250, 240, 214], INK = [22, 12, 44], WHITE = [255, 255, 255], E = { eye: 1 };
 /* headings, clockwise on screen: 0 right, 1 down-right, 2 toward us, 3 down-left, 4 left, 5 up-left, 6 away, 7 up-right */
 const YAW = { 0: .3, 1: .86, 2: Math.PI / 2, 6: -Math.PI / 2, 7: -.72 };
+/* the head looks a little toward the viewer, and depth climbs the screen less when seen end-on */
+const LOOK = { 0: .3, 1: .34, 2: 0, 6: 0, 7: .72 }, RISE = { 0: 1, 1: .55, 2: .4, 6: .3, 7: .3 };
 const heading = d => d === 3 ? [1, true] : d === 4 ? [0, true] : d === 5 ? [7, true] : [d, false];
 
+/* eye pictures from small to large, looking right. W white, K ink, others per kind */
+const EYE = {
+  bead: [['WK', 'WK'], ['WWK', 'WKK', 'WKK'], ['WWWK', 'WWKK', 'WKKK', 'WWKK'], ['.WWW.', 'WWWKK', 'WWKKK', 'WWKKK', '.WWW.']],
+  round: [['YK', 'YK'], ['YYY', 'YKK', 'YKK'], ['.YY.', 'YWKY', 'YKKY', '.YY.'], ['.YYY.', 'YYWKY', 'YYKKY', 'YYKKY', '.YYY.']],
+  slant: [['LL', 'YK'], ['LL.', 'YLL', 'YYK'], ['LL..', 'YLLL', 'YYKK', '.YKK'], ['LLL..', 'YYLLL', 'YYYKK', 'YYYKK', '.YYY.']],
+  comp: [['RP', 'RR'], ['RRR', 'RPR', 'RRR'], ['.RR.', 'RPRR', 'RRPR', '.RR.'], ['.RRR.', 'RPRPR', 'RRRRR', 'RPRPR', '.RRR.']],
+  human: [['WK', 'WK'], ['LLL', 'WIK', 'WIK'], ['LLLL', 'WIII', 'WIKI', 'WIII'], ['LLLLL', 'WWIIW', 'WIWKI', 'WIKKI', '.WII.']],
+};
+
+const PALS = new Map();
 function creature(G, pose = { a: 'idle', p: 0 }, scale = 1, opt = {}) {
+  const dir = opt.dir ?? 0, G0 = G;
   const f = new Forge(), B = { n: G.body.n.map(n => [...n]), leg: G.body.leg, us: G.body.us || PLANS[G.parts.body]?.us }, P = G.parts, show = G.show || {};
   const at = s => ({ ...AT[s], ...(G.at?.[s] || {}) }), big = s => (1 + .08 * (show[s] || 0)) * at(s).s, { a, p } = pose;
   const [base, belly, acc] = G.c.map(C), deep = mixc(base, [16, 8, 40], .42), horn = mixc(BONE, acc, .35), skin = { m: 'skin', k: 'x' }, S = sin(p * TAU);
-  const low = Math.max(B.n[0][1] + B.n[0][2] * .55, B.n[2][1] + B.n[2][2] * .5), ground = low + B.leg, octo = P.body === 'octo', apple = P.body === 'apple', disc = P.body === 'disc', biped = P.body === 'strut';
-  const bob = a === 'walk' ? -Math.abs(S) * .9 : a === 'idle' ? S * .35 : a === 'air' ? S : a === 'rest' ? B.leg * .8 : 0;
-  B.n.forEach((n, i) => { n[1] += bob * (i === 4 ? 1.15 : 1) + (a === 'walk' ? sin(p * TAU + i) * .3 : 0); });
+  const low = Math.max(B.n[0][1] + B.n[0][2] * .8, B.n[2][1] + B.n[2][2] * .72), ground = low + B.leg, octo = P.body === 'octo', apple = P.body === 'apple', disc = P.body === 'disc', biped = P.body === 'strut';
+  const bob = a === 'walk' ? -Math.abs(S) * 1.9 : a === 'idle' ? S * .9 : a === 'air' ? S : a === 'rest' ? B.leg * .8 : 0;
+  B.n.forEach((n, i) => { n[1] += bob * (i === 4 && a === 'idle' ? 1.5 : 1) + (a === 'walk' ? sin(p * TAU * 2 - i * .5) * .5 : 0); });
   if (a === 'eat' && !apple && !disc) { const d = ground - B.n[4][2] * .7 - B.n[4][1] - (S + 1) * .8; B.n[4][1] += d; B.n[4][0] += 1.5; B.n[3][1] += d * .5; B.n[3][0] += 1; }
   G = { ...G, body: B };
-  if (!apple && !disc) { B.n[4][2] *= 1.34; B.n[4][1] -= 1.2; }
+  if (!apple && !disc) { B.n[4][2] *= 1.36 + clamp(6 - B.n[4][2], 0, 2.4) * .16; B.n[4][1] -= 1.6; }
+  if ((dir === 2 || dir === 6) && !apple && !disc) { B.n.forEach(n => n[2] *= 1.1); if (dir === 2) B.n[4][1] += 1.4; }
   const [hx, hy, hr] = B.n[4], sides = [1, -1], add = (q, n, l, r, dx = 0, dy = 0, dz = 0) => [q[0] + n[0] * l + dx, q[1] + n[1] * l + dy, q[2] + n[2] * l + dz, r];
 
   /* trunk */
@@ -28,6 +42,7 @@ function creature(G, pose = { a: 'idle', p: 0 }, scale = 1, opt = {}) {
   const hips = many || (biped ? [clamp(L.u + .75, 0, 4)] : [L.u, L.u2]);
   hips.forEach((u, i) => sides.forEach(sd => {
     const front = i > 0, [x, y0, r] = spine(B, u), y = y0 + r * .35, z = sd * r * .62, len = ground - y, ph = many ? i * .33 + (sd > 0 ? 0 : .5) : (sd > 0) === front ? .5 : 0, q = (p + ph) * TAU, g = 10 + i * 2 + (sd > 0 ? 1 : 0);
+    const far = sd < 0 && (dir < 2 || dir === 7);
     if (kind === 'none') return;
     if (kind === 'tent') { const ox = (i - (hips.length - 1) / 2) * 2.6, tc = octo || disc || P.skin === 'jelly' ? acc : base, r0 = clamp(r * .5, 1.4, 3) * ls, pts = []; const w = a === 'walk' ? 2 : 1;
       for (let k = 0; k <= 6; k++) { const t = k / 6, curl = Math.max(0, t - .66) * 3; pts.push([x + ox * t * 1.4 + sin(q + t * 4.5) * w * t + ox * curl * .7, Math.min(ground - r0 * .3, y + len * 1.05 * t) - curl * 1.3 - (a === 'air' ? len * .3 * t : 0), z * (1 + t * .5) + sd * curl * 2.6 + cos(q + t * 4) * w * t * .6, Math.max(.9, r0 * (1 - t * .68))]); }
@@ -35,7 +50,7 @@ function creature(G, pose = { a: 'idle', p: 0 }, scale = 1, opt = {}) {
     if (kind === 'crab') { const c = apple ? base : acc, out = r * .4, ox = (i - (hips.length - 1) / 2) * 3.4, st = a === 'walk' ? sin(q) * 2 : 0, up = a === 'walk' ? Math.max(0, cos(q)) * 2 : 0, k = [x + ox * .7, y - len * .15 - 1, z + sd * (out + 3.4), 1.6 * ls]; f.rod([x, y, z, 1.7 * ls], k, c).rod(k, [x + ox + st, ground - .5 - up, z + sd * (out + 5.6), .7], c, { tip: BONE }); return; }
     let fx = x + (front ? .6 : -.4), fy = ground - 1; const stride = Math.min(6, 2 + len * .32);
     if (a === 'walk') { fx += cos(q) * stride; fy -= Math.max(0, sin(q)) * (1.4 + len * .14); } if (a === 'air') { fx -= 3; fy = y + len * .55; } if (a === 'rest') fx += front ? 3 : -2;
-    const spring = kind === 'spring', stilt = kind === 'stilt', kx = (x + fx) / 2 + (front ? 1 : -1) * len * (spring ? .3 : .16) * (stilt ? -.6 : 1), ky = (y + fy) / 2 - (spring ? 1 : 0), th = (stilt ? .75 : spring && !front ? 1.5 : kind === 'hoof' ? .9 : 1.1) * ls, r0 = clamp(r * .42, 1.5, 3.6) * th, o = { m: 'skin', k: 'limb', g }, fz = z * 1.08;
+    const spring = kind === 'spring', stilt = kind === 'stilt', kx = (x + fx) / 2 + (front ? 1 : -1) * len * (spring ? .3 : .16) * (stilt ? -.6 : 1), ky = (y + fy) / 2 - (spring ? 1 : 0), th = (stilt ? .75 : spring && !front ? 1.5 : kind === 'hoof' ? .9 : 1.1) * ls, r0 = clamp(r * .42, 1.5, 3.6) * th, o = { m: 'skin', k: 'limb', g, far }, fz = z * 1.08;
     f.rod([x, y, z, r0], [kx, ky, z * 1.08, Math.max(1, r0 * .7)], base, o).rod([kx, ky, z * 1.08, Math.max(1, r0 * .7)], [fx, fy - .6, fz, Math.max(.95, r0 * .5)], base, o);
     if (kind === 'hoof') f.rod([fx, fy - 1, fz, 1.9 * ls], [fx + .8, fy - .2, fz, 1.9 * ls], acc);
     else if (kind === 'web') for (const w of [-1.6, 0, 1.6]) f.rod([fx, fy - .3, fz, .9], [fx + 3 * ls, fy + .4, fz + w * ls, 1 * ls], acc);
@@ -54,71 +69,84 @@ function creature(G, pose = { a: 'idle', p: 0 }, scale = 1, opt = {}) {
       fan: () => { for (let i = 0; i < 7; i++) { const q = -1.25 + i / 6 * 2.5, l = (11 + i % 2) * s, e = [x - l * .55, y - cos(q) * l * .8 + 1, sin(q) * l, 2.1 * s]; f.rod([x, y, 0, 1], e, i % 2 ? base : deep, { tip: acc }).ball([e[0] + .8, e[1], e[2], 1.5 * s], i % 2 ? belly : acc); } },
       train: () => { const n = 11; for (let i = 0; i < n; i++) { const q = -1.65 + i / (n - 1) * 3.3, l = (i % 2 ? 24 : 19) * s, e = [x - l * .42 - 2, y - cos(q) * l * .88, sin(q) * l + w * .4]; f.rod([x, y, 0, 1.2], [...e, 3 * s], i % 2 ? [28, 128, 104] : [24, 98, 118], { tip: [70, 190, 110] }).ball([e[0], e[1], e[2], 3.4 * s], [236, 180, 60]); for (const d of [.9, -.9]) f.ball([e[0] + d * 1.6 * s, e[1], e[2], 2.5 * s], [30, 150, 200]).ball([e[0] + d * 3 * s, e[1], e[2], 1.4 * s], [26, 20, 90]); } },
       sting: () => { const P6 = [[x, y, 0, 2.8 * s], [x - 6 * s, y - 2, 0, 2.7 * s], [x - 10 * s, y - 8 * s, w * .4, 2.5 * s], [x - 9.5 * s, y - 15 * s, w * .7, 2.3 * s], [x - 4.5 * s, y - 20 * s, w, 2.2 * s], [x + 1 * s, y - 20.5 * s, w, 2.4 * s]]; P6.slice(1).forEach((q, i) => f.rod(P6[i], q, base).ball([q[0], q[1], q[2], q[3] * 1.16], i % 2 ? acc : mixc(base, belly, .4))); f.path([[x + 2 * s, y - 20 * s, w, 1.7 * s], [x + 5.4 * s, y - 18.6 * s, w, 1.1 * s], [x + 6.6 * s, y - 15 * s, w, .7]], [40, 20, 40], { tip: [180, 255, 90] }); },
-      shell: () => { const [mx, my, mr] = spine(B, 1.2), R = mr * 2 * s, sy = my - mr * .4 - R * .6; f.rod([mx, sy, -mr * .5, R * .92], [mx, sy, mr * .5, R * .92], mixc(acc, [255, 220, 170], .25)); for (const sd of sides) for (let i = 0; i < 22; i++) { const q = i * .56, d = R * (.82 - i * .036); f.ball([mx + cos(q) * d, sy + sin(q) * d, sd * (mr * .5 + R * (.42 + i * .024)), Math.max(1, R * (.25 - i * .007))], i % 4 === 0 ? mixc(acc, [40, 20, 40], .3) : [246, 214, 164]); } } };
+      shell: () => { const [mx, my, mr] = spine(B, 1.1), R = mr * 2.05 * s, sy = my - mr * .5 - R * .62, zz = mr * .55; f.rod([mx, sy, -zz, R], [mx, sy, zz, R], acc, { flat: .5 }).rod([mx + R * .5, sy + R * .75, -zz, R * .42], [mx + R * .5, sy + R * .75, zz, R * .42], acc, { flat: .5 }); let o = null; for (let i = 0; i <= 26; i++) { const q = .9 - i * .42, d = R * (.8 - i * .028); const e = [mx + cos(q) * d, sy + sin(q) * d]; if (o) for (const sd of sides) f.line([...o, sd * (zz + R * .45)], [...e, sd * (zz + R * .45)], [255, 232, 190], { on: 1, tol: 3 }); o = e; } } };
     (T[P.tail] || T.stub)(); }
+
+  /* coats change the outline too: a ruff, a ridge, a plume */
+  if (!apple && !disc && !octo) { const [nx, ny, nr] = spine(B, 3), k = 1 + .08 * (show.skin || 0);
+    if (P.skin === 'fur') f.ball([nx + nr * .15, ny + nr * .5, 0, nr * .95 * k], belly).path([[hx - hr * .2, hy - hr * .8, 0, 1.6], [hx + hr * .25, hy - hr * 1.25, 0, 1]], base, skin);
+    if (P.skin === 'scale') for (let i = 0; i < 5; i++) { const q = surf(B, .2 + i * .72, -1); f.rod([q[0], q[1] + .4, 0, 1.5 * k], [q[0] - 1.5, q[1] - 1.7 * k, 0, .7], acc); }
+    if (P.skin === 'feather') for (const [i, l] of [[0, 5], [1, 6], [2, 5]]) f.rod([hx - hr * .3, hy - hr * .7, 0, 1.3], [hx - hr * .5 - i * 2.2, hy - hr * .75 - l * k + i * 2, 0, .9], acc); }
 
   /* skin that grows: ridge spikes with armour, needles, bells */
   const spikes = Math.floor(clamp((G.armor || 0) / 2.4 - (P.skin === 'plate' ? -1 : 1), 0, 6));
   if (!apple && P.skin !== 'cactus') for (let i = 0; i < spikes; i++) { const q = surf(B, .3 + i * (2.7 / Math.max(1, spikes - 1)), -1), l = 2.6 + (G.armor || 0) * .17; f.rod([q[0], q[1], 0, 1.7], [q[0] - 1.6, q[1] - l, 0, .6], horn, { tip: BONE }); }
-  if (P.skin === 'cactus') { for (let i = 0; i < 17; i++) { const q = surf(B, (i % 6) * .62 + .1, -1 + Math.floor(i / 6) * .3, i % 2 ? 1 : -1), l = 4.6 + i % 2 * 1.4; f.rod([q[0], q[1], q[2], .8], [q[0] + q[4][0] * l - .8, q[1] + q[4][1] * l, q[2] + q[4][2] * l, .55], [255, 246, 214]); } const q = surf(B, 1.4, -1); for (let i = 0; i < 5; i++) { const k = i / 5 * TAU; f.ball([q[0] + cos(k) * 2, q[1] - 1.2, sin(k) * 2, 1.5], acc); } f.ball([q[0], q[1] - 2, 0, 1.2], [255, 226, 110]); }
+  if (P.skin === 'cactus') { for (let i = 0; i < 4; i++) { const q = surf(B, i * .62 + .1, -1), l = 4.6 + i % 2 * 1.4; f.line([q[0] + q[4][0] * 1.5, q[1] + q[4][1] * 1.5, q[2] + q[4][2] * 1.5], [q[0] + q[4][0] * l - 1.6, q[1] + q[4][1] * l, q[2] + q[4][2] * l], [255, 246, 214]); } for (const sd of sides) { const q = surf(B, sd > 0 ? 1.7 : .7, -.55, sd), h = sd > 0 ? 10.5 : 8.5, X = q[0], Z = q[2]; f.path([[X, q[1], Z, 2], [X, q[1] - 1.5, Z + sd * 3.4, 2.1], [X, q[1] - h, Z + sd * 3.6, 2.1]], base, { g: 5 }).line([X + 1, q[1] - 2, Z + sd * 5.4], [X + 1, q[1] - h + 1, Z + sd * 5.4], belly).ball([X, q[1] - h - 2, Z + sd * 3.6, 1.9], acc); } const q = surf(B, 3.9, -1); f.ball([hx - 1.4, hy - hr - .4, 0, 2.3], acc).ball([hx + 1.4, hy - hr - .4, 0, 2.3], acc).ball([hx, hy - hr - 1.6, 0, 1.6], [255, 226, 110]); }
+  if (P.skin === 'cone') { for (let row = 0; row < 4; row++) for (const j of [-2, -1, 0, 1, 2]) { const u = .25 + row * .9 + (j & 1 ? .4 : 0); if (u > 3) continue; const q = surf(B, u, -1 + Math.abs(j) * .5, j < 0 ? -1 : 1), r = q[3] * .4, n = q[4]; f.rod([q[0] + r * .6, q[1], q[2], r], [q[0] - r * 1.3 + n[0], q[1] + n[1] * 2.2, q[2] + n[2] * 2.2, r * .5], base, { tip: belly }); }
+    for (const k of [-.7, 0, .7]) f.rod([hx - hr * .4, hy - hr * .8, 0, 1.2], [hx - hr * .4 - 3 + k * 3, hy - hr * 1.7 + Math.abs(k) * 1.5, k * 3, .9], acc); }
   if (P.skin === 'jelly') { const [cx, cy, cr] = spine(B, 1.4); if (!disc) f.rod([cx - cr, cy - cr * .8, 0, cr * 1.25], [cx + cr, cy - cr * .8, 0, cr * 1.25], mixc(belly, base, .3), { g: 8 }).ball([cx, cy - cr * 1.4, 0, cr * 1.15], mixc(belly, WHITE, .3), { g: 8 }); for (let i = 0; i < 10; i++) { const k = i / 10 * TAU, X = cx + cos(k) * cr * 1.9, Z = sin(k) * cr * 1.15, l = 6 + (i % 3) * 3; f.ball([X, cy, Z, 1.1], acc, { glow: .7 }).path([[X, cy, Z, .9], [X + sin(p * TAU + i) * 1.4, cy + l * .5, Z, .8], [X - sin(p * TAU + i) * 1.4, cy + l, Z, .65]], mixc(acc, WHITE, .3), { glow: .35 }); } }
   if (disc) { const [cx, cy, cr] = spine(B, 2); for (let i = 0; i < 12; i++) { const k = i / 12 * TAU, on = (i + Math.floor(p * 6)) % 3 === 0; f.rod([cx + cos(k) * cr * .9, cy + 1.5, sin(k) * cr * .9, 2.4], [cx + cos(k) * cr * 1.75, cy + 2.4, sin(k) * cr * 1.75, 1.7], mixc(base, belly, .4), { g: 9 }).ball([cx + cos(k) * cr * 1.95, cy + 2, sin(k) * cr * 1.95, 1.2], on ? [255, 255, 220] : acc, { glow: on ? 1 : .5 }); } }
 
   /* ears and headgear */
+  const h0 = f.p.length, h1 = f.q.length, look = apple || disc || octo ? 0 : LOOK[dir];
   { const t = at('ears'), s = big('ears'), w = S * .5, pair = fn => sides.forEach(sd => { const q = surf(B, t.u, Math.max(-1, t.v + .28), sd); fn(sd, q[0] - (t.u > 3.5 ? hr * .35 : 0), q[1], q[2]); }), top = surf(B, t.u, -1), X = top[0], Y = top[1];
     const H = { none: () => {},
-      nub: () => pair((sd, x, y, z) => f.ball([x, y - .5, z, 1.9 * s], base, skin).ball([x + .9, y - .5, z + sd * .2, 1.1 * s], belly)),
+      nub: () => pair((sd, x, y, z) => { const Y = y - (1.2 + hr * .3) * s; f.ball([x - 1, Y, z * 1.25, 2.6 * s], base, skin); if (/fur|hide/.test(P.skin)) f.ball([x + .8, Y + .2, z * 1.25 + sd * .5, 1.6 * s], belly); }),
       tall: () => pair((sd, x, y, z) => f.rod([x, y, z, 1.8 * s], [x - 2 * s, y - 9.5 * s + w, z + sd * 2 * s, 1.3 * s], base, skin).rod([x + .9, y - 1.5, z, .9 * s], [x - .9 * s, y - 8.4 * s + w, z + sd * 1.9 * s, .8], belly)),
       fan: () => pair((sd, x, y, z) => f.rod([x, y, z, 1.7 * s], [x - 2 * s, y - 3.4 * s + w, z + sd * 4.6 * s, 4 * s], base, { ...skin, flat: .6 }).rod([x + 1.4, y, z, .9], [x - .4 * s, y - 3.2 * s + w, z + sd * 4.6 * s, 2.7 * s], mixc(belly, acc, .25), { flat: .6 })),
-      antler: () => pair((sd, x, y, z) => f.path([[x, y, z, 1.3 * s], [x - 2 * s, y - 5 * s, z + sd * 2.4 * s, 1.1 * s], [x - .6 * s, y - 10 * s, z + sd * 4 * s, .95 * s], [x + 1.4 * s, y - 13 * s, z + sd * 3.4 * s, .7]], horn, { tip: BONE }).rod([x - 2 * s, y - 5 * s, z + sd * 2.4 * s, 1], [x - 5.4 * s, y - 8 * s, z + sd * 4 * s, .7], horn).rod([x - 1.4 * s, y - 7.6 * s, z + sd * 3.2 * s, .9], [x + 2.6 * s, y - 9.4 * s, z + sd * 3 * s, .7], horn)),
+      antler: () => pair((sd, x, y, z) => { const at2 = (dx, dy, dz, r) => [x + dx * s, y + dy * s, z + sd * dz * s, r]; f.path([at2(0, 0, 0, 1.3 * s), at2(-2, -5, 3, 1.15 * s), at2(-1, -10, 5, 1 * s), at2(1.4, -13, 5, .8)], horn, { tip: BONE }).rod(at2(-1.8, -4.6, 2.8, 1), at2(-5.6, -8, 6.4, .85), horn).rod(at2(-1.2, -8, 4.2, 1), at2(3.4, -9.6, 1.6, .85), horn); }),
       feeler: () => pair((sd, x, y, z) => f.path([[x, y, z, .9 * s], [x + 2 * s, y - 6 * s, z + sd * 1.6 * s, .8], [x + 6 * s, y - 8 * s + w * 2, z + sd * 3 * s, .8]], acc).ball([x + 6.6 * s, y - 8 * s + w * 2, z + sd * 3.2 * s, 1.6 * s], belly)),
       stem: () => { const [cx, cy, cr] = B.n[2]; f.path([[cx - 1, cy - cr * .8, 0, 1.4], [cx - .6, cy - cr - 3.6, 0, 1.1], [cx + .8, cy - cr - 6.4, w, 1.4]], [106, 66, 44]).path([[cx - .8, cy - cr - 2, 0, .8], [cx - 4, cy - cr - 5, w + 1, 2.6], [cx - 8.6, cy - cr - 3.6, w + 2, .8]], [96, 176, 72], { flat: .5, tip: [180, 226, 110] }); f.ball([cx - 1, cy - cr * .86, 0, 3], deep, { flat: .3 }); },
       cap: () => { const R = 6.4 * s, ty = Y - 3 * s + w * .4; f.rod([X, Y + 2, 0, 2 * s], [X, ty, 0, 2 * s], belly); for (let i = 0; i < 9; i++) { const k = i / 9 * TAU; f.ball([X + cos(k) * R * .72, ty + .6, sin(k) * R * .72, R * .4], acc, { g: 7 }); } f.ball([X, ty - R * .22, 0, R * .8], acc, { g: 7 }); for (let i = 0; i < 6; i++) { const k = i / 6 * TAU + .5; f.ball([X + cos(k) * R * .74, ty - R * .32, sin(k) * R * .74, 1.8 * s], [255, 246, 228]); } f.ball([X - .4, ty - R * .92, 0, 2.1 * s], [255, 246, 228]); },
-      ram: () => pair((sd, x, y, z) => { const pts = []; for (let i = 0; i <= 9; i++) { const q = -1.9 - i * .62, rr = (4.6 - i * .28) * s; pts.push([x - 2.4 * s + cos(q) * rr, y + 3 * s + sin(q) * rr, z + sd * (1 + i * .42) * s, (2.1 - i * .14) * s]); } pts.slice(1).forEach((q, i) => f.rod(pts[i], q, i % 2 ? horn : mixc(horn, [60, 36, 40], .35))); }),
-      petal: () => { for (let k = 0; k < 14; k++) { const q = k / 14 * TAU + w * .03, R = hr * (k % 2 ? 2 : 1.8) * s; f.rod([hx - hr * .3, hy + sin(q) * hr * .7, cos(q) * hr * .7, 1.8 * s], [hx - hr * .55, hy + sin(q) * R, cos(q) * R, 1.7 * s], k % 2 ? [255, 200, 44] : [240, 150, 30], { tip: [255, 232, 120] }); } },
+      ram: () => pair((sd, x, y, z) => { const pts = [], R = 3.7 * s, gold = [226, 170, 84]; for (let i = 0; i <= 9; i++) { const q = -1.2 - i * .6; pts.push([x - R * .7 + cos(q) * R * (1 - i * .02), y + R * .7 + sin(q) * R, sd * (hr * .8 + i * .3), (2 - i * .12) * s]); } pts.slice(1).forEach((q, i) => f.rod(pts[i], q, i % 3 === 2 ? [150, 92, 60] : gold)); }),
+      petal: () => { for (let k = 0; k < 11; k++) { const q = k / 11 * TAU + w * .06, R = hr * 1.7 * s, cy = -sin(q), cz = cos(q); f.rod([hx - hr * .55, hy + cy * hr * .8, cz * hr * .8, 1.9 * s], [hx - hr * .75, hy + cy * R, cz * R, 1.9 * s], [255, 214, 58]); } },
       plume: () => { pair((sd, x, y, z) => { const at2 = t2 => [x - 1.5 * s * sin(t2 * 3), y - 10.5 * s * t2, z + sd * 3.4 * s * t2]; f.path([[...at2(0), .9], [...at2(.5), .8], [...at2(1), .7]], acc); for (let i = 1; i < 6; i++) { const b = at2(i / 6), l = 3 * s * (1.1 - i / 6); f.rod([...b, .7], [b[0] - l, b[1] - l * .6, b[2] + sd * .6, .6], acc).rod([...b, .7], [b[0] + l, b[1] - l * .6, b[2] + sd * .6, .6], acc); } f.rod([x - 1, y + 1, z * 1.1, 1.8 * s], [x - 1.6, y - 3.4 * s, z * 1.3, .9], base, skin); }); },
       crest: () => { for (let i = 0; i < 5; i++) { const q = -Math.PI * (.42 + i * .1), l = (octo ? 6 : 9) * s, e = [X - 1 + cos(q) * l, Y + 1 + sin(q) * l + w * .3, (i - 2) * .7]; f.rod([X - 1, Y + 1, 0, .9], [...e, .8], octo ? belly : [30, 96, 210]).ball([...e, 1.7 * s], octo ? base : [60, 210, 200]); } if (!octo) sides.forEach(sd => f.ball([hx - hr * .2, hy - hr * .75, sd * hr * .65, 2.1 * s], base, skin)); } };
     (H[P.ears] || H.nub)(); }
 
   /* mouth */
   { const t = at('mouth'), s = big('mouth') * clamp(hr / 4.6, .75, 1.5), x = hx + hr * .82, y = hy + t.v * hr * .9, op = a === 'eat' ? (S + 1) * .7 : 0, tooth = [255, 252, 238];
-    const snout = (l, r, c = base) => f.rod([hx + hr * .3, y, 0, r * 1.15], [x + l, y + .2, 0, r * .85], c, { m: 'skin', k: 'x', g: 1 }).ball([x + l + r * .62, y - r * .42, 0, 1.15 * s], [30, 16, 40]);
-    const pair = (X, dy, z, r, l) => sides.forEach(sd => f.rod([x + X * s, y + dy * s, sd * z * s, r], [x + X * s, y + (dy + l) * s, sd * z * s, .65], tooth, E));
-    const M = { none: () => { const n = []; for (let i = -3; i <= 3; i++) { const q = i * .21; n.push([hx + cos(q) * (hr + .4), hy + hr * (.52 - i * i * .02) + (i ? 0 : op), sin(q) * (hr + .4), .8]); } f.path(n, [70, 8, 34]); },
-      molar: () => { snout(1.4 * s, 2.5 * s, belly); f.rod([x + 2.4 * s, y + 1.4 * s, -.7 * s, 1], [x + 2.4 * s, y + (2.7) * s + op, -.7 * s, .9], tooth, E).rod([x + 2.4 * s, y + 1.4 * s, .7 * s, 1], [x + 2.4 * s, y + 2.7 * s + op, .7 * s, .9], tooth, E); },
-      fang: () => { snout(3.2 * s, 2 * s); pair(3.2, 1.2, 1.3, .9, 2.6 + op); pair(1, 1.4, 1.6, .8, 1.5); },
-      mixed: () => { snout(2.4 * s, 2.3 * s); pair(2.6, 1.3, 1.4, .85, 1.7 + op); },
+    const snout = (l, r, c = base) => f.rod([hx + hr * .3, y, 0, r * 1.15], [x + l, y + .2, 0, r * .85], c, { m: 'skin', k: 'x', g: 1 }); const nose = l => f.mark([x + l, y - 1.2 * s, 0], [1, -.1, .4], s * scale > 1.9 ? ['KK', 'KK'] : dir === 2 ? ['K'] : ['KK'], { min: 0, tol: 4 });
+    const pair = (X, dy, z, r, l) => sides.forEach(sd => f.line([x + X * s, y + dy * s, sd * z * s], [x + X * s, y + (dy + l) * s, sd * z * s], tooth));
+    const M = { none: () => { const n = []; for (let i = -3; i <= 3; i++) { const q = i * .21; n.push([hx + cos(q) * (hr + .4), hy + hr * (.52 - i * i * .02) + (i ? 0 : op), sin(q) * (hr + .4), .8]); } n.slice(1).forEach((q, i) => f.line(n[i], q, [70, 8, 34], { tol: 1.6, on: 1 })); },
+      molar: () => { snout(.6 * s, 2.5 * s, belly); nose(2.6 * s); sides.forEach(sd => f.line([x + 1.9 * s, y + 1.5 * s, sd * .7 * s], [x + 1.9 * s, y + 1.6 * s + op, sd * .7 * s], tooth, { on: 1 })); },
+      fang: () => { snout(2.6 * s, 2 * s, belly); nose(4.2 * s); pair(2.4, 1.2, 1.4, .9, 1.2 + op); },
+      mixed: () => { snout(1.6 * s, 2.3 * s, belly); nose(3.3 * s); pair(1.6, 1.4, 1.5, .8, .3 + op); },
       beak: () => { const bc = mixc([250, 176, 52], acc, .12); f.path([[x - 1, y - .4, 0, 2.4 * s], [x + 2.8 * s, y, 0, 1.7 * s], [x + 5 * s, y + 2 * s, 0, .8]], bc, { tip: mixc(bc, [90, 40, 30], .5) }).rod([x - 1, y + 1.7 * s, 0, 1.3 * s], [x + 2.4 * s, y + 2.2 * s + op, 0, .9], mixc(bc, [80, 30, 40], .4)); },
-      tusk: () => { snout(2 * s, 2.9 * s, belly); sides.forEach(sd => f.path([[x + .6 * s, y + 1.6 * s, sd * 2 * s, 1.2 * s], [x + 3.2 * s, y + 2.6 * s, sd * 2.8 * s, 1.05 * s], [x + 5 * s, y - .8 * s, sd * 2.8 * s, .7]], [255, 248, 226])); },
-      saber: () => { snout(2.8 * s, 2.8 * s); sides.forEach(sd => f.path([[x + 2.4 * s, y + .8 * s, sd * 1.6 * s, 1.2 * s], [x + 2.6 * s, y + 4 * s, sd * 1.7 * s, 1 * s], [x + 1.6 * s, y + 7 * s, sd * 1.6 * s, .65]], tooth)); },
+      tusk: () => { snout(2 * s, 2.9 * s, belly); P.trunk || nose(4.4 * s); sides.forEach(sd => f.path([[x + .2 * s, y + 1.8 * s, sd * 2.4 * s, 1.1 * s], [x + 3.4 * s, y + 3 * s, sd * 3.4 * s, 1 * s], [x + 6 * s, y + .4 * s, sd * 3.4 * s, .8]], [255, 248, 226])); if (P.trunk) f.path([[x + 1 * s, y - .6 * s, 0, 2.3 * s], [x + 4 * s, y + 2.4 * s, S * .5, 1.9 * s], [x + 4.4 * s, y + 6 * s, S, 1.6 * s], [x + 6.6 * s, y + 8.4 * s, S * 1.4, 1.5 * s]], base); },
+      saber: () => { snout(2.8 * s, 2.8 * s, belly); nose(5.2 * s); sides.forEach(sd => f.path([[x + 2.4 * s, y + .8 * s, sd * 1.6 * s, 1.2 * s], [x + 2.6 * s, y + 4 * s, sd * 1.7 * s, 1 * s], [x + 1.6 * s, y + 7 * s, sd * 1.6 * s, .65]], tooth)); },
       sieve: () => { snout(1 * s, 2 * s); f.path([[x + 1, y, 0, 1.2 * s], [x + 5 * s, y + 1.4 * s, 0, .95 * s], [x + 8.5 * s, y + 4 * s, 0, .7]], acc, { tip: [150, 255, 120] }).ball([x + 8.4 * s, y + 4.8 * s, 0, 1], [150, 255, 120], { glow: .7 }); } };
     (M[P.mouth] || M.molar)(); }
 
-  /* eyes: real balls with pupils that look where the animal looks */
-  { const t = at('eyes'), s = 1.25 * big('eyes') * clamp(hr / 4.6, .85, 1.5), lid = mixc(base, [40, 10, 30], .5);
-    const ball = (sd, R, w, iris, pr, o) => { const q = surf(B, t.u, t.v, sd * (apple ? .72 : 1), .84), n = q[4], g = [n[0] * .7 + .5, n[1] * .6 + .1, n[2] * .8], m = 1 / Math.hypot(...g), k = g.map(v => v * m); f.ball([q[0], q[1], q[2], R], w, { ...E, ...o }); if (iris) f.ball([q[0] + k[0] * R * .62, q[1] + k[1] * R * .62, q[2] + k[2] * R * .62, R * .68], iris, E); f.ball([q[0] + k[0] * R * .95, q[1] + k[1] * R * .95, q[2] + k[2] * R * .95, pr], INK, E).ball([q[0] + k[0] * R * 1.05 + .2, q[1] + k[1] * R * 1.05 - pr * .75, q[2] + k[2] * R * 1.05, .62], WHITE, E); return [q, k, R]; };
-    const Y = { bead: sd => ball(sd, 1.9 * s, [250, 246, 236], 0, 1.2 * s), wide: sd => ball(sd, 2.5 * s, [255, 236, 130], 0, 1.35 * s, { glow: .4 }),
-      hunter: sd => { const [q, , R] = ball(sd, 1.8 * s, [255, 196, 60], 0, 1 * s, { glow: .3 }); f.rod([q[0] - 1.4 * s, q[1] - R * 1.1, q[2] + sd * .6, 1.1], [q[0] + 1.6 * s, q[1] - R * .62, q[2] * .8, 1.1], deep); },
-      comp: sd => { const q = surf(B, t.u, t.v, sd, .84); f.ball([q[0], q[1], q[2], 2.9 * s], mixc(acc, [255, 60, 90], .5)); for (const [i, j] of [[-1.2, -1], [.8, -1.4], [-.4, .8], [1.4, .5]]) f.ball([q[0] + i * s, q[1] + j * s, q[2] + sd * 2.3 * s, .85], [255, 190, 190], E); },
-      third: sd => { ball(sd, 1.8 * s, [250, 246, 236], 0, 1.2 * s); if (sd > 0) { const x = hx + hr * .5, y = hy - hr * .72; f.ball([x, y, 0, 2.7 * s], [120, 255, 230], { ...E, glow: .8 }).ball([x + 1.5 * s, y - 1 * s, 0, 1.5 * s], INK, E); } },
-      human: sd => { const k = apple ? 1.7 : 1.2, [q, n, R] = ball(sd, 2.1 * s * k, [255, 252, 246], [64, 140, 206], .85 * s * k); f.rod([q[0], q[1] - R * .95, q[2] - sd * R * .5, 1.2], [q[0] - .3, q[1] - R * .8, q[2] + sd * R * .6, 1.2], lid); } };
-    if (pose.blink) sides.forEach(sd => { const q = surf(B, t.u, t.v, sd); f.rod([q[0] - 1.2, q[1], q[2], .8], [q[0] + 1.2, q[1], q[2], .8], deep); }); else sides.forEach(Y[P.eyes] || Y.bead); }
+  const look1 = { 0: -.75, 1: -.3, 7: -1.3 }[dir] || 0;
+  /* eyes: small pictures, always crisp, placed on the head and turned with it */
+  { const t = at('eyes'), s = big('eyes') * clamp(hr / 6, .85, 1.5) * scale, lid = mixc(base, [40, 10, 30], .55), third = P.eyes === 'third';
+    const [k, r0, inks, o] = { bead: ['bead', 1.7], wide: ['round', 2.3, { Y: [255, 226, 92] }, { glow: 1 }], hunter: ['slant', 1.9, { Y: [255, 206, 66], L: deep }], comp: ['comp', 2.3, { R: mixc(acc, [255, 60, 90], .6), P: [255, 200, 190] }], third: ['bead', 1.35], human: ['human', apple ? 3 : 2.2, { I: [64, 140, 220], L: lid }] }[P.eyes] || ['bead', 1.7];
+    const set = EYE[k], d = clamp(Math.round(r0 * s), 2, 5), map = set[Math.min(set.length - 1, d - 2)];
+    if (third && disc) { const n = [cos(look1), -.25, -sin(look1)]; f.mark([hx + n[0] * hr * .7, hy - 2.6, n[2] * hr * .7], n, pose.blink ? ['KKKKK'] : ['.CCC.', 'CCWKC', 'CCKKC', 'CCKKC', '.CCC.'], { ink: { C: [120, 255, 230] }, glow: 1, min: .1 }); }
+    else sides.forEach(sd => { const q = surf(B, t.u, t.v + (third ? .34 : .12), sd * (apple ? .72 : 1), .92), m = pose.blink ? ['K'.repeat(map[0].length)] : map; f.mark(q, q[4], m, { ink: inks || {}, flip: dir === 2 && sd < 0, pair: dir === 2 && t.u > 3 ? sd : 0, gap: Math.max(1, Math.round((t.u > 3 ? hr : 5) * scale * .13)), dx: dir === 2 ? [0, 0] : dir === 1 ? (sd > 0 ? [-1, 1] : [-1, 0]) : [-3, 1], ...(pose.blink ? {} : o) }); });
+    if (third && !disc) f.mark([hx + hr * .45, hy - hr * .95, 0], [.6, -.6, .3], d > 3 ? ['.CC.', 'CWKC', 'CKKC', '.CC.'] : ['CC', 'CC'], { ink: { C: [120, 255, 230] }, glow: 1, min: -.2 }); }
+  if (look) f.spin(h0, h1, look, hx - hr * .2);
 
   /* arms */
   if (!(P.arms === 'fore' && !biped) && P.arms !== 'none') sides.forEach(sd => {
     const t = at('arms'), s = big('arms'), q = surf(B, t.u, t.v, sd, .8), [x, y, z, r] = q, sw = sin(p * TAU + (sd > 0 ? 0 : 2)) * .6, g = 20 + (sd > 0 ? 1 : 0);
-    if (P.arms === 'claw') { const e = [x + 5 * s, y + 3.4 * s + sw, z + sd * .8, 1.6 * s]; f.rod([x, y, z, 2 * s], e, base, { ...skin, g }); f.rod([e[0] + .5, e[1], e[2], 1.7 * s], [e[0] + 3.4 * s, e[1] + 2.6 * s, e[2], .8], BONE); }
+    if (P.arms === 'claw') { const e = [x + 5 * s, y + 3.4 * s + sw, z + sd * .8, 1.6 * s]; f.rod([x, y, z, 2 * s], e, base, { ...skin, g }); for (const d of [-1.1, 1.1]) f.line([e[0] + 1.8 * s, e[1] + .4 * s + d * .5, e[2] + d], [e[0] + 3 * s, e[1] + 2.6 * s + d * .5, e[2] + d], [255, 250, 236], { tol: 3 }); }
     else if (P.arms === 'spade') { const e = [x + 4 * s, y + 3.6 * s + sw, z + sd * 1.2, 1.7 * s]; f.rod([x, y, z, 2 * s], e, base, { ...skin, g }).rod([e[0], e[1], e[2], 1.6 * s], [e[0] + 3.4 * s, e[1] + 2 * s, e[2] + sd, 2.6 * s], horn); }
     else if (P.arms === 'wing') { const air = a === 'air', fl = air ? S * .85 : 0, ty = y - r * .5, l = (air ? 19 : 13) * s; for (let i = 0; i < 7; i++) { const u = i / 6, L2 = l * (1 - u * .3), e = air ? [x - (2 + u * 13) * s, ty - sin(fl + .15) * L2 * (1 - u * .5), z + sd * cos(fl) * L2 * (1 - u * .55)] : [x - (9 - u * 1.5) * s - 3, ty + (u * 7 - 1) * s, z + sd * (1.8 + u * .8)]; f.rod([x + 1 - u * 5 * s, ty + (air ? 0 : u * 2), z + sd * .6, 1.9 * s], [...e, 1.5 * s], i % 2 ? base : mixc(base, acc, .28), { tip: acc }); } if (air) f.rod([x + 1, ty, z, 2.2 * s], [x - 1 * s, ty - sin(fl + .15) * l * .7, z + sd * cos(fl) * l * .7, 1.5 * s], base); }
     else if (P.arms === 'moth') { const air = a === 'air', fl = air ? .5 + S * .7 : 1.12 + S * .06, ty = y - r * .6, luna = [160, 236, 190], rim = [214, 130, 190], pt = (fx, l) => [x - 2 + fx * s, ty - sin(fl) * l * s, z * .5 + sd * cos(fl) * l * s], A1 = pt(1.5, 13), A2 = pt(-7, 12), o = { g: 24 + g }; f.rod([x - 1, ty, z * .5, 2 * s], [...A1, 4.2 * s], luna, o).rod([x - 3, ty, z * .5, 2 * s], [...A2, 4.2 * s], luna, o).path([[...pt(-7, 7), 3.4 * s], [...pt(-13, 3), 2.2 * s], [...pt(-18, -1), 1]], luna, { tip: rim }); for (const e of [A1, A2]) for (const d of sides) f.ball([e[0], e[1] + d * sin(fl) * .1, e[2] + d * 3.2 * s, 2 * s], [255, 226, 120]).ball([e[0], e[1], e[2] + d * 4.6 * s, 1.1 * s], [70, 30, 90]); f.rod([x + 1, ty - 1, z * .5, 1.1], [A1[0] + 3.6 * s, A1[1] - 1 * s, A1[2], 1.1], rim); }
-    else if (P.arms === 'scythe') { const e = [x + 5 * s, y - 4 * s + sw, z + sd * 1.6 * s, 1.3 * s]; f.rod([x, y, z, 1.8 * s], e, base, { ...skin, g }).path([[e[0], e[1], e[2], 1.6 * s], [e[0] + 4 * s, e[1] + 2.4 * s, e[2], 1.25 * s], [e[0] + 5 * s, e[1] + 7.5 * s, e[2], .7]], acc, { tip: BONE }); }
-    else if (P.arms === 'pincer') { const c = apple ? mixc(base, [255, 150, 120], .3) : P.skin === 'plate' ? base : acc, o = { g }, el = apple ? [x + 1, y, z + sd * 6 * s, 2.2 * s] : [x + 3.4 * s, y + 3 * s, z + sd * 2.4 * s, 1.8 * s], h = apple ? [x + 2 * s, y - 8 * s + sw, z + sd * 8.5 * s, 4.2 * s] : [x + 8 * s, y - .5 * s + sw, z + sd * 2.4 * s, 3.3 * s], op = .6 + .5 * S; f.rod([x, y, z, 1.9 * s], el, c, o).rod(el, [h[0], h[1], h[2], 1.9 * s], c, o).ball(h, c, o);
-      const F = (dx, dy, dz, r2) => apple ? [h[0] + dz * s, h[1] - dx * 1.25 * s, h[2] - sd * dy * 1.25 * s, r2 * 1.2] : [h[0] + dx * s, h[1] + dy * s, h[2] + dz * s, r2]; f.path([F(1.4, -2, 0, 2.2 * s), F(5, -3.4 - op, 0, 1.7 * s), F(7.6, -1.2 - op * .7, 0, .8)], c, { tip: BONE }).path([F(1.4, 1.4, 0, 1.8 * s), F(4.8, 1.9 + op * .4, 0, 1.4 * s), F(7, .6 + op * .3, 0, .8)], c, { tip: BONE }); }
+    else if (P.arms === 'scythe') { const e = [x + 2 * s, y + 3 * s + sw, z + sd * 2.2 * s, 1.5 * s], h = [x + 5.4 * s, y - 1.4 * s + sw, z + sd * 2.8 * s, 1.5 * s]; f.rod([x, y, z, 1.8 * s], e, base, { ...skin, g }).rod(e, h, acc).path([[h[0], h[1], h[2], 1.7 * s], [h[0] + 3.6 * s, h[1] + 1.8 * s, h[2], 1.3 * s], [h[0] + 4.6 * s, h[1] + 6.4 * s, h[2], .8]], acc, { tip: BONE }); }
+    else if (P.arms === 'pincer') { const c = apple ? mixc(base, [255, 150, 120], .3) : P.skin === 'plate' ? mixc(base, [255, 170, 90], .4) : acc, o = { g }, op = 1 + S;
+      if (apple) { const el = [x + 1, y, z + sd * 6 * s, 2.2 * s], h = [x + 2 * s, y - 8 * s + sw, z + sd * 8.5 * s, 4.2 * s], F = (dx, dy, r2) => [h[0], h[1] - dx * 1.25 * s, h[2] - sd * dy * 1.25 * s, r2 * 1.2]; f.rod([x, y, z, 1.9 * s], el, c, o).rod(el, [h[0], h[1], h[2], 1.9 * s], c, o).ball(h, c, o).path([F(1.4, -2, 2.2 * s), F(5, -3.4 - op * .5, 1.7 * s), F(7.6, -1.2 - op * .4, .8)], c, { tip: BONE }).path([F(1.4, 1.4, 1.8 * s), F(4.8, 1.9 + op * .2, 1.4 * s), F(7, .6, .8)], c, { tip: BONE }); }
+      /* a fist low in front of the chest, and two fat fingers with daylight between */
+      else { const h = [x + 7.5 * s, y + 4 * s + sw, z + sd * 3.4 * s, 2.7 * s]; f.rod([x, y, z, 1.6 * s], [x + 3 * s, y + 4.4 * s, z + sd * 2.6 * s, 1.5 * s], base, { ...skin, g }).rod([x + 3 * s, y + 4.4 * s, z + sd * 2.6 * s, 1.5 * s], [h[0], h[1], h[2], 1.6 * s], base, { ...skin, g }).ball(h, c, o).path([[h[0] + 1 * s, h[1] - 2.2 * s, h[2], 1.8 * s], [h[0] + 4.4 * s, h[1] - (3.6 + op * .5) * s, h[2], 1.7 * s], [h[0] + 7 * s, h[1] - (2 + op * .5) * s, h[2], 1]], c, o).path([[h[0] + 1.4 * s, h[1] + 1.6 * s, h[2], 1.4 * s], [h[0] + 4.6 * s, h[1] + 2.2 * s, h[2], 1.2 * s], [h[0] + 6.4 * s, h[1] + 1.4 * s, h[2], .9]], c, o); } }
     else { const e = [x + 3 * s, y + 3 * s + sw, z + sd * .6, 1.35 * s]; f.rod([x, y, z, 1.8 * s], e, base, { ...skin, g }).ball([e[0] + .6, e[1] + .5, e[2], 1.5 * s], belly); }
   });
 
-  f.turn(opt.yaw ?? YAW[opt.dir ?? 0], TILT);
-  const s = cel(f, { skin: skinFn(G), scale, depth: opt.depth ?? .08, edge: opt.edge, colors: opt.colors || (G.mix ? 8 : 6) }); s.ground = ground * scale * cos(TILT); s.geo = { B, ground, yaw: opt.yaw ?? YAW[opt.dir ?? 0] }; return s;
+  f.turn(opt.yaw ?? YAW[dir], TILT, RISE[dir]);
+  /* the palette is chosen once per species, so it never flickers as the animal turns */
+  const tox = Math.max(0, (G.toxin || 0) - 5), pk = [...Object.values(P).filter(v => typeof v === 'string'), G.c, G.pat, tox, !!G.armor].join(); if (!opt.pal && !PALS.has(pk)) { if (PALS.size > 300) PALS.clear(); PALS.set(pk, creature(G0, { a: 'idle', p: 0 }, 1.6, { dir: 1, pal: 1 }).pal); }
+  const s = cel(f, { skin: skinFn(G), scale, depth: opt.depth ?? .08, edge: opt.edge, colors: opt.colors || (G.mix ? 8 : 6), pal: opt.pal ? null : PALS.get(pk) }); s.ground = ground * scale * cos(TILT); s.geo = { B, ground, yaw: opt.yaw ?? YAW[dir] }; return s;
 }
 
 /* ---------- insects ---------- */

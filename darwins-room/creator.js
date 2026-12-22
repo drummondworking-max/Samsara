@@ -15,7 +15,7 @@ function shapeTraits(D) {
   for (const s of ['mouth', 'eyes', 'ears', 'legs', 'arms', 'tail']) { const k = D.at?.[s]?.s ?? 1, main = Object.entries(PARTS[s][D.parts[s]].t).sort((a, b) => b[1] - a[1])[0]?.[0]; if (!main) continue; if (k > 1.22) { add(main, 1); up++; } if (k < .8) { add(main, -1); up--; } }
   return { t, up };
 }
-const fresh = f => ({ name: f.name, parts: { ...f.parts }, body: clone(PLANS[f.parts.body]), at: {}, c: [...COATS[f.hue].c], pat: 'none' });
+const fresh = f => ({ name: f.name, parts: { ...f.parts }, body: clone(PLANS[f.parts.body]), at: {}, c: [...COATS[f.hue].c], pat: f.pat || 'none' });
 const genome = D => ({ body: { ...D.body, us: PLANS[D.parts.body].us }, parts: D.parts, at: D.at, c: D.c, pat: D.pat });
 
 /* a part shown alone on a plain grey animal, so the difference is what you see */

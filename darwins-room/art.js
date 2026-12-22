@@ -192,17 +192,19 @@ function skinFn(G) {
   const [base, belly, acc] = G.c.map(C), sk = G.parts.skin, lv = G.show?.skin || 0, B = G.body, P0 = G.parts.body, tox = G.toxin || 0;
   const vivid = tox > 5 && sk !== 'star' ? toxic(tox) : null, light = mixc(base, [255, 250, 220], .2);
   /* asked for a colour at a point on the model, so patterns turn with the animal */
+  const [ox, oy] = G.off || [0, 0];
   return (x, y, z, p) => {
+    const gx = x, gy = y;
     let c = base, v0 = 1; const near = p.k === 'body';
     if (!near && p.k !== 'limb') c = p.c;
     if (near) {
       let best = 1e9, by = 0, br = 1; for (let i = 0; i < 4; i++) { const a = B.n[i], b = B.n[i + 1], t = clamp(((x - a[0]) * (b[0] - a[0]) + (y - a[1]) * (b[1] - a[1])) / ((b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2 || .01), 0, 1), xx = mix(a[0], b[0], t), yy = mix(a[1], b[1], t), d = hyp(x - xx, y - yy) - mix(a[2], b[2], t) * .5; if (d < best) { best = d; by = yy; br = mix(a[2], b[2], t); } }
       const v = v0 = (y - by) / br, side = Math.abs(z);
       if (v > .26) c = belly;
-      if (G.pat === 'stripe' && v < .3 && sin(x * .8 + side * .25) > .4) c = acc;
+      x -= ox; y -= oy; if (G.pat === 'stripe' && v < .3 && sin(x * .8 + side * .25) > .4) c = acc;
       if (G.pat === 'spot' && v < .34) { const q = x + z * .35, cx = Math.floor(q / 5), cy = Math.floor(y / 4.6), ox = hash(cx, cy) * 1.6 + 1.6, oy = hash(cy, cx) * 1.4 + 1.5; if (hyp(q - cx * 5 - ox, y - cy * 4.6 - oy) < 1.6) c = acc; }
-      if (G.pat === 'back' && v < -.1 && x < mix(B.n[2][0], B.n[3][0], .7) && x > B.n[0][0] - 2) c = acc;
-      if (G.pat === 'mask' && x > B.n[P0 === 'octo' ? 2 : 3][0] + 1 && (v < .1 || P0 === 'titan' || P0 === 'octo')) c = P0 === 'octo' ? belly : acc;
+      if (G.pat === 'back' && v < -.1 && gx < mix(B.n[2][0], B.n[3][0], .7) && gx > B.n[0][0] - 2) c = acc;
+      if (G.pat === 'mask' && gx > B.n[P0 === 'octo' ? 2 : 3][0] + 1 && (v < .1 || P0 === 'titan' || P0 === 'octo')) c = P0 === 'octo' ? belly : acc;
       if (vivid && sin(x * .55 - y * .55) > .5) c = vivid;
     }
     /* bold marks on flat colour: a few big shapes per animal, never texture */
@@ -211,7 +213,7 @@ function skinFn(G) {
     else if (sk === 'plate' && near) { if (v0 < .3) c = ((x / 7) % 1 + 1) % 1 < .26 ? mixc(base, acc, .6) : mixc(base, belly, .42); }
     else if (sk === 'apple' && near) { if (y > 5 + sin(Math.atan2(z, x) * 5) * 1) c = mixc(base, belly, .5); else c = base; }
     else if (sk === 'cactus') { c = near && Math.abs(Math.atan2(z, -y + 6)) % .9 < .28 ? mixc(base, belly, .6) : base; }
-    else if (sk === 'cone') { if (near && v0 < .3 && x < B.n[3][0]) c = mixc(base, [50, 24, 30], .4); }
+    else if (sk === 'cone') { if (near && v0 < .3 && gx < B.n[3][0]) c = mixc(base, [50, 24, 30], .4); }
     else if (sk === 'jelly') { if (near && v0 < -.25) c = belly; }
     else if (sk === 'star') { if (near && v0 > .1) c = mixc(base, belly, .4); }
     else if (sk === 'slick') { const [u, w] = cell(7, 5.4); if (near && hyp(u * 1.2, w) < .34) c = toxic(8 + lv); }

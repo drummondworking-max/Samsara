@@ -19,17 +19,33 @@ const EYE = {
   human: [['WK', 'WK'], ['LLL', 'WIK', 'WIK'], ['LLLL', 'WIII', 'WIKI', 'WIII'], ['LLLLL', 'WWIIW', 'WIWKI', 'WIKKI', '.WII.']],
 };
 
+/* Motion. Key poses: [lift, squash (+ flat, − tall), lean (+ nose down), lunge, head x, head y, mouth open]. BOUND also has [hind foot x, fore foot x] */
+const BOUND = [[0, .16, .05, 0, 0, 1, 0, 2, -1], [2.6, -.13, -.14, 0, 1, -1, 0, -4, 3], [5.6, -.07, -.03, 0, .5, 0, 0, -4.5, 4], [3.4, -.04, .12, 0, 0, .5, 0, 0, 3], [0, .2, .1, 0, .5, 1.6, 0, 2, 0], [0, .06, 0, 0, 0, .3, 0, 3, -2]];
+const BITE = [[0, .2, -.1, -3, -1.5, -1.5, 1.2], [1.5, -.16, .06, 6, 3.5, 0, 2.6], [0, .08, .12, 6.5, 2.5, 1.6, 0], [0, .08, .03, 2, 0, .5, 0], [0, 0, 0, 0, 0, 0, 0]];
+const HURT = [[1, .24, -.08, -3, -2, 1, 1.6], [3.2, -.14, -.12, -4.5, -1, -1.5, 1.2], [0, .16, .04, -3, 0, 1, 0], [0, 0, 0, 0, 0, 0, 0]];
+const tween = (T, p, loop) => { const n = loop ? T.length : T.length - 1, u = loop ? (p % 1 + 1) % 1 * n : clamp(p, 0, 1) * n, i = Math.min(Math.floor(u), n - 1), a = T[i], b = T[(i + 1) % T.length]; return a.map((v, k) => v + (b[k] - v) * (u - i)); };
+function motion(a, p, P, leg) {
+  const S = sin(p * TAU);
+  if (a === 'walk') return P.body === 'puff' && P.legs !== 'tent' && P.legs !== 'crab' || P.legs === 'spring' ? tween(BOUND, p, 1) : [(1 - cos(p * TAU * 2)) * .8, cos(p * TAU * 2) * .05, S * .035, 0, 0, sin(p * TAU * 2 - 1.2) * .9, 0];
+  if (a === 'bite') return tween(BITE, p); if (a === 'hurt') return tween(HURT, p);
+  if (a === 'air') return [-S * 1.5, 0, -.05, 0, 0, S * .5, 0];
+  if (a === 'rest') return [-leg * .75, .1 + S * .05, .02, 0, 0, 0, 0];
+  if (a === 'eat') return [0, .05, .1, 0, 0, 0, tween([[1.6], [0], [.9], [0]], p, 1)[0]];
+  return [0, S * .075, 0, 0, 0, S * .5, 0];
+}
+
 const PALS = new Map();
 function creature(G, pose = { a: 'idle', p: 0 }, scale = 1, opt = {}) {
   const dir = opt.dir ?? 0, G0 = G;
   const f = new Forge(), B = { n: G.body.n.map(n => [...n]), leg: G.body.leg, us: G.body.us || PLANS[G.parts.body]?.us }, P = G.parts, show = G.show || {};
-  const at = s => ({ ...AT[s], ...(G.at?.[s] || {}) }), big = s => (1 + .08 * (show[s] || 0)) * at(s).s, { a, p } = pose;
+  const { a, p } = pose, yg = opt.young || 0, at = s => ({ ...AT[s], ...(G.at?.[s] || {}) }), big = s => (1 + .08 * (show[s] || 0)) * at(s).s * (yg ? 1 - yg * (s === 'eyes' ? -.2 : /antler|ram/.test(P[s]) || /tusk|saber/.test(P[s]) ? .55 : s === 'ears' ? .15 : .35) : 1);
+  if (yg) { /* hatchling: the body shrinks, the head hardly does */ B.leg *= 1 - yg * .5; const solid = /apple|disc/.test(P.body); B.n.forEach((n, i) => { n[0] *= 1 - yg * .42; n[1] *= 1 - yg * .42; n[2] *= 1 - yg * (i === 4 && !solid ? .08 : .4); }); }
   const [base, belly, acc] = G.c.map(C), deep = mixc(base, [16, 8, 40], .42), horn = mixc(BONE, acc, .35), skin = { m: 'skin', k: 'x' }, S = sin(p * TAU);
   const low = Math.max(B.n[0][1] + B.n[0][2] * .8, B.n[2][1] + B.n[2][2] * .72), ground = low + B.leg + ({ stilt: 5, spring: 1.4 }[P.legs] || 0), octo = P.body === 'octo', apple = P.body === 'apple', disc = P.body === 'disc', biped = P.body === 'strut';
-  const bob = a === 'walk' ? -Math.abs(S) * 1.9 : a === 'idle' ? S * .9 : a === 'air' ? S : a === 'rest' ? B.leg * .8 : 0;
-  B.n.forEach((n, i) => { n[1] += bob * (i === 4 && a === 'idle' ? 1.5 : 1) + (a === 'walk' ? sin(p * TAU * 2 - i * .5) * .5 : 0); });
-  if (a === 'eat' && !apple && !disc) { const d = Math.min(ground - B.n[4][2] * (octo ? 1.2 : .7) - B.n[4][1] - (S + 1) * .8, octo ? 4 : 99); B.n[4][1] += d; B.n[4][0] += 1.5 + Math.max(0, d) * .2; B.n[3][1] += d * .5; B.n[3][0] += 1 + Math.max(0, d) * .1; }
-  G = { ...G, body: B };
+  const [up, sq, lean, lunge, hX, hY, open, hindX, foreX] = motion(a, p, P, B.leg), mid = B.n[1][0], was = [B.n[2][0], B.n[2][1]];
+  B.n.forEach((n, i) => { n[1] = ground - (ground - n[1]) * (1 - sq) - up + (n[0] - mid) * lean; n[0] = mid + (n[0] - mid) * (1 + sq * .45) + lunge; n[2] *= 1 + sq * .4; if (i > 2 && !apple && !disc) { n[0] += hX * (i - 2) / 2; n[1] += hY * (i - 2) / 2; } });
+  if ((a === 'eat' || a === 'rest') && !apple && !disc) { const chew = a === 'eat' ? tween([[1.2], [0], [3.4], [2.2]], p, 1)[0] : 1.5 - S * .5, d = Math.min(ground - B.n[4][2] * (octo ? 1.2 : .8) - B.n[4][1] - chew, octo ? 4 : 99) * (a === 'rest' ? .7 : 1); B.n[4][1] += d; B.n[4][0] += 1.5 + Math.max(0, d) * .2; B.n[3][1] += d * .5; B.n[3][0] += 1 + Math.max(0, d) * .1; }
+  G = { ...G, body: B, off: [B.n[2][0] - was[0], B.n[2][1] - was[1]] };
   if (!apple && !disc) { B.n[4][2] *= 1.36 + clamp(6 - B.n[4][2], 0, 2.4) * .16; B.n[4][1] -= 1.6; }
   if ((dir === 2 || dir === 6) && !apple && !disc) { B.n.forEach(n => n[2] *= 1.1); if (dir === 2) B.n[4][1] += 1.4; }
   const [hx, hy, hr] = B.n[4], sides = [1, -1], add = (q, n, l, r, dx = 0, dy = 0, dz = 0) => [q[0] + n[0] * l + dx, q[1] + n[1] * l + dy, q[2] + n[2] * l + dz, r];
@@ -44,7 +60,7 @@ function creature(G, pose = { a: 'idle', p: 0 }, scale = 1, opt = {}) {
   const L = at('legs'), ls = big('legs'), kind = P.legs, many = B.us || (kind === 'crab' || kind === 'tent' ? (biped ? [L.u + .5, L.u + 1.2] : [L.u, (L.u + L.u2) / 2, L.u2]) : null);
   const hips = many || (biped ? [clamp(L.u + .75, 0, 4)] : [L.u, L.u2]);
   hips.forEach((u, i) => sides.forEach(sd => {
-    const front = i > 0, [x, y0, r] = spine(B, u), y = y0 + r * .35, z = sd * r * .62, len = ground - y, ph = many ? i * .33 + (sd > 0 ? 0 : .5) : (sd > 0) === front ? .5 : 0, q = (p + ph) * TAU, g = 10 + i * 2 + (sd > 0 ? 1 : 0);
+    const front = i > 0, [x, y0, r] = spine(B, u), y = y0 + r * .35, z = sd * r * .62, floor = ground - Math.max(0, hindX === undefined ? up * (a === 'walk' || a === 'air' ? 0 : 1) : up), len = Math.max(1.5, ground - y - Math.max(0, up)), ph = many ? i * .33 + (sd > 0 ? 0 : .5) : (sd > 0) === front ? .5 : 0, q = (p + ph) * TAU, g = 10 + i * 2 + (sd > 0 ? 1 : 0);
     const far = sd < 0 && (dir < 2 || dir === 7);
     if (kind === 'none') return;
     if (kind === 'tent') { const ox = (i - (hips.length - 1) / 2) * 2.6, tc = octo || disc || P.skin === 'jelly' ? acc : base, r0 = clamp(r * .5, 1.4, 3) * ls, pts = []; const w = a === 'walk' ? 2 : 1;
@@ -52,7 +68,7 @@ function creature(G, pose = { a: 'idle', p: 0 }, scale = 1, opt = {}) {
       f.path(pts, tc, { g }); for (let k = 1; k < 6; k += 2) f.ball([pts[k][0] + .5, pts[k][1], pts[k][2] + sd * pts[k][3] * .8, 1], belly); return; }
     if (kind === 'crab') { const c = apple ? base : acc, out = r * .4, ox = (i - (hips.length - 1) / 2) * 3.4, st = a === 'walk' ? sin(q) * 2 : 0, up = a === 'walk' ? Math.max(0, cos(q)) * 2 : 0, k = [x + ox * .7, y - len * .15 - 1, z + sd * (out + 3.4), 1.6 * ls]; f.rod([x, y, z, 1.7 * ls], k, c).rod(k, [x + ox + st, ground - .5 - up, z + sd * (out + 5.6), .7], c, { tip: BONE }); return; }
     let fx = x + (front ? .6 : -.4), fy = ground - 1; const stride = Math.min(6, 2 + len * .32);
-    if (a === 'walk') { fx += cos(q) * stride; fy -= Math.max(0, sin(q)) * (1.4 + len * .14); } if (a === 'air') { fx -= 3; fy = y + len * .55; } if (a === 'rest') fx += front ? 3 : -2;
+    fy = floor - 1; if (hindX !== undefined) fx += (front ? foreX : hindX) * (.6 + len * .05) + (sd > 0 ? .7 : -.7); else if (a === 'walk') { fx += cos(q) * stride; fy -= Math.max(0, sin(q)) * (1.6 + len * .16); } else if (lunge) fx -= lunge * (lunge > 0 && !front ? .9 : .5); if (a === 'air') { fx -= 3; fy = y + len * .55; } if (a === 'rest') fx += front ? 3 : -2;
     const spring = kind === 'spring', stilt = kind === 'stilt', kx = (x + fx) / 2 + (front ? 1 : -1) * len * (spring ? .3 : .16) * (stilt ? -.6 : 1), ky = (y + fy) / 2 - (spring ? 1 : 0), th = (stilt ? .75 : spring && !front ? 1.5 : kind === 'hoof' ? .9 : 1.1) * ls, r0 = clamp(r * .42, 1.5, 3.6) * th, o = { m: 'skin', k: 'limb', g, far }, fz = z * 1.08;
     if (sd > 0 && front) f.pin('legs', [(x + fx) / 2, (y + fy) / 2, fz]);
     f.rod([x, y, z, r0], [kx, ky, z * 1.08, Math.max(1, r0 * .7)], base, o).rod([kx, ky, z * 1.08, Math.max(1, r0 * .7)], [fx, fy - .6, fz, Math.max(.95, r0 * .5)], base, o);
@@ -112,9 +128,10 @@ function creature(G, pose = { a: 'idle', p: 0 }, scale = 1, opt = {}) {
     (H[P.ears] || H.nub)(); }
 
   /* mouth */
-  { const t = at('mouth'), s = big('mouth') * clamp(hr / 4.6, .75, 1.5), x = hx + hr * .82, y = hy + t.v * hr * .9, op = a === 'eat' ? (S + 1) * .7 : 0, tooth = [255, 252, 238]; f.pin('mouth', [x + 2.4 * s, y + 1, 0]);
+  { const t = at('mouth'), s = big('mouth') * clamp(hr / 4.6, .75, 1.5), x = hx + hr * .82, y = hy + t.v * hr * .9, op = open, tooth = [255, 252, 238]; f.pin('mouth', [x + 2.4 * s, y + 1, 0]);
     const snout = (l, r, c = base) => f.rod([hx + hr * .3, y, 0, r * 1.15], [x + l, y + .2, 0, r * .85], c, { m: 'skin', k: 'x', g: 1 }); const nose = l => f.mark([x + l, y - 1.2 * s, 0], [1, -.1, .4], s * scale > 1.9 ? ['KK', 'KK'] : dir === 2 ? ['K'] : ['KK'], { min: 0, tol: 4 });
     const pair = (X, dy, z, r, l) => sides.forEach(sd => f.line([x + X * s, y + dy * s, sd * z * s], [x + X * s, y + (dy + l) * s, sd * z * s], tooth));
+    if (op > .7 && P.mouth !== 'beak' && P.mouth !== 'sieve') f.rod([x - hr * .3, y + 1.6 * s, 0, 1.4 * s], [x + 1.6 * s, y + (1.2 + op * .5) * s, 0, (.7 + op * .35) * s], [120, 24, 48], E).rod([x - hr * .4, y + (1.8 + op) * s, 0, 1.4 * s], [x + 1.4 * s, y + (1.9 + op * 1.1) * s, 0, 1 * s], belly);
     const M = { none: () => { const n = []; for (let i = -3; i <= 3; i++) { const q = i * .21; n.push([hx + cos(q) * (hr + .4), hy + hr * (.52 - i * i * .02) + (i ? 0 : op), sin(q) * (hr + .4), .8]); } n.slice(1).forEach((q, i) => f.line(n[i], q, [70, 8, 34], { tol: 1.6, on: 1 })); },
       molar: () => { snout(.6 * s, 2.5 * s, belly); nose(2.6 * s); sides.forEach(sd => f.line([x + 1.9 * s, y + 1.5 * s, sd * .7 * s], [x + 1.9 * s, y + 1.6 * s + op, sd * .7 * s], tooth, { on: 1 })); },
       fang: () => { snout(2.6 * s, 2 * s, belly); nose(4.2 * s); pair(2.4, 1.2, 1.4, .9, 1.2 + op); },
@@ -125,13 +142,13 @@ function creature(G, pose = { a: 'idle', p: 0 }, scale = 1, opt = {}) {
       sieve: () => { snout(1 * s, 2 * s); f.path([[x + 1, y, 0, 1.2 * s], [x + 5 * s, y + 1.4 * s, 0, .95 * s], [x + 8.5 * s, y + 4 * s, 0, .7]], acc, { tip: [150, 255, 120] }).ball([x + 8.4 * s, y + 4.8 * s, 0, 1], [150, 255, 120], { glow: .7 }); } };
     (M[P.mouth] || M.molar)(); }
 
-  const look1 = { 0: -.75, 1: -.3, 7: -1.3 }[dir] || 0;
+  const shut = pose.blink || a === 'rest' || a === 'hurt' && p > .6, pain = a === 'hurt' && !shut, look1 = { 0: -.75, 1: -.3, 7: -1.3 }[dir] || 0;
   /* eyes: small pictures, always crisp, placed on the head and turned with it */
   { const t = at('eyes'), eye = sd => { const q = surf(B, t.u, t.v + (third ? .34 : .12), sd * (apple ? .72 : 1), .92); return apple || t.u > 3.9 ? q : lift(q, sd); }, third = P.eyes === 'third', e0 = eye(1); f.pin('eyes', e0); const s = big('eyes') * clamp(hr / 6, .85, 1.5) * scale, lid = mixc(base, [40, 10, 30], .55);
     const [k, r0, inks, o] = { bead: ['bead', 1.7], wide: ['round', 2.3, { Y: [255, 226, 92] }, { glow: 1 }], hunter: ['slant', 1.9, { Y: [255, 206, 66], L: deep }], comp: ['comp', 2.3, { R: mixc(acc, [255, 60, 90], .6), P: [255, 200, 190] }], third: ['bead', 1.35], human: ['human', apple ? 3 : 2.2, { I: [64, 140, 220], L: lid }] }[P.eyes] || ['bead', 1.7];
     const set = EYE[k], d = clamp(Math.round(r0 * s), 2, 5), map = set[Math.min(set.length - 1, d - 2)];
-    if (third && disc) { const n = [cos(look1), -.25, -sin(look1)]; f.mark([hx + n[0] * hr * .7, hy - 2.6, n[2] * hr * .7], n, pose.blink ? ['KKKKK'] : ['.CCC.', 'CCWKC', 'CCKKC', 'CCKKC', '.CCC.'], { ink: { C: [120, 255, 230] }, glow: 1, min: .1 }); }
-    else sides.forEach(sd => { const q = eye(sd), m = pose.blink ? ['K'.repeat(map[0].length)] : map; f.mark(q, q[4], m, { ink: inks || {}, flip: dir === 2 && sd < 0, pair: dir === 2 && t.u > 3 ? sd : 0, gap: Math.max(1, Math.round((t.u > 3 ? hr : 5) * scale * .13)), dx: dir === 2 ? [0, 0] : dir === 1 ? (sd > 0 ? [-1, 1] : [-1, 0]) : [-3, 1], ...(pose.blink ? {} : o) }); });
+    if (third && disc) { const n = [cos(look1), -.25, -sin(look1)]; f.mark([hx + n[0] * hr * .7, hy - 2.6, n[2] * hr * .7], n, shut ? ['KKKKK'] : pain ? ['KK...', '..KK.', 'KK...'] : ['.CCC.', 'CCWKC', 'CCKKC', 'CCKKC', '.CCC.'], { ink: { C: [120, 255, 230] }, glow: 1, min: .1 }); }
+    else sides.forEach(sd => { const q = eye(sd), m = shut ? ['K'.repeat(map[0].length)] : pain ? (d < 4 ? ['K..', '.KK', 'K..'] : ['KK..', '..KK', 'KK..']) : map; f.mark(q, q[4], m, { ink: inks || {}, flip: dir === 2 && sd < 0, pair: dir === 2 && t.u > 3 ? sd : 0, gap: Math.max(1, Math.round((t.u > 3 ? hr : 5) * scale * .13)), dx: dir === 2 ? [0, 0] : dir === 1 ? (sd > 0 ? [-1, 1] : [-1, 0]) : [-3, 1], ...(shut || pain ? {} : o) }); });
     if (third && !disc) f.mark([hx + hr * .45, hy - hr * .95, 0], [.6, -.6, .3], d > 3 ? ['.CC.', 'CWKC', 'CKKC', '.CC.'] : ['CC', 'CC'], { ink: { C: [120, 255, 230] }, glow: 1, min: -.2 }); }
   if (look) f.spin(h0, h1, look, hx - hr * .2);
 

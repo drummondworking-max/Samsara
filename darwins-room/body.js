@@ -365,12 +365,31 @@ function formHead(f, id, B, G, e, p) {
   if (id === 'court') { const R = clamp(hr * 1.1, 6, 9), Y = hy - hr * 1.25 - R * 1.1 + w * .5; for (let i = 0; i < 12; i++) { const at = j => { const q = .75 + j / 12 * 4.3; return [cos(q) * R, sin(q) * R]; }, a = at(i), b = at(i + 1), t = sin((i + .5) / 12 * Math.PI) * R * .3, X = hx - hr * .2 + R * .2 * e[0], Z = R * .2 * e[1]; f.rod([X + a[0] * e[0], Y + a[1], Z + a[0] * e[1], .8 + t], [X + b[0] * e[0], Y + b[1], Z + b[0] * e[1], .8 + t], k[0], { glow: 1 }); } }
 }
 
+/* insects are drawn straight in big pixels: side view facing right, two beats, then the view from the front.
+   a coat, b light, c dark, K eye, W white, R blood, r its shine, n fang */
+const BUGS = {
+  moth: ['..aa.......|.abba...c.c|.abca..c.c.|.aabba.bb..|..aabbbbKb.|...cbbbbbb.|....bb.bb..', '.......c.c.|......c.c..|.......bb..|...bbbbbKb.|.aabbbbbbb.|abcaaabb...|.abba......|..aa.......', '.aa.c.c.aa.|abba.c.abba|abcabbbacba|.abbKbKbba.|..abbbbba..|....bbb....'],
+  midge: ['..WW.......|.WbbW......|.WbbbW.....|..WbbWaaa..|...caaaKKa.|..caaaaKKa.|...ccaaaa..|....c..c...', '.WWWW......|WbbbbWaaa..|.WWcaaaKKa.|..caaaaKKa.|...ccaaaa..|....c..c...', '.WW.....WW.|WbbW...WbbW|.WbbaaabbW.|..aKKaKKa..|..aKKaKKa..|...aaaaa...|....c.c....'],
+  locust: ['....c......|...c.c..c.c|bbcaaac.aa.|.bcbaaacaKa|..caabbaaaa|..c.ccccc..|..cc..c.c..', '....c....c.|...c.c..c..|bbcaaac.aa.|.bcbaaacaKa|..caabbaaaa|.c..ccccc..|.cc....c.c.', '...c...c...|c..caaac..c|cc.aaaaa.cc|c.caKaKac.c|c..abbba..c|...c...c...'],
+  weevil: ['...aaaa....|..abbaaa...|.aabaaaacc.|.aaaaaacWcc|.aaaaaacccc|..cccccc..c|.c..c..c..c'],
+  scarab: ['...bbaa...b|..bbaaaa.b.|.bbaacaaac.|.baacaaacWc|.aaacaaaccc|..ccccccc..|.c..c..c...'],
+  hopper: ['....bb...c.|..babba.c..|.abababaa..|abababaaKa.|ab.babaaaa.|b.c.c.cc...|.c.c.c.....'],
+  boulder: ['...aaaa....|..aabbaa...|.abaaaaba..|.aaabbaaacc|aabaaaabcWc|.ccccccccc.|.c..c..c...'],
+  gnat: ['..WW......W.|.WbW..WW..c.|..WbWWbW....|...Wccca....|R..ccaKaa...|rRRcaaaa.n..|RRR.c.c...n.|.W.c.c.....n|.c..........', '........W...|........c...|.WWWWWWW....|..WbWccca...|R..ccaKaa...|rRRcaaaa.n..|RRR.c.c...n.|...c.c.....n|W...........|c...........', '.WW.....WW..|.WbW...WbW.W|..WbcccbW..c|...aKaKa....|..RaanaaR...|...RrnRR....|W..c.n.c....|c.c.....c...'],
+  tick: ['...RRRRR...|..RrrRRRR..|.RRrRRRRRa.|.RRRRRRRaWK|.RRRRRRRaaa|..RRRRRRan.|.c.c.c.c.n.', 0, '...RRRRR...|..RrrRRRR..|.RRRRRRRRR.|.RWKaaaKWR.|..Raaaaa...|.c..n.n..c.|c..c...c..c'],
+  louse: ['..abababa...|.bababababa.|cRRrRRRRaWKc|.RRRRRRRaaa.|c.c.c.c.c.nn', 0, '...babab...|..bababab..|.bWKbabKWb.|c.RRRRRRR.c|cc.n...n.cc'],
+  mite: ['..b..b.....|.b.b..b.b..|..aaaaaa...|baaRraaWKb.|.aRRRRaaaa.|baRRRRaan..|..c.c.c.n..', 0, '..b..b..b..|...aaaaa...|.baaaaaaab.|..aWKaKWa..|.baRRRRRab.|...RnRnR...|..c..c..c..'],
+};
+const FRONT = '...aaaaa...|..abbaaaa..|.aabaaaaaa.|.aaWcccWaa.|..ccccccc..|.c..c.c..c.', KIN = { moth: 'moth', beetle: 'weevil', gnat: 'gnat' };
+/* G is a look, plus t (its traits) if its growth should show: spikes for Armour, fangs for Bite, glowing spots for Toxin, dark for Stealth */
 function insect(G, p = 0, scale = 1, dir = 0) {
-  const f = new Forge(), [a, b, c] = G.c.map(C), w = sin(p * TAU), sides = [1, -1];
-  if (G.bug === 'moth') { const fl = .35 + w * .8; f.rod([-1.8, .3, 0, 1], [1.4, 0, 0, 1.1], c); for (const sd of sides) f.rod([0, -.4, sd * .6, 1.1], [.8, -.4 - sin(fl) * 4, sd * (.8 + cos(fl) * 4), 2.2], a, { tip: b }).rod([-1, -.2, sd * .6, 1], [-2.6, -.2 - sin(fl) * 2.6, sd * (.8 + cos(fl) * 3), 1.6], mixc(a, c, .3)).rod([1.6, -.4, sd * .4, .6], [3.4, -2, sd * 1.4, .55], c); }
-  else if (G.bug === 'beetle') { const h = G.armor > 4 ? 1 : 0; for (const sd of sides) for (const i of [-1.6, .2, 2]) f.rod([i, .5, sd * 1.8, .7], [i + sin(p * TAU + i + sd) * .8, 3, sd * 3.6, .6], c); f.rod([-1.2, 0, 0, 2.9 + h * .4], [.4, 0, 0, 2.9 + h * .4], a).ball([2.8, .6, 0, 1.8], c).rod([3.6, 0, 0, .7], [5.4 + h, -1.8, 0, .6], b); for (const sd of sides) f.ball([-1, -2, sd * 1.4, 1], b).ball([3.6, 0, sd * 1, .7], [255, 250, 230], { eye: 1 }); }
-  else { for (const sd of sides) f.rod([-.5, 0, sd * .4, .6], [-1.6, -1.2 - w, sd * 2, .8], [230, 230, 255]); f.rod([-1, 0, 0, .9], [.8, 0, 0, .8], a).ball([1.4, .1, 0, .7], b, { glow: .5 }); }
-  f.turn(YAW[dir], TILT); return cel(f, { scale, colors: 4 });
+  const kin = BUGS[G.kin] ? G.kin : KIN[G.bug] || 'weevil', B = BUGS[kin], beat = p >= .5, front = dir === 2 || dir === 6, was = ART.bornWith(kin, G.c), up = k => was && (G.t || k === 'armor') ? clamp(((G.t || G)[k] || 0) - (was[k] || 0), 0, 6) : 0, arm = up('armor'), bite = up('bite'), tox = up('toxin'), dark = up('stealth');
+  let [a, b, c] = G.c.map(C); if (tox) { a = mixc(a, [130, 50, 190], .12 + tox * .12); b = mixc(b, [190, 255, 70], .2 + tox * .12); } if (dark) { a = mixc(a, [30, 20, 60], dark * .12); b = mixc(b, [60, 50, 100], dark * .12); }
+  const map = (front ? B[2] || FRONT : beat && B[1] || B[0]).split('|'), w = map[0].length, h = map.length, q = new ART.Paint(), step = beat && !(front ? 0 : B[1]) ? 1 : 0, x0 = -(w >> 1), ink = { a, b, c, K: [18, 12, 34], W: [255, 250, 240], R: [214, 40, 62], r: [255, 150, 140], n: [255, 246, 214] };
+  map.forEach((r, y) => [...r].forEach((k, x) => { if (k === '.') return; if (dir === 6 && (k === 'K' || k === 'n' || k === 'W' && !/midge|gnat/.test(kin))) k = 'a'; const last = y === h - 1; q.set(x + x0 + (last ? step : 0), y - h + 1 - (last ? 0 : step), ink[k]); if (k === 'n') for (let i = 1; i <= Math.min(2, bite); i++) q.set(x + x0 + (i > 1 || front ? 0 : 1), y - h + 1 + i - step, ink.n); }));
+  if (arm) { let k = 0; for (let x = 2; x < w - 3; x++) for (let y = -h - 1; y < 0; y++) { const i = (y + q.Y) * q.w + x + x0 + q.X; if (!q.c[i]) continue; if (k++ % 2 === 0) for (let j = 1; j <= (arm > 2 ? 2 : 1); j++) q.set(x + x0, y - j, ink.n); break; } }
+  if (tox > 1) for (const [x, y] of [[-3, -4], [0, -5], [-1, -2]].slice(0, tox - 1)) if (q.c[(y + q.Y) * q.w + x + q.X]) q.set(x, y, [196, 255, 80], 1);
+  return q.done(.1, 1, c);
 }
 
 /* genome for any wild species, so mutations show on the animal */

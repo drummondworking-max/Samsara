@@ -290,7 +290,7 @@ const PIX = {
   crystal(p, k, H, R, x, r) { for (const [a, h, w] of [[-3.4, 6, 1.6], [3.6, 5, 1.4], [0, 10, 2.2]]) for (let y = 0; y <= h * k; y++) { const W = w * k * Math.min(1, (h * k - y) / 3 / k + .2); for (let i = -Math.round(W); i <= W; i++) p.set(a * k + i, -y, R[i < 0 ? 4 : i === 0 ? 3 : 1]); } },
 };
 /* what each plant was born with, so its look can tell what it has grown since */
-let born; const bornWith = (kind, c) => { if (!born) { born = {}; for (const B of Object.values(globalThis.DATA?.BIOMES || {})) for (const m of B.start) if (m.look.plant) born[m.look.plant + m.look.c[0]] = m.t; } return born[kind + c[0]]; };
+let born; const bornWith = (kind, c) => { if (!born) { born = {}; for (const B of Object.values(globalThis.DATA?.BIOMES || {})) for (const m of B.start) if (m.look.plant || m.look.bug) born[(m.look.plant || m.look.kin) + m.look.c[0]] = m.t; } return born[kind + c[0]]; };
 /* state: 'full' (default), 'grazed' (bites out of it, no fruit) or 'evolved' (a preview of full defences).
    Thorns, poison and extra fruit otherwise follow from the traits gained since birth */
 function plant(kind, c, t = {}, seed = 1, scale = 1, depth = .1, { state = 'full', base } = {}) {
@@ -321,5 +321,5 @@ function plant(kind, c, t = {}, seed = 1, scale = 1, depth = .1, { state = 'full
 
 const bodyScale = size => 1.12 + clamp(size, 0, 14) * .062;
 
-globalThis.ART = { Forge, Sprite, cel, skinFn, toxic, C, plant, PLANS, AT, PATS, spine, surf, bodyScale, canvas, hex, toHex, mixc, mix, clamp, hash, vnoise, fbm, rng };
+globalThis.ART = { Paint, bornWith, Forge, Sprite, cel, skinFn, toxic, C, plant, PLANS, AT, PATS, spine, surf, bodyScale, canvas, hex, toHex, mixc, mix, clamp, hash, vnoise, fbm, rng };
 })();

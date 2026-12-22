@@ -23,7 +23,7 @@ const thumbs = new Map();
 function thumb(slot, id, D) { const k = slot + id + (slot === 'body' ? '' : D.parts.body); if (thumbs.has(k)) return copy(thumbs.get(k)); const f = { body: slot === 'body' ? id : D.parts.body, mouth: 'molar', eyes: 'bead', ears: 'nub', legs: 'paw', arms: 'fore', skin: 'hide', tail: 'stub', [slot]: id }; const c = creature({ body: PLANS[f.body], parts: f, at: {}, c: slot === 'skin' ? D.c : ['#a8a4bc', '#e4e0ec', '#5c5678'] }, { a: slot === 'arms' && /wing|moth/.test(id) ? 'air' : 'idle', p: .15 }, slot === 'body' ? .9 : 1.05, { dir: 1 }).lit(); thumbs.set(k, c); return copy(c); }
 const copy = c => { const o = canvas(c.width, c.height); o.getContext('2d').drawImage(c, 0, 0); return o; };
 
-let D, tab, sel, dir, meta, done, view, drag = null, t = 0, on = false;
+let D, tab, sel, dir, meta, done, view, drag = null, held = {}, t = 0, on = false;
 const owned = (slot, id) => { const p = PARTS[slot][id]; return p.from ? !!meta.claimed[slot + '.' + id] : p.lv <= meta.lv; };
 
 function open(m, design, cb) { meta = m; D = design || fresh(FOUNDERS[0]); tab = 'body'; sel = 2; dir = 0; done = cb; on = true; $('#bench').hidden = false; draw(); panel(); }
@@ -45,9 +45,11 @@ function draw() {
 }
 
 function handles() {
-  const H = $('#handles'); H.innerHTML = ''; if (dir !== 0) return;
+  /* while nothing but the pose changes, the squares only move, so a finger never lands on one being rebuilt */
+  const H = $('#handles'), sig = [tab, dir, sel, !!view.pins[tab]].join(); if (H.firstChild && sig === held.sig && held.body === D.body) return held.all.forEach(o => o.sit());
+  H.innerHTML = ''; const all = []; held = { sig, body: D.body, all }; if (dir !== 0) return;
   /* handles ride on the drawn animal; a drag moves the part by as much as the finger moves */
-  const all = [], put = (key, cls, label, start) => { const h = document.createElement('button'), sit = () => { const [x, y] = pinAt(key); h.style.left = x + 'px'; h.style.top = y + 'px'; }; h.className = 'h ' + cls; h.setAttribute('aria-label', label); sit(); all.push({ h, key, grab: e => {h.setPointerCapture(e.pointerId); const r = $('#stage').getBoundingClientRect(), at = m => toModel(m.clientX - r.left, m.clientY - r.top), a = at(e), { from, move, seek } = start(), p0 = pinAt(key), e0 = [e.clientX, e.clientY]; drag = h; h.classList.add('on'); h.onpointermove = m => { if (seek) seek((p0[0] + m.clientX - e0[0] - view.x) / view.k / Z(), (p0[1] + m.clientY - e0[1] - view.y) / view.k / Z()); else { const q = at(m); move(from[0] + q[0] - a[0], from[1] + q[1] - a[1]); } draw(); sit(); }; h.onpointerup = h.onpointercancel = () => { drag = null; h.onpointermove = null; draw(); panel(); }; } });
+  const put = (key, cls, label, start) => { const h = document.createElement('button'), sit = () => { const [x, y] = pinAt(key); h.style.left = x + 'px'; h.style.top = y + 'px'; }; h.className = 'h ' + cls; h.setAttribute('aria-label', label); sit(); all.push({ h, key, sit, grab: e => {h.setPointerCapture(e.pointerId); const r = $('#stage').getBoundingClientRect(), at = m => toModel(m.clientX - r.left, m.clientY - r.top), a = at(e), { from, move, seek } = start(), p0 = pinAt(key), e0 = [e.clientX, e.clientY]; drag = h; h.classList.add('on'); h.onpointermove = m => { if (seek) seek((p0[0] + m.clientX - e0[0] - view.x) / view.k / Z(), (p0[1] + m.clientY - e0[1] - view.y) / view.k / Z()); else { const q = at(m); move(from[0] + q[0] - a[0], from[1] + q[1] - a[1]); } draw(); sit(); }; h.onpointerup = h.onpointercancel = () => { drag = null; h.onpointermove = null; draw(); panel(); }; } });
     /* touch areas overlap where the spine is short: the nearest square wins */
     h.onpointerdown = e => { e.preventDefault(); const r = $('#stage').getBoundingClientRect(), far = o => { const [x, y] = pinAt(o.key); return Math.hypot(x - e.clientX + r.left, y - e.clientY + r.top); }; all.reduce((a, b) => far(b) < far(a) ? b : a).grab(e); }; H.append(h); };
   if (tab === 'body') D.body.n.forEach((n, i) => put('n' + i, i === sel ? 'on' : '', ['Rump', 'Belly', 'Chest', 'Neck', 'Head'][i], () => { sel = i; return { from: [n[0], n[1]], move: (mx, my) => { const lo = i ? D.body.n[i - 1][0] + .8 : -20, hi = i < 4 ? D.body.n[i + 1][0] - .8 : 24; n[0] = clamp(mx, lo, hi); n[1] = clamp(my, -20, 7); } }; }));

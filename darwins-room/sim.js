@@ -33,7 +33,7 @@ function abil(S, s) {
     crack: t.bite >= 6 ? 1 : t.bite >= 4 && (L.arms === 'pincer' || L.mouth === 'beak') ? 1 : t.bite >= 5 ? .6 : 0 };
 }
 const LIGHT = 4; // heaviest animal the thin branches will hold
-const KN = { top: 1.5, tree: .48, twig: .72, shell: .58, lice: .65, past: .85, eat: .007, hunt: 2.6, calm: .75, hideHunt: .35, jaw: .2, fert: .06, den: 1.75, feed: 1.65, breed: .7, hide: .55, roam: .68, para: .7, gap: .7, room: 50, roomL: 3, draw: .025, birth: .118, brd: 1.75, idle: .7, brink: 2, need: 1.7, rare: -.4, rmax: 1, lvb: .02, cap: .65, cap0: .55, capH: .12, r0: .05, r1: 5, tox: 3.7, ptox: .25, follow: .07, evo: 1.4, floor: .08, rest: .4, catch: 10, ...globalThis.KN };
+const KN = { top: 1.5, tree: .48, twig: .72, shell: .58, lice: .65, past: .85, eat: .007, hunt: 2.6, calm: .75, hideHunt: .35, jaw: .2, fert: .06, den: 1.75, feed: 1.65, breed: .7, hide: .55, roam: .68, para: .7, gap: .7, room: 50, roomL: 3, draw: .025, birth: .118, brd: 1.75, idle: .7, brink: 2, need: 1.7, rare: -.4, rmax: 1, lvb: .03, lvc: .05, mate: .4, toll0: .45, toll1: .95, toll2: 1, cap: .65, cap0: .55, capH: .12, r0: .05, r1: 5, tox: 3.7, ptox: .25, follow: .07, evo: 1.4, floor: .08, rest: .4, catch: 10, ...globalThis.KN };
 const SHELL = 5; // armour at which an animal counts as shelled
 /* 0..1: can a physically get at b? */
 function access(S, a, b, A = a.t, B = b.t) {
@@ -178,6 +178,7 @@ function forage(S, a, env, A) {
 /* ---------- one turn ---------- */
 function step(S, action, dry) {
   const Y = me(S), env = envOf(S, action), ev = [], R = { action, from: Y.pop, born: 0, eatenBy: [], ate: [], exposure: 0, parasites: 0, hunger: 0, events: ev, temp: env.temp, phase: env.phase };
+  const toll = KN['toll' + S.tier] / (1 + KN.lvc * (S.level - 1)); // each evolution makes you harder to catch
   S.streak = S.act === action ? Math.min(3, S.streak + 1) : 0; S.act = action;
   for (const k in S.ema) S.ema[k] += ((k === action ? 1 : 0) - S.ema[k]) * .25;
   const stale = 1 - .15 * S.streak;
@@ -198,13 +199,13 @@ function step(S, action, dry) {
       let n = need * 1.5 * sat * (v / F) / worth(b);
       if (b.kind === 'you') {
         if (a.kind === 'para') {
-          n *= Math.max(.15, 1 - .2 * pk(S, 'groom')) * (action === 'roam' ? .4 : 1);
+          n *= toll * Math.max(.15, 1 - .2 * pk(S, 'groom')) * (action === 'roam' ? .4 : 1);
           if (form(S, 'symb')) n = 0;
           if (!n) continue;
           n *= noise(); R.parasites += n; take(b, n); continue;
         }
         const herd = Y.pop >= 15 ? Math.max(.4, 1 - .16 * pk(S, 'herd')) : 1;
-        n *= herd * Math.max(.4, 1 - .09 * pk(S, 'alarm')) * (a.id === big ? KN.hunt * Math.max(.5, 1 - .04 * Math.max(0, t0.sense)) * (.4 + 1.1 * S.turn / S.max + .1 * S.tier) * (action === 'hide' ? KN.hideHunt / .7 : 1) : KN.calm) * (action === 'hide' ? .7 : 1);
+        n *= toll * herd * Math.max(.4, 1 - .09 * pk(S, 'alarm')) * (a.id === big ? KN.hunt * Math.max(.5, 1 - .04 * Math.max(0, t0.sense)) * (.4 + 1.1 * S.turn / S.max + .1 * S.tier) * (action === 'hide' ? KN.hideHunt / .7 : 1) : KN.calm) * (action === 'hide' ? .7 : 1);
         if (form(S, 'ghost') && action === 'hide' && a.id === big) n = 0;
         if (form(S, 'wind') && action === 'roam') n *= .5;
         n *= noise();
@@ -258,6 +259,7 @@ function step(S, action, dry) {
   let births = Y.pop * KN.birth * (1 + KN.lvb * S.level) * Math.max(.3, 1 + KN.fert * t.fert) * (1 + .12 * pk(S, 'litters')) * (action === 'breed' ? KN.brd * stale : action === 'hide' ? (ab.den ? KN.den * stale : .75) : KN.idle) * room;
   births *= .6 + .32 * Math.min(3, S.food / Math.max(1, Y.pop)); // full larders, big litters
   if (form(S, 'weather') && rawEx > 1) births *= 2;
+  if (Y.pop < 4.5) births *= KN.mate; // too few to find a mate: a lost run ends soon
   births = Math.max(0, births) * noise();
   if (costPer) births = Math.min(births, S.food / costPer);
   S.food = Math.max(0, S.food - births * costPer); R.born = births;

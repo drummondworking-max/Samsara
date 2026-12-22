@@ -30,11 +30,12 @@ const GUIDE = [
   ['Pack hunts', 'One hunter gathers, then strikes the turn after next. Undefended, a strike can take up to two thirds of you. Hide on that turn and it takes 12% at most. If it takes 13% or less, however you managed it, it goes home hungry: you gain 5 evolution and it loses a tenth of its numbers.'],
   ['One good defence', 'Speed, Stealth, Armour and Toxin each keep hunters off. The best of them counts in full, the rest for far less, and none is ever perfect. Hunters answer by growing the trait that beats your best one.'],
   ['Hunters follow the herd', 'Above 14 alive, every one of you feeds more hunters. They also press harder as the run goes on, and most of all by the end.'],
-  ['Full larders', 'Young need food, and well-fed parents have more of them, up to 3 turns of food each. Each evolution adds 2% more young.'],
+  ['Full larders', 'Young need food, and well-fed parents have more of them, up to 3 turns of food each. Each evolution adds 3% more young.'],
   ['Shelled', 'From Armour 5, hunters with less Bite than your Armour catch a third fewer of you, and their size stops helping them.'],
   ['Unseen', 'From Stealth 7, Hide raises young like a den, and the biome pays 30% less attention to you.'],
   ['Flying', 'Ground hunters catch 40% fewer of you, but you need 16% more food and raise 8% fewer young.'],
-  ['Down to a handful', 'The first time 6 or fewer are left, the survivors change: an Epic upgrade, once a run.'],
+  ['Hard-won', 'Every evolution makes you harder to catch: hunters and parasites take about 5% less for each one. On stage I they also take 55% less from the start.'],
+  ['Down to a handful', 'The first time 6 or fewer are left, the survivors change: an Epic upgrade, once a run. Below 5, too few find a mate and young come at 40% the rate.'],
 ];
 globalThis.RULES = { FORMS, WAGERS, GUIDE };
 })();

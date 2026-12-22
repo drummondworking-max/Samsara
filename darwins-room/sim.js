@@ -32,15 +32,17 @@ function abil(S, s) {
   return { fly: wings && (!you || (t.size <= 6 && t.armor <= 6)), wings, leap: L.legs === 'spring', climb: L.arms === 'claw' || L.legs === 'tent', dig: L.arms === 'spade', hoard: you && (L.arms === 'spade' || !!S.perks.store),
     crack: t.bite >= 6 ? 1 : t.bite >= 4 && (L.arms === 'pincer' || L.mouth === 'beak') ? 1 : t.bite >= 5 ? .6 : 0 };
 }
+const LIGHT = 4; // heaviest animal the thin branches will hold
+const KN = globalThis.KN || { top: 1.3, tree: .55, shell: .5, lice: .75, past: .7, eat: .01 };
 const SHELL = 5; // armour at which an animal counts as shelled
 /* 0..1: can a physically get at b? */
 function access(S, a, b, A = a.t, B = b.t) {
   const p = A === a.t ? abil(S, a) : abil(S, { ...a, t: A });
-  if (b.kind === 'plant') return b.t.size >= 3 && !(p.fly || p.climb || A.size >= 7) ? .45 : 1;
-  if (a.kind === 'para') return 1;
+  if (b.kind === 'plant') return b.t.size >= 3 && !(p.fly || p.climb || A.size >= 7) ? .45 : b.t.size >= 3 && a.kind === 'you' && p.climb ? KN.top : 1;
+  if (a.kind === 'para') return b.kind === 'you' && B.size <= LIGHT && abil(S, b).climb ? KN.lice : 1; // ticks wait on the ground
   let k = 1; if (!(p.fly || p.leap) && abil(S, B === b.t ? b : { ...b, t: B }).fly) k *= b.kind === 'you' ? .6 : .2; // you still have to land
-  else if (b.kind === 'you' && !(p.fly || p.climb || p.leap) && abil(S, b).climb) k *= .75; // up a tree
-  if (B.armor >= SHELL) k *= Math.max(a.kind === 'you' ? .3 : .4, p.crack); return k;
+  else if (b.kind === 'you' && B.size <= LIGHT && abil(S, b).climb && !(p.fly || (p.climb && A.size <= LIGHT))) k *= KN.tree; // up a tree, on branches a heavier hunter cannot use
+  if (B.armor >= SHELL) k *= Math.max(a.kind === 'you' ? .3 : KN.shell, p.crack); return k;
 }
 /* what an upgrade would open for you, and which hunters it would shut out */
 function opens(S, o) {
@@ -107,7 +109,7 @@ function edge(S, a, b, env, A = a.t, B = b.t) {
   let w = eats(S, a, b); if (!w) return 0; w *= access(S, a, b, A, B);
   const you = a.kind === 'you', yb = b.kind === 'you';
   let mastery = 1, As = A.sense + env.sense, Bt = B.stealth;
-  if (you || yb) { const Y = you ? A : B; const top = Math.max(Y.speed, Y.stealth, Y.bite, Y.armor, Y.toxin); mastery = top >= 8 ? 1.18 : top >= 6 ? 1.06 : .88; }
+  if (you || yb) { const Y = you ? A : B; const top = Math.max(Y.speed, Y.stealth, Y.bite, yb ? Y.armor : 0, Y.toxin); mastery = top >= 8 ? 1.18 : top >= 6 ? 1.06 : .88; }
   if (you) { As += env.my.sense || 0; } else if (env.phase === 3 && a.kind === 'carn') As += 1;
   if (yb) Bt += env.my.stealth || 0;
   const Av = A.speed + (you ? env.my.speed || 0 : 0), Bv = B.speed + (yb ? env.my.speed || 0 : 0);
@@ -123,7 +125,8 @@ function edge(S, a, b, env, A = a.t, B = b.t) {
     if (yb && gap >= 0) size *= Math.max(.25, 1 - .25 * pk(S, 'bloodt'));
   } else size = Math.exp(-Math.max(0, A.size - 5) * .1);
   if (b.invasive && !you) size *= .35;
-  return w * 8 * L(As - Bt) * L(Av - Bv) * L(A.bite - B.armor + (A.size - B.size) * .25) * poison * size * (you ? mastery : yb ? 1 / mastery : 1);
+  const hide = yb && B.armor > 6 ? 6 + (B.armor - 6) * KN.past : B.armor; // plates on plates add less and less
+  return w * 8 * L(As - Bt) * L(Av - Bv) * L(A.bite - hide + (A.size - B.size) * .25) * poison * size * (you ? mastery : yb ? 1 / mastery : 1);
 }
 const worth = b => b.kind === 'plant' ? 1 : b.kind === 'bug' || b.kind === 'para' ? .45 : 1.1 + b.t.size * .16;
 const YOU = { herb: { half: 6.7, eff: 1.3 }, omni: { half: 7.2, eff: 1.12 }, carn: { half: 6.2, eff: 1.3 } };
@@ -232,7 +235,7 @@ function step(S, action, dry) {
   }
   if (pk(S, 'scav')) gained += Math.min(carrion * .14 * pk(S, 'scav'), Y.pop * .5);
   gained *= noise();
-  const eatPer = (abil(S, Y).fly ? 1.28 : 1) * (.72 + S.up * .013 + t.size * .035) * Math.max(.5, 1 - .09 * pk(S, 'thrift'));
+  const eatPer = (abil(S, Y).fly ? 1.28 : 1) * (.72 + S.up * .013 + t.size * .035 + Math.max(0, t.armor - 4) * KN.eat) * Math.max(.5, 1 - .09 * pk(S, 'thrift'));
   R.gained = gained; R.need = Y.pop * eatPer;
   S.food += gained - R.need;
   const ab = abil(S, Y); R.stash = 0;

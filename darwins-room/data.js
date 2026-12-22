@@ -67,7 +67,7 @@ const PARTS = {
   },
   arms: {
     fore:  P('Forepaws', 1, 0, { gut: 1 }, 'Nimble digits', { gut: 1, detox: 1 }, 'Holds its dinner'),
-    claw:  P('Hook claws', 3, 1, { bite: 2 }, 'Sharper hooks', { bite: 1, armor: 1 }, 'Climbs: reaches treetop food'),
+    claw:  P('Hook claws', 3, 1, { bite: 2 }, 'Sharper hooks', { bite: 1, armor: 1 }, 'Climbs: treetop food, and safety if you stay Size 4 or less'),
     spade: P('Digging spades', 7, 2, { stealth: 2, heat: 1, cold: 1 }, 'Deeper digging', { stealth: 1, cold: 1, heat: 1 }, 'Buries food for later, and digs out sleepers'),
     wing:  P('Glide wings', 16, 3, { speed: 3, sense: 1, size: -1 }, 'Wider span', { speed: 1, sense: 1 }, 'Flies: catches winged prey, and few can follow'),
     scythe:P('Scythe arms', 21, 4, { bite: 4, stealth: 1 }, 'Honed scythes', { bite: 2 }, 'Folded until needed'),

@@ -202,7 +202,7 @@ function surf(B, u, v, side = 1, k = .9, w = 0) { const [x, y, r] = spine(B, u),
 
 function skinFn(G, back) {
   const [base, belly, acc] = G.c.map(C), sk = G.parts.skin, lv = G.show?.skin || 0, B = G.body, P0 = G.parts.body, tox = G.toxin || 0;
-  const vivid = tox > 5 && sk !== 'star' ? toxic(tox) : null, light = mixc(base, [255, 250, 220], .2);
+  const warn = Math.max(0, G.grow?.toxin || 0), warnC = [214, 255, 74], vivid = tox > 5 && sk !== 'star' ? toxic(tox) : null, light = mixc(base, [255, 250, 220], .2);
   /* asked for a colour at a point on the model, so patterns turn with the animal */
   const [ox, oy] = G.off || [0, 0], wide = Math.max(...B.n.map(n => n[2])), seg = B.n.slice(1).map((b, i) => { const a = B.n[i], dx = b[0] - a[0], dy = b[1] - a[1]; return [a[0], a[1], a[2], dx, dy, b[2] - a[2], dx * dx + dy * dy || .01]; });
   return (x, y, z, p) => {
@@ -236,6 +236,7 @@ function skinFn(G, back) {
     else if (sk === 'jelly') { if (near && v0 < -.25) c = belly; }
     else if (sk === 'star') { if (near || p.k === 'limb') c = near && v0 > .26 ? mixc(base, belly, .4) : mixc(base, [34, 24, 110], .6); }
     else if (sk === 'slick') { const [u, w] = P0 === 'titan' ? cell(12, 9.5) : cell(Math.max(7, wide * 1.15), Math.max(5.4, wide * .95)); const d = near ? hyp(u * 1.1, w) : 1; if (near && v0 > .26) c = toxic(8 + lv * 2); else if (d < .24 + lv * .02) c = toxic(8 + lv * 2); else if (d < .46 || p.k === 'limb') c = [38, 26, 50]; }
+    if (near && warn) { const v = v0; if (v < .34 && (/apple|disc|octo/.test(P0) || gx < B.n[3][0])) { const q = x + z * .35, W = P0 === 'apple' ? 6 : clamp(wide * .95, 6.4, 8.6), cy = Math.floor(y / W + .5), u = q / W + (cy & 1) * .5, d = hyp(u - Math.floor(u) - .5, y / W + .5 - cy - .5), r = .13 + warn * .05; if (d < r) c = warnC; else if (warn > 3 && d < r + .13) c = [44, 22, 58]; } }
     return c;
   };
 }

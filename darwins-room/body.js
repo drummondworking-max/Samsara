@@ -118,6 +118,7 @@ function props(f, E, pose, G, { B, P, p, root, sides, hx, hy, hr, ground, big, a
   if (E.mood === 'thriving') { for (const sd of sides) { const u = 1.1, a = surf(B, u, -.66, sd, 1), b = surf(B, u + 3.4 / flank, -.72, sd, 1), c = surf(B, u + 5.6 / flank, -.72, sd, 1); f.line(a, b, WHITE, { on: 1, tol: 2.4 }).line(c, c, WHITE, { on: 1, tol: 2.4 }); }
     const s = 1 + .5 * Math.abs(sin(p * TAU)), x = B.n[0][0] - 1, y = top - 5; use([255, 244, 170]); f.line([x, y - 2.6 * s, 0], [x, y + 2.6 * s, 0], [255, 244, 170], { tol: 99, glow: 1 }).line([x - 2.6 * s, y, 0], [x + 2.6 * s, y, 0], [255, 244, 170], { tol: 99, glow: 1 }); }
   if (G.cuts) use(G.cuts);
+  if (G.grow?.pc) use(G.grow.pc, BONE); if (G.grow?.toxin > 0) use([214, 255, 74]); if (G.grow?.bite > 2) use([255, 252, 238]);
   return out;
 }
 
@@ -131,7 +132,7 @@ function creature(G, pose = { a: 'idle', p: 0 }, scale = 1, opt = {}) {
   if (E.cuts) G = { ...G, cuts: E.cuts };
   const yg = opt.young || 0, at = s => ({ ...AT[s], ...(G.at?.[s] || {}) }), lv = s => show[s] || 0, big = s => (1 + .6 * (1 - Math.exp(-.3 * lv(s)))) * at(s).s * (E.sc?.[s] ?? 1) * (yg ? 1 - yg * (s === 'eyes' ? -.2 : /antler|ram/.test(P[s]) || /tusk|saber/.test(P[s]) ? .55 : s === 'ears' ? .15 : .35) : 1);
   if (yg) { /* hatchling: the body shrinks, the head hardly does */ B.leg *= 1 - yg * .5; const solid = /apple|disc/.test(P.body); B.n.forEach((n, i) => { n[0] *= 1 - yg * .42; n[1] *= 1 - yg * .42; n[2] *= 1 - yg * (i === 4 && !solid ? .08 : .4); }); }
-  const [base, belly, acc] = G.c.map(C), deep = mixc(base, [16, 8, 40], .42), horn = mixc(BONE, acc, .35), horn0 = horn, skin = { m: 'skin', k: 'x' }, trim = (s, c) => lv(s) >= 3 ? GOLD : c, back = dir > 4 && dir < 8, S = sin(p * TAU);
+  const [base, belly, acc] = G.c.map(C), light0 = mixc(belly, WHITE, .4), deep = mixc(base, [16, 8, 40], .42), horn = mixc(BONE, acc, .35), horn0 = horn, skin = { m: 'skin', k: 'x' }, trim = (s, c) => lv(s) >= 3 ? GOLD : c, back = dir > 4 && dir < 8, S = sin(p * TAU);
   const low = Math.max(B.n[0][1] + B.n[0][2] * .8, B.n[2][1] + B.n[2][2] * .72), ground = low + B.leg + ({ stilt: 5 + Math.min(5, lv('legs') * 1.3), spring: 1.4 }[P.legs] || 0), octo = P.body === 'octo', apple = P.body === 'apple', disc = P.body === 'disc', biped = P.body === 'strut';
   const [up, sq, lean, lunge, hX, hY, open, hindX, foreX] = sig?.[0] || motion(a, p, P, B.leg), mid = B.n[1][0], was = [B.n[2][0], B.n[2][1]];
   B.n.forEach((n, i) => { n[1] = ground - (ground - n[1]) * (1 - sq) - up + (n[0] - mid) * lean; n[0] = mid + (n[0] - mid) * (1 + sq * .45) + lunge; n[2] *= 1 + sq * .4; if (i > 2 && !apple && !disc) { n[0] += hX * (i - 2) / 2; n[1] += hY * (i - 2) / 2; } if (E.dip && i > 2) n[1] += E.dip * (i - 2) / 2; });
@@ -237,6 +238,9 @@ function creature(G, pose = { a: 'idle', p: 0 }, scale = 1, opt = {}) {
   if (P.feat === 'kettle') { const [x, y, r] = spine(B, 1.6), R = r * 1.5, c = [226, 122, 58]; f.ball([x, y - r * .7, 0, R], c).rod([x - R * .8, y - r * .5, 0, R * .5], [x + R * .8, y - r * .5, 0, R * .5], [150, 66, 44]).ball([x, y - r * .7 - R, 0, 1.8], [255, 216, 110]).ball([x + R * .2, y - r - R * .3, R * .8, 1.7], [255, 200, 130]); }
 
   /* skin that grows: ridge spikes with armour, needles, bells */
+  const W = G.grow || {}; /* what a wild one has evolved */
+  if (W.armor > 0) { const n = 2 + Math.min(3, W.armor), h = 2 + W.armor * 1.25, pale = base[0] + base[1] + base[2] > 480, pc = pale ? mixc(acc, [40, 24, 50], .25) : mixc(horn, acc, .25); W.pc = pc; for (let i = 0; i < n; i++) { const round = apple || disc, w = -.95 + i * (1.3 / (n - 1)), [cx, cy, cr] = round ? B.n[2] : [], q = round ? [cx + sin(w) * cr, cy - cos(w) * cr] : surf(B, .2 + i * (2.7 / (n - 1)), -1), l = (h + (/plate|cone|coral/.test(P.skin) ? 2.4 : 0)) * (1 - .28 * Math.abs(i / (n - 1) * 2 - 1)); f.rod([q[0], q[1] + 1, 0, 1.5 + W.armor * .3], [q[0] - 1 + (round ? sin(w) * l : 0), q[1] - l, 0, .8], pc, pale ? {} : { tip: BONE }); } }
+  if (W.cold > 1) for (const sd of sides) for (const v of [-.2, .5]) { const q = surf(B, 2.7, v, sd, .9), r = 1.4 + Math.min(5, W.cold) * .34; f.rod([q[0], q[1], q[2], r * 1.2], [q[0] - .6, q[1] + r * 1.6, q[2] * 1.12, r * .6], light0); }
   const spikes = Math.floor(clamp((G.armor || 0) / 2.4 - (P.skin === 'plate' ? -1 : 1), 0, 6));
   if (!apple && P.skin !== 'cactus') for (let i = 0; i < spikes; i++) { const q = surf(B, .3 + i * (2.7 / Math.max(1, spikes - 1)), -1), l = 2.6 + (G.armor || 0) * .17; f.rod([q[0], q[1], 0, 1.7], [q[0] - 1.6, q[1] - l, 0, .6], horn, { tip: BONE }); }
   if (P.skin === 'cactus') { for (let i = 0; i < 4; i++) { const q = surf(B, i * .62 + .1, -1), l = 4.6 + i % 2 * 1.4; f.line([q[0] + q[4][0] * 1.5, q[1] + q[4][1] * 1.5, q[2] + q[4][2] * 1.5], [q[0] + q[4][0] * l - 1.6, q[1] + q[4][1] * l, q[2] + q[4][2] * l], [255, 246, 214]); } for (const sd of sides) { const q = surf(B, sd > 0 ? 1.7 : .7, -.55, sd), h = sd > 0 ? 10.5 : 8.5, X = q[0], Z = q[2]; f.path([[X, q[1], Z, 2], [X, q[1] - 1.5, Z + sd * 3.4, 2.1], [X, q[1] - h, Z + sd * 3.6, 2.1]], base, { g: 5 }).line([X + 1, q[1] - 2, Z + sd * 5.4], [X + 1, q[1] - h + 1, Z + sd * 5.4], belly).ball([X, q[1] - h - 2, Z + sd * 3.6, 1.9], acc); } const q = surf(B, 3.9, -1); f.ball([hx - 1.4, hy - hr - .4, 0, 2.3], acc).ball([hx + 1.4, hy - hr - .4, 0, 2.3], acc).ball([hx, hy - hr - 1.6, 0, 1.6], [255, 226, 110]); }
@@ -292,6 +296,7 @@ function creature(G, pose = { a: 'idle', p: 0 }, scale = 1, opt = {}) {
       saber: () => { snout(2.8 * s, 2.8 * s, belly); nose(5.2 * s); sides.forEach(sd => f.path([[x + 2.4 * s, y + .8 * s, sd * 1.6 * s, 1.2 * s], [x + 2.6 * s, y + 4 * s, sd * 1.7 * s, 1 * s], [x + 1.6 * s, y + 7 * s, sd * 1.6 * s, .65]], tooth)); },
       sieve: () => { snout(1 * s, 2 * s); f.path([[x + 1, y, 0, 1.2 * s], [x + 5 * s, y + 1.4 * s, 0, .95 * s], [x + 8.5 * s, y + 4 * s, 0, .7]], acc, { tip: [150, 255, 120] }).ball([x + 8.4 * s, y + 4.8 * s, 0, 1], [150, 255, 120], { glow: .7 }); } };
     (M[P.mouth] || M.molar)();
+    if (G.grow?.bite > 0 && !/none|sieve/.test(P.mouth)) { const g = G.grow.bite, l = (.9 + g * 1.05) * s, X = x + (P.mouth === 'jaws' ? 8 : P.mouth === 'beak' ? .6 : 1.5) * s, Z = 1.5 * s; for (const sd of sides) if (g < 3) f.line([X, y + 1.7 * s, sd * Z], [X, y + 1.7 * s + l, sd * Z], tooth, { tol: 5 }); else if (sd > 0 || dir === 1 || dir === 2) { const L = Math.min(l, 6 * s), Q = (dir === 1 ? 2.6 : 2) * s; f.path([[X, y + 1 * s, sd * Q, 1.05 * s], [X + .6 * s, y + 1.4 * s + L * .6, sd * Q * 1.1, .8 * s], [X - .4 * s, y + 1.4 * s + L, sd * Q, .6]], tooth, { eye: 1 }); } }
     if (P.feat === 'snoot') f.rod([x + 2.4 * s, y - .8 * s, 0, 3 * s], [x + 4.6 * s, y - 1 * s, 0, 3.5 * s], [255, 138, 160], { flat: .5 }).mark([x + 6.4 * s, y - 1 * s, 0], [1, 0, .3], ['K.K', 'K.K'], { min: 0, tol: 6 }); }
 
   const shut = pose.blink || E.shut || a === 'rest' || a === 'hurt' && p > .6, pain = a === 'hurt' && !shut, look1 = { 0: -.75, 1: -.3, 7: -1.3 }[dir] || 0;
@@ -306,7 +311,7 @@ function creature(G, pose = { a: 'idle', p: 0 }, scale = 1, opt = {}) {
   const ctx = { B, P, p, root, sides, hx, hy, hr, ground, big, acc }, plus = props(f, E, pose, G, ctx, 1);
   if (E.hp && !disc) f.tip([h0, h1], [f.p.length, f.q.length], E.hp, hx, hy);
   if (look) f.spin(h0, h1, look, hx - hr * .2);
-  if (sig || E.mood || G.cuts) plus.push(...props(f, E, pose, G, ctx, 0));
+  if (sig || E.mood || G.cuts || G.grow) plus.push(...props(f, E, pose, G, ctx, 0));
 
   /* arms */
   tag(8); const wa = a === 'air' || E.spread > .25, r0 = [f.p.length, f.q.length], Sw = E.beat === undefined ? E.spread ? .25 : S : sin(E.beat * TAU);
@@ -393,11 +398,14 @@ function insect(G, p = 0, scale = 1, dir = 0) {
 }
 
 /* genome for any wild species, so mutations show on the animal */
+/* a wild animal shows what it has evolved: every trait gained since birth changes its body, a hint at +1 and +2, plain to see from +4 */
+const gained = s => { const g = {}; for (const m of s.muts || []) { g[m.trait] = (g[m.trait] || 0) + (m.amt || 0); if (m.drop) g[m.drop] = (g[m.drop] || 0) - 1; } for (const k in g) g[k] = clamp(g[k], -3, 7); return g; };
 function wildLook(s) {
-  const l = s.look, t = s.t, plan = PLANS[l.body], first = s.sizeAt ??= t.size, show = {};
-  for (const m of s.muts) { const k = { bite: 'mouth', sense: 'eyes', speed: 'legs', armor: 'skin', stealth: 'skin', heat: 'ears', immune: 'tail' }[m.trait]; if (k) show[k] = (show[k] || 0) + m.amt; }
-  const wide = 1 + (t.size - first) * .03;
-  return { name: s.name, mix: s.mix, body: { n: plan.n.map(n => [n[0], n[1], n[2] * wide]), leg: plan.leg }, at: l.at, parts: l, c: l.c, pat: l.pat, show, armor: t.armor, toxin: t.toxin };
+  const l = s.look, t = s.t, plan = PLANS[l.body], g = gained(s), u = k => Math.max(0, g[k] || 0), show = {}, at = { ...l.at };
+  for (const [k, slot] of [['bite', 'mouth'], ['speed', 'legs'], ['heat', 'ears'], ['immune', 'tail']]) if (u(k)) show[k === 'bite' && l.mouth === 'none' ? 'arms' : slot] = Math.min(2.9, u(k)); /* gold trim stays the player's */
+  if (u('sense')) at.eyes = { ...at.eyes, s: (at.eyes?.s || 1) * (1 + Math.min(.75, u('sense') * .14)) };
+  const wide = 1 + (g.size || 0) * .045, dark = Math.min(.62, u('stealth') * .13), c = dark ? l.c.map((q, i) => mixc(C(q), [26, 20, 58], dark * (i === 1 ? .8 : 1))) : l.c;
+  return { name: s.name, mix: s.mix, body: { n: plan.n.map((n, i) => [n[0], n[1], n[2] * wide * (i === 1 ? 1 + u('gut') * .05 : 1)]), leg: Math.max(1, plan.leg + (g.speed > 0 ? g.speed * 1.3 : 0)) }, at, parts: l, c, pat: l.pat, show, armor: t.armor - u('armor'), toxin: t.toxin - u('toxin'), grow: g };
 }
 /* choose a look's palette ahead of time (idle moments, a Form on offer), so its first frame is as cheap as the rest */
 const warm = G => void creature(G, { a: 'idle', p: 0 }, .6, { dir: 1 });

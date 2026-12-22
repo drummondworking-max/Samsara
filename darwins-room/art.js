@@ -30,6 +30,10 @@ class Forge {
   pin(name, a) { this.q.push({ x1: a[0], y1: a[1], z1: a[2] || 0, x2: a[0], y2: a[1], z2: a[2] || 0, name }); return this; }
   /* swing everything added since (i, j) about an upright axis at x */
   spin(i, j, q, X) { const c = cos(q), s = sin(q); for (const p of [...this.p.slice(i), ...this.q.slice(j)]) for (const k of [1, 2]) { const x = p['x' + k] - X, z = p['z' + k]; p['x' + k] = X + x * c - z * s; p['z' + k] = x * s + z * c; } return this; }
+  /* tip everything added between two marks [shapes, pictures] nose-up or nose-down about (X, Y) */
+  tip([i, j], [k, l], q, X, Y) { if (!q) return this; const c = cos(q), s = sin(q); for (const p of [...this.p.slice(i, k), ...this.q.slice(j, l)]) for (const e of [1, 2]) { const x = p['x' + e] - X, y = p['y' + e] - Y; p['x' + e] = X + x * c - y * s; p['y' + e] = Y + x * s + y * c; } return this; }
+  /* roll the whole model round sideways into a ring of radius r, starting at X */
+  curl(r, X) { for (const p of [...this.p, ...this.q]) for (const e of [1, 2]) { const t = (p['x' + e] - X) / r, z = r - p['z' + e]; p['x' + e] = X + z * sin(t); p['z' + e] = r - z * cos(t); } return this; }
   /* turn the whole model: yaw 0 faces right, 90° faces the viewer; the camera looks down by tilt; rise is how far depth lifts things on screen */
   turn(yaw, tilt, rise = 1) { const c = cos(yaw), s = sin(yaw), ct = cos(tilt), st = sin(tilt), sr = st * rise; this.R = [c, s, ct, st, sr, ct * ct + st * sr];
     for (const p of [...this.p, ...this.q]) for (const k of [1, 2]) { const x = p['x' + k], y = p['y' + k], z = p['z' + k], Z = x * s + z * c; p['x' + k] = x * c - z * s; p['y' + k] = y * ct + Z * sr; p['z' + k] = Z * ct - y * st; } return this; }
@@ -93,7 +97,7 @@ class Forge {
    hard colour limit. K×K fine pixels vote on each big one, so shapes stay solid instead of speckled. */
 const K = 3, UP = 2;
 const pack = c => c[0] << 16 | c[1] << 8 | c[2], pack8 = c => pack([c[0] & 248, c[1] & 248, c[2] & 248]), VK = new Int32Array(K * K), VN = new Float32Array(K * K);
-function cel(f, { skin, scale = 1, depth = .08, colors = 5, edge = null, pal: fixed, must = [], aura = null, who = 0 }) {
+function cel(f, { skin, scale = 1, depth = .08, colors = 5, edge = null, pal: fixed, must = [], plus = [], aura = null, who = 0 }) {
   const fs = scale * K / UP, R = Math.max(2, Math.round(2 * fs)), hi = f.raster(fs, Math.max(K * 2, R + 1)), { w, h, ox, oy, H: Z, id, T } = hi, ps = f.p;
   const W = Math.ceil(w / K) + 2, H = Math.ceil(h / K) + 2, offx = K - ox % K, offy = K - oy % K, key = new Int32Array(W * H).fill(-1), glow = new Uint8Array(W * H), eye = new Uint8Array(W * H), W0 = who ? new Uint8Array(W * H) : null;
   /* only the body itself is patterned; every other shape has one colour and one shade, worked out once */
@@ -103,7 +107,7 @@ function cel(f, { skin, scale = 1, depth = .08, colors = 5, edge = null, pal: fi
     if (!p.lum) { if (p.far) dark = true; else { const v = q => Z[q] < -9e3 ? hh - e : Z[q]; let nx = (v(i - 1) - v(i + 1)) * .5, ny = (v(i - w) - v(i + w)) * .5; nx = nx < -2 ? -2 : nx > 2 ? 2 : nx; ny = ny < -2 ? -2 : ny > 2 ? 2 : ny; const nn = (nx * -.35 + ny * -.8) / Math.sqrt(nx * nx + ny * ny + 1.3225);
         if (nn < -.42) dark = true; else if (nn < .1) { let o = 0; for (let k = 0; k < 6; k++) { const u = (Z[i + ring[k]] - hh) / lift - .15; o += u < 0 ? 0 : u > 1 ? 1 : u; } dark = o > 1.1; } } }
     if (p.a >= 0) return T[i] > p.t ? dark ? p.tb : p.ta : dark ? p.b : p.a;
-    const x = (i % w - ox) / fs, y = ((i / w | 0) - oy) / fs, D = hh / fs, q = (y * st + D * ct) / dt, c = skin(x * cy + q * sy, (y * ct - D * sr) / dt, q * cy - x * sy, p); let e2 = seenC.get(c); if (!e2) seenC.set(c, e2 = [pack8(c), pack8(shade(c))]); return e2[dark ? 1 : 0]; };
+    const x = (i % w - ox) / fs, y = ((i / w | 0) - oy) / fs, D = hh / fs, q = (y * st + D * ct) / dt, mx = x * cy + q * sy, my = (y * ct - D * sr) / dt, mz = q * cy - x * sy, c = f.undo ? skin(...f.undo(mx, my, mz), p) : skin(mx, my, mz, p); let e2 = seenC.get(c); if (!e2) seenC.set(c, e2 = [pack8(c), pack8(shade(c))]); return e2[dark ? 1 : 0]; };
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { let n = 0, g = 0, ey = 0, vn = 0, seen = 0;
     const u0 = x * K - offx, v0 = y * K - offy; if (u0 < 0 || v0 < 0 || u0 + K > w || v0 + K > h) continue;
     for (let b = 0; b < K; b++) for (let c = 0; c < K; c++) if (id[(v0 + b) * w + u0 + c] >= 0) seen++;
@@ -113,13 +117,15 @@ function cel(f, { skin, scale = 1, depth = .08, colors = 5, edge = null, pal: fi
   /* a part standing well in front of another casts a one-pixel dark edge on it, which keeps heads and limbs apart */
   { const D = new Float32Array(W * H).fill(-1e4), lim = 4.6 * fs, c = K >> 1; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const u = x * K + c - offx, v = y * K + c - offy; if (key[y * W + x] >= 0 && u >= 0 && v >= 0 && u < w && v < h) D[y * W + x] = Z[v * w + u]; }
     for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { const i = y * W + x, d = D[i]; if (d > -1e3 && Math.max(D[i - 1], D[i + 1], D[i - W]) - d > lim) { const k = key[i]; key[i] = pack8(shade([k >> 16, k >> 8 & 255, k & 255])); } } }
+  /* a swimmer is cut off at the waterline */
+  const wl = f.water === undefined ? 1e9 : Math.floor((f.water * fs + oy + offy) / K); if (wl < H) for (let i = (wl + 1) * W; i < W * H; i++) key[i] = -1;
   /* keep only the busiest colours; everything else snaps to the nearest one */
   const near = (p, q) => ((p >> 16) - (q >> 16)) ** 2 * .9 + ((p >> 8 & 255) - (q >> 8 & 255)) ** 2 * 1.4 + ((p & 255) - (q & 255)) ** 2 * .7;
   const count = new Map(); key.forEach((k, i) => { if (k >= 0) count.set(k, (count.get(k) || 0) + (eye[i] ? 9 : 1)); });
   /* pick colours that are both common and unlike the ones already picked, so a species keeps its signature hues at every angle */
   const pal = fixed ? [...fixed] : must.map(c => pack8(C(c))).filter((k, i, a) => count.has(k) && a.indexOf(k) === i), cs = fixed ? [] : [...count]; while (pal.length < colors) { let bk = -1, bs = 0; for (const [k, n] of cs) { const d = pal.length ? Math.min(...pal.map(q => near(k, q))) : 1; if (pal.length && d < 1300) continue; const sc = Math.sqrt(n) * (pal.length ? Math.sqrt(d) : 1); if (n > 2 && sc > bs) { bs = sc; bk = k; } } if (bk < 0) break; pal.push(bk); }
   if (!pal.length) pal.push(cs[0]?.[0] ?? 0);
-  const snap = new Map(); for (let i = 0; i < key.length; i++) if (key[i] >= 0) { let b = snap.get(key[i]); if (b === undefined) { let m = 1e9; for (const q of pal) { const d = near(key[i], q); if (d < m) { m = d; b = q; } } snap.set(key[i], b); } key[i] = b; }
+  const snap = new Map(); for (const c of plus) for (const k of [pack8(c), pack8(shade(c))]) snap.set(k, k); /* things held or shed keep their own colours */ for (let i = 0; i < key.length; i++) if (key[i] >= 0) { let b = snap.get(key[i]); if (b === undefined) { let m = 1e9; for (const q of pal) { const d = near(key[i], q); if (d < m) { m = d; b = q; } } snap.set(key[i], b); } key[i] = b; }
   /* no orphans: a lone pixel joins its neighbours */
   for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { const i = y * W + x; if (key[i] < 0 || eye[i]) continue; const q = [key[i - 1], key[i + 1], key[i - W], key[i + W]]; if (q.includes(key[i])) continue; const live = q.filter(k => k >= 0); if (live.length < 2) { if (!live.length) key[i] = -1; continue; } key[i] = live.find((k, j) => live.indexOf(k) !== j) ?? live[0]; }
   /* marks: only where the surface under them faces us and nothing stands in front */
@@ -132,9 +138,10 @@ function cel(f, { skin, scale = 1, depth = .08, colors = 5, edge = null, pal: fi
     if (q.free) bx = by = 0;
     for (let b = 0; b < mh; b++) for (let a = 0; a < mw; a++) { const ch = m[b][q.flip ? mw - 1 - a : a]; if (ch === '.') continue; const x = X + bx + a, y = Y + by + b; if (!q.free && !on(x, y) || x < 1 || y < 1 || x > W - 2 || y > H - 2) continue; const i = y * W + x; if (W0) W0[i] = q.s || 0; key[i] = pack(ch === 'W' ? [255, 250, 240] : ch === 'K' ? [18, 12, 34] : q.ink[ch]); if (ch !== 'K') glow[i] = q.glow ? 1 : 0; } }
   else { const n = Math.max(1, Math.ceil(Math.max(Math.abs(q.x2 - q.x1), Math.abs(q.y2 - q.y1)) / K)); for (let k = 0; k <= n; k++) { const t = k / n, x = mix(q.x1, q.x2, t), y = mix(q.y1, q.y2, t); if (!seen(x, y, mix(q.z1, q.z2, t), q.tol ?? 1.2)) continue; const a = big(x, hi.ox, offx), b = big(y, hi.oy, offy); if (a < 1 || b < 1 || a > W - 2 || b > H - 2 || q.on && !on(a, b)) continue; if (W0) W0[b * W + a] = q.s || 0; key[b * W + a] = pack(q.tip && t > .6 ? C(q.tip) : q.c); glow[b * W + a] = q.glow ? 1 : 0; } }
+  if (wl < H) for (let x = 1; x < W - 1; x++) { const i = wl * W + x; if (key[i] >= 0) { key[i] = pack((x + f.wave & 3) ? [226, 246, 255] : [150, 214, 240]); } for (let y = wl + 1; y < H; y++) key[y * W + x] = -1; }
   /* pixels are written as whole words (little-endian ABGR), outline last */
   const ink = edge || [18, 12, 34], ia = new ImageData(W, H), inn = new ImageData(W, H), any = !!aura || glow.includes(1), ig = any ? new ImageData(W, H) : null, wd = c => (255 << 24 | c[2] << 16 | c[1] << 8 | c[0]) >>> 0, a32 = new Uint32Array(ia.data.buffer), n32 = new Uint32Array(inn.data.buffer), g32 = any && new Uint32Array(ig.data.buffer), INKW = wd(ink), NW = wd([128, 84, depth * 255 | 0]);
-  for (let y = 0, i = 0; y < H; y++) for (let x = 0; x < W; x++, i++) { const k = key[i]; if (k < 0 && !((x && key[i - 1] >= 0) || (x < W - 1 && key[i + 1] >= 0) || (y && key[i - W] >= 0) || (y < H - 1 && key[i + W] >= 0))) continue;
+  for (let y = 0, i = 0; y < H; y++) for (let x = 0; x < W; x++, i++) { const k = key[i]; if (k < 0 && !((x && key[i - 1] >= 0) || (x < W - 1 && key[i + 1] >= 0) || (y && key[i - W] >= 0) || (y < H - 1 && key[i + W] >= 0)) || k < 0 && y > wl) continue;
     a32[i] = k >= 0 ? wd([k >> 16, k >> 8 & 255, k & 255]) : INKW; n32[i] = NW; if (any) g32[i] = glow[i] && k >= 0 ? wd([(k >> 16) * .8, (k >> 8 & 255) * .8, (k & 255) * .8]) : 0xff000000; }
   /* a second, coloured outline: one colour per Form, taking turns along the edge when there are two */
   if (aura) { const done = a32.slice(), ring = aura.map(C); for (let y = 1, i; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { i = y * W + x; if (done[i] || !(done[i - 1] || done[i + 1] || done[i - W] || done[i + W])) continue; const c = ring[(x + y >> 2) % ring.length]; a32[i] = wd(c); n32[i] = NW; g32[i] = wd(c.map(v => v * .7)); } }
@@ -212,6 +219,7 @@ function skinFn(G, back) {
       if (G.pat === 'mask' && gx > B.n[P0 === 'octo' ? 2 : 3][0] + 1 && (v < .1 || P0 === 'titan' || P0 === 'octo')) c = P0 === 'octo' ? belly : acc;
       if (G.pat === 'belt') { const m = mix(B.n[1][0], B.n[2][0], .55), h = (B.n[3][0] - B.n[0][0]) * .15; if (Math.abs(gx - m) < h) c = acc; }
       if (G.pat === 'patch') for (const [u, w, r] of [[0, -.5, .95], [2.1, .1, .85], [4, -.75, .8]]) { const [a, b, q] = spine(B, u); if (hyp(gx - a, gy - b - w * q, u > 3 ? z * .6 : 0) < q * r) c = acc; }
+      if (G.cuts && v > -.62 && v < .2) { const m = mix(B.n[1][0], B.n[2][0], .4), d = gx - m + v * br * .45, w = Math.max(3.6, br * .62); if (Math.abs(d) < w * 1.5 && Math.abs(d / w - Math.round(d / w)) < .24) c = G.cuts; }
       if (vivid && sin(x * .55 - y * .55) > .5) c = vivid;
     }
     if (p.k === 'limb' && G.pat === 'socks') c = acc;

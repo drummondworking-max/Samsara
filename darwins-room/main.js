@@ -53,8 +53,8 @@ const WICO = { rain: 'rain', tide: 'tide', redtide: 'tide', frost: 'cold', blizz
 /* one headline over the scene when something big happens */
 const banner = (t, sub = '', cls = '') => { document.querySelector('.ban')?.remove(); const b = document.createElement('div'); b.className = 'ban ' + cls; b.innerHTML = `<b>${t}</b>${sub ? `<span>${sub}</span>` : ''}`; $('#floats').append(b); setTimeout(() => b.remove(), 2600); };
 /* screens change behind a dithered curtain */
-let curtain = false; function swap(f) { if (scene.calm) return f(); if (curtain) return; curtain = true; const c = $('#wipe'), g = c.getContext('2d'), w = c.width = Math.ceil(innerWidth / 6), h = c.height = Math.ceil(innerHeight / 6), B = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5], col = getComputedStyle(app).getPropertyValue('--bg'); c.hidden = false; let t0 = performance.now(), out = false;
-  const step = () => { const t = (performance.now() - t0) / 190, k = clamp(out ? 1 - t : t, 0, 1); g.clearRect(0, 0, w, h); g.fillStyle = col; for (let y = 0; y < h; y++) { const e = clamp(k * 2 - y / h, 0, 1) * 16.01; for (let x = 0; x < w; x++) if (B[(y & 3) * 4 + (x & 3)] < e) g.fillRect(x, y, 1, 1); } if (t >= 1) { if (out) { c.hidden = true; return; } out = true; try { f(); } finally { curtain = false; } requestAnimationFrame(() => { t0 = performance.now(); step(); }); return; } setTimeout(step, 24); }; step(); }
+let curtain = false; function swap(f) { if (scene.calm) return f(); if (curtain) return; curtain = app.inert = true; const c = $('#wipe'), g = c.getContext('2d'), w = c.width = Math.ceil(innerWidth / 6), h = c.height = Math.ceil(innerHeight / 6), B = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5], col = getComputedStyle(app).getPropertyValue('--bg'); c.hidden = false; let t0 = performance.now(), out = false;
+  const step = () => { const t = (performance.now() - t0) / 190, k = clamp(out ? 1 - t : t, 0, 1); g.clearRect(0, 0, w, h); g.fillStyle = col; for (let y = 0; y < h; y++) { const e = clamp(k * 2 - y / h, 0, 1) * 16.01; for (let x = 0; x < w; x++) if (B[(y & 3) * 4 + (x & 3)] < e) g.fillRect(x, y, 1, 1); } if (t >= 1) { if (out) { c.hidden = true; return; } out = true; sheet.hidden = true; try { f(); } finally { curtain = app.inert = false; } requestAnimationFrame(() => { t0 = performance.now(); step(); }); return; } setTimeout(step, 24); }; step(); }
 function open(html, fn) { sheet.innerHTML = `<div>${html}<div class="cl"><button class="b close" data-close>Close</button></div></div>`; sheet.hidden = false; fn && fn(sheet); sheet.querySelector('[data-close]').focus({ preventScroll: true }); }
 sheet.onclick = e => { if (e.target === sheet || e.target.closest('[data-close]')) sheet.hidden = true; };
 addEventListener('keydown', e => { if (e.key === 'Escape') sheet.hidden = true; });
@@ -211,7 +211,7 @@ function biomeHTML() {
 }
 let statTab = 'mine';
 function stats(t = statTab, id) {
-  statTab = t; const T = { mine: 'Yours', others: 'Others', biome: 'Biome' };
+  if (!S) return;  statTab = t; const T = { mine: 'Yours', others: 'Others', biome: 'Biome' };
   open(`<div class="tabs st">${Object.entries(T).map(([k, n]) => `<button data-st="${k}" class="${k === t ? 'on' : ''}" aria-pressed="${k === t}">${n}</button>`).join('')}</div>${t === 'mine' ? mineHTML() : t === 'others' ? others(id) : biomeHTML()}`, fill);
   sheet.querySelectorAll('[data-st]').forEach(b => b.onclick = () => { AUDIO.play('tap'); stats(b.dataset.st); }); const top = sheet.firstElementChild; top.scrollTop = 0; if (id) { const o = sheet.querySelector('details[open]'); if (o) top.scrollTop = o.offsetTop - 80; }
 }

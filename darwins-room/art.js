@@ -25,6 +25,8 @@ class Forge {
   /* pixel marks, drawn after the shapes so faces stay crisp: a 1px line, or a small picture facing along n */
   line(a, b, c, o) { this.q.push({ x1: a[0], y1: a[1], z1: a[2], x2: b[0], y2: b[1], z2: b[2], c: C(c), ...o }); return this; }
   mark(a, n, map, o) { this.q.push({ x1: a[0], y1: a[1], z1: a[2], x2: a[0] + n[0], y2: a[1] + n[1], z2: a[2] + n[2], map, ...o }); return this; }
+  /* a named point that rides along with the model, for the workbench handles */
+  pin(name, a) { this.q.push({ x1: a[0], y1: a[1], z1: a[2] || 0, x2: a[0], y2: a[1], z2: a[2] || 0, name }); return this; }
   /* swing everything added since (i, j) about an upright axis at x */
   spin(i, j, q, X) { const c = cos(q), s = sin(q); for (const p of [...this.p.slice(i), ...this.q.slice(j)]) for (const k of [1, 2]) { const x = p['x' + k] - X, z = p['z' + k]; p['x' + k] = X + x * c - z * s; p['z' + k] = x * s + z * c; } return this; }
   /* turn the whole model: yaw 0 faces right, 90° faces the viewer; the camera looks down by tilt; rise is how far depth lifts things on screen */
@@ -36,7 +38,7 @@ class Forge {
     let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
     for (const p of this.p) { p.x1 *= scale; p.y1 *= scale; p.x2 *= scale; p.y2 *= scale; p.r1 *= scale; p.r2 *= scale; p.z1 *= scale; p.z2 *= scale;
       x0 = Math.min(x0, p.x1 - p.r1, p.x2 - p.r2); x1 = Math.max(x1, p.x1 + p.r1, p.x2 + p.r2); y0 = Math.min(y0, p.y1 - p.r1, p.y2 - p.r2); y1 = Math.max(y1, p.y1 + p.r1, p.y2 + p.r2); }
-    for (const p of this.q) { for (const k of ['x1', 'y1', 'z1', 'x2', 'y2', 'z2']) p[k] *= scale; x0 = Math.min(x0, p.x1, p.x2); x1 = Math.max(x1, p.x1, p.x2); y0 = Math.min(y0, p.y1, p.y2); y1 = Math.max(y1, p.y1, p.y2); }
+    for (const p of this.q) if (!p.name) { for (const k of ['x1', 'y1', 'z1', 'x2', 'y2', 'z2']) p[k] *= scale; x0 = Math.min(x0, p.x1, p.x2); x1 = Math.max(x1, p.x1, p.x2); y0 = Math.min(y0, p.y1, p.y2); y1 = Math.max(y1, p.y1, p.y2); }
     const ox = Math.ceil(-x0) + pad, oy = Math.ceil(-y0) + pad, w = Math.ceil(x1) + ox + pad, h = Math.ceil(y1) + oy + pad, n = w * h;
     const H = new Float32Array(n).fill(-1e4), id = new Int16Array(n).fill(-1), T = new Float32Array(n), S = new Float32Array(n), col = new Float32Array(n * 3);
     const k = 2.2 * scale;
@@ -107,7 +109,7 @@ function cel(f, { colors = 5, edge = null, pal: fixed, ...o }) {
   /* marks: only where the surface under them faces us and nothing stands in front */
   const pack = c => c[0] << 16 | c[1] << 8 | c[2], big = (v, o2, off) => Math.floor((v + o2 + off) / K), on = (x, y) => x > 0 && y > 0 && x < W - 1 && y < H - 1 && key[y * W + x] >= 0, sc = (o.scale || 1) * K / UP;
   const seen = (x, y, z, tol) => { const u = Math.floor(x + hi.ox), v = Math.floor(y + hi.oy); return u < 0 || v < 0 || u >= w || v >= h || hi.H[v * w + u] - z < tol * sc; };
-  for (const q of f.q) if (q.map) { const L = hyp(q.x2 - q.x1, q.y2 - q.y1, q.z2 - q.z1) || 1; if ((q.z2 - q.z1) / L < (q.min ?? .12) || !seen(q.x1, q.y1, q.z1, q.tol ?? 2.5)) continue;
+  for (const q of f.q) if (q.name) continue; else if (q.map) { const L = hyp(q.x2 - q.x1, q.y2 - q.y1, q.z2 - q.z1) || 1; if ((q.z2 - q.z1) / L < (q.min ?? .12) || !seen(q.x1, q.y1, q.z1, q.tol ?? 2.5)) continue;
     const m = q.map, mh = m.length, mw = m[0].length, X = q.pair ? big(0, hi.ox, offx) + (q.pair > 0 ? -q.gap - mw + 1 : q.gap) : big(q.x1, hi.ox, offx) - (mw >> 1), Y = big(q.y1, hi.oy, offy) - (mh >> 1); let best = -1e9, bx = 0, by = 0;
     /* nudge the picture until it sits on the head with a rim of coat around it */
     for (let dy = q.pair ? 0 : -1; dy <= (q.pair ? 0 : 2); dy++) for (let dx = q.dx?.[0] ?? -3; dx <= (q.dx?.[1] ?? 3); dx++) { let n = -(dx * dx + dy * dy) * .45; for (let b = -1; b <= mh; b++) for (let a = -1; a <= mw; a++) if (on(X + dx + a, Y + dy + b)) n += a < 0 || b < 0 || a === mw || b === mh ? 1 : 1.5; if (n > best) { best = n; bx = dx; by = dy; } }
@@ -195,7 +197,7 @@ function skinFn(G) {
     else if (sk === 'cactus') { c = near && Math.abs(Math.atan2(z, -y + 6)) % .9 < .28 ? mixc(base, belly, .6) : base; }
     else if (sk === 'cone') { if (near && v0 < .3 && x < B.n[3][0]) c = mixc(base, [50, 24, 30], .4); }
     else if (sk === 'jelly') { if (near && v0 < -.25) c = belly; }
-    else if (sk === 'star') { const [u, w] = cell(5.2, 4.4); if (near) c = hyp(u, w) < .2 ? (hash(Math.floor(q / 5.2), Math.floor(y / 4.4)) > .5 ? [255, 255, 255] : acc) : v0 > .1 ? mixc(base, belly, .4) : base; }
+    else if (sk === 'star') { if (near && v0 > .1) c = mixc(base, belly, .4); }
     else if (sk === 'slick') { const [u, w] = cell(7, 5.4); if (near && hyp(u * 1.2, w) < .34) c = toxic(8 + lv); }
     return c;
   };

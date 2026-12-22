@@ -19,7 +19,7 @@ const GROUND = {
 
 const VS = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
 const FS = `precision highp float;
-uniform sampler2D uA,uN,uG,uO,uB,uV;uniform vec2 uR;uniform float uT,uHz,uNight,uFog,uHeat,uStorm,uRay,uShake,uFlash,uMood,uGrim,uAur,uBio,uCool,uLn;
+uniform sampler2D uA,uN,uG,uO,uB,uV;uniform vec2 uR;uniform float uT,uHz,uNight,uFog,uHeat,uStorm,uRay,uShake,uFlash,uMood,uGrim,uAur,uBio,uCool,uLn,uDark;
 uniform vec3 uZen,uMid,uHor,uSun,uAmb,uDir;uniform vec2 uSP,uMP,uSea;uniform vec3 uL[12];uniform vec3 uLC[12];uniform vec4 uTint;
 float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return texture2D(uV,(i+f+.5)/64.).r;}
@@ -61,8 +61,8 @@ void main(){vec2 p=floor(vec2(gl_FragCoord.x,uR.y-gl_FragCoord.y));p.x+=uShake;
  if(uRay>0.){vec2 d=(uSP-p)/9.;float s=0.;vec2 q=p+d*(bay(p)-.5);for(int i=0;i<9;i++){q+=d;if(q.x<0.||q.x>uR.x||q.y<0.)break;s+=texture2D(uA,(floor(q)+.5)/uR).a<.5?1.:0.;}
   s/=9.;float f=exp(-distance(p,uSP)/(uR.y*.42));c+=uSun*uRay*floor(s*f*8.+bay(p))/8.*(a.a<.5?.12:.5);}
  vec4 ov=texture2D(uO,uv);if(ov.a>.01)c=mix(c,ov.rgb/ov.a*(uAmb*.62+uSun*(.42-.22*uNight)),ov.a);
- vec3 g=texture2D(uG,uv).rgb;vec2 bo=vec2(2.,-2.);vec3 bl=(texture2D(uB,uv+bo.xx/uR).rgb+texture2D(uB,uv+bo.xy/uR).rgb+texture2D(uB,uv+bo.yx/uR).rgb+texture2D(uB,uv+bo.yy/uR).rgb)*3.2;
- float gk=.3+.7*uNight;c=max(c,g*(.35+.65*uNight))+min(bl*.05*gk,vec3(.2));
+ c*=1.-uDark*.86;vec3 g=texture2D(uG,uv).rgb;vec2 bo=vec2(2.,-2.);vec3 bl=(texture2D(uB,uv+bo.xx/uR).rgb+texture2D(uB,uv+bo.xy/uR).rgb+texture2D(uB,uv+bo.yx/uR).rgb+texture2D(uB,uv+bo.yy/uR).rgb)*3.2;
+ float gk=.3+.7*uNight;c=max(c,g*(.35+.65*max(uNight,uDark)))+min(bl*.05*gk,vec3(.2));
  c=mix(c,uTint.rgb*(.4+dot(c,vec3(.33))),uTint.a);
  vec2 vq=uv-.5;c*=1.-dot(vq,vq)*(.42+uGrim*.34+uMood*1.5);c=mix(c,vec3(dot(c,vec3(.33)))*vec3(1.1,.72,.8),uMood*.42);float lm=dot(c,vec3(.3,.55,.15));c=mix(vec3(lm),c,1.14);c+=uFlash;
  c=floor(c*30.+bay(p)*.9)/30.;gl_FragColor=vec4(c,1.);}`;
@@ -100,7 +100,7 @@ class Scene {
     const mk = () => { const c = canvas(W, H), g = c.getContext('2d', { willReadFrequently: true }); g.imageSmoothingEnabled = false; return [c, g]; };
     [this.ca, this.a] = mk(); [this.cn, this.n] = mk(); [this.cg, this.g] = mk(); [this.co, this.o] = mk(); this.b2 = canvas(W >> 1, H >> 1); this.cb = canvas(W >> 2, H >> 2); if (this.biome) this.build();
   }
-  setup(biome, S) { this.biome = biome; this.plan = null; this.tier = S?.tier || 0; this.looks.clear(); this.held.clear(); this.pile = S?.cache || 0; this.devil = this.star = null; this.agents = []; this.plants = []; this.bits = []; this.jobs = []; this.marks = []; this.air = []; this.falls = null; this.grave = this.fest = 0; this.wx = null; this.wxK = 0; this.mood = this.moodTo = this.hold = 0; this.cache.clear(); if (this.W) this.build(); if (S) { this.tod = this.todTo = S.turn; this.sync(S, true); } }
+  setup(biome, S) { this.biome = biome; this.plan = null; this.tier = S?.tier || 0; this.looks.clear(); this.held.clear(); this.pile = S?.cache || 0; this.devil = this.star = null; this.dark = this.darkTo = 0; this.agents = []; this.plants = []; this.bits = []; this.jobs = []; this.marks = []; this.air = []; this.falls = null; this.grave = this.fest = 0; this.wx = null; this.wxK = 0; this.mood = this.moodTo = this.hold = 0; this.cache.clear(); if (this.W) this.build(); if (S) { this.tod = this.todTo = S.turn; this.sync(S, true); } }
 
   /* ---------- static layers ---------- */
   layer(f) { const w = this.W + 40, a = canvas(w, this.H), n = canvas(w, this.H), A = a.getContext('2d'), N = n.getContext('2d'); f(A, N, w); return { a, n }; }
@@ -170,12 +170,13 @@ class Scene {
   }
 
   /* ---------- the living ---------- */
+  white(s) { if (s.white) return s.white; const c = canvas(s.w, s.h), g = c.getContext('2d'); g.drawImage(s.a, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = '#fffbe0'; g.fillRect(0, 0, s.w, s.h); return s.white = { ...s, a: c, g: c }; }
   /* see-through the pixel way: every other block is missing, so nothing behind is tinted */
   sieve(s) { if (s.sieve) return s.sieve; const f = c => { if (!c) return c; const o = canvas(s.w, s.h), g = o.getContext('2d'); g.drawImage(c, 0, 0); for (let y = 0; y < s.h; y += 2) for (let x = (y >> 1 & 1) * 2; x < s.w; x += 4) g.clearRect(x, y, 2, 2); return o; }; return s.sieve = { ...s, a: f(s.a), n: f(s.n), g: f(s.g) }; }
   spr(key, make) { let s = this.cache.get(key); if (!s) this.cache.set(key, s = make()); return s; }
   yOf(d) { const g = this.H - this.hz; return this.hz + g * (this.biome === 'beach' ? .3 : .16) + g * (this.biome === 'beach' ? .62 : .76) * d; }
-  look(S, s) { return s.kind === 'you' ? { body: S.body, parts: S.parts, at: S.at, c: S.coat, pat: S.pat, show: S.show, armor: s.t.armor, toxin: s.t.toxin } : wildLook(s); }
-  ver(S, s) { return s.kind === 'you' ? S.picks || 0 : s.muts.length; }
+  look(S, s) { return s.kind === 'you' ? { body: S.body, parts: S.parts, at: S.at, c: S.coat, pat: S.pat, show: { ...S.show }, form: [...(S.forms || [])], armor: s.t.armor, toxin: s.t.toxin } : wildLook(s); }
+  ver(S, s) { return s.kind === 'you' ? (S.picks || 0) + 'f' + (S.forms?.length || 0) : s.muts.length; }
   /* a few large actors stand for the whole population; the HUD carries the real number */
   /* A few large actors stand in for the whole web: up to three of yours and at most four others, chosen by how much they
      matter to you right now. The HUD and field guide carry the real numbers. */
@@ -183,8 +184,8 @@ class Scene {
     if (S.show0) return new Map(S.sp.map(s => [s.id, 1])); // title screen: one of each
     const m = new Map(), up = S.sp.filter(s => s.kind !== 'plant' && s.kind !== 'you' && s.pop > .5 && SIM.awake(s, S.turn)), put = (l, n) => l.slice(0, n).forEach(s => m.set(s.id, 1));
     const rank = s => (s.alien || s.invasive ? 9 : 0) + (s.mix ? 3 : 0) + s.pop / s.base + ((S.turn >> 1) + s.id) % 3;
-    const by = k => up.filter(s => k.includes(s.kind)).sort((a, b) => rank(b) - rank(a)); put(by(['carn']), 2); put(by(['herb', 'omni']), 1); put(by(['bug', 'para']), 1);
-    const nap = m.size < 4 && S.sp.filter(s => /herb|omni|carn/.test(s.kind) && s.pop > 1 && !m.has(s.id) && !SIM.awake(s, S.turn)).sort((a, b) => b.pop - a.pop)[0]; if (nap) m.set(nap.id, 1); // one sleeper stays in sight
+    const most = this.biome === 'beach' ? 3 : 4, by = k => up.filter(s => k.includes(s.kind)).sort((a, b) => rank(b) - rank(a)); put(by(['carn']), most - 2); put(by(['herb', 'omni']), 1); put(by(['bug', 'para']), 1);
+    const nap = m.size < most && S.sp.filter(s => /herb|omni|carn/.test(s.kind) && s.pop > 1 && !m.has(s.id) && !SIM.awake(s, S.turn)).sort((a, b) => b.pop - a.pop)[0]; if (nap) m.set(nap.id, 1); // one sleeper stays in sight
     const you = S.sp[0]; m.set(you.id, you.pop < .5 ? 0 : you.pop < 8 ? 1 : you.pop < 18 ? 2 : 3); return m;
   }
   /* a free patch of the clearing: of a few guesses, the one furthest from everyone's destination */
@@ -210,7 +211,7 @@ class Scene {
   after(t, f) { this.jobs.push({ t: this.t + t, f }); }
   pos(a) { return [a.x * this.W, this.yOf(a.d)]; }
   /* numbers rise from whoever they belong to, and step aside for one another */
-  float(a, text, cls) { if (this.rate > 2 && (cls === 'calm' || cls === 'food')) return; let [x, y] = this.pos(a); x = clamp(x, 30, this.W - 30) * this.css; y = Math.max(132, (y - (cls === 'born' ? 58 : 38)) * this.css); this.fl = this.fl.filter(f => this.t - f.t < 1.3); for (let i = 0; i < 7 && this.fl.some(f => Math.abs(f.x - x) < 56 + 6 * Math.max(text.length, f.n) && Math.abs(f.y - 46 * (this.t - f.t) / 1.5 - y) < 34); i++) y -= 32; if (y < 112) { y = 124; x += x > this.W * this.css / 2 ? -84 : 84; } { const h = 14 + 5 * text.length, w = this.W * this.css; if (cls === 'calm' || cls === 'mut') x = clamp(x, Math.min(h, w / 2), Math.max(w - h, w / 2)); } this.fl.push({ x, y, t: this.t, n: text.length }); this.onFloat(x, y, text, cls); }
+  float(a, text, cls) { if (this.rate > 2 && (cls === 'calm' || cls === 'food')) return; let [x, y] = this.pos(a); x = clamp(x, 30, this.W - 30) * this.css; y = Math.max(132, (y - (cls === 'born' ? 58 : 38)) * this.css); this.fl = this.fl.filter(f => this.t - f.t < 1.3); const near = m => { const L = m.a.last; return m.k === 'alert' && L && Math.abs((L.x + L.s.w / 2) * this.css - x) < 20 + 6 * text.length && Math.abs((L.y - 8) * this.css - y) < 30; }; for (let i = 0; i < 7 && (this.marks.some(near) || this.fl.some(f => Math.abs(f.x - x) < 56 + 6 * Math.max(text.length, f.n) && Math.abs(f.y - 46 * (this.t - f.t) / 1.5 - y) < 34)); i++) y -= 32; if (y < 112) { y = 124; x += x > this.W * this.css / 2 ? -84 : 84; } { const h = 14 + 5 * text.length, w = this.W * this.css; if (cls === 'calm' || cls === 'mut') x = clamp(x, Math.min(h, w / 2), Math.max(w - h, w / 2)); } this.fl.push({ x, y, t: this.t, n: text.length }); this.onFloat(x, y, text, cls); }
   /* a few words on why something happened, once a turn each */
   say(a, text, cls = 'calm') { if (this.said.has(text)) return; this.said.add(text); this.float(a, text, cls); }
   tall(p) { const s = this.S?.sp.find(q => q.id === p?.sp); return s && s.t.size >= 3; }
@@ -250,7 +251,7 @@ class Scene {
     this.S = S; const you = this.herd(), hunters = R.eatenBy.filter(e => e.n >= .12).sort((a, b) => b.n - a.n).slice(0, 2), hunt = hunters.length > 0, Y = S.sp[0], ab = SIM.abil(S, Y), sp = id => S.sp.find(q => q.id === id);
     const ate = R.ate.slice().sort((a, b) => b.food - a.food).slice(0, 4), tot = ate.reduce((n, x) => n + x.food, 0) || 1, muts = R.events.filter(e => e.type === 'mut'); this.marks = []; this.said.clear(); for (const e of muts) this.held.add(e.id);
     const busyTurn = R.stash > .5 || R.stash < -.5 || ate[0] && ate[0].kind !== 'plant', late = hunt ? 1.72 + (hunters.length - 1) * .6 : busyTurn ? 1.4 : 1.15; let done = 0, perched = 0;
-    for (const a of this.agents) if (!a.gone) { a.busy = a.prey = a.marked = a.why = a.up = a.carry = 0; }
+    for (const a of this.agents) if (!a.gone) { a.busy = a.prey = a.marked = a.target = a.why = a.up = a.carry = 0; }
     you.forEach((a, i) => {
       const last = i === you.length - 1; if (a.perch && !(R.action === 'hide' && ab.climb)) { a.perch = 0; a.liftTo = 0; }
       if (last && R.stash < -.5) { const s = a.x > PILE[0] ? 1 : -1; this.go(a, PILE[0] + s * .15, PILE[1] + .02, .6, 'eat', () => { a.dir = s > 0 ? 4 : 0; a.wait = 1.4; this.dirt(PILE, 20); this.pile = S.cache; this.onSound('dig'); this.say(a, `Dug up ${Math.round(-R.stash)}`, 'food'); }); return; }
@@ -263,10 +264,10 @@ class Scene {
       if (e.kind === 'plant') { const c = this.plants.filter(p => p.sp === e.id && !p.die).sort((m, n) => Math.abs(m.x - a.x) + Math.abs(m.d - a.d) - Math.abs(n.x - a.x) - Math.abs(n.d - a.d)), p = c[i % (c.length || 1)], side = p && (p.x < .3 ? 1 : p.x > .7 ? -1 : a.x > p.x ? 1 : -1), up = this.tall(p) && (ab.climb || ab.fly) ? 18 : 0; if (p) this.go(a, p.x + side * (a.hw || 26) * (up ? .8 : 1.25) / this.W, clamp(p.d + .1, .05, 1), .46, 'eat', () => { a.dir = side > 0 ? 4 : 0; a.liftTo = up; for (let j = 0; j < 3; j++) this.after(j * .24, () => a.dead || a.st !== 'eat' || (this.crumbs(p, S, up), i || this.onSound('munch'))); }); }
       else { let v = this.agents.filter(b => b.sp === e.id && !b.dead && !b.gone && !b.prey)[0]; if (!v && !done) v = this.spawn(sp(e.id), a.x > .5 ? -.08 : 1.08, a.d); done = 1; if (v) { v.prey = 1; v.nap = 0; if (v.fly && (ab.fly || ab.leap)) v.liftTo = 62; this.chase(a, v, .55, e.n > .3 || i === 0, true); } else { const q = this.room(a, a.x, a.d, .7); this.go(a, q[0], q[1], .3, 'idle'); } }
     });
-    if (R.gained > .5) this.after(.7, () => { const l = this.herd(), v = l[0]; v && this.float(v, `+${Math.round(R.gained)} food`, 'food'); });
+    if (R.gained > .5) this.after(.7, () => { const l = this.herd(), v = l.find(a => !a.target && !a.up) || l.find(a => !a.target) || l[0]; v && this.float(v, `+${Math.round(R.gained)} food`, 'food'); });
     hunters.forEach((h, hi) => { const T = .72 + hi * .6, s = sp(h.id); let a = this.agents.find(b => b.sp === h.id && !b.gone && !b.busy && !b.dead && !b.prey); if (!a && s) a = this.spawn(s, hi ? 1.15 : -.15, .5); if (!a) return; a.busy = 1; a.nap = 0; const kill = h.n >= .45; let v, why;
       const pickV = () => { const l = this.herd().filter(b => !b.marked && !(kill && (b.perch || b.up))).sort((m, n) => Math.abs(m.x - a.x) - Math.abs(n.x - a.x)); return l[0] || this.herd().find(b => !b.marked) || this.herd()[0]; };
-      this.after(T - .68, () => { v = pickV(); if (!v) return; if (kill) v.marked = 1; why = kill ? '' : this.excuse(v, a); if (a.fly) a.liftTo = 44; this.go(a, v.x + (a.x > v.x ? .3 : -.3), v.d, .42, 'idle'); });
+      this.after(T - .68, () => { v = pickV(); if (!v) return; v.target = 1; if (kill) v.marked = 1; why = kill ? '' : this.excuse(v, a); if (a.fly) a.liftTo = 44; this.go(a, v.x + (a.x > v.x ? .3 : -.3), v.d, .42, 'idle'); });
       this.after(T, () => { if (!v || v.dead) return; if (why === 'hide') { /* it walks straight past */ v.st = 'rest'; v.wait = 2; this.mark(a, 'ask', 1); this.go(a, v.x + (a.x > v.x ? -.3 : .3), clamp(v.d + .12, 0, 1), .3, 'idle', () => { a.busy = 0; }); this.after(.35, () => this.say(v, 'Not seen')); return; }
         this.mark(v, 'alert', .6); this.mark(a, 'alert', .4); v.hop = .5; this.onSound('alert'); });
       this.after(T + .22, () => { if (!v || v.dead || why === 'hide') return; a.why = why; if (!v.perch) v.perch = 0; this.chase(a, v, .3, kill, true, () => { a.busy = 0; const n = Math.round(h.n); if (n > 0 && kill) this.float(v, `−${n}`, 'loss'); }); if (!kill && (why === 'armor' || why === 'toxin') || v.perch) { v.st = v.perch ? 'rest' : 'idle'; v.wait = 2; v.dir = a.x > v.x ? 0 : 4; } if (a.fly && !v.lift) a.liftTo = 0; }); });
@@ -281,6 +282,19 @@ class Scene {
   }
   /* a change takes hold: light gathers from the ground, then bursts */
   evolve(col) { for (const a of this.herd()) { a.st = 'idle'; a.wait = 2; a.hop = 1; const [x, y] = this.pos(a); for (let i = 0; i < 26; i++) { const q = i / 26 * TAU, up = i % 2; this.bit(x + cos(q) * (up ? 24 : 6), y + sin(q) * 6 - (up ? 0 : 14), up ? 0 : cos(q) * 60, up ? -46 - Math.random() * 40 : sin(q) * 46 - 20, i % 5 ? col : '#ffffff', y + 8, up ? .8 : .6, 1); } } this.flash = .12; }
+  /* A Form: the light drains away, the animal burns down to a white shape that flickers between what it was and what it
+     will be, and then it bursts out changed. Call before the look changes; cb fires at the reveal. */
+  transform(S, cb) {
+    this.held.add(S.sp[0].id); const h = this.herd(), a = h.sort((p, q) => Math.abs(p.x - .5) - Math.abs(q.x - .5))[0]; if (!a) { this.held.clear(); cb(); return .5; }
+    for (const b of this.agents) if (b !== a && !b.gone) { if (b.perch) continue; b.liftTo = 0; const s = b.x < .5 ? -1 : 1; this.go(b, .5 + s * .34, b.kind === 'you' ? clamp(b.d, .3, .9) : b.d * .5, .5, 'idle', () => { b.dir = s < 0 ? 0 : 4; b.wait = 3; }); }
+    this.go(a, .5, .55, .9, 'idle', () => { a.dir = 1; a.wait = 4; }); this.darkTo = 1; const C = ['#fff0a0', '#ffb84a', '#ffffff'];
+    for (let j = 0; j < 16; j++) this.after(.25 + j * .07, () => { const [x, y] = this.pos(a); for (let i = 0; i < 4; i++) { const q = Math.random() * TAU, R = 60 + Math.random() * 50; this.bit(x + cos(q) * R, y - 16 + sin(q) * R * .7, -cos(q) * R * 2.4, -sin(q) * R * 1.7, C[i % 3], 1e4, .4, 1); } });
+    this.after(.45, () => { a.st = 'idle'; a.wait = 4; a.dir = 1; a.one = null; a.morph = { t: 0, T: 1.15, K: { v: this.ver(S, S.sp[0]), L: this.look(S, S.sp[0]), size: S.sp[0].t.size } }; });
+    this.after(1.6, () => { a.morph = null; this.held.delete(S.sp[0].id); this.darkTo = 0; this.dark = .25; this.flash = .45; this.shake = 8; this.hold = .1; a.hop = 1; a.glow = .5; this.beam = { x: a.x, d: a.d, t: 1.6, gold: 1 }; const [x, y] = this.pos(a); for (let i = 0; i < 90; i++) { const q = i / 90 * TAU, k = 60 + (i % 3) * 55; this.bit(x, y - 14, cos(q) * k, sin(q) * k * .6 - (i % 3 ? 0 : 70), C[i % 3], y + sin(q) * 24 + 6, .9 + (i % 4) * .25, 1, i % 9 ? 2 : 4); } for (const b of this.herd()) if (b !== a) { b.glow = .6; b.hop = 1; this.mark(b, 'heart', 1.4); } cb(); });
+    return 3.1;
+  }
+  /* a panel is about to cover the lower part: make room for one another */
+  spread() { const G = (this.H - this.hz) * .76; for (const a of this.agents) { if (a.gone || a.dead || a.perch || a.nap || a.st === 'chase') continue; if (this.agents.some(b => b !== a && !b.gone && !b.dead && Math.abs(b.x - a.x) * this.W < ((a.hw || 20) + (b.hw || 20)) && Math.abs(b.d - a.d) * G < 26)) { const q = this.room(a); this.go(a, q[0], q[1], .24, 'idle'); } } }
   party() { const f = () => { if (!this.fest) return; const l = this.herd(), a = l[Math.random() * l.length | 0]; if (a) { a.hop = 1; this.mark(a, 'heart'); this.puff(a, ['#ffe890', '#ff9ab8', '#a8f0ff'][Math.random() * 3 | 0], 8, 1); } this.after(.7, f); }; this.fest = 1; f(); }
   banner(id) { this.onBanner?.(id); if (/rain|tide|gale/.test(id)) this.zap = .3; else if (/fire|sand|heat|blizzard/.test(id)) this.shake = 2; }
   /* newcomers with bad intentions: the light sours, the ground shakes, and they walk in together */
@@ -297,14 +311,14 @@ class Scene {
   bit(x, y, vx, vy, c, floor, life, glow, w) { if (this.bits.length < 420) this.bits.push({ x, y, vx, vy, c, floor, life, glow, w, g: glow ? 20 : 120 }); }
 
   update(dt) {
-    if (this.hold > 0) { this.hold -= dt; dt *= .06; } this.mood += (this.moodTo - this.mood) * Math.min(1, dt * 3); if (this.beam && (this.beam.t -= dt) <= 0) this.beam = null; for (const m of this.marks) m.t -= dt; this.marks = this.marks.filter(m => m.t > 0 && !m.a.dead);
+    if (this.hold > 0) { this.hold -= dt; dt *= .06; } this.mood += (this.moodTo - this.mood) * Math.min(1, dt * 3); this.dark = (this.dark || 0) + ((this.darkTo || 0) - (this.dark || 0)) * Math.min(1, dt * 5); if (this.beam && (this.beam.t -= dt) <= 0) this.beam = null; for (const m of this.marks) m.t -= dt; this.marks = this.marks.filter(m => m.t > 0 && !m.a.dead);
     this.t += dt; for (let i = 0; i < this.jobs.length; i++) if (this.jobs[i].t <= this.t) { const j = this.jobs.splice(i--, 1)[0]; j.f(); }
     if (this.tod < this.todTo) this.tod = Math.min(this.todTo, this.tod + dt * Math.max(.5, (this.todTo - this.tod) * .8));
     this.shake *= Math.exp(-dt * 9); this.flash *= Math.exp(-dt * 7); this.wxK = clamp(this.wxK + (this.wx ? dt : -dt), 0, 1); if (this.wx) this.wxS = this.wx;
     for (const p of this.plants) p.k = clamp(p.k + (p.die ? -dt : dt * 1.3), 0, 1); this.plants = this.plants.filter(p => !p.die || p.k > 0);
     for (const a of this.agents) {
       a.p = (a.p + dt * (a.st === 'chase' || a.st === 'flee' ? 3 : a.st === 'go' ? 1.9 : a.st === 'eat' ? 1.6 : a.fly ? 2.2 : .45)) % 1; if (a.grow < 1) a.grow = Math.min(1, a.grow + dt * .16); if (a.hop) a.hop = Math.max(0, a.hop - dt * 1.6);
-      if (a.one && (a.one.t += dt) >= a.one.T) a.one = null; if (a.glow) a.glow = Math.max(0, a.glow - dt); if (a.blink) a.blink = Math.max(0, a.blink - dt); else if (Math.random() < dt * .3) a.blink = .13; if (a.kick) { a.x = clamp(a.x + a.kick * dt / this.W, .1, .9); a.kick *= Math.exp(-dt * 7); }
+      if (a.one && (a.one.t += dt) >= a.one.T) a.one = null; if (a.morph) a.morph.t += dt; if (a.glow) a.glow = Math.max(0, a.glow - dt); if (a.blink) a.blink = Math.max(0, a.blink - dt); else if (Math.random() < dt * .3) a.blink = .13; if (a.kick) { a.x = clamp(a.x + a.kick * dt / this.W, .1, .9); a.kick *= Math.exp(-dt * 7); }
       { const air = a.st === 'go' || a.st === 'chase' || a.st === 'flee', to = a.fly && air ? Math.max(a.liftTo || 0, a.st === 'chase' && a.v && !a.v.fly && a.tl < .15 ? 4 : 16) : a.liftTo || 0; a.lift ||= 0; const q = to - a.lift; a.lift += clamp(q, -dt * 120, dt * (a.leapt ? 260 : a.fly ? 170 : 80)); if (a.fly && !air && !a.perch && a.st !== 'eat') a.liftTo = 0; }
       if (a.spark) { a.spark = 0; this.puff(a, '#ffe890', 7, 1); }
       /* eight lanes: run the diagonal first, then straighten up, and face the way you are going */
@@ -321,11 +335,12 @@ class Scene {
       else if (a.nap && a.st === 'rest') { if (Math.random() < dt * .22) this.mark(a, 'sleep', 1.8); }
       else { a.wait -= dt; if (a.st === 'idle' && !this.S?.show0 && Math.random() < dt * .25) a.dir = [1, 2, 3, 2, 0, 4][Math.random() * 6 | 0]; if (a.wait <= 0) { if (a.st === 'rest' && Math.random() < .5) a.wait = 2; else if (a.kind === 'you' && this.pile > 1 && !this.S.show0 && Math.random() < .22 && SIM.abil(this.S, this.S.sp[0]).hoard) { const P = PERCH[this.biome]; this.go(a, P[0] - .06, P[1] + .08, .13, 'eat', () => { a.wait = 1; const [x, y] = this.pos(a); this.bit(x + 8, y - 60, 0, 10, NUT[this.biome][0], y, .8, 0, 4); this.after(1, () => { if (a.st === 'eat' && !a.dead) { this.stow(a); a.spd = .13; } }); }); }
         else if (!this.S?.show0 && a.kind !== 'carn' && Math.random() < .4) this.graze(a, a.kind === 'bug' ? .12 : .085);
-        else { a.liftTo = 0; const near = a.kind === 'you' || a.kind === 'herb', q = this.room(a, a.x, a.d, .6); this.go(a, q[0], q[1], a.kind === 'bug' ? .1 : .085, Math.random() < .35 && near ? 'eat' : 'idle'); } } }
+        else { a.liftTo = 0; const near = a.kind === 'you' || a.kind === 'herb', q = this.room(a, a.x, a.d, 1.3); this.go(a, q[0], q[1], a.kind === 'bug' ? .1 : .085, Math.random() < .35 && near ? 'eat' : 'idle'); } } }
     }
     /* personal space, by actual width, so nobody stacks up or hangs off the edge */
     const G = (this.H - this.hz) * .76; if (!this.S?.show0) for (let i = 0; i < this.agents.length; i++) { const a = this.agents[i]; if (a.gone || a.dead || a.hid || a.perch) continue; const m = Math.min(.3, (a.hw || 0) * .96 / this.W); if (a.st !== 'go' && a.st !== 'chase') a.x += (clamp(a.x, m, 1 - m) - a.x) * Math.min(1, dt * 5);
-      for (let j = i + 1; j < this.agents.length; j++) { const b = this.agents[j]; if (b.gone || b.dead || b.perch || a.st === 'chase' || b.st === 'chase') continue; const dx = (a.x - b.x) * this.W, dy = (a.d - b.d) * G * 1.9, l = Math.hypot(dx, dy) || 1, R = ((a.hw || 20) + (b.hw || 20)) * .92 + 3; if (l < R) { const f = (R - l) / l * dt * (a.busy || b.busy ? 1.6 : 4), ma = a.st === 'eat' ? .2 : 1, mb = b.st === 'eat' ? .2 : 1, q = Math.abs(dx) < 2 ? 2 : dx; a.x += q * f * ma / this.W; b.x -= q * f * mb / this.W; a.d = clamp(a.d + dy * f * ma / G, .02, 1); b.d = clamp(b.d - dy * f * mb / G, .02, 1); } } }
+      if (a.st === 'idle' || a.st === 'rest') for (const p of this.plants) if (p.d > a.d && p.d - a.d < .34 && Math.abs(p.x - a.x) * this.W < (a.hw || 20) + 10) a.x += (p.x > .5 ? -1 : 1) * dt * .16;
+      for (let j = i + 1; j < this.agents.length; j++) { const b = this.agents[j]; if (b.gone || b.dead || b.perch || a.st === 'chase' || b.st === 'chase') continue; const dx = (a.x - b.x) * this.W, dy = (a.d - b.d) * G * 1.9, l = Math.hypot(dx, dy) || 1, R = ((a.hw || 20) + (b.hw || 20)) * 1.08 + 4; if (l < R) { const f = (R - l) / l * dt * (a.busy || b.busy ? 1.6 : 4), ma = a.st === 'eat' ? .2 : 1, mb = b.st === 'eat' ? .2 : 1, q = Math.abs(dx) < 2 ? 2 : dx; a.x += q * f * ma / this.W; b.x -= q * f * mb / this.W; a.d = clamp(a.d + dy * f * ma / G, .02, 1); b.d = clamp(b.d - dy * f * mb / G, .02, 1); } } }
     this.agents = this.agents.filter(a => !(a.gone && a.dead));
     for (const b of this.bits) { if (b.to && (b.age += dt) > .32) { const [ex, ey] = this.pos(b.to), dx = ex + (b.to.dir === 4 || b.to.dir === 3 || b.to.dir === 5 ? -14 : b.to.dir % 4 === 2 ? 0 : 14) - b.x, dy = ey - 14 - b.y, l = Math.hypot(dx, dy) || 1, k = 90 + (b.age - .32) * 520; b.g = 0; b.vx = dx / l * k; b.vy = dy / l * k; b.floor = 1e4; if (l < 7) b.life = 0; } b.vy += b.g * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt; if (b.y > b.floor) { b.y = b.floor; b.vy *= -.25; b.vx *= .5; if (Math.abs(b.vy) < 8) { b.vy = 0; b.vx = 0; b.g = 0; } } } this.bits = this.bits.filter(b => b.life > 0);
     this.ambient(dt);
@@ -395,6 +410,7 @@ class Scene {
         if (s.look.bug) { const f = Math.floor(a.p * 4), [hd, fl] = heading(a.dir), sp = this.spr(`b${s.id}.${f}.${v}.${hd}`, () => insect({ ...s.look, armor: s.t.armor }, f / 4, 2.1, hd)); a.hw = sp.w * (sp.up || 1) * .5; list.push({ a, y, x, s: sp.face(fl), up: (a.fly ? 12 + sin(t * 2 + a.x * 30) * 5 : 0) + (a.lift || 0) }); if (s.look.bug === 'moth' && L.night > .4 && a.p < 2) lights.push([x, y - 14, 16, s.look.c[1], .35]); continue; }
         if (s.alien) lights.push([x, y - 8, 34, s.look.c[1], .9]);
         const [key, make] = this.frame(a, s, K, z), [, fl] = heading(a.dir), up = Math.round(a.lift || 0) + (a.lift > 6 && a.fly ? sin(t * 3 + a.x * 9) * 2 : 0) + (a.hop ? Math.abs(sin(a.hop * TAU)) * 6 : 0);
+        if (a.morph) { const M = a.morph, u = clamp(M.t / M.T, 0, 1), now = this.calm ? u > .6 : sin(u * u * 46) > 0, [k2, m2] = this.frame(a, s, now ? M.K : K, 1.08, 'idle', 0, 1), q = this.spr(k2, m2), w = this.white(q.face(false), u); a.hw = w.w * .5; list.push({ a, y, x, s: { ...w, foot: q.ground }, up: u * 10, noShadow: 1 }); lights.push([x, y - 16, 60 + u * 70, '#fff0b0', .8 + u * 2.4]); continue; }
         /* at most one new drawing a frame: meanwhile the last one stands in, so a pounce never stutters */
         let q = this.cache.get(key); if (!q && (this.quota > 0 || !a.last)) { this.quota--; q = this.spr(key, make); } const sp = q ? { ...q.face(fl), foot: q.ground } : a.last.s; a.hw = sp.w * .5;
         list.push({ a, y, x, s: sp, up, you: a.kind === 'you', carry: a.carry && (fl ? -1 : 1) }); }
@@ -404,7 +420,7 @@ class Scene {
     if (this.wxS === 'fire' && this.wxK > .2) for (const q of [.2, .5, .8]) lights.push([q * W, hz + 12, 70, '#ff7a30', .6 * this.wxK]);
     list.sort((p, q) => p.y - q.y);
     /* leaves in front of the action turn to glass */
-    const act = list.filter(o => o.a && (o.a.st === 'chase' || o.a.busy || o.a.marked || o.a.prey)); for (const o of list) if (o.over && act.some(b => b.y < o.y && o.y - b.y < o.s.oy + (b.up || 0) && Math.abs(b.x - o.x) < b.s.w * .4 + o.s.w * .36)) o.glass = 1;
+    const act = list.filter(o => o.a && (o.you || o.a.st === 'chase' || o.a.busy || o.a.marked || o.a.prey)); for (const o of list) if (o.over && act.some(b => b.y < o.y && o.y - b.y < o.s.oy + (b.up || 0) && Math.abs(b.x - o.x) < b.s.w * .4 + o.s.w * .36)) o.glass = 1;
     /* shadows first: a skewed silhouette from the sun, plus contact shade */
     const sx = -L.dir[0] * 1.5, sy = clamp(.75 - L.el * .5, .22, .7);
     for (const o of list) if (!o.noShadow) { const s = o.s, foot = s.foot ?? 0, y = Math.round(o.y); A.globalAlpha = .34 * L.shade; A.setTransform(1, 0, sx * sy, sy, o.x - s.ox - sx * sy * (s.oy + foot), y - (s.oy + foot) * sy + (o.up || 0) * .2); A.drawImage(s.s, 0, 0); A.setTransform(1, 0, 0, 1, 0, 0); A.globalAlpha = .26; A.fillStyle = '#100830'; const w = Math.min(26, s.w * (o.sway ? .2 : .3)); A.fillRect(Math.round(o.x - w), y - 1, Math.round(w * 2), 2); A.fillRect(Math.round(o.x - w * .7), y - 2, Math.round(w * 1.4), 4); if (o.you) { const w2 = Math.round(w / 2) * 2 + 4, X = Math.round(o.x / 2) * 2; A.globalAlpha = 1; A.fillStyle = '#ffd25e'; A.fillRect(X - w2, y - 2, 2, 4); A.fillRect(X + w2 - 2, y - 2, 2, 4); A.fillRect(X - w2 + 2, y + 2, 4, 2); A.fillRect(X + w2 - 6, y + 2, 4, 2); A.fillRect(X - w2 + 6, y + 4, w2 * 2 - 12, 2); } } A.globalAlpha = 1;
@@ -416,7 +432,7 @@ class Scene {
       if (o.carry) { const X = Math.round((o.x + o.carry * s.w * .4) / 2) * 2, Y = Math.round((y + s.h * .55) / 2) * 2, C = NUT[this.biome]; for (const [i, j, w, h, c] of [[-4, -4, 10, 10, '#140c24'], [-2, -2, 6, 6, C[0]], [-2, -4, 6, 4, C[1]], [-2, 0, 2, 2, '#ffe8b8']]) { A.fillStyle = c; A.fillRect(X + i, Y + j, w, h); G.fillStyle = '#000'; G.fillRect(X + i, Y + j, w, h); } N.fillStyle = 'rgb(110,90,20)'; N.fillRect(X - 4, Y - 4, 10, 10); } }
     for (const m of this.marks) { const L = m.a.last; if (!L) continue; const g = GLYPH[m.k], u = 2, w = g[1].length, age = m.T - m.t, up = age < .12 ? 6 : age < .2 ? 10 : 8, X = Math.round((L.x + L.s.w / 2) / 2) * 2 - w, Y = Math.max(2, Math.round(L.y / 2) * 2 - (g.length - 1) * u - up + 6 - (m.k === 'alert' ? 0 : (age * 7 | 0) * 2)); for (let q = 0; q < 2; q++) for (let j = 1; j < g.length; j++) for (let i = 0; i < w; i++) if (g[j][i] === '#') { const x = X + i * u, y = Y + (j - 1) * u; if (!q) { A.fillStyle = G.fillStyle = '#120c22'; A.fillRect(x - 2, y - 2, 6, 6); G.fillStyle = '#000'; G.fillRect(x - 2, y - 2, 6, 6); N.fillStyle = 'rgb(128,84,20)'; N.fillRect(x - 2, y - 2, 6, 6); } else { A.fillStyle = G.fillStyle = g[0]; A.fillRect(x, y, 2, 2); G.fillRect(x, y, 2, 2); } } }
     if (this.falls) { const F = this.falls; if (t < (F.t0 ??= t) || (F.t = t - F.t0) > 1) this.falls = null; else { const k = F.t * F.t, X = F.x * W + (1 - k) * W * .5, Y = this.yOf(F.d) * k; G.fillStyle = '#8af0e0'; for (let i = 0; i < 26; i++) { const w = i < 4 ? 12 : i < 9 ? 8 : i < 17 ? 6 : 4; if (i < 12 || (i + (t * 30 | 0)) % 3) { G.fillStyle = i < 5 ? '#e8fff8' : i < 14 ? '#8af0e0' : '#4a90d8'; G.fillRect(Math.round((X + i * 4 - w / 2) / 2) * 2, Math.round((Y - i * 7 - w / 2) / 2) * 2, w, w); } } lights.push([X, Y, 90, '#8af0e0', 2]); } }
-    if (this.beam) { const B = this.beam, X = Math.round(B.x * W / 2) * 2, Y = this.yOf(B.d), w = 34 * clamp(B.t, 0, 1); for (let y = 0; y < Y; y += 2) { const q = Math.round(w * (.45 + .55 * y / Y) / 2) * 2; G.fillStyle = (y >> 1) % 3 === ((t * 14 | 0) % 3) ? '#4a9c9c' : '#2c6a72'; G.globalCompositeOperation = 'lighten'; G.fillRect(X - q, y, q * 2, 2); } G.globalCompositeOperation = 'source-over'; lights.push([X, Y - 8, 90, '#8af0e0', 1.5]); }
+    if (this.beam) { const B = this.beam, X = Math.round(B.x * W / 2) * 2, Y = this.yOf(B.d), w = 34 * clamp(B.t, 0, 1); for (let y = 0; y < Y; y += 2) { const q = Math.round(w * (.45 + .55 * y / Y) / 2) * 2; G.fillStyle = (y >> 1) % 3 === ((t * 14 | 0) % 3) ? B.gold ? '#c89a40' : '#4a9c9c' : B.gold ? '#8a6428' : '#2c6a72'; G.globalCompositeOperation = 'lighten'; G.fillRect(X - q, y, q * 2, 2); } G.globalCompositeOperation = 'source-over'; lights.push([X, Y - 8, 90, B.gold ? '#ffd070' : '#8af0e0', 1.5]); }
     const px = (c, g, x, y, w, h) => { c.fillStyle = g; c.fillRect(Math.round(x), Math.round(y), w, h); };
     for (const b of this.bits) { { const X = Math.round(b.x / 2) * 2, Y = Math.round(b.y / 2) * 2; const w = b.w || 2; if (w > 2) { px(A, '#140c24', X - 2, Y, w + 4, w); px(A, '#140c24', X, Y - 2, w, w + 4); px(G, '#000', X - 2, Y - 2, w + 4, w + 4); } px(b.glow ? G : A, b.c, X, Y, w, w); if (b.glow) px(A, b.c, X, Y, w, w); px(N, 'rgb(128,84,26)', X, Y, w, w); } }
     const O = this.o; O.clearRect(0, 0, W, H);
@@ -442,7 +458,7 @@ class Scene {
     gl.uniform2f(u.uR, this.W, this.H); gl.uniform1f(u.uT, this.calm ? 3 : this.t % 1000); gl.uniform1f(u.uHz, this.hz); gl.uniform1f(u.uNight, L.night);
     const dim = { rain: 1, tide: 1, gale: .7, blizzard: 1, sand: .8, fire: .7, frost: .4 }[w] || 0, tint = { rain: [.62, .74, .95, .22], tide: [.5, .7, .9, .25], sand: [1.25, .85, .45, .45], fire: [1.3, .6, .35, .3], blizzard: [.95, 1.02, 1.2, .42], frost: [.8, .95, 1.2, .2], heat: [1.25, .95, .6, .2], drought: [1.2, .95, .65, .22], redtide: [1.2, .55, .65, .2], gale: [.7, .8, 1, .2], bloom: [1.15, .95, 1, .08] }[w] || [1, 1, 1, 0];
     gl.uniform1f(u.uStorm, dim * k); gl.uniform4f(u.uTint, tint[0], tint[1], tint[2], tint[3] * k); gl.uniform1f(u.uFog, 1 + dim * k * .7); gl.uniform1f(u.uHeat, this.calm ? 0 : (w === 'heat' || w === 'drought' || w === 'fire' ? 1.6 * k : this.biome === 'desert' ? clamp(L.el * 1.5 - .35, 0, 1) * (1 - L.night) * 1.1 : 0));
-    gl.uniform1f(u.uRay, L.night > .5 ? 0 : (.5 - L.el * .25) * (this.biome === 'forest' ? 1.7 : 1) * (1 - dim * k * .8)); gl.uniform1f(u.uShake, this.calm ? 0 : Math.round((Math.random() - .5) * this.shake * 2)); gl.uniform1f(u.uFlash, this.calm ? 0 : this.flash); gl.uniform1f(u.uMood, this.mood); gl.uniform1f(u.uGrim, this.tier || 0); gl.uniform1f(u.uAur, this.biome === 'mountain' ? L.night * (1 - dim * k * .8) : 0); gl.uniform1f(u.uBio, this.biome === 'beach' ? L.night : 0); gl.uniform1f(u.uCool, this.biome === 'desert' ? L.dusk : 0); gl.uniform1f(u.uLn, Math.min(12, lights.length));
+    gl.uniform1f(u.uRay, L.night > .5 ? 0 : (.5 - L.el * .25) * (this.biome === 'forest' ? 1.7 : 1) * (1 - dim * k * .8)); gl.uniform1f(u.uShake, this.calm ? 0 : Math.round((Math.random() - .5) * this.shake * 2)); gl.uniform1f(u.uFlash, this.calm ? 0 : this.flash); gl.uniform1f(u.uMood, this.mood); gl.uniform1f(u.uDark, this.dark || 0); gl.uniform1f(u.uGrim, this.tier || 0); gl.uniform1f(u.uAur, this.biome === 'mountain' ? L.night * (1 - dim * k * .8) : 0); gl.uniform1f(u.uBio, this.biome === 'beach' ? L.night : 0); gl.uniform1f(u.uCool, this.biome === 'desert' ? L.dusk : 0); gl.uniform1f(u.uLn, Math.min(12, lights.length));
     L.P.forEach((c, i) => gl.uniform3f(u[['uZen', 'uMid', 'uHor', 'uSun', 'uAmb'][i]], ...c)); gl.uniform3f(u.uDir, ...L.dir); gl.uniform2f(u.uSP, ...L.sun); gl.uniform2f(u.uMP, ...L.moon); gl.uniform2f(u.uSea, ...this.sea);
     const pos = new Float32Array(36), col = new Float32Array(36); lights.slice(0, 12).forEach((l, i) => { pos.set([l[0], l[1], l[2]], i * 3); const p = l[4] * (.15 + .95 * L.night); col.set(v3(l[3]).map(v => v * p), i * 3); }); gl.uniform3fv(u['uL[0]'], pos); gl.uniform3fv(u['uLC[0]'], col);
     gl.drawArrays(gl.TRIANGLES, 0, 3);

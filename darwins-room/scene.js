@@ -70,7 +70,7 @@ void main(){vec2 p=floor(vec2(gl_FragCoord.x,uR.y-gl_FragCoord.y));p.x+=uShake;
 /* plants ring a clearing, so what the animals do in the middle is never hidden */
 const RING = [[.1, .2], [.88, .22], [.36, -.02], [.64, 0], [.04, .66], [.95, .7], [.2, .02], [.8, .02], [.5, -.06]];
 /* where a climber can cling in each biome's big tree: x, ground depth, height */
-const PERCH = { forest: [.89, .36, 58], desert: [.88, .36, 44], beach: [.9, .54, 62], mountain: [.86, .36, 46] };
+const PERCH = { forest: [.89, .36, 58], desert: [.93, .36, 50], beach: [.9, .54, 62], mountain: [.93, .36, 40] };
 const PILE = [.3, .34], NUT = { forest: ['#b87838', '#6a4428'], desert: ['#b04a40', '#f0c878'], beach: ['#a87048', '#5c3c30'], mountain: ['#a8683c', '#4e3834'] };
 const GLYPH = { ask: ['#e8e0ff', '.##.', '#..#', '...#', '..#.', '....', '..#.'], alert: ['#ffe04a', '.##.', '.##.', '.##.', '.##.', '....', '....', '.##.'], heart: ['#ff7aa8', '.#.#.', '#####', '#####', '.###.', '..#..'], sleep: ['#a8c8ff', '####', '..#.', '.#..', '####'], leaf: ['#a8e070', '...##', '.####', '####.', '.##..', '#....'], skull: ['#f0ecff', '.###.', '#.#.#', '#####', '.#.#.'] };
 const GALE = { forest: ['#a8d468', '#e8c060', '#6aa850'], desert: ['#f0cc78', '#d89858', '#fff0c0'], beach: ['#ffffff', '#c8f0ff', '#dce08a'], mountain: ['#ffffff', '#d8e8ff', '#a8c0e8'] };
@@ -429,7 +429,7 @@ class Scene {
         if (a.morph) { const M = a.morph, u = clamp(M.t / M.T, 0, 1), now = this.soft ? u > .6 : (u > .3 && u < .56) || u > .82, [k2, m2] = this.frame(a, s, now ? M.K : K, 1.08, 'idle', 0, 1), q = this.spr(k2, m2), w = this.white(q.face(false), u); a.hw = w.w * .5; list.push({ a, y, x, s: { ...w, foot: q.ground }, up: u * 10, noShadow: 1 }); lights.push([x, y - 16, 60 + u * 70, '#fff0b0', .8 + u * 2.4]); continue; }
         /* at most one new drawing a frame: meanwhile the last one stands in, so a pounce never stutters */
         let q = this.cache.get(key); if (!q && (this.quota > 0 || !a.last)) { this.quota--; q = this.spr(key, make); } const sp = q ? { ...q.face(fl), foot: q.ground } : a.last.s; a.hw = sp.w * .5;
-        list.push({ a, y, x, s: sp, up, you: a.kind === 'you', carry: a.carry && (fl ? -1 : 1) }); }
+        list.push({ a, y, x, s: sp, up, you: a.kind === 'you' && !(a.perch && a.lift > 10), noShadow: a.perch && a.lift > 10, carry: a.carry && (fl ? -1 : 1) }); }
     }
     if (this.grave) list.push({ y: this.yOf(.5), x: cx(.5), s: this.spr('grave', () => plant('bone', ['#c8b8a0', '#fff4e0', 0], {}, 3, 1.7, .1)).face(false), noShadow: 1 });
     if (S && this.pile > .6) { const sp = this.nuts(clamp(Math.ceil(this.pile / 6), 1, 6)); list.push({ y: this.yOf(PILE[1]), x: cx(PILE[0]), s: sp.face(false), over: 1 }); }

@@ -188,7 +188,7 @@ function spine(B, u) { const i = Math.min(3, Math.floor(clamp(u, 0, 4))), t = cl
 /* point on the body surface: u along the spine, v −1 top … 1 bottom, side −1…1; returns [x, y, z, r, outward normal] */
 function surf(B, u, v, side = 1, k = .9) { const [x, y, r] = spine(B, u), q = v * Math.PI / 2, f = u > 3.5 ? .62 : 0; let n = [cos(q) * f, sin(q), cos(q) * side * .82]; const m = 1 / (hyp(...n) || 1); n = n.map(a => a * m); return [x + n[0] * r * k, y + n[1] * r * k, n[2] * r * k, r, n]; }
 
-function skinFn(G) {
+function skinFn(G, back) {
   const [base, belly, acc] = G.c.map(C), sk = G.parts.skin, lv = G.show?.skin || 0, B = G.body, P0 = G.parts.body, tox = G.toxin || 0;
   const vivid = tox > 5 && sk !== 'star' ? toxic(tox) : null, light = mixc(base, [255, 250, 220], .2);
   /* asked for a colour at a point on the model, so patterns turn with the animal */
@@ -200,7 +200,7 @@ function skinFn(G) {
     if (near) {
       let best = 1e9, by = 0, br = 1; for (let i = 0; i < 4; i++) { const a = B.n[i], b = B.n[i + 1], t = clamp(((x - a[0]) * (b[0] - a[0]) + (y - a[1]) * (b[1] - a[1])) / ((b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2 || .01), 0, 1), xx = mix(a[0], b[0], t), yy = mix(a[1], b[1], t), d = hyp(x - xx, y - yy) - mix(a[2], b[2], t) * .5; if (d < best) { best = d; by = yy; br = mix(a[2], b[2], t); } }
       const v = v0 = (y - by) / br, side = Math.abs(z);
-      if (v > .26) c = belly;
+      if (v > .26) c = belly; else if (back && (!G.pat || /back|mask/.test(G.pat)) && side < 1.7 && /fur|hide/.test(sk) && !/apple|disc|octo/.test(P0)) c = mixc(base, [16, 8, 40], .42);
       x -= ox; y -= oy; if (G.pat === 'stripe' && v < .3 && sin(x * .8 + side * .25) > .4) c = acc;
       if (G.pat === 'spot' && v < .34) { const q = x + z * .35, cx = Math.floor(q / 5), cy = Math.floor(y / 4.6), ox = hash(cx, cy) * 1.6 + 1.6, oy = hash(cy, cx) * 1.4 + 1.5; if (hyp(q - cx * 5 - ox, y - cy * 4.6 - oy) < 1.6) c = acc; }
       if (G.pat === 'back' && v < -.1 && gx < mix(B.n[2][0], B.n[3][0], .7) && gx > B.n[0][0] - 2) c = acc;
@@ -209,14 +209,15 @@ function skinFn(G) {
     }
     /* bold marks on flat colour: a few big shapes per animal, never texture */
     const q = x + z * .3, cell = (w2, h2) => { const row = Math.floor(y / h2), X = q / w2 + (row & 1) * .5, cx = Math.floor(X); return [X - cx - .5, y / h2 - row - .5, cx, row]; };
-    if (sk === 'scale') { const [u, w] = cell(5.4, 4.6); if (near && hyp(u, w) < .3) c = light; }
-    else if (sk === 'plate' && near) { if (v0 < .3) c = ((x / 7) % 1 + 1) % 1 < .26 ? mixc(base, acc, .6) : mixc(base, belly, .42); }
+    if (sk === 'fur' && near && !G.pat && !G.mix && c === base && v0 < -.12 + sin((x + z) * 1.9) * .22) c = [base[0] * .86, base[1] * .74, base[2] * .76];
+    if (sk === 'scale' && G.parts.feat !== 'kettle') { const [u, w] = cell(5.4, 4.6); if (near && v0 < .3 && Math.abs(u) + Math.abs(w) < .36) c = acc; }
+    else if (sk === 'plate' && near) { if (v0 < .3) c = mixc(base, [40, 24, 50], .35); }
     else if (sk === 'apple' && near) { if (y > 5 + sin(Math.atan2(z, x) * 5) * 1) c = mixc(base, belly, .5); else c = base; }
     else if (sk === 'cactus') { c = near && Math.abs(Math.atan2(z, -y + 6)) % .9 < .28 ? mixc(base, belly, .6) : base; }
-    else if (sk === 'cone') { if (near && v0 < .3 && gx < B.n[3][0]) c = mixc(base, [50, 24, 30], .4); }
+    else if (sk === 'cone') { if (near && v0 < .3 && gx < B.n[3][0]) c = mixc(base, [50, 24, 30], .5); }
     else if (sk === 'jelly') { if (near && v0 < -.25) c = belly; }
-    else if (sk === 'star') { if (near && v0 > .1) c = mixc(base, belly, .4); }
-    else if (sk === 'slick') { const [u, w] = cell(7, 5.4); if (near && hyp(u * 1.2, w) < .34) c = toxic(8 + lv); }
+    else if (sk === 'star') { if (near || p.k === 'limb') c = near && v0 > .26 ? mixc(base, belly, .4) : mixc(base, [34, 24, 110], .6); }
+    else if (sk === 'slick') { const [u, w] = cell(7, 5.4); const d = near ? hyp(u * 1.1, w) : 1; if (near && v0 > .26) c = toxic(8 + lv * 2); else if (d < .24 + lv * .02) c = toxic(8 + lv * 2); else if (d < .46 || p.k === 'limb') c = [38, 26, 50]; }
     return c;
   };
 }

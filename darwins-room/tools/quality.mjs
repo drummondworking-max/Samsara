@@ -1,0 +1,18 @@
+// Decision quality: node tools/quality.mjs [runs] <biome> <tier 0-2>. Do choices matter, are they obvious, and does anything happen?
+import { suit, play, BUILDS, BOTS, util } from './bots.mjs';
+const N = +process.argv[2] || 20, biome = process.argv[3] || 'forest', tier = +(process.argv[4] ?? 1), ACT = ['feed', 'breed', 'hide', 'roam'];
+const mean = a => a.reduce((x, y) => x + y, 0) / Math.max(1, a.length), pc = x => Math.round(x * 100) + '%';
+/* scripts that ignore the board: if these do as well as a thinker, the actions are not decisions */
+let i = 0; const cyc = (...a) => ({ ...BOTS.good, act: S => a[S.turn % a.length] });
+Object.assign(BOTS, { 'feed-breed': cyc('feed', 'breed'), 'f-b-roam': cyc('feed', 'breed', 'roam'), 'f-r-b-hide': cyc('feed', 'roam', 'breed', 'hide'), 'card-random': { ...BOTS.good, pick: (S, o) => o[Math.random() * o.length | 0] }, 'card-first': { ...BOTS.good, pick: (S, o) => o[0] } });
+const names = Object.keys(BUILDS).filter(k => k !== 'jack');
+const out = {}; for (const bot of ['good', 'feed-breed', 'f-b-roam', 'f-r-b-hide', 'greedy', 'card-random']) { const w = []; for (let n = 0; n < N; n++) for (const b of names) w.push(play(bot, { biome, tier, parts: suit(BUILDS[b], biome), name: 'X', coat: 0 }).S.over === 'won'); out[bot] = pc(mean(w)); }
+const use = {}, gaps = [], close = [], bestIs = {}, swing = [], dips = [], late = [], arc = Array.from({ length: 6 }, () => [[], [], []]), died = [], quiet = [], third = [[], [], []], ev = [[], [], []], rec = []; let turns = 0;
+const act = BOTS.good.act; BOTS.good.act = S => { const v = ACT.map(a => [a, util(S, SIM.forecast(S, a))]).sort((a, b) => b[1] - a[1]); const g = v[0][1] - v[1][1]; gaps.push(g); close.push(g < .5); bestIs[v[0][0]] = (bestIs[v[0][0]] || 0) + 1; return act(S); };
+for (let n = 0; n < N; n++) for (const b of names) { const { S, trace } = play('good', { biome, tier, parts: suit(BUILDS[b], biome), name: 'X', coat: 0 });
+  let low = 0; trace.forEach(([a, r], t) => { turns++; use[a] = (use[a] || 0) + 1; const q = Math.min(2, t / S.max * 3 | 0), d = Math.abs(r.to - r.from) / Math.max(1, r.from); third[q].push(d); ev[q].push(r.events.filter(e => e.vs === 0 || e.type !== 'mut').length); quiet.push(d < .08); if (q === 2) late.push(r.hunted > .5); if (r.to < 6) low = 1; const z = arc[Math.min(5, t / S.max * 6 | 0)]; z[0].push(r.to); z[1].push((r.hunted + r.parasites) / r.from); z[2].push(r.dom); }); if (S.over !== 'won') died.push(S.turn);
+  dips.push(low); if (low) rec.push(S.over === 'won'); }
+const H = o => { const t = Object.values(o).reduce((a, b) => a + b, 0); return -Object.values(o).reduce((s, x) => s + x / t * Math.log2(x / t), 0); };
+gaps.sort((a, b) => a - b);
+died.sort((a, b) => a - b);
+console.log(`${biome} ${tier + 1}, ${N * names.length} runs each\n win by policy: ${Object.entries(out).map(e => e.join(' ')).join(', ')}\n actions: ${ACT.map(a => a + ' ' + pc((use[a] || 0) / turns)).join(' ')}, entropy ${H(use).toFixed(2)} of 2 bits; gap best-second median ${gaps[gaps.length >> 1]?.toFixed(2)}, close calls ${pc(mean(close))}\n quiet turns (<8% change) ${pc(mean(quiet))}, mean change by third ${third.map(x => pc(mean(x))).join(' ')}, news by third ${ev.map(x => mean(x).toFixed(2)).join(' ')}\n turns in the last third with someone hunted: ${pc(mean(late))}; runs that fell under 6: ${pc(mean(dips))}, of which recovered to win ${pc(mean(rec))}\n by sixth of the run: alive ${arc.map(z => mean(z[0]).toFixed(0)).join(' ')}, eaten a turn ${arc.map(z => pc(mean(z[1]))).join(' ')}, held ${arc.map(z => pc(mean(z[2]))).join(' ')}; turns of death ${died.join(' ')}`);

@@ -4,8 +4,8 @@ const g=c.getContext('2d');g.imageSmoothingEnabled=false;let X=10,Y=6,hm=0;const
 function put(s){const l=s.lit();if(X+l.width*Z>1490){X=10;Y+=hm;hm=0}g.drawImage(l,X,Y,l.width*Z,l.height*Z);X+=l.width*Z+5;hm=Math.max(hm,l.height*Z+4)}
 const t0=performance.now();let n=0;
 const D=[2,1,0,7,6];
-if(location.hash!='#all'){const M={...DATA.CHIMERAS,...Object.fromEntries(Object.entries(DATA.EVENTS).map(([k,v])=>[k,v.sp]))};for(const f of DATA.FOUNDERS)for(const d of D)put(ART.creature({body:ART.PLANS[f.parts.body],parts:f.parts,c:DATA.COATS[f.hue].c},{a:'walk',p:.2},1.2,{dir:d,edge:[255,246,214]}));
-for(const k in M)for(const d of D){const m=M[k];n++;put(ART.creature(ART.wildLook({look:m.look,t:{armor:0,...m.t},muts:[]}),{a:/wing|moth/.test(m.look.arms)&&d!=0?'air':'walk',p:.1},ART.bodyScale(m.t.size),{dir:d}))}}
-else for(const b of DATA.ORDER)for(const d of [...DATA.BIOMES[b].start,...DATA.BIOMES[b].arrive.flatMap(x=>x.slice(1))])if(d.kind!='plant')for(const q of [1,0,7])put(d.look.bug?ART.insect(d.look,.1,1,q):ART.creature(ART.wildLook({look:d.look,t:{armor:0,...d.t},muts:[]}),{a:'walk',p:.3},ART.bodyScale(d.t.size),{dir:q}));
+if(location.hash!='#all'){const M={...DATA.CHIMERAS,...Object.fromEntries(Object.entries(DATA.EVENTS).map(([k,v])=>[k,v.sp]))};for(const f of DATA.FOUNDERS)for(const d of D)put(ART.creature({body:ART.PLANS[f.parts.body],parts:f.parts,c:DATA.COATS[f.hue].c,pat:f.pat},{a:'walk',p:.2},1.2,{dir:d,edge:[255,246,214]}));
+for(const k in M)for(const d of D){const m=M[k];n++;put(ART.creature(ART.wildLook({look:m.look,mix:m.mix,t:{armor:0,...m.t},muts:[]}),{a:/wing|moth/.test(m.look.arms)&&d!=0?'air':'walk',p:.1},ART.bodyScale(m.t.size),{dir:d}))}}
+else for(const b of DATA.ORDER)for(const d of [...DATA.BIOMES[b].start,...DATA.BIOMES[b].arrive.flatMap(x=>x.slice(1))])if(d.kind!='plant')for(const q of [1,0,7])put(d.look.bug?ART.insect(d.look,.1,1,q):ART.creature(ART.wildLook({look:d.look,mix:d.mix,t:{armor:0,...d.t},muts:[]}),{a:'walk',p:.3},ART.bodyScale(d.t.size),{dir:q}));
 document.title=(performance.now()-t0|0)+'ms';
 </script>

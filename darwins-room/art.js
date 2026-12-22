@@ -98,12 +98,12 @@ function cel(f, { skin, scale = 1, depth = .08, colors = 5, edge = null, pal: fi
   const W = Math.ceil(w / K) + 2, H = Math.ceil(h / K) + 2, offx = K - ox % K, offy = K - oy % K, key = new Int32Array(W * H).fill(-1), glow = new Uint8Array(W * H), eye = new Uint8Array(W * H), W0 = who ? new Uint8Array(W * H) : null;
   /* only the body itself is patterned; every other shape has one colour and one shade, worked out once */
   for (const p of ps) { const live = p.m === 'skin' && skin, c = live && p.k !== 'body' ? skin(0, 0, 0, p) : p.c; p.a = live && p.k === 'body' ? -1 : pack8(c); p.b = pack8(shade(c)); const tip = p.tip && !live && p.m !== 'bark' && p.m !== 'rock' ? C(p.tip) : null; p.t = tip ? p.m === 'leaf' ? .7 : .62 : 2; if (tip) { p.ta = pack8(tip); p.tb = pack8(shade(tip)); } p.lum = p.eye || p.glow ? 1 : 0; }
-  const [cy, sy, ct, st, sr, dt] = f.R || [1, 0, 1, 0, 0, 1], e = 2.2, lift = 3 * fs;
+  const [cy, sy, ct, st, sr, dt] = f.R || [1, 0, 1, 0, 0, 1], e = 2.2, lift = 3 * fs, ring = [R, -R, -R * w, 1 - w, -1 - w, R * w], seenC = new Map(); /* a skin colour is packed and shaded once */
   const tone = i => { const p = ps[id[i]], hh = Z[i]; let dark = false;
     if (!p.lum) { if (p.far) dark = true; else { const v = q => Z[q] < -9e3 ? hh - e : Z[q]; let nx = (v(i - 1) - v(i + 1)) * .5, ny = (v(i - w) - v(i + w)) * .5; nx = nx < -2 ? -2 : nx > 2 ? 2 : nx; ny = ny < -2 ? -2 : ny > 2 ? 2 : ny; const nn = (nx * -.35 + ny * -.8) / Math.sqrt(nx * nx + ny * ny + 1.3225);
-        if (nn < -.42) dark = true; else if (nn < .1) { let o = 0; for (const q of [R, -R, -R * w, 1 - w, -1 - w, R * w]) { const u = (Z[i + q] - hh) / lift - .15; o += u < 0 ? 0 : u > 1 ? 1 : u; } dark = o > 1.1; } } }
+        if (nn < -.42) dark = true; else if (nn < .1) { let o = 0; for (let k = 0; k < 6; k++) { const u = (Z[i + ring[k]] - hh) / lift - .15; o += u < 0 ? 0 : u > 1 ? 1 : u; } dark = o > 1.1; } } }
     if (p.a >= 0) return T[i] > p.t ? dark ? p.tb : p.ta : dark ? p.b : p.a;
-    const x = (i % w - ox) / fs, y = ((i / w | 0) - oy) / fs, D = hh / fs, q = (y * st + D * ct) / dt, c = skin(x * cy + q * sy, (y * ct - D * sr) / dt, q * cy - x * sy, p); return pack8(dark ? shade(c) : c); };
+    const x = (i % w - ox) / fs, y = ((i / w | 0) - oy) / fs, D = hh / fs, q = (y * st + D * ct) / dt, c = skin(x * cy + q * sy, (y * ct - D * sr) / dt, q * cy - x * sy, p); let e2 = seenC.get(c); if (!e2) seenC.set(c, e2 = [pack8(c), pack8(shade(c))]); return e2[dark ? 1 : 0]; };
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { let n = 0, g = 0, ey = 0, vn = 0, seen = 0;
     const u0 = x * K - offx, v0 = y * K - offy; if (u0 < 0 || v0 < 0 || u0 + K > w || v0 + K > h) continue;
     for (let b = 0; b < K; b++) for (let c = 0; c < K; c++) if (id[(v0 + b) * w + u0 + c] >= 0) seen++;
@@ -197,13 +197,13 @@ function skinFn(G, back) {
   const [base, belly, acc] = G.c.map(C), sk = G.parts.skin, lv = G.show?.skin || 0, B = G.body, P0 = G.parts.body, tox = G.toxin || 0;
   const vivid = tox > 5 && sk !== 'star' ? toxic(tox) : null, light = mixc(base, [255, 250, 220], .2);
   /* asked for a colour at a point on the model, so patterns turn with the animal */
-  const [ox, oy] = G.off || [0, 0], wide = Math.max(...B.n.map(n => n[2]));
+  const [ox, oy] = G.off || [0, 0], wide = Math.max(...B.n.map(n => n[2])), seg = B.n.slice(1).map((b, i) => { const a = B.n[i], dx = b[0] - a[0], dy = b[1] - a[1]; return [a[0], a[1], a[2], dx, dy, b[2] - a[2], dx * dx + dy * dy || .01]; });
   return (x, y, z, p) => {
     const gx = x, gy = y;
     let c = base, v0 = 1; const near = p.k === 'body';
     if (!near && p.k !== 'limb') c = p.c;
     if (near) {
-      let best = 1e9, by = 0, br = 1; for (let i = 0; i < 4; i++) { const a = B.n[i], b = B.n[i + 1], t = clamp(((x - a[0]) * (b[0] - a[0]) + (y - a[1]) * (b[1] - a[1])) / ((b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2 || .01), 0, 1), xx = mix(a[0], b[0], t), yy = mix(a[1], b[1], t), d = hyp(x - xx, y - yy) - mix(a[2], b[2], t) * .5; if (d < best) { best = d; by = yy; br = mix(a[2], b[2], t); } }
+      let best = 1e9, by = 0, br = 1; for (let i = 0; i < 4; i++) { const g = seg[i]; let t = ((x - g[0]) * g[3] + (y - g[1]) * g[4]) / g[6]; t = t < 0 ? 0 : t > 1 ? 1 : t; const ex = x - g[0] - g[3] * t, yy = g[1] + g[4] * t, ey = y - yy, r = g[2] + g[5] * t, d = Math.sqrt(ex * ex + ey * ey) - r * .5; if (d < best) { best = d; by = yy; br = r; } }
       const v = v0 = (y - by) / br, side = Math.abs(z);
       if (v > .26) c = belly; else if (back && (!G.pat || /back|mask/.test(G.pat)) && side < 1.7 && /fur|hide/.test(sk) && !/apple|disc|octo/.test(P0)) c = mixc(base, [16, 8, 40], .42);
       x -= ox; y -= oy; if (G.pat === 'stripe' && v < .3 && sin(x * .8 + side * .25) > .4) c = acc;

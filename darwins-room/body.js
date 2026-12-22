@@ -75,7 +75,8 @@ function creature(G, pose = { a: 'idle', p: 0 }, scale = 1, opt = {}) {
     if (slot === 'arms') return surf(B, t.u, t.v, sd, .8);
     if (slot === 'ears') { if (ruff) { const q = spine(B, t.u), o = spine(B, AT.ears.u); return [hx + q[0] - o[0], hy + q[1] - o[1] + (t.v + 1) * hr * .9, 0]; } const q = surf(B, t.u, lone ? t.v : Math.max(-1, t.v + .28), sd, .9, t.w || 0); return lone ? [q[0], q[1], 0] : [q[0] - clamp(t.u - 3, 0, .5) * hr * .7, q[1], q[2]]; } };
   const root = (slot, sd = 1, t = at(slot)) => { const q = skin0(slot, t, sd); q[0] += t.x || 0; q[1] += t.y || 0; if (q[2]) q[2] += sd * (t.z || 0); return q; };
-  const pull = (slot, r, c = base, o = skin) => { const t = at(slot); if (Math.hypot(t.x || 0, t.y || 0, t.z || 0) < .7) return; for (const sd of slot === 'mouth' || slot === 'tail' || lone || ruff ? [1] : sides) { const q = skin0(slot, t, sd), e = root(slot, sd); const b = slot === 'eyes' ? r * .8 : 0; /* an eye sits on the front of its stalk */ f.rod([q[0], q[1], q[2] * .8, r * 1.25], [e[0] - b, e[1], e[2] - sd * b, r], c, o); } };
+  const sight = (opt.yaw ?? (apple && !dir ? .8 : YAW[dir])) + look, seer = [sin(sight), cos(sight)];
+  const pull = (slot, r, c = base, o = skin) => { const t = at(slot); if (Math.hypot(t.x || 0, t.y || 0, t.z || 0) < .7) return; for (const sd of slot === 'mouth' || slot === 'tail' || lone || ruff ? [1] : sides) { const q = skin0(slot, t, sd), e = root(slot, sd); const b = slot === 'eyes' ? r * 1.2 : 0; /* an eye sits on the front of its stalk */ f.rod([q[0] - seer[0] * b, q[1], q[2] * .8 - seer[1] * b, r * 1.25], [e[0] - seer[0] * b, e[1], e[2] - seer[1] * b, r], c, o); } };
   const hip = u => { const q = spine(B, u); if (u < 0) q[0] += u * q[2]; else if (u > 4) q[0] += (u - 4) * q[2]; return q; }; /* hips may sit a little past either end */
   const foot = (hind, t = at('legs')) => { const h = hipsOf(t) || (biped ? [t.u + .75] : [t.u, t.u2]), u = h[hind ? 0 : h.length - 1], [x, , r] = hip(u); return [x, low + (t.leg ?? B.leg) + (ground - low - B.leg) - 1.5, r * (post ? .85 : .62)]; };
   if (opt.rig) { /* only the anchors: (slot, placement) → drawn position */
@@ -207,11 +208,11 @@ function creature(G, pose = { a: 'idle', p: 0 }, scale = 1, opt = {}) {
 
   const shut = pose.blink || a === 'rest' || a === 'hurt' && p > .6, pain = a === 'hurt' && !shut, look1 = { 0: -.75, 1: -.3, 7: -1.3 }[dir] || 0;
   /* eyes: small pictures, always crisp, placed on the head and turned with it */
-  if (P.eyes !== 'none') { const t = at('eyes'), eye = sd => { const q = eyeAt(t, sd); q[0] += t.x || 0; q[1] += t.y || 0; q[2] += sd * (t.z || 0); return q; }; tag(7); pull('eyes', 1.7 * big('eyes')); const s = big('eyes') * clamp(hr / 6, .85, 1.5) * scale, lid = mixc(base, [40, 10, 30], .55);
+  if (P.eyes !== 'none') { const t = at('eyes'), eye = sd => { const q = eyeAt(t, sd); q[0] += t.x || 0; q[1] += t.y || 0; q[2] += sd * (t.z || 0); return q; }; tag(7); if (G.at?.eyes && 'u' in G.at.eyes && !back) { /* an eye that was moved brings its socket along, always straight behind it as we look */ const r = 1.7 * big('eyes'); pull('eyes', r * .9); for (const sd of sides) { const q = eye(sd); f.ball([q[0] - seer[0] * r * 1.1, q[1] + r * .3, q[2] - seer[1] * r * 1.1, r], base, { ...skin, s: 1 }); } } const s = big('eyes') * clamp(hr / 6, .85, 1.5) * scale, lid = mixc(base, [40, 10, 30], .55);
     const [k, r0, inks, o] = { bead: lv('eyes') >= 1 ? ['spark', 1.95, { B: lv('eyes') >= 3 ? GOLD : [96, 208, 255] }] : ['bead', 1.7], wide: ['round', 2.3, { Y: [255, 226, 92] }, { glow: 1 }], hunter: ['slant', 1.9, { Y: [255, 206, 66], L: deep }], comp: ['comp', 2.3, { R: mixc(acc, [255, 60, 90], .6), P: [255, 200, 190] }], third: ['bead', 1.35], human: ['human', apple ? 3 : 2.2, { I: [64, 140, 220], L: lid }] }[P.eyes] || ['bead', 1.7];
     const set = EYE[k], d = clamp(Math.round(r0 * s), 2, at('eyes').s > 1.3 ? 6 : 5), map = set[Math.min(set.length - 1, d - 2)];
     if (third && (disc || apple)) { const yw = dir ? YAW[dir] : .8, [ex0, ey0, er] = apple ? B.n[2] : B.n[4], e1 = eye(1), e2 = eyeAt(AT.eyes, 1), ex = ex0 + e1[0] - e2[0], ey = ey0 + e1[1] - e2[1], n = apple ? [sin(yw) * .8 + .45, -.2, cos(yw) * .8] : [cos(look1), -.25, -sin(look1)]; if (dir < 3) f.mark([ex + n[0] * er * .7, ey - 2.6, n[2] * er * .7], n, shut ? ['KKKKK'] : pain ? ['KK...', '..KK.', 'KK...'] : ['.CCC.', 'CCWKC', 'CCKKC', 'CCKKC', '.CCC.'], { ink: { C: [120, 255, 230] }, glow: 1, min: .1 }); }
-    else sides.forEach(sd => { const q = eye(sd), m = shut ? ['K'.repeat(map[0].length)] : pain ? (d < 4 ? ['K..', '.KK', 'K..'] : ['KK..', '..KK', 'KK..']) : map; f.mark(q, q[4], m, { min: G.at?.eyes && 'u' in G.at.eyes ? -.35 : .12, ink: inks || {}, flip: dir === 2 && sd < 0, pair: dir === 2 && t.u > 3 ? sd : 0, gap: Math.max(1, Math.round((t.u > 3 ? hr : 5) * scale * .13 + (G.at?.eyes && t.u > 3 ? (q[2] - eyeAt(AT.eyes, 1)[2]) * scale * .5 : 0))), put: !!(G.at?.eyes && 'u' in G.at.eyes), dx: dir === 2 ? [0, 0] : dir === 1 ? (sd > 0 ? [-1, 1] : [-1, 0]) : [-3, 1], ...(shut || pain ? {} : o) }); });
+    else sides.forEach(sd => { const q = eye(sd), m = shut ? ['K'.repeat(map[0].length)] : pain ? (d < 4 ? ['K..', '.KK', 'K..'] : ['KK..', '..KK', 'KK..']) : map; f.mark(q, q[4], m, { min: G.at?.eyes && 'u' in G.at.eyes ? back ? .6 : -.35 : .12, ink: inks || {}, flip: dir === 2 && sd < 0, pair: dir === 2 && t.u > 3 ? sd : 0, gap: Math.max(1, Math.round((t.u > 3 ? hr : 5) * scale * .13 + (G.at?.eyes && t.u > 3 ? (q[2] - eyeAt(AT.eyes, 1)[2]) * scale * .5 : 0))), put: !!(G.at?.eyes && 'u' in G.at.eyes), dx: dir === 2 ? [0, 0] : dir === 1 ? (sd > 0 ? [-1, 1] : [-1, 0]) : [-3, 1], ...(shut || pain ? {} : o) }); });
     if (third && !disc && !apple) f.mark([hx + hr * .45, hy - hr * .95, 0], [.6, -.6, .3], d > 3 ? ['.CC.', 'CWKC', 'CKKC', '.CC.'] : ['CC', 'CC'], { ink: { C: [120, 255, 230] }, glow: 1, min: -.2 }); }
   if (look) f.spin(h0, h1, look, hx - hr * .2);
 
@@ -233,7 +234,7 @@ function creature(G, pose = { a: 'idle', p: 0 }, scale = 1, opt = {}) {
     else { const e = [x + 3 * s, y + 3 * s + sw, z + sd * .6, 1.35 * s]; f.rod([x, y, z, 1.8 * s], e, base, { ...skin, g }).ball([e[0] + .6, e[1] + .5, e[2], (lv('arms') >= 1 ? 2.1 : 1.5) * s], trim('arms', belly)); }
   });
 
-  if (opt.who) cut.forEach(([s, i, j], k) => { for (const p of f.p.slice(i, cut[k + 1]?.[1])) p.s = s; for (const q of f.q.slice(j, cut[k + 1]?.[2])) q.s = s; });
+  if (opt.who) cut.forEach(([s, i, j], k) => { for (const p of f.p.slice(i, cut[k + 1]?.[1])) p.s ??= s; for (const q of f.q.slice(j, cut[k + 1]?.[2])) q.s = s; });
   const yaw = opt.yaw ?? (apple && !dir ? .8 : YAW[dir]); /* crabs go sideways, so the face stays with us */
   f.turn(yaw, TILT, RISE[dir] * (post ? .55 : 1));
   /* the palette is chosen once per species, so it never flickers as the animal turns */
@@ -282,5 +283,7 @@ function wildLook(s) {
   const wide = 1 + (t.size - first) * .03;
   return { mix: s.mix, body: { n: plan.n.map(n => [n[0], n[1], n[2] * wide]), leg: plan.leg }, at: l.at, parts: l, c: l.c, pat: l.pat, show, armor: t.armor, toxin: t.toxin };
 }
-Object.assign(ART, { creature, insect, wildLook, heading, YAW, TILT });
+/* choose a look's palette ahead of time (idle moments, a Form on offer), so its first frame is as cheap as the rest */
+const warm = G => void creature(G, { a: 'idle', p: 0 }, .6, { dir: 1 });
+Object.assign(ART, { warm, creature, insect, wildLook, heading, YAW, TILT });
 })();

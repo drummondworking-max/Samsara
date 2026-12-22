@@ -1,0 +1,473 @@
+/* Darwin's Room: the ecosystem. Pure state in, state out; no DOM. State is plain JSON so it can be cloned and saved. */
+(() => {
+const { TRAITS, PARTS, PERKS, RARITY, ACTIONS, BIOMES, ORDER, WEATHER, TIERS, EVENTS } = DATA;
+const { FORMS, WAGERS } = RULES;
+const TK = Object.keys(TRAITS);
+const clamp = (x, a, b) => x < a ? a : x > b ? b : x;
+const clone = o => JSON.parse(JSON.stringify(o));
+function rnd(S) { // mulberry32 on the state, so runs replay exactly
+  let t = S.rng = (S.rng + 0x6D2B79F5) | 0;
+  t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61);
+  return ((t ^ t >>> 14) >>> 0) / 4294967296;
+}
+const pick = (S, a) => a[Math.floor(rnd(S) * a.length)];
+const L = x => 1 / (1 + Math.exp(-.36 * x));
+const blank = () => Object.fromEntries(TK.map(k => [k, 0]));
+const add = (a, b, m = 1) => { for (const k in b) a[k] = (a[k] || 0) + b[k] * m; return a; };
+
+/* ---------- player ---------- */
+function buildTraits(S) {
+  const t = add(blank(), S.bonus);
+  for (const s in S.parts) { const p = PARTS[s][S.parts[s]]; add(t, p.t); add(t, p.up, S.lvl[s] || 0); }
+  for (const k in t) t[k] = Math.round(t[k] * 10) / 10;
+  return t;
+}
+const upkeep = S => Math.max(0, Object.keys(S.parts).reduce((n, s) => n + PARTS[s][S.parts[s]].cost, S.upAdj || 0));
+/* Who is up? Dawn and dusk belong to everyone; day and night each have their own cast. */
+const awake = (s, turn) => { const p = turn % 4; return !s.when || p === 0 || p === 2 || (s.when === 'day') === (p === 1); };
+/* ---------- niches ----------
+   Abilities come from anatomy and thresholds. Without the right one, whole food groups are nearly shut. */
+function abil(S, s) {
+  const you = s.kind === 'you', L = you ? S.parts : s.look, t = s.t, wings = L.arms === 'wing' || L.arms === 'moth' || L.body === 'disc' || L.bug === 'moth' || L.bug === 'gnat';
+  return { fly: wings && (!you || (t.size <= 6 && t.armor <= 6)), wings, leap: L.legs === 'spring', climb: L.arms === 'claw' || L.legs === 'tent', dig: L.arms === 'spade', hoard: you && (L.arms === 'spade' || !!S.perks.store),
+    crack: t.bite >= 6 ? 1 : t.bite >= 4 && (L.arms === 'pincer' || L.mouth === 'beak') ? 1 : t.bite >= 5 ? .6 : 0 };
+}
+const SHELL = 5; // armour at which an animal counts as shelled
+/* 0..1: can a physically get at b? */
+function access(S, a, b, A = a.t, B = b.t) {
+  const p = A === a.t ? abil(S, a) : abil(S, { ...a, t: A });
+  if (b.kind === 'plant') return b.t.size >= 3 && !(p.fly || p.climb || A.size >= 7) ? .45 : 1;
+  if (a.kind === 'para') return 1;
+  let k = 1; if (!(p.fly || p.leap) && abil(S, B === b.t ? b : { ...b, t: B }).fly) k *= b.kind === 'you' ? .6 : .2; // you still have to land
+  else if (b.kind === 'you' && !(p.fly || p.climb || p.leap) && abil(S, b).climb) k *= .75; // up a tree
+  if (B.armor >= SHELL) k *= Math.max(a.kind === 'you' ? .3 : .4, p.crack); return k;
+}
+/* what an upgrade would open for you, and which hunters it would shut out */
+function opens(S, o) {
+  const C = clone(S); take(C, o); const a = [], z = [];
+  for (const s of S.sp) { if (s.kind === 'you' || s.pop < 1) continue; const c = C.sp.find(q => q.id === s.id);
+    if (eats(S, me(S), s) && access(S, me(S), s) < .5 && access(C, me(C), c) >= .5) a.push(s.name);
+    if (eats(S, s, me(S)) && s.kind !== 'para') { const p = access(S, s, me(S)), n = access(C, c, me(C)); if (p >= .5 && n < .5 + (p > .9 ? .11 : 0)) z.push(s.name); } }
+  const p = abil(S, me(S)), n = abil(C, me(C)); return { open: a, shut: z, ground: p.fly && !n.fly };
+}
+/* Getting very good at one thing costs you its opposite. */
+const OPP = { armor: 'speed', speed: 'armor', size: 'stealth', stealth: 'size', fert: 'bite', bite: 'fert', toxin: 'gut', gut: 'toxin' };
+function tax(S, tr) { const t = me(S).t, o = {}; for (const k in tr) { const q = OPP[k]; if (!q) continue; const over = Math.max(0, t[k] + tr[k] - 6) - Math.max(0, t[k] - 6), n = Math.min(Math.ceil(over / 2), Math.max(0, t[q])); if (n > 0) o[q] = (o[q] || 0) - n; } return o; }
+const LIMIT = { parts: 4, perks: 4 };
+const slots = S => ({ parts: Object.keys(S.dev || {}).length, perks: Object.keys(S.perks).length });
+const pk = (S, id) => S.perks[id] ? S.perks[id].v : 0;
+const form = (S, id) => S.forms.includes(id);
+const me = S => S.sp[0];
+const heads = S => Math.round(me(S).pop);
+
+function newRun({ biome, tier, parts, coat, name, seed, rerolls = 1, mod = {}, upAdj = 0, body = null }) {
+  const B = BIOMES[biome], T = TIERS[tier];
+  const S = { v: 1, seed, rng: seed | 0, biome, tier, turn: 0, max: T.turns, parts, coat, name, diet: PARTS.mouth[parts.mouth].diet,
+    lvl: {}, bonus: { ...mod }, upAdj, body, perks: {}, forms: [], sp: [], id: 0, xp: 0, level: 1, queue: [], food: 0, cache: 0, dev: {}, act: null, streak: 0,
+    ema: { feed: .25, breed: .25, hide: .25, roam: .25 }, weather: null, next: null, fallow: 0, contest: 0, arrivals: [], rerolls0: rerolls,
+    deaths: { hunted: 0, exposure: 0, parasites: 0, hunger: 0, wager: 0 }, by: {}, peak: 0, peakPop: 0, born: 0, kills: 0, miles: [], adapted: 0, over: null, seen: [] };
+  addSp(S, { name, kind: 'you', pop: T.start, t: blank(), look: { ...parts } });
+  for (const d of B.start) addSp(S, d, T.boost);
+  S.arrivals = B.arrive.map(a => Math.round(a[0] * T.turns));
+  S.food = T.start * 1.6;
+  sync(S);
+  S.nextWeather = 4 + Math.floor(rnd(S) * 2);
+  S.nextWager = 3;
+  const inv = () => rnd(S) < .5 ? 'rabbage' : 'bindweasel', ali = () => rnd(S) < .55 ? 'visitor' : 'glimmer', at = f => Math.round(f * T.turns);
+  S.events = tier === 0 ? (rnd(S) < .5 ? [[at(.5), inv()]] : []) : tier === 1 ? [[at(.34), inv()], ...(rnd(S) < .6 ? [[at(.7), ali()]] : [])] : [[at(.26), inv()], [at(.52), ali()], [at(.78), inv()]];
+  for (const s of S.sp) if (s.kind !== 'you') s.evo = rnd(S) * .6;
+  return S;
+}
+function addSp(S, d, boost = 0) {
+  const s = { id: S.id++, name: d.name, kind: d.kind, pop: d.pop, base: d.pop, t: add(blank(), d.t), look: clone(d.look), helps: d.helps || 0, apex: d.apex || 0, mix: d.mix || '', when: d.when || '', alien: d.alien || 0, invasive: d.invasive || 0, evo: 0, plan: null, muts: [], hist: [d.pop], born: S.turn };
+  if (boost) for (const k of d.kind === 'plant' ? ['armor'] : d.kind === 'carn' ? ['bite', 'speed', 'sense'] : ['speed', 'bite']) s.t[k] += boost;
+  if (d.kind !== 'plant' && d.kind !== 'you') { // locals are born acclimatised
+    const T = BIOMES[S.biome].temp;
+    s.t.heat = Math.max(s.t.heat, Math.max(...T) - 1); s.t.cold = Math.max(s.t.cold, -Math.min(...T) - 1);
+  }
+  S.sp.push(s); return s;
+}
+function sync(S) { me(S).t = buildTraits(S); S.up = upkeep(S); }
+
+/* ---------- who eats whom ---------- */
+function eats(S, a, b) {
+  if (a === b) return 0;
+  const d = a.kind === 'you' ? S.diet : a.kind;
+  const animal = b.kind !== 'plant' && b.kind !== 'bug' && b.kind !== 'para';
+  switch (d) {
+    case 'bug': case 'herb': return b.kind === 'plant' ? 1 : 0;
+    case 'omni': return b.kind === 'plant' ? (a.kind === 'you' ? .85 : .5) : b.kind === 'bug' ? 1 : animal ? .55 : 0;
+    case 'carn': return animal ? 1 : b.kind === 'bug' ? (a.kind === 'you' ? .6 : .3) : b.kind === 'para' && a.kind === 'you' ? .5 : 0;
+    case 'para': return animal ? 1 : 0;
+  }
+  return 0;
+}
+/* Edge of a over b: 1 means an even match. Every factor is a visible trait contest. */
+function edge(S, a, b, env, A = a.t, B = b.t) {
+  let w = eats(S, a, b); if (!w) return 0; w *= access(S, a, b, A, B);
+  const you = a.kind === 'you', yb = b.kind === 'you';
+  let mastery = 1, As = A.sense + env.sense, Bt = B.stealth;
+  if (you || yb) { const Y = you ? A : B; const top = Math.max(Y.speed, Y.stealth, Y.bite, Y.armor, Y.toxin); mastery = top >= 8 ? 1.18 : top >= 6 ? 1.06 : .88; }
+  if (you) { As += env.my.sense || 0; } else if (env.phase === 3 && a.kind === 'carn') As += 1;
+  if (yb) Bt += env.my.stealth || 0;
+  const Av = A.speed + (you ? env.my.speed || 0 : 0), Bv = B.speed + (yb ? env.my.speed || 0 : 0);
+  const tox = Math.max(0, B.toxin * (yb ? 1 + .3 * pk(S, 'warn') : 1) + (b.kind === 'plant' ? env.toxin : 0) - A.detox);
+  const poison = 1 / (1 + tox * .13);
+  if (b.kind === 'plant') return w * 4 * L(A.bite - B.armor + 1) * L(A.gut - 1 + As * .15) * poison * (you ? A.gut >= 6 || mastery > 1 ? 1.08 : .96 : 1);
+  if (a.kind === 'para') return w * 4 * L(A.bite + A.stealth * .3 - B.immune - B.armor * .15) * L(1 - (yb ? B.immune * .3 : 0)) * poison;
+  let size = 1;
+  if (b.kind !== 'bug' && b.kind !== 'para') {
+    const gap = B.size - A.size; // hunters prefer prey a little smaller than themselves
+    size = gap > 0 ? Math.exp(-(gap * gap) / 7) : Math.exp(-((gap + 1.5) ** 2) / 45);
+    if (you && form(S, 'apex')) size = 1;
+    if (yb && gap >= 0) size *= Math.max(.25, 1 - .25 * pk(S, 'bloodt'));
+  } else size = Math.exp(-Math.max(0, A.size - 5) * .1);
+  if (b.invasive && !you) size *= .35;
+  return w * 8 * L(As - Bt) * L(Av - Bv) * L(A.bite - B.armor + (A.size - B.size) * .25) * poison * size * (you ? mastery : yb ? 1 / mastery : 1);
+}
+const worth = b => b.kind === 'plant' ? 1 : b.kind === 'bug' || b.kind === 'para' ? .45 : 1.1 + b.t.size * .16;
+const YOU = { herb: { half: 6.7, eff: 1.3 }, omni: { half: 7.2, eff: 1.12 }, carn: { half: 6.2, eff: 1.3 } };
+const NEED = { bug: .13, herb: .5, omni: .5, carn: .62, para: .1 };
+const RATE = { bug: .3, herb: .15, omni: .12, carn: .1, para: .2 };
+const HALF = { bug: 9, herb: 8, omni: 6, carn: 3.4, para: 1.2 };
+
+function envOf(S, action) {
+  const w = S.weather ? WEATHER[S.weather.id] : {}, B = BIOMES[S.biome], phase = S.turn % 4;
+  const my = {};
+  if (action) add(my, ACTIONS[action].t); else for (const k in ACTIONS) add(my, ACTIONS[k].t, S.ema[k]);
+  if (phase >= 2 && S.parts.eyes === 'wide') my.sense = (my.sense || 0) + me(S).t.sense * .5;
+  const harsh = TIERS[S.tier].harsh, base = B.temp[phase];
+  return { phase, my, sense: w.sense || 0, toxin: w.toxin || 0, grow: (w.grow ?? 1) * B.wet * (S.fallow > 0 ? .5 : 1), para: w.para || 1,
+    burn: w.burn || 0, hurt: w.hurt || 0, temp: base + Math.sign(base) * harsh * .5 + (w.temp || 0) };
+}
+/* How closely the biome watches you: 0..1. Time raises it, and so does success. */
+function attention(S) {
+  const a = .1 + .4 * S.turn / S.max + .75 * Math.max(0, dominion(S) - .12) + S.tier * .06;
+  return clamp(a * (1 - .16 * pk(S, 'decoy')), 0, 1);
+}
+const mass = s => s.pop * (1 + s.t.size * .18);
+function dominion(S) {
+  let all = 0; for (const s of S.sp) if (s.pop > 0 && s.kind !== 'plant' && s.kind !== 'bug' && s.kind !== 'para') all += mass(s);
+  return all ? mass(me(S)) / all : 0;
+}
+/* Extra interest hunters take in you. */
+const lure = (S) => (1 + (1 + .5 * S.tier) * attention(S)) * (S.contest > 0 ? 1.6 : 1);
+
+function exposure(t, temp) { return Math.max(0, temp - t.heat - 2) + Math.max(0, -temp - t.cold - 2); }
+
+/* Food web for one species: what it can reach, and how sated that leaves it. */
+function forage(S, a, env, A) {
+  const parts = [], digs = abil(S, a).dig; let F = 0;
+  for (const b of S.sp) {
+    if (b.pop <= .5 || b === a) continue;
+    let e = edge(S, a, b, env, A); if (!e) continue;
+    let v = e * b.pop * worth(b) * (awake(b, S.turn) ? 1 : digs ? .85 : .35); // sleepers are denned and harder to reach
+    if (b.kind === 'you') { v *= lure(S); if (env.phase === 3 && form(S, 'court')) v = 0; }
+    parts.push([b, v]); F += v;
+  }
+  return { parts, F };
+}
+
+/* ---------- one turn ---------- */
+function step(S, action, dry) {
+  const Y = me(S), env = envOf(S, action), ev = [], R = { action, from: Y.pop, born: 0, eatenBy: [], ate: [], exposure: 0, parasites: 0, hunger: 0, events: ev, temp: env.temp, phase: env.phase };
+  S.streak = S.act === action ? Math.min(3, S.streak + 1) : 0; S.act = action;
+  for (const k in S.ema) S.ema[k] += ((k === action ? 1 : 0) - S.ema[k]) * .25;
+  const stale = 1 - .15 * S.streak;
+  const loss = new Map(), take = (s, n) => loss.set(s, (loss.get(s) || 0) + n);
+  const noise = () => dry ? 1 : .88 + rnd(S) * .24;
+  const grown = new Map();
+  let carrion = 0;
+
+  /* everyone else feeds */
+  for (const a of S.sp) {
+    if (a.kind === 'you' || a.kind === 'plant' || a.pop <= 0) continue;
+    const { parts, F } = forage(S, a, env, a.t);
+    const up = awake(a, S.turn), need = a.pop * NEED[a.kind] * (a.kind === 'para' ? env.para : 1 + a.t.size * .05) * (a.when ? up ? 1.33 : .08 : 1);
+    const sat = F / (F + HALF[a.kind] * need);
+    grown.set(a, sat);
+    for (const [b, v] of parts) {
+      let n = need * 1.5 * sat * (v / F) / worth(b);
+      if (b.kind === 'you') {
+        if (a.kind === 'para') {
+          n *= Math.max(.15, 1 - .2 * pk(S, 'groom')) * (action === 'roam' ? .4 : 1);
+          if (form(S, 'symb')) n = 0;
+          if (!n) continue;
+          n *= noise(); R.parasites += n; take(b, n); continue;
+        }
+        const herd = Y.pop >= 15 ? Math.max(.4, 1 - .12 * pk(S, 'herd')) : 1;
+        n *= herd * Math.max(.4, 1 - .09 * pk(S, 'alarm')) * (action === 'hide' ? .7 : 1);
+        if (form(S, 'wind') && action === 'roam') n *= .5;
+        n *= noise();
+        if (n > .02) R.eatenBy.push({ id: a.id, name: a.name, n });
+        if (form(S, 'jugger')) take(a, a.pop * .12 * Math.min(1, n * 3));
+        if (form(S, 'venom')) take(a, n * .8);
+      } else if (a.kind !== 'herb' && a.kind !== 'bug' && b.kind !== 'plant') carrion += n * worth(b);
+      take(b, n);
+    }
+  }
+  /* fairness: hunters and parasites together can never take more than 40% in a turn */
+  const hunted = R.eatenBy.reduce((n, e) => n + e.n, 0), cap = Y.pop * .4, tot = hunted + R.parasites;
+  if (tot > cap) { const k = cap / tot; for (const e of R.eatenBy) e.n *= k; R.parasites *= k; loss.set(Y, cap); }
+
+  /* you feed */
+  const t = Y.t, f = forage(S, Y, env, t);
+  let rate = { feed: 1.65 * (1 + .12 * pk(S, 'gorge')), breed: .85, hide: .55 * (1 + .22 * pk(S, 'ambush')), roam: .8 }[action];
+  if (action === 'hide' && form(S, 'ghost')) rate = 1.65;
+  if (action === 'roam' && form(S, 'wind')) rate = 1.65;
+  rate *= stale;
+  if (env.phase >= 2) rate *= 1 + .22 * pk(S, 'night');
+  if (pk(S, 'web')) rate *= 1 + .015 * pk(S, 'web') * S.sp.filter(s => s.pop > 1).length;
+  const wants = Y.pop * 1.35, sat = f.F / (f.F + wants * YOU[S.diet].half);
+  let gained = 0, kills = 0;
+  for (const [b, v] of f.parts) {
+    let n = wants * rate * sat * YOU[S.diet].eff * v / f.F, k = 1;
+    if (b.kind === 'plant') { k *= 1 + .16 * pk(S, 'chew'); if (form(S, 'garden')) k *= 1.3; }
+    else { if (Y.pop >= 10) k *= 1 + .16 * pk(S, 'pack'); if (form(S, 'apex')) k *= 2; }
+    const got = n * k; gained += got;
+    const eaten = Math.min(n / worth(b), b.pop * .35);
+    if (b.kind !== 'plant') kills += eaten * (b.kind === 'bug' ? .3 : 1);
+    if (eaten > .05) R.ate.push({ id: b.id, name: b.name, kind: b.kind, n: eaten, food: got });
+    take(b, eaten);
+  }
+  if (pk(S, 'scav')) gained += Math.min(carrion * .14 * pk(S, 'scav'), Y.pop * .5);
+  gained *= noise();
+  const eatPer = (abil(S, Y).fly ? 1.28 : 1) * (.72 + S.up * .013 + t.size * .035) * Math.max(.5, 1 - .09 * pk(S, 'thrift'));
+  R.gained = gained; R.need = Y.pop * eatPer;
+  S.food += gained - R.need;
+  const ab = abil(S, Y); R.stash = 0;
+  if (S.food < 0 && S.cache > 0) { const n = Math.min(S.cache, -S.food); S.cache -= n; S.food += n; R.stash = -n; }
+  if (S.food < 0) { R.hunger = Math.min(Y.pop * .3, -S.food * .55 / (1 + .5 * pk(S, 'store'))); S.food = 0; }
+
+  /* weather on you */
+  const ex = form(S, 'weather') ? 0 : exposure(t, env.temp), rawEx = exposure(blank(), env.temp);
+  R.exposure = Math.min(Y.pop * .3, Y.pop * (.026 * ex + env.hurt) * Math.max(.2, 1 - .2 * pk(S, 'burrow')) * (action === 'hide' ? .6 : 1)) * noise();
+
+  /* young */
+  const costPer = form(S, 'swarm') ? 0 : (1.15 + t.size * .05) * (action === 'breed' ? Math.max(.3, 1 - .22 * pk(S, 'nursery')) : 1);
+  const room = clamp(1.15 - Y.pop / (70 + 6 * S.level), .1, 1);
+  let births = Y.pop * .115 * Math.max(.3, 1 + .1 * t.fert) * (1 + .16 * pk(S, 'litters')) * (action === 'breed' ? 2.1 * stale : action === 'hide' ? .8 : .6) * room;
+  if (form(S, 'weather') && rawEx > 1) births *= 2;
+  if (costPer) births = Math.min(births, S.food / costPer);
+  births = Math.max(0, births) * noise();
+  S.food -= births * costPer; R.born = births;
+  if (ab.fly) { births *= .68; } // eggs have to be light
+  if (ab.hoard) { S.cache *= .96; const spare = Math.max(0, S.food - foodCap(S)) + (action === 'feed' ? gained * .22 : 0), n = Math.min(spare, Math.max(0, Y.pop * 3 - S.cache)); if (n > 0) { S.cache += n; R.stash += n; } }
+  S.food = Math.min(S.food, foodCap(S)); R.food = S.food; R.cache = S.cache;
+
+  /* apply */
+  for (const s of S.sp) {
+    if (s.kind === 'you' || s.pop <= 0) continue;
+    const l = loss.get(s) || 0;
+    if (s.kind === 'plant') {
+      const K = s.base * 2.1, seeds = 1 + .18 * pk(S, 'seeds'), help = 1 + .12 * S.sp.filter(x => x.helps && x.pop > 10).length;
+      s.pop += (.46 * (1 + .05 * s.t.fert) * s.pop * (1 - s.pop / K) + 1.2) * env.grow * seeds * help - l - s.pop * env.burn;
+      s.pop = Math.max(form(S, 'garden') ? s.base * .4 : s.base * .1, s.pop);
+    } else {
+      const crowd = s.pop / (s.base * (s.kind === 'carn' ? 1.7 : 2)), hurt = exposure(s.t, env.temp) * .02 + env.hurt * .5 + env.burn * .4;
+      let d = RATE[s.kind] * (1 + .05 * s.t.fert) * ((grown.get(s) || 0) / .5 - .75 - .6 * crowd);
+      if (s.kind === 'carn' && form(S, 'symb')) d -= .05;
+      s.pop += s.pop * (clamp(d, -.22, .24) - hurt) - Math.min(l, s.pop * .4);
+      const floor = s.alien || s.invasive ? 0 : s.base * (s.kind === 'carn' ? .35 + .5 * S.turn / S.max : .2);
+      if (s.pop < floor) s.pop += (floor - s.pop) * .35; // stragglers wander in from beyond the frame
+      if ((s.alien || s.invasive) && !dry && S.turn - s.born > 2 && s.pop < s.base * .3) { s.pop = 0; s.gone = S.turn; ev.push({ type: 'repelled', id: s.id, name: s.name }); S.queue.push({ q: 'level', why: `${s.name} is gone for good`, rar: 2 }); (S.beaten ||= []).push(s.name); }
+      else if (s.pop < s.base * .06 && !dry) { s.pop = 0; s.gone = S.turn; ev.push({ type: 'extinct', id: s.id, name: s.name, by: kills && R.ate.some(x => x.id === s.id) }); }
+    }
+  }
+  const huntedFinal = R.eatenBy.reduce((n, e) => n + e.n, 0);
+  Y.pop = Math.max(0, Y.pop + births - huntedFinal - R.parasites - R.hunger - R.exposure);
+  R.to = Y.pop; R.hunted = huntedFinal; R.kills = kills;
+
+  /* evolution points */
+  let xp = 3.2 + Math.min(3, Y.pop * .045) + dominion(S) * 4;
+  if (S.diet === 'carn') xp += Math.min(2.4, kills * .3);
+  if (action === 'roam') xp += 4.2 * stale * (1 + .35 * pk(S, 'wander'));
+  xp *= 1 + .12 * pk(S, 'kin'); R.xp = xp; S.xp += xp;
+  R.dom = dominion(S);
+  if (dry) return R;
+
+  /* bookkeeping only for real turns */
+  S.deaths.hunted += huntedFinal; S.deaths.parasites += R.parasites; S.deaths.exposure += R.exposure; S.deaths.hunger += R.hunger;
+  for (const e of R.eatenBy) S.by[e.name] = (S.by[e.name] || 0) + e.n;
+  S.born += births; S.kills += kills; S.peak = Math.max(S.peak, R.dom); S.peakPop = Math.max(S.peakPop, Y.pop);
+  S.turn++;
+  if (S.fallow > 0) S.fallow--;
+  if (S.contest > 0 && --S.contest === 0) {
+    if (heads(S) >= 10) { S.queue.push({ q: 'level', why: 'You held the contested ground', rar: 2 }); ev.push({ type: 'good', text: 'You held the contested ground. An Epic upgrade is yours.' }); }
+    else ev.push({ type: 'bad', text: 'Too few of you were left to hold the contested ground.' });
+  }
+  if (S.weather && --S.weather.left <= 0) S.weather = null;
+  if (S.next && S.turn >= S.next.at) { S.weather = { id: S.next.id, left: S.next.len }; S.next = null; S.nextWeather = S.turn + S.weather.left + 3 + Math.floor(rnd(S) * 3); ev.push({ type: 'weather', id: S.weather.id }); }
+  if (!S.next && !S.weather && S.turn >= S.nextWeather - 2) {
+    const ids = BIOMES[S.biome].weather.filter(x => x !== S.lastW); const id = pick(S, ids); S.lastW = id;
+    S.next = { id, at: S.turn + 3, len: 2 + (rnd(S) < .4 ? 1 : 0) };
+  }
+  for (const s of S.sp) { s.hist.push(Math.round(s.pop * 10) / 10); if (s.hist.length > 60) s.hist.shift(); }
+
+  if (heads(S) < 2) { S.over = 'extinct'; return R; }
+  if (S.turn >= S.max) { S.over = 'won'; return R; }
+
+  evolve(S, ev);
+  if (S.events.length) { const [t0, key] = S.events[0]; if (S.turn === t0 - 3) ev.push({ type: 'omen', text: EVENTS[key].warn, at: t0 }); if (S.turn >= t0) { S.events.shift(); if (!S.sp.some(s => s.name === EVENTS[key].sp.name && s.pop > 0)) { const s = addSp(S, clone(EVENTS[key].sp), TIERS[S.tier].boost); S.queue.push({ q: 'event', key, id: s.id }); } } }
+  for (const m of [.25, .4, .55]) if (R.dom >= m && !S.miles.includes(m)) { S.miles.push(m); S.queue.push({ q: 'level', why: `You hold ${Math.round(m * 100)}% of the biome`, rar: m > .5 ? 2 : 1 }); }
+  while (S.xp >= need(S)) { S.xp -= need(S); S.level++; S.queue.push({ q: 'level' }); }
+  if (S.arrivals.length && S.turn >= S.arrivals[0]) { S.arrivals.shift(); S.queue.push({ q: 'arrive', n: 2 - S.arrivals.length }); }
+  else if (S.turn >= S.nextWager && S.turn < S.max - 4) { S.nextWager = S.turn + 6; const w = drawWager(S); if (w) S.queue.push({ q: 'wager', id: w }); }
+  return R;
+}
+const need = S => 13 + S.level * 1.5;
+const foodCap = S => (6 + me(S).pop * 2.2) * (1 + .4 * pk(S, 'store'));
+
+/* ---------- the biome answers ---------- */
+/* Fitness of species s with trait set A: food gained, minus hunting, weather and parasites.
+   Interactions with you weigh more as attention rises; that is the whole "it is learning" rule. */
+function fitness(S, s, A, env, temps) {
+  const w = 1 + 2.4 * attention(S), out = { total: 0, by: {} }, note = (id, v) => { out.by[id] = (out.by[id] || 0) + v; out.total += v; };
+  if (s.kind !== 'plant') {
+    let F = 0; const parts = [];
+    for (const b of S.sp) { if (b.pop <= .5 || b === s) continue; const e = edge(S, s, b, env, A); if (e) { const v = e * b.pop * worth(b) * (b.kind === 'you' ? w : 1); parts.push([b, v]); F += v; } }
+    const H = HALF[s.kind] * s.pop * NEED[s.kind], sat = F / (F + H);
+    for (const [b, v] of parts) note(b.id, sat * v / F * (s.kind === 'carn' || s.kind === 'para' ? 1.6 : 1));
+    for (const T of temps) note('climate', -.05 * exposure(A, T));
+  }
+  for (const a of S.sp) {
+    if (a === s || a.pop <= .5) continue; const e = edge(S, a, s, env, a.t, A); if (!e) continue;
+    const press = a.kind === 'you' ? a.pop * .16 * w : a.pop * NEED[a.kind] * .12;
+    note(a.id, -e * press / Math.max(6, s.pop) * (s.kind === 'plant' ? 2.2 : 1));
+  }
+  out.total -= .012 * TK.reduce((n, k) => n + Math.max(0, A[k]) ** 1.25, 0) * .5;
+  return out;
+}
+const CAN = {
+  plant: ['armor', 'toxin', 'fert'], bug: ['speed', 'armor', 'toxin', 'fert', 'detox', 'bite'], para: ['bite', 'stealth', 'fert'],
+  herb: ['size', 'speed', 'sense', 'stealth', 'bite', 'armor', 'toxin', 'detox', 'gut', 'heat', 'cold', 'immune'],
+};
+CAN.omni = CAN.herb; CAN.carn = ['size', 'speed', 'sense', 'stealth', 'bite', 'armor', 'detox', 'heat', 'cold', 'immune'];
+
+function planFor(S, s) {
+  const env = envOf(S, null), temps = BIOMES[S.biome].temp, base = fitness(S, s, s.t, env, temps);
+  let best = null, sharp = .35 + .65 * S.turn / S.max; // early mutations are half blind, late ones are not
+  for (const k of CAN[s.kind]) {
+    const A = { ...s.t, [k]: s.t[k] + 1 }, f = fitness(S, s, A, env, temps);
+    let gain = (f.total - base.total) * (sharp + (1 - sharp) * 2 * rnd(S));
+    if (gain > 0) gain *= .5 ** s.muts.slice(-3).filter(m => m.trait === k).length; // no species is a one-trick answer
+    if (!best || gain > best.gain) { // who made this worth doing?
+      let vs = null, m = 0; const ids = new Set([...Object.keys(f.by), ...Object.keys(base.by)]);
+      for (const id of ids) { const d = (f.by[id] || 0) - (base.by[id] || 0); if (d > m) { m = d; vs = id; } }
+      best = { trait: k, gain, vs };
+    }
+  }
+  /* specialising costs something: the least useful trait slips */
+  let drop = null, least = 1e9;
+  for (const k of CAN[s.kind]) { if (k === best.trait || s.t[k] < 2) continue; const c = base.total - fitness(S, s, { ...s.t, [k]: s.t[k] - 1 }, env, temps).total; if (c < least) { least = c; drop = k; } }
+  const inn = s.kind === 'carn' && attention(S) > .5 ? 2 : 1;
+  return { trait: best.trait, amt: inn, drop: s.muts.length % 2 ? drop : null, vs: best.vs === null ? null : best.vs === 'climate' ? 'climate' : +best.vs, left: 2 };
+}
+const EVO = { bug: .13, para: .16, plant: .1, herb: .13, omni: .14, carn: .17 };
+function evolve(S, ev) {
+  const T = TIERS[S.tier];
+  for (const s of S.sp) {
+    if (s.kind === 'you' || s.pop <= 0) continue;
+    if (s.alien && (S.turn - s.born) % 4 === 3) { const t = me(S).t, k = CAN.carn.filter(k => t[k] > s.t[k]).sort((a, b) => t[b] - t[a])[0]; if (k) { s.t[k] = Math.min(t[k], s.t[k] + 3); s.muts.push({ turn: S.turn, trait: k, amt: 3, vs: 0, copy: 1 }); ev.push({ type: 'mut', id: s.id, name: s.name, trait: k, amt: 3, vs: 0, copy: 1 }); continue; } }
+    if (s.plan) {
+      if (--s.plan.left > 0) continue;
+      const p = s.plan; s.t[p.trait] += p.amt; if (p.drop) s.t[p.drop] -= 1;
+      s.muts.push({ turn: S.turn, ...p }); s.plan = null; S.adapted++;
+      ev.push({ type: 'mut', id: s.id, name: s.name, ...p });
+      if (p.vs === 0 && pk(S, 'queen')) S.xp += 2 * pk(S, 'queen');
+      continue;
+    }
+    s.evo += EVO[s.kind] * T.evo * (.55 + 1.1 * S.turn / S.max) * (s.apex ? 1.15 : 1);
+    if (s.evo >= 1) { s.evo -= 1; s.plan = planFor(S, s); }
+  }
+}
+
+/* ---------- choices ---------- */
+function formState(S, id) {
+  const f = FORMS[id], t = me(S).t; let got = 0, n = 0;
+  for (const k in f.need) { n++; got += clamp(t[k] / f.need[k], 0, 1); }
+  const trait = got / n, perk = pk(S, f.perk) > 0;
+  return { trait, perk, ready: trait >= 1 && perk, score: trait * .6 + (perk ? .4 : 0) };
+}
+const perkOk = (S, id) => { const p = PERKS[id]; return !p.diet || p.diet.includes(S.diet); };
+function formOk(S, id) { return perkOk(S, FORMS[id].perk); }
+
+function offers(S, q) {
+  const t = me(S).t, out = [], pool = [];
+  const lead = Object.keys(FORMS).filter(f => formOk(S, f) && !form(S, f)).sort((a, b) => formState(S, b).score - formState(S, a).score).slice(0, 2);
+  if (S.forms.length < 2) for (const f in FORMS) if (!form(S, f) && formState(S, f).ready) out.push({ type: 'form', id: f });
+  out.splice(1);
+  const use = slots(S);
+  for (const s in S.parts) if (S.dev[s] || use.parts < LIMIT.parts) pool.push([{ type: 'part', slot: s, id: S.parts[s] }, 1 + lead.reduce((n, f) => n + (Object.keys(FORMS[f].need).some(k => (PARTS[s][S.parts[s]].up[k] || 0) > 0) ? .5 : 0), 0)]);
+  for (const id in PERKS) {
+    const p = PERKS[id]; if (!perkOk(S, id) || (S.perks[id]?.n || 0) >= p.max || S.level < (p.min || 0) * 4 || (!S.perks[id] && use.perks >= LIMIT.perks)) continue;
+    pool.push([{ type: 'perk', id }, (.34 + (lead.some(f => FORMS[f].perk === id && !S.perks[id]) ? .65 : 0) + (S.perks[id] ? .2 : 0))]);
+  }
+  pool.push([{ type: 'grow' }, .7], [{ type: 'acclim' }, .5]);
+  let haveP = 0;
+  while (out.length < 3 && pool.length) {
+    let W = pool.reduce((n, p) => n + p[1], 0) * rnd(S), i = 0;
+    while (i < pool.length - 1 && (W -= pool[i][1]) > 0) i++;
+    const o = pool.splice(i, 1)[0][0];
+    if (o.type === 'part' && ++haveP > 2) continue;
+    const r = rnd(S), luck = S.level * .006;
+    const min = PERKS[o.id] && o.type === 'perk' ? PERKS[o.id].min || 0 : 0;
+    o.rar = Math.max(q.rar || 0, min, r < .06 + luck ? 2 : r < .3 + luck * 2 ? 1 : 0);
+    if (o.type === 'acclim') { const T = BIOMES[S.biome].temp; o.k = Math.max(...T) - t.heat > -Math.min(...T) - t.cold ? 'heat' : 'cold'; }
+    out.push(o);
+  }
+  return out;
+}
+const scale = (t, r) => Object.fromEntries(Object.entries(t).map(([k, v]) => [k, Math.max(1, Math.round(v * RARITY[r].m))]));
+function offerTraits(S, o) {
+  if (o.type === 'part') return scale(PARTS[o.slot][o.id].up, o.rar);
+  if (o.type === 'grow') return { size: [1, 1, 2][o.rar], bite: [1, 2, 2][o.rar], armor: [0, 1, 2][o.rar] };
+  if (o.type === 'acclim') return { [o.k]: [2, 3, 5][o.rar] };
+  return {};
+}
+function take(S, o) {
+  if (o.type === 'form') S.forms.push(o.id);
+  else if (o.type === 'perk') { const p = S.perks[o.id] ||= { n: 0, v: 0 }; p.n++; p.v += RARITY[o.rar].m / (PERKS[o.id].min ? RARITY[PERKS[o.id].min].m : 1); }
+  else { const tr = offerTraits(S, o), tx = tax(S, tr); add(S.bonus, tr); add(S.bonus, tx); if (o.type === 'part') { S.dev[o.slot] = (S.dev[o.slot] || 0) + 1; S.lvl[o.slot] = S.lvl[o.slot] || 0; S.show ||= {}; S.show[o.slot] = (S.show[o.slot] || 0) + 1 + o.rar * .5; } }
+  sync(S);
+}
+function skip(S) { S.food = Math.min(foodCap(S), S.food + me(S).pop * .8); }
+
+/* Invaders: two candidates, one enters. Each teaches you the thing it is best at. */
+function invaders(S, n) {
+  const here = new Set(S.sp.map(s => s.name)), list = BIOMES[S.biome].arrive[n].slice(1).filter(d => !here.has(d.name));
+  return list.map(d => {
+    d = clone(d); const best = Object.entries(d.t).filter(([k]) => !['heat', 'cold', 'size', 'immune', 'gut', 'fert'].includes(k)).sort((a, b) => b[1] - a[1])[0][0];
+    d.gift = { [best]: 2 }; if (n === 2) d.gift = { [best]: 3, [S.diet === 'herb' ? 'fert' : 'bite']: 1 };
+    return d;
+  });
+}
+function invade(S, d) { const s = addSp(S, d, TIERS[S.tier].boost); s.t.speed += 0; s.base = d.pop; add(S.bonus, d.gift); sync(S); return s; }
+
+function drawWager(S) {
+  const Y = me(S), ok = WAGERS.filter(w => !S.seen.includes(w.id) && (!w.min || Y.pop >= w.min) && (!w.apex || (S.arrivals.length === 1 && S.arrivals[0] - S.turn > 6)) && (!w.need || Object.entries(w.need).every(([k, v]) => Y.t[k] >= v)));
+  if (!ok.length) return null; const w = pick(S, ok); S.seen.push(w.id); return w.id;
+}
+function accept(S, id) {
+  const Y = me(S), hunters = S.sp.filter(s => s.kind === 'carn' && s.pop > 0);
+  const top = hunters.sort((a, b) => b.t.bite * b.pop - a.t.bite * a.pop)[0];
+  switch (id) {
+    case 'carcass': S.food += Y.pop * 2; if (top) top.t.sense += 2; break;
+    case 'contest': S.contest = 3; break;
+    case 'fever': { const n = Y.pop * .2; Y.pop -= n; S.deaths.wager += n; add(S.bonus, { immune: 3, detox: 1 }); break; }
+    case 'warren': Y.pop += 6; for (const s of S.sp) if (s.kind === 'para') s.pop *= 1.6; break;
+    case 'fallow': S.fallow = 4; S.queue.push({ q: 'level', why: 'Lean seasons', rar: 1 }); break;
+    case 'shed': add(S.bonus, { speed: 3, fert: 1, armor: -2 }); break;
+    case 'wake': S.arrivals[0] -= 5; S.queue.push({ q: 'level', why: 'Something wakes', rar: 2 }); break;
+    case 'exiles': Y.pop += 4; S.food *= .5; add(S.bonus, { armor: 2 }); break;
+    case 'teach': for (const s of hunters) s.t.speed += 1; S.queue.push({ q: 'level', why: 'A lesson in teeth', rar: 1 }); break;
+  }
+  sync(S);
+}
+/* Honest preview: the real rules on a copy, minus the ±12% noise. */
+function forecast(S, action) { return step(clone(S), action, true); }
+/* Hunting pressure on you right now, for intent display. */
+function threats(S, action) { return forecast(S, action || 'feed').eatenBy.filter(e => e.n > .08).sort((a, b) => b.n - a.n); }
+
+globalThis.SIM = { awake, abil, access, opens, tax, slots, LIMIT, SHELL, newRun, step, offers, take, skip, invaders, invade, accept, forecast, threats, attention, dominion, need, foodCap, heads, me, edge, envOf, exposure, formState, formOk, offerTraits, eats, clone, rnd, TK, buildTraits };
+})();

@@ -8,3 +8,23 @@ Works on desktop (fullscreen) and phone. Progress is saved in your browser.
 
 ## Build from source
 `python3 build.py` concatenates `src/` into `dist/`. The playable file is `index.html`.
+
+---
+
+# Darwin's Room
+
+*Evolve, Survive, Reproduce, Reboot*
+
+A second, separate game in this repository: a turn-based nature roguelike for phones. Sculpt a species from parts, release it into a forest, desert, beach or mountain, and keep it alive while every rival evolves in answer to it.
+
+**Play:** https://drummondworking-max.github.io/Samsara/darwins-room/ (once merged to the published branch)
+
+No build step: open `darwins-room/index.html`.
+
+| File | What it holds |
+| --- | --- |
+| `data.js`, `rules.js` | All content: parts, clashes, species, biomes, forms, wagers |
+| `sim.js` | The ecosystem. Pure state in, state out |
+| `art.js`, `body.js`, `scene.js` | Generated pixel sprites, 8-way creature rig, lit scene |
+| `creator.js`, `main.js` | Species creator, screens, turn loop, saving |
+| `tools/` | `balance.sh` and `bots.mjs` (balance bots), `play.js` (plays the real interface) |

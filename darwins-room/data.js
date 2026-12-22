@@ -1,0 +1,311 @@
+/* Darwin's Room: all content. Traits are small integers; parity between two species means an even contest. */
+(() => {
+const TRAITS = {
+  size:   ['Size', 'Bigger animals shrug off small hunters, but eat more'],
+  speed:  ['Speed', 'Catches prey, outruns hunters'],
+  sense:  ['Senses', 'Finds food and hidden prey'],
+  stealth:['Stealth', 'Harder for hunters to find'],
+  bite:   ['Bite', 'Gets through hide, shell and thorn'],
+  armor:  ['Armour', 'Turns aside bites'],
+  toxin:  ['Toxin', 'Makes you a poor meal'],
+  detox:  ['Detox', 'Lets you eat poisonous things'],
+  gut:    ['Gut', 'More food from every mouthful of plant'],
+  heat:   ['Heat', 'Tolerates hot turns'],
+  cold:   ['Cold', 'Tolerates cold turns'],
+  immune: ['Immunity', 'Resists parasites'],
+  fert:   ['Fertility', 'More young each turn'],
+};
+
+/* ---- Parts. t = traits, up = what one upgrade level adds, cost = upkeep, lv = lineage level that unlocks it ---- */
+const P = (name, lv, cost, t, upName, up, note, extra) => ({ name, lv, cost, t, upName, up, note, ...extra });
+const PARTS = {
+  body: {
+    puff:  P('Puffball', 1, 2, { size: 2, fert: 3, stealth: 2, cold: 1 }, 'Rounder still', { fert: 1, cold: 1 }, 'Small, warm, breeds fast'),
+    lope:  P('Loper', 1, 3, { size: 3, speed: 3, sense: 1, fert: 1 }, 'Longer stride', { speed: 2 }, 'Lean runner'),
+    slink: P('Slinker', 1, 2, { size: 2, stealth: 3, speed: 1, heat: 1, fert: 1 }, 'Lower profile', { stealth: 1, speed: 1 }, 'Long, low, hard to spot'),
+    hunch: P('Bruiser', 6, 5, { size: 5, armor: 2, bite: 2 }, 'Heavier shoulders', { size: 1, armor: 1, bite: 1 }, 'Front-heavy and stubborn'),
+    strut: P('Strider', 11, 4, { size: 3, speed: 2, sense: 3, heat: 1, fert: 1 }, 'Higher vantage', { sense: 1, speed: 1 }, 'Two legs, long view'),
+    titan: P('Titan', 24, 8, { size: 8, armor: 4, bite: 2, fert: -1 }, 'Mountainous', { size: 1, armor: 2 }, 'Too big to hunt, always hungry'),
+    apple: P('Windfall', 0, 3, { size: 4, armor: 2, gut: 2, fert: 2 }, 'Riper', { gut: 1, armor: 1 }, 'You are, structurally, an apple', { from: 'Crabapple' }),
+    octo:  P('Mantle', 0, 3, { size: 3, sense: 2, detox: 2, stealth: 2, fert: 1 }, 'Deeper mantle', { stealth: 1, sense: 1 }, 'Boneless and brilliant', { from: 'Kraquila' }),
+  },
+  mouth: {
+    molar: P('Millstones', 1, 1, { gut: 3, bite: 1 }, 'Grinding ridges', { gut: 2 }, 'Flat teeth for tough leaves', { diet: 'herb' }),
+    fang:  P('Needle fangs', 1, 2, { bite: 3, sense: 1 }, 'Longer fangs', { bite: 2 }, 'Made for flesh', { diet: 'carn' }),
+    mixed: P('Mixed teeth', 1, 1, { bite: 2, gut: 1, detox: 1 }, 'Every tool', { bite: 1, gut: 1 }, 'Eats whatever turns up', { diet: 'omni' }),
+    beak:  P('Shearing beak', 5, 2, { bite: 3, gut: 2, detox: 1 }, 'Hooked tip', { bite: 1, gut: 1 }, 'Cracks shells at Bite 4 instead of 6', { diet: 'omni' }),
+    tusk:  P('Tusks', 10, 3, { gut: 2, bite: 3, armor: 2 }, 'Curling tusks', { armor: 1, bite: 1 }, 'A grazer that fights back', { diet: 'herb' }),
+    saber: P('Sabres', 15, 4, { bite: 6, speed: -1 }, 'Serrated edge', { bite: 3 }, 'Opens the thickest hide', { diet: 'carn' }),
+    sieve: P('Venom siphon', 20, 3, { bite: 2, toxin: 3, detox: 3 }, 'Stronger venom', { toxin: 2, detox: 1 }, 'Drinks poison, keeps some', { diet: 'carn' }),
+  },
+  eyes: {
+    bead:  P('Bead eyes', 1, 0, { sense: 1 }, 'Brighter beads', { sense: 1 }, 'Cheap and good enough'),
+    wide:  P('Moon eyes', 3, 1, { sense: 2 }, 'Mirror retinas', { sense: 2 }, 'Double Senses at night', { night: 2 }),
+    hunter:P('Forward eyes', 7, 2, { sense: 3, bite: 1 }, 'Locked gaze', { sense: 1, bite: 1 }, 'Judges the pounce'),
+    comp:  P('Compound eyes', 14, 2, { sense: 3, speed: 2 }, 'More facets', { sense: 1, speed: 1 }, 'Sees every twitch'),
+    third: P('Third eye', 22, 3, { sense: 5, immune: 1 }, 'It opens wider', { sense: 2, immune: 1 }, 'Notices what others miss'),
+    human: P('Human eyes', 0, 2, { sense: 4, detox: 1, fert: 1 }, 'More knowing', { sense: 2 }, 'They follow you around the room', { from: 'Crabapple' }),
+  },
+  ears: {
+    nub:   P('Ear nubs', 1, 0, { cold: 1 }, 'Tufted nubs', { cold: 1 }, 'Nothing to freeze'),
+    tall:  P('Tall ears', 2, 1, { sense: 1, heat: 1, speed: 1 }, 'Swivelling ears', { sense: 1, heat: 1 }, 'Hears it first'),
+    fan:   P('Fan ears', 8, 2, { heat: 3, sense: 1, cold: -1 }, 'Veined fans', { heat: 2 }, 'Sheds heat like a sail'),
+    antler:P('Antlers', 13, 3, { armor: 2, bite: 1, fert: 1 }, 'More tines', { armor: 1, fert: 1 }, 'For show, and for shoving'),
+    feeler:P('Feelers', 18, 1, { sense: 3, detox: 1 }, 'Finer feelers', { sense: 1, detox: 1 }, 'Tastes the air'),
+    cap:   P('Toadstool cap', 0, 2, { toxin: 3, immune: 3 }, 'Wider cap', { toxin: 1, immune: 1 }, 'Grows out of you. Mostly harmless', { from: 'Toadstool' }),
+    ram:   P('Ram horns', 0, 2, { armor: 2, bite: 2, cold: 1 }, 'Another curl', { armor: 1, bite: 1 }, 'A spiral argument', { from: 'Ramshell' }),
+    petal: P('Petal ruff', 0, 1, { heat: 3, gut: 2, stealth: -1 }, 'Second bloom', { heat: 1, gut: 1 }, 'Turns to follow the sun', { from: 'Sunflowl' }),
+  },
+  legs: {
+    paw:   P('Soft paws', 1, 0, { stealth: 1, speed: 1 }, 'Silent pads', { stealth: 1, speed: 1 }, 'Quiet all-rounder'),
+    hoof:  P('Hooves', 4, 1, { speed: 3 }, 'Split hooves', { speed: 2 }, 'Speed on open ground'),
+    spring:P('Springers', 9, 2, { speed: 4, stealth: -1 }, 'Coiled tendons', { speed: 2 }, 'Leaps high enough to catch things in flight'),
+    web:   P('Webbed feet', 12, 1, { speed: 1, heat: 1, cold: 1, detox: 1 }, 'Broad webs', { heat: 1, cold: 1 }, 'At home on mud, sand and snow'),
+    stilt: P('Stilts', 17, 2, { speed: 2, heat: 2, sense: 2, stealth: -1 }, 'Longer stilts', { heat: 1, speed: 1 }, 'Head up, away from hot sand'),
+    tent:  P('Tentacles', 0, 2, { stealth: 2, bite: 2, detox: 2 }, 'More suckers', { stealth: 1, bite: 1 }, 'Climbs anything. Eight opinions about where to', { from: 'Kraquila' }),
+    crab:  P('Crab legs', 0, 2, { speed: 2, armor: 3 }, 'Harder joints', { armor: 1, speed: 1 }, 'Sideways is a direction', { from: 'Lobstrich' }),
+  },
+  arms: {
+    fore:  P('Forepaws', 1, 0, { gut: 1 }, 'Nimble digits', { gut: 1, detox: 1 }, 'Holds its dinner'),
+    claw:  P('Hook claws', 3, 1, { bite: 2 }, 'Sharper hooks', { bite: 1, armor: 1 }, 'Climbs: reaches treetop food'),
+    spade: P('Digging spades', 7, 2, { stealth: 2, heat: 1, cold: 1 }, 'Deeper digging', { stealth: 1, cold: 1, heat: 1 }, 'Buries food for later, and digs out sleepers'),
+    wing:  P('Glide wings', 16, 3, { speed: 3, sense: 1, size: -1 }, 'Wider span', { speed: 1, sense: 1 }, 'Flies: catches winged prey, and few can follow'),
+    scythe:P('Scythe arms', 21, 4, { bite: 4, stealth: 1 }, 'Honed scythes', { bite: 2 }, 'Folded until needed'),
+    pincer:P('Pincers', 0, 3, { bite: 3, armor: 2 }, 'Crushing grip', { bite: 1, armor: 1 }, 'Cracks shells at Bite 4 instead of 6', { from: 'Crabapple' }),
+    moth:  P('Luna wings', 0, 2, { speed: 3, cold: 2, stealth: 1 }, 'Longer trains', { speed: 1, stealth: 1 }, 'Flies, in near silence', { from: 'Lunawolf' }),
+  },
+  skin: {
+    hide:  P('Bare hide', 1, 0, { heat: 1, immune: 1 }, 'Tougher hide', { armor: 1, immune: 1 }, 'Light and easy to clean'),
+    fur:   P('Fur', 1, 1, { cold: 3, stealth: 1, heat: -1, immune: -1 }, 'Winter coat', { cold: 2, stealth: 1 }, 'Warm. Mites like it too'),
+    scale: P('Scales', 1, 2, { heat: 3, armor: 2, cold: -1 }, 'Layered scales', { heat: 1, armor: 1 }, 'Throws off sun and teeth'),
+    feather:P('Feathers', 9, 2, { cold: 2, heat: 1, speed: 2 }, 'Flight plumage', { speed: 1, cold: 1, heat: 1 }, 'Comfortable in most weather'),
+    plate: P('Bone plates', 13, 4, { armor: 5, speed: -1 }, 'Interlocked plates', { armor: 2 }, 'A walking wall'),
+    star:  P('Starlight skin', 0, 2, { sense: 2, toxin: 3, stealth: 2, heat: 1, cold: 1 }, 'Brighter constellations', { sense: 1, toxin: 1 }, 'It is not reflecting anything', { from: 'The Visitor' }),
+    slick: P('Poison skin', 19, 2, { toxin: 5, immune: 2, stealth: -1 }, 'Brighter warning', { toxin: 2 }, 'One bite teaches the lesson'),
+    cactus:P('Cactus flesh', 0, 2, { armor: 3, heat: 4, cold: -1 }, 'More needles', { armor: 1, heat: 1 }, 'Stores water, repels hugs', { from: 'Cactupine' }),
+    jelly: P('Jelly skin', 0, 1, { toxin: 3, stealth: 4, armor: -1 }, 'Clearer still', { stealth: 1, toxin: 1 }, 'Nearly not there. Stings', { from: 'Jellyhart' }),
+    cone:  P('Cone scales', 0, 3, { armor: 4, cold: 3, speed: -1 }, 'Tighter whorls', { armor: 1, cold: 1 }, 'Opens only after a fire', { from: 'Pinegolin' }),
+  },
+  tail: {
+    stub:  P('Stub tail', 1, 0, { fert: 1 }, 'Flashing scut', { speed: 1, fert: 1 }, 'Nothing to grab'),
+    brush: P('Brush tail', 2, 1, { cold: 2, speed: 1 }, 'Fuller brush', { cold: 1, stealth: 1 }, 'Balance and blanket'),
+    whip:  P('Whip tail', 5, 1, { speed: 1, armor: 1, immune: 2 }, 'Fly-swatter', { immune: 2 }, 'Keeps the biters off'),
+    club:  P('Club tail', 11, 3, { armor: 3, bite: 1 }, 'Heavier club', { armor: 2 }, 'Ask it to stop. Once'),
+    fan:   P('Display fan', 23, 2, { fert: 4, stealth: -1 }, 'Showier fan', { fert: 2 }, 'Irresistible, to everyone'),
+    train: P('Peacock train', 0, 2, { fert: 4, armor: 1, stealth: -2 }, 'A hundred eyes', { fert: 2 }, 'All those eyes, and none of them blink', { from: 'Pavobear' }),
+    sting: P('Scorpion tail', 0, 3, { bite: 2, toxin: 4 }, 'Fuller sting', { toxin: 1, bite: 1 }, 'The conversation ends here', { from: 'Scorvulture' }),
+    shell: P('Spiral shell', 0, 3, { armor: 5, cold: 2, speed: -2 }, 'One more whorl', { armor: 2 }, 'Home, carried', { from: 'Ramshell' }),
+  },
+};
+const SLOTS = { body: 'Body', mouth: 'Teeth', eyes: 'Eyes', ears: 'Ears', legs: 'Legs', arms: 'Arms', skin: 'Skin', tail: 'Tail' };
+
+/* Parts that cannot share a body, and why. */
+const HEAVY = 'Too heavy to fly with', CLASH = [
+  ['arms.wing arms.moth', 'skin.plate skin.cone tail.shell tail.club body.titan', HEAVY],
+  ['arms.spade', 'legs.hoof legs.stilt', 'Cannot get down to dig with'],
+  ['skin.jelly', 'ears.antler ears.ram tail.shell tail.club', 'Jelly has nothing to anchor'],
+  ['ears.fan', 'skin.fur', 'Fur traps the heat shed by'],
+  ['legs.spring', 'skin.plate tail.shell body.titan', 'No leaping under the weight of'],
+  ['tail.train tail.fan', 'arms.spade', 'Will not fit down a burrow with'],
+];
+function clash(parts, slot, id) { const k = slot + '.' + id; for (const [a, b, why] of CLASH) for (const [m, n] of [[a, b], [b, a]]) if (m.split(' ').includes(k)) { const hit = n.split(' ').find(x => { const [s, i] = x.split('.'); return s !== slot && parts[s] === i; }); if (hit) { const [s, i] = hit.split('.'); return `${why} ${PARTS[s][i].name.toLowerCase()}`; } } return ''; }
+const budget = lv => 9 + Math.min(9, Math.floor(lv / 3));
+const spent = parts => Object.keys(parts).reduce((n, s) => n + PARTS[s][parts[s]].cost, 0);
+
+const FOUNDERS = [
+  { name: 'Tufflet', diet: 'herb', line: 'A nervous puff that out-breeds its problems', parts: { body: 'puff', mouth: 'molar', eyes: 'bead', ears: 'nub', legs: 'paw', arms: 'fore', skin: 'fur', tail: 'stub' }, hue: 0 },
+  { name: 'Skerrit', diet: 'omni', line: 'A low, scaled opportunist', parts: { body: 'slink', mouth: 'mixed', eyes: 'bead', ears: 'nub', legs: 'paw', arms: 'fore', skin: 'scale', tail: 'stub' }, hue: 1 },
+  { name: 'Vesk', diet: 'carn', line: 'A small hunter with a large opinion of itself', parts: { body: 'lope', mouth: 'fang', eyes: 'bead', ears: 'nub', legs: 'paw', arms: 'fore', skin: 'hide', tail: 'stub' }, hue: 2 },
+];
+/* base, belly, accent */
+const COATS = [
+  { name: 'Apricot', lv: 1, c: ['#d98a4e', '#f6dcae', '#7a3b2c'] },
+  { name: 'Verdigris', lv: 1, c: ['#3f9c8c', '#d3e6a8', '#1d4a63'] },
+  { name: 'Plum', lv: 1, c: ['#8b5aa8', '#f0c4c8', '#3d2560'] },
+  { name: 'Frost', lv: 4, c: ['#b9cfe6', '#ffffff', '#5a7fb8'] },
+  { name: 'Coral', lv: 8, c: ['#e8606a', '#ffd9b8', '#8a1f4d'] },
+  { name: 'Moss', lv: 12, c: ['#7fa03c', '#eee8a0', '#3e5520'] },
+  { name: 'Midnight', lv: 16, c: ['#46508f', '#a8d8e8', '#f0b04a'] },
+  { name: 'Gilded', lv: 25, c: ['#e2b23c', '#fff3c0', '#a3432a'] },
+];
+const DIETS = {
+  herb: { name: 'Herbivore', line: 'Eats plants. Steady food, and herds are safer.' },
+  omni: { name: 'Omnivore', line: 'Eats nearly anything. One extra reroll each level.' },
+  carn: { name: 'Carnivore', line: 'Eats animals. Every kill teaches: more evolution points.' },
+};
+
+/* ---- Ecology perks. x = effect per stack at common rarity ---- */
+const K = (name, text, o = {}) => ({ name, text, max: 3, ...o });
+const PERKS = {
+  chew:    K('Second stomach', v => `+${v(16)}% food from plants`, { diet: 'herb omni' }),
+  litters: K('Bigger litters', v => `+${v(16)}% births`),
+  thrift:  K('Slow burn', v => `−${v(9)}% food needed`),
+  store:   K('Buried larders', v => `You bury spare food to live on later. Hold ${v(40)}% more, too`),
+  herd:    K('Herd sense', v => `Hunters catch ${v(12)}% fewer of you while you number 15 or more`, { diet: 'herb omni' }),
+  pack:    K('Pack tactics', v => `+${v(16)}% food from prey while you number 10 or more`, { diet: 'carn omni' }),
+  scav:    K('Carrion call', v => `Eat ${v(14)}% of what other hunters kill`, { diet: 'carn omni' }),
+  seeds:   K('Seed carrier', v => `Plants grow ${v(18)}% faster around you`, { diet: 'herb omni' }),
+  burrow:  K('Warrens', v => `−${v(20)}% losses to heat and cold`),
+  night:   K('Night shift', v => `+${v(22)}% food at dusk and night`),
+  groom:   K('Mutual grooming', v => `−${v(20)}% losses to parasites`),
+  alarm:   K('Alarm calls', v => `Hunters catch ${v(9)}% fewer of you`),
+  warn:    K('Warning colours', v => `Toxin works ${v(30)}% better on hunters`),
+  wander:  K('Wanderlust', v => `Roam earns ${v(35)}% more evolution`, { act: 'roam' }),
+  nursery: K('Nursery', v => `Breed costs ${v(22)}% less food`, { act: 'breed' }),
+  ambush:  K('Sit and wait', v => `Hide still finds ${v(22)}% more food`, { act: 'hide' }),
+  gorge:   K('Gorge', v => `Feed gathers ${v(12)}% more`, { act: 'feed' }),
+  kin:     K('Quick learners', v => `+${v(12)}% evolution points`),
+  web:     K('Keystone', v => `+${v(1.5, 1)}% food for every other species still alive`, { min: 1, max: 2 }),
+  queen:   K('Red Queen', v => `Whenever something evolves against you, gain ${v(2)} evolution points`, { min: 1, max: 2 }),
+  decoy:   K('Unremarkable', v => `The biome pays ${v(16)}% less attention to you`, { min: 1, max: 2 }),
+  bloodt:  K('Trophic cascade', v => `Hunters you out-size are ${v(25)}% less likely to try`, { min: 1, max: 2 }),
+};
+const RARITY = [
+  { name: 'Common', m: 1 }, { name: 'Rare', m: 1.6 }, { name: 'Epic', m: 2.5 },
+];
+
+const ACTIONS = {
+  feed:  { name: 'Feed',  line: 'Eat well, in the open',   t: { stealth: -1 } },
+  breed: { name: 'Breed', line: 'Turn food into young',    t: { speed: -2 } },
+  hide:  { name: 'Hide',  line: 'Lie low, eat little',     t: { stealth: 3 } },
+  roam:  { name: 'Roam',  line: 'Explore and shake parasites', t: { speed: 1, stealth: -1 } },
+};
+
+/* ---- Biomes ---- */
+const g = (body, mouth, eyes, ears, legs, arms, skin, tail, c, pat, at) => ({ body, mouth, eyes, ears, legs, arms, skin, tail, c, pat, at });
+const S = (name, kind, pop, t, look, x) => ({ name, kind, pop, t, look, ...x });
+/* Chimeras: two branches of the tree of life that should never have met. Outlive one, or outcompete it, and claim a part. */
+const M = {
+  toadstool: S('Toadstool', 'herb', 13, { size: 3, speed: 3, toxin: 5, detox: 3, immune: 3, fert: 2, gut: 1, bite: 1 }, g('puff', 'mixed', 'wide', 'cap', 'spring', 'fore', 'hide', 'none', ['#7a9a58', '#e8dcb0', '#d8405a'], 'spot', { ears: { u: 1.7, s: 1.5 } }), { mix: 'Fungus × toad' }),
+  crabapple: S('Crabapple', 'omni', 6, { size: 6, speed: 2, sense: 4, bite: 4, armor: 5, detox: 2, gut: 2 }, g('apple', 'none', 'human', 'stem', 'crab', 'pincer', 'apple', 'none', ['#d8303c', '#f4b048', '#7a1430']), { mix: 'Apple × crab' }),
+  lunawolf: S('Lunawolf', 'carn', 5, { size: 5, speed: 6, sense: 5, bite: 4, stealth: 3, cold: 3 }, g('hunch', 'fang', 'hunter', 'plume', 'paw', 'moth', 'fur', 'brush', ['#8a90b8', '#f0f0ff', '#58c8a0']), { mix: 'Wolf × luna moth' }),
+  pavobear: S('Pavobear', 'carn', 3, { size: 8, speed: 3, sense: 5, bite: 7, armor: 4, fert: 2 }, g('titan', 'fang', 'hunter', 'crest', 'paw', 'claw', 'fur', 'train', ['#7a5038', '#d8a870', '#1f6ad0'], 'mask'), { mix: 'Bear × peacock', apex: 1 }),
+  cactupine: S('Cactupine', 'herb', 12, { size: 4, speed: 1, armor: 7, gut: 2, heat: 4, bite: 3 }, g('puff', 'molar', 'bead', 'nub', 'paw', 'fore', 'cactus', 'stub', ['#4a9a68', '#a8d890', '#ff6a90']), { mix: 'Cactus × porcupine' }),
+  sunflowl: S('Sunflowl', 'carn', 5, { size: 4, speed: 5, sense: 7, bite: 4, heat: 4, stealth: 2 }, g('strut', 'beak', 'wide', 'petal', 'paw', 'wing', 'feather', 'stub', ['#a87038', '#f8e0a0', '#ffc020'], 'spot'), { mix: 'Sunflower × owl' }),
+  scorvulture: S('Scorvulture', 'carn', 3, { size: 8, speed: 5, sense: 5, bite: 6, toxin: 4, heat: 5, armor: 3 }, g('strut', 'beak', 'hunter', 'none', 'crab', 'pincer', 'plate', 'sting', ['#6a3048', '#f0a888', '#e8b040'], 0, { arms: { s: 1.3 } }), { mix: 'Scorpion × vulture', apex: 1 }),
+  jellyhart: S('Jellyhart', 'herb', 13, { size: 4, speed: 3, toxin: 5, stealth: 4, sense: 2, gut: 2, bite: 1 }, g('lope', 'molar', 'wide', 'antler', 'tent', 'fore', 'jelly', 'none', ['#8ab0f0', '#f0c8ff', '#e070d8']), { mix: 'Jellyfish × stag' }),
+  lobstrich: S('Lobstrich', 'omni', 7, { size: 5, speed: 6, sense: 4, bite: 4, armor: 4 }, g('strut', 'beak', 'bead', 'feeler', 'stilt', 'pincer', 'plate', 'fan', ['#d84a38', '#ffc8a0', '#3a2a50'], 0, { arms: { s: 1.25 } }), { mix: 'Lobster × ostrich' }),
+  kraquila: S('Kraquila', 'carn', 3, { size: 8, speed: 5, sense: 6, bite: 7, stealth: 4, detox: 3, armor: 2 }, g('octo', 'beak', 'hunter', 'crest', 'tent', 'wing', 'feather', 'none', ['#7a4030', '#fff4e0', '#e89030'], 'mask', { arms: { u: 1.6, v: -.2, s: 1.25 } }), { mix: 'Eagle × octopus', apex: 1 }),
+  ramshell: S('Ramshell', 'herb', 11, { size: 5, speed: 1, armor: 7, cold: 5, gut: 2, bite: 3 }, g('slink', 'molar', 'bead', 'ram', 'hoof', 'fore', 'fur', 'shell', ['#d8c8b8', '#fff8ec', '#8a6048'], 0, { ears: { s: 1.35 } }), { mix: 'Snail × ram' }),
+  pinegolin: S('Pinegolin', 'omni', 7, { size: 4, speed: 2, sense: 4, bite: 3, armor: 7, cold: 5 }, g('hunch', 'mixed', 'bead', 'nub', 'paw', 'claw', 'cone', 'whip', ['#9a6a48', '#e8c898', '#4a8060']), { mix: 'Pine cone × pangolin' }),
+  mantoth: S('Mantoth', 'carn', 3, { size: 9, speed: 3, sense: 5, bite: 8, armor: 4, cold: 6 }, g('titan', 'tusk', 'comp', 'feeler', 'paw', 'scythe', 'fur', 'stub', ['#8a5a48', '#d8b090', '#68c050'], 0, { arms: { s: 1.8, v: .1 }, mouth: { s: 1.5 }, ears: { s: 1.4 } }), { mix: 'Mantis × mammoth', apex: 1 }),
+};
+/* Uninvited. Invasives have no natural enemies here. Aliens study you and copy what works. */
+const EVENTS = {
+  rabbage: { warn: 'Something is eating the far slopes bare', text: 'It breeds faster than anything here, and nothing native knows how to hunt it.', sp: S('Rabbage', 'herb', 9, { size: 2, speed: 4, fert: 8, gut: 3, bite: 3, sense: 2 }, g('puff', 'molar', 'bead', 'tall', 'spring', 'fore', 'cone', 'stub', ['#78b850', '#dcf4a8', '#c85a78']), { mix: 'Rabbit × cabbage', invasive: 1 }) },
+  bindweasel: { warn: 'Vines have started to move against the wind', text: 'A strangling hunter with no natural enemies here.', sp: S('Bindweasel', 'carn', 4, { size: 4, speed: 5, stealth: 5, bite: 4, sense: 4, fert: 4 }, g('slink', 'fang', 'hunter', 'petal', 'paw', 'claw', 'hide', 'whip', ['#4a8a50', '#e8f0b0', '#b070e0'], 'stripe'), { mix: 'Bindweed × weasel', invasive: 1, when: 'day' }) },
+  visitor: { warn: 'A light in the sky is getting larger', text: 'It hunts by night. Every few turns it studies you and copies your best trait.', sp: S('The Visitor', 'carn', 2, { size: 7, speed: 5, sense: 7, bite: 5, armor: 4, fert: 2 }, g('disc', 'none', 'third', 'none', 'tent', 'none', 'star', 'none', ['#4a3aa0', '#8af0e0', '#ff70d0']), { mix: 'Not from here', alien: 1, when: 'night' }) },
+  glimmer: { warn: 'The stars are fewer than last night', text: 'They graze on everything and taste of static. They copy whatever makes you strong.', sp: S('Glimmerling', 'herb', 10, { size: 2, speed: 5, toxin: 6, fert: 5, gut: 4, bite: 4, stealth: 2 }, g('puff', 'none', 'third', 'feeler', 'tent', 'none', 'star', 'none', ['#2a6a98', '#a8fff0', '#ffd060']), { mix: 'Not from here', alien: 1 }) },
+};
+const BIOMES = {
+  forest: {
+    name: 'Forest', line: 'Mild, crowded, always listening',
+    temp: [-1, 1, 0, -2], wet: 1,
+    weather: ['rain', 'frost', 'bloom', 'fire'],
+    start: [
+      S('Mossbell', 'plant', 95, { armor: 1, toxin: 1, fert: 3 }, { plant: 'fern', c: ['#4f9a4a', '#9fd06a', '#c9e88a'] }),
+      S('Lanternfruit', 'plant', 80, { armor: 2, size: 2, fert: 2 }, { plant: 'bush', c: ['#2f7a4c', '#5fb068', '#ff8f4a'] }),
+      S('Elderwick', 'plant', 55, { toxin: 4, fert: 1 }, { plant: 'shroom', c: ['#b7566f', '#f0d8c4', '#8ff0d8'] }),
+      S('Gilt moth', 'bug', 50, { speed: 2, fert: 3, stealth: 1 }, { bug: 'moth', c: ['#f0c860', '#fff0b8', '#a0603a'] }, { helps: 1 }),
+      S('Rotweevil', 'bug', 40, { armor: 3, fert: 2 }, { bug: 'beetle', c: ['#3c4f8a', '#7a9ad8', '#1c2448'] }),
+      S('Thistlehare', 'herb', 22, { size: 2, speed: 4, sense: 2, fert: 3, stealth: 1, gut: 1, bite: 1 }, g('puff', 'molar', 'wide', 'tall', 'spring', 'fore', 'fur', 'stub', ['#a08a70', '#f2e6d0', '#5c4634'])),
+      M.toadstool,
+      S('Bramblebuck', 'herb', 12, { size: 5, speed: 3, sense: 3, armor: 2, gut: 2, bite: 2 }, g('lope', 'molar', 'bead', 'antler', 'hoof', 'fore', 'fur', 'stub', ['#a8623a', '#efd2a4', '#5a3a24'], 'spot')),
+      S('Duskfang', 'carn', 7, { size: 4, speed: 3, sense: 3, bite: 3, stealth: 2 }, g('slink', 'fang', 'hunter', 'tall', 'paw', 'claw', 'fur', 'brush', ['#5d6688', '#c8c6d8', '#2a2c48'], 'stripe')),
+      S('Needlegnat', 'para', 18, { bite: 2, speed: 2, fert: 3 }, { bug: 'gnat', c: ['#8a3a4a', '#e87a7a', '#3a1420'] }),
+    ],
+    arrive: [
+      [0.22, S('Snufflemaw', 'omni', 6, { size: 5, sense: 3, bite: 3, armor: 2, gut: 1, speed: 1 }, g('hunch', 'tusk', 'bead', 'nub', 'paw', 'claw', 'fur', 'stub', ['#6a5a50', '#c8ab88', '#3a2c2a'])), M.crabapple],
+      [0.42, S('Gloamwing', 'carn', 5, { size: 4, speed: 5, sense: 5, bite: 3, stealth: 3 }, g('strut', 'beak', 'wide', 'antler', 'paw', 'wing', 'feather', 'fan', ['#7a5a8a', '#e8d0b0', '#f0b050'], 'spot')), M.lunawolf],
+      [0.6, S('Briar King', 'carn', 3, { size: 8, speed: 3, sense: 4, bite: 7, armor: 4 }, g('titan', 'saber', 'hunter', 'antler', 'paw', 'claw', 'fur', 'brush', ['#4a6a48', '#b8c878', '#7a3a2a'], 'stripe'), { apex: 1 }), M.pavobear],
+    ],
+  },
+  desert: {
+    name: 'Desert', line: 'Burning noons, freezing nights',
+    temp: [1, 5, 3, -3], wet: .8,
+    weather: ['heat', 'sand', 'bloom', 'drought'],
+    start: [
+      S('Candlespine', 'plant', 85, { armor: 4, size: 3, fert: 1 }, { plant: 'cactus', c: ['#3f8a68', '#8ac890', '#ff6a8a'] }),
+      S('Ghost agave', 'plant', 80, { armor: 3, toxin: 1, fert: 2 }, { plant: 'agave', c: ['#6aa8a0', '#c8e8d0', '#e8b050'] }),
+      S('Rustbrush', 'plant', 80, { toxin: 3, fert: 3 }, { plant: 'shrub', c: ['#a8683a', '#e0a858', '#f8d878'] }),
+      S('Ember locust', 'bug', 50, { speed: 4, fert: 3 }, { bug: 'moth', c: ['#e8743a', '#ffd080', '#8a2a1a'] }),
+      S('Glass scarab', 'bug', 40, { armor: 5, fert: 2 }, { bug: 'beetle', c: ['#3aa8a0', '#c0fff0', '#1a4a58'] }, { helps: 1 }),
+      S('Dune jerrit', 'herb', 20, { size: 1, speed: 5, sense: 3, fert: 3, stealth: 2, heat: 3, gut: 1, bite: 2 }, g('puff', 'molar', 'wide', 'fan', 'spring', 'fore', 'fur', 'whip', ['#e0b070', '#fff0d0', '#a8683a'])),
+      M.cactupine,
+      S('Sandwhip', 'carn', 7, { size: 3, speed: 4, sense: 3, bite: 3, stealth: 4, heat: 3 }, g('slink', 'fang', 'hunter', 'nub', 'paw', 'fore', 'scale', 'whip', ['#d8904a', '#fbe0a0', '#7a3a2a'], 'stripe')),
+      S('Dust tick', 'para', 18, { bite: 3, stealth: 2, fert: 2 }, { bug: 'gnat', c: ['#a8483a', '#f0a070', '#4a1a18'] }),
+    ],
+    arrive: [
+      [0.2, S('Kettle skink', 'omni', 7, { size: 4, sense: 3, bite: 3, armor: 3, detox: 2, heat: 4, speed: 2 }, g('slink', 'mixed', 'bead', 'feeler', 'paw', 'claw', 'scale', 'club', ['#4a7a9a', '#f0d090', '#e8603a'], 'spot')), M.crabapple],
+      [0.4, S('Sunstalker', 'carn', 5, { size: 5, speed: 6, sense: 4, bite: 4, heat: 4 }, g('strut', 'beak', 'hunter', 'fan', 'stilt', 'scythe', 'feather', 'fan', ['#c84a3a', '#ffe0a8', '#2a3a6a'])), M.sunflowl],
+      [0.58, S('Mirage wyrm', 'carn', 3, { size: 8, speed: 4, sense: 5, bite: 7, stealth: 3, heat: 5 }, g('titan', 'saber', 'third', 'antler', 'paw', 'claw', 'scale', 'whip', ['#8a5ab0', '#ffc8a0', '#f0d070'], 'stripe'), { apex: 1 }), M.scorvulture],
+    ],
+  },
+  beach: {
+    name: 'Beach', line: 'Plenty, until the tide turns',
+    temp: [0, 3, 1, -1], wet: 1.1,
+    weather: ['tide', 'redtide', 'heat', 'gale'],
+    start: [
+      S('Seagrape', 'plant', 80, { armor: 1, size: 1, fert: 3 }, { plant: 'bush', c: ['#4a9a68', '#a0d880', '#a05ac8'] }),
+      S('Tasselpalm', 'plant', 80, { armor: 3, size: 4, fert: 1 }, { plant: 'palmlet', c: ['#5aa850', '#b8e070', '#e8a850'] }),
+      S('Tidekelp', 'plant', 75, { toxin: 2, fert: 4 }, { plant: 'kelp', c: ['#6a7a30', '#b8b850', '#e8e090'] }),
+      S('Foamfly', 'bug', 50, { speed: 4, fert: 3 }, { bug: 'moth', c: ['#a0d8e8', '#ffffff', '#4a88b0'] }, { helps: 1 }),
+      S('Sandhopper', 'bug', 45, { armor: 2, speed: 2, fert: 3 }, { bug: 'beetle', c: ['#e8a090', '#ffe0d0', '#a04a5a'] }),
+      S('Pebbleback', 'herb', 14, { size: 4, armor: 6, gut: 2, bite: 2, heat: 1, detox: 1 }, g('puff', 'beak', 'bead', 'nub', 'web', 'fore', 'plate', 'stub', ['#5aa0a0', '#f0e8c0', '#2a5a70'])),
+      M.jellyhart,
+      S('Reef stoat', 'carn', 7, { size: 3, speed: 4, sense: 4, bite: 3, stealth: 3, detox: 1 }, g('slink', 'fang', 'hunter', 'nub', 'web', 'fore', 'fur', 'brush', ['#3a5a88', '#d0e8f0', '#1c2c50'])),
+      S('Kelp louse', 'para', 20, { bite: 3, armor: 1, fert: 3 }, { bug: 'gnat', c: ['#6a5a30', '#c8c070', '#2a2410'] }),
+    ],
+    arrive: [
+      [0.2, S('Gull warden', 'omni', 7, { size: 4, speed: 5, sense: 5, bite: 3, detox: 2 }, g('strut', 'beak', 'hunter', 'nub', 'web', 'wing', 'feather', 'fan', ['#e8eef4', '#ffffff', '#f0a030'])), M.lobstrich],
+      [0.4, S('Brinejaw', 'carn', 5, { size: 6, speed: 2, sense: 3, bite: 6, armor: 5, stealth: 3 }, g('slink', 'saber', 'bead', 'nub', 'web', 'claw', 'plate', 'club', ['#4a7a58', '#d8d898', '#28483a'])), M.crabapple],
+      [0.58, S('Drowned queen', 'carn', 3, { size: 9, speed: 3, sense: 5, bite: 6, armor: 4, toxin: 2 }, g('titan', 'saber', 'comp', 'feeler', 'web', 'scythe', 'slick', 'fan', ['#2a6a98', '#98f0e0', '#f07098'], 'spot'), { apex: 1 }), M.kraquila],
+    ],
+  },
+  mountain: {
+    name: 'Mountain', line: 'Thin air, little food, long nights',
+    temp: [-3, -1, -2, -5], wet: .72,
+    weather: ['blizzard', 'frost', 'bloom', 'gale'],
+    start: [
+      S('Snowcress', 'plant', 85, { fert: 3, armor: 1 }, { plant: 'flower', c: ['#5a9a80', '#b0e0c0', '#b8a0f8'] }),
+      S('Ironlichen', 'plant', 75, { armor: 4, toxin: 2, fert: 1 }, { plant: 'lichen', c: ['#7a8090', '#b0b8c8', '#f0a840'] }),
+      S('Dwarf pine', 'plant', 75, { armor: 3, size: 3, fert: 1 }, { plant: 'pinelet', c: ['#2a6a60', '#68a890', '#c88858'] }),
+      S('Frostmidge', 'bug', 45, { speed: 3, fert: 4, cold: 5 }, { bug: 'moth', c: ['#b8c8f8', '#ffffff', '#6878c0'] }, { helps: 1 }),
+      S('Stone beetle', 'bug', 40, { armor: 5, fert: 2, cold: 4 }, { bug: 'beetle', c: ['#6a6a7a', '#b8b8c8', '#2a2a3a'] }),
+      S('Pikling', 'herb', 20, { size: 1, speed: 3, sense: 4, fert: 3, stealth: 2, cold: 4, gut: 2, bite: 2 }, g('puff', 'molar', 'bead', 'nub', 'paw', 'fore', 'fur', 'stub', ['#b0a0a0', '#fff8f0', '#6a5a68'])),
+      M.ramshell,
+      S('Whitefoot', 'carn', 7, { size: 4, speed: 4, sense: 4, bite: 4, stealth: 4, cold: 5 }, g('lope', 'fang', 'hunter', 'tall', 'paw', 'claw', 'fur', 'brush', ['#c8d0e0', '#ffffff', '#586890'], 'spot')),
+      S('Chill mite', 'para', 17, { bite: 3, stealth: 1, fert: 2, cold: 4 }, { bug: 'gnat', c: ['#5a88b8', '#c0f0ff', '#1a3048'] }),
+    ],
+    arrive: [
+      [0.2, S('Raven duke', 'omni', 7, { size: 3, speed: 5, sense: 6, bite: 3, detox: 3, cold: 5 }, g('strut', 'beak', 'hunter', 'nub', 'paw', 'wing', 'feather', 'fan', ['#30344a', '#6a78a0', '#e0c060'])), M.pinegolin],
+      [0.4, S('Talus wolf', 'carn', 6, { size: 5, speed: 5, sense: 5, bite: 5, cold: 5 }, g('hunch', 'fang', 'wide', 'tall', 'paw', 'claw', 'fur', 'brush', ['#586078', '#c8c8d8', '#282c40'], 'stripe')), M.lunawolf],
+      [0.56, S('Avalanche', 'carn', 3, { size: 9, speed: 3, sense: 4, bite: 7, armor: 6, cold: 6 }, g('titan', 'saber', 'bead', 'antler', 'paw', 'claw', 'plate', 'stub', ['#d8e8f8', '#ffffff', '#5a90c8']), { apex: 1 }), M.mantoth],
+    ],
+  },
+};
+const ORDER = ['forest', 'desert', 'beach', 'mountain'];
+
+const WEATHER = {
+  rain:    { name: 'Long rain',   line: 'Plants surge, and so do parasites', temp: -1, grow: 1.6, para: 1.7 },
+  frost:   { name: 'Hard frost',  line: 'Bitter cold, slow growth',          temp: -4, grow: .5 },
+  bloom:   { name: 'Great bloom', line: 'Food everywhere',                   grow: 2.4 },
+  fire:    { name: 'Wildfire',    line: 'Plants burn, everyone runs',        temp: 4, grow: .2, burn: .16 },
+  heat:    { name: 'Heat dome',   line: 'Dangerous heat',                    temp: 4, grow: .6 },
+  sand:    { name: 'Sandstorm',   line: 'Nobody can see',                    grow: .8, sense: -3, hurt: .02 },
+  drought: { name: 'Drought',     line: 'Nothing grows',                     temp: 2, grow: .15 },
+  tide:    { name: 'King tide',   line: 'The shore floods',                  temp: -1, grow: .5, hurt: .035 },
+  redtide: { name: 'Red tide',    line: 'Plants turn poisonous',             grow: .8, toxin: 4 },
+  gale:    { name: 'Gale',        line: 'Wind chill, and scent is useless',  temp: -3, sense: -2, grow: .8 },
+  blizzard:{ name: 'Blizzard',    line: 'Killing cold, no visibility',       temp: -4, sense: -3, grow: .3 },
+};
+const PHASES = ['Dawn', 'Day', 'Dusk', 'Night'];
+const TIERS = [
+  { name: 'I',   turns: 32, evo: 1,    boost: 0, harsh: 0,  start: 14 },
+  { name: 'II',  turns: 40, evo: 1.3,  boost: 1, harsh: 1,  start: 13 },
+  { name: 'III', turns: 48, evo: 1.6,  boost: 2, harsh: 2, start: 12 },
+];
+const WHEN = {'Gilt moth': 'night', 'Rotweevil': 'day', 'Bramblebuck': 'day', 'Duskfang': 'night', 'Snufflemaw': 'day', 'Gloamwing': 'night', 'Briar King': 'day', 'Ember locust': 'day', 'Glass scarab': 'night', 'Dune jerrit': 'night', 'Sandwhip': 'night', 'Kettle skink': 'day', 'Sunstalker': 'day', 'Mirage wyrm': 'day', 'Foamfly': 'day', 'Sandhopper': 'night', 'Pebbleback': 'day', 'Reef stoat': 'night', 'Gull warden': 'day', 'Brinejaw': 'night', 'Drowned queen': 'night', 'Frostmidge': 'day', 'Pikling': 'day', 'Whitefoot': 'night', 'Raven duke': 'day', 'Talus wolf': 'night', 'Avalanche': 'day', 'Toadstool': 'night', 'Crabapple': 'day', 'Lunawolf': 'night', 'Pavobear': 'day', 'Sunflowl': 'day', 'Scorvulture': 'day', 'Jellyhart': 'night', 'Lobstrich': 'day', 'Kraquila': 'day', 'Ramshell': 'day', 'Pinegolin': 'night', 'Mantoth': 'day'};
+for (const d of [...Object.values(M), ...ORDER.flatMap(b => [...BIOMES[b].start, ...BIOMES[b].arrive.flatMap(a => a.slice(1))])]) if (WHEN[d.name]) d.when = WHEN[d.name];
+globalThis.DATA = { clash, budget, spent, TRAITS, PARTS, SLOTS, FOUNDERS, COATS, DIETS, PERKS, RARITY, ACTIONS, BIOMES, ORDER, WEATHER, PHASES, TIERS, CHIMERAS: M, EVENTS };
+})();

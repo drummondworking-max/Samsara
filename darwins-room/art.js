@@ -1,0 +1,217 @@
+/* Darwin's Room: sprite forge. Everything living is built from capsules with height, so each pixel has a
+   real normal and real occlusion; the scene shader (or lit()) does the lighting afterwards. */
+(() => {
+const TAU = Math.PI * 2, sin = Math.sin, cos = Math.cos, hyp = Math.hypot;
+const clamp = (x, a, b) => x < a ? a : x > b ? b : x, mix = (a, b, t) => a + (b - a) * t;
+const hex = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+const toHex = c => '#' + c.map(v => clamp(Math.round(v), 0, 255).toString(16).padStart(2, '0')).join('');
+const mixc = (a, b, t) => [mix(a[0], b[0], t), mix(a[1], b[1], t), mix(a[2], b[2], t)];
+const C = h => typeof h === 'string' ? hex(h) : h;
+const hash = (x, y = 0) => { let h = Math.imul(x | 0, 374761393) + Math.imul(y | 0, 668265263) | 0; h = Math.imul(h ^ h >>> 13, 1274126177); return ((h ^ h >>> 16) >>> 0) / 4294967296; };
+function vnoise(x, y) { const i = Math.floor(x), j = Math.floor(y), f = x - i, g = y - j, u = f * f * (3 - 2 * f), v = g * g * (3 - 2 * g); return mix(mix(hash(i, j), hash(i + 1, j), u), mix(hash(i, j + 1), hash(i + 1, j + 1), u), v); }
+const fbm = (x, y) => vnoise(x, y) * .55 + vnoise(x * 2.1, y * 2.1) * .3 + vnoise(x * 4.3, y * 4.3) * .15;
+const rng = seed => () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ seed >>> 15, seed | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+function canvas(w, h) { const c = document.createElement('canvas'); c.width = Math.max(1, w | 0); c.height = Math.max(1, h | 0); return c; }
+
+/* ---------- forge ---------- */
+class Forge {
+  constructor() { this.p = []; }
+  /* capsule from (x1,y1,r1) to (x2,y2,r2), depth z, colour c; o: {g: blend group, m: material, flat, glow, tip} */
+  cap(x1, y1, r1, x2, y2, r2, z, c, o = {}) { this.p.push({ x1, y1, r1, x2, y2, r2, z1: z, z2: z, c: C(c), g: 0, m: '', ...o }); return this; }
+  /* the same capsule placed in space: a and b are [x forward, y down, z sideways, radius] */
+  rod(a, b, c, o = {}) { this.p.push({ x1: a[0], y1: a[1], z1: a[2], r1: a[3], x2: b[0], y2: b[1], z2: b[2], r2: b[3], c: C(c), g: 0, m: '', ...o }); return this; }
+  ball(a, c, o) { return this.rod(a, a, c, o); }
+  path(pts, c, o) { for (let i = 1; i < pts.length; i++) this.rod(pts[i - 1], pts[i], c, o); return this; }
+  /* turn the whole model: yaw 0 faces right, 90° faces the viewer; the camera looks down by tilt */
+  turn(yaw, tilt) { const c = cos(yaw), s = sin(yaw), ct = cos(tilt), st = sin(tilt); this.R = [c, s, ct, st];
+    for (const p of this.p) for (const k of [1, 2]) { const x = p['x' + k], y = p['y' + k], z = p['z' + k], Z = x * s + z * c; p['x' + k] = x * c - z * s; p['y' + k] = y * ct + Z * st; p['z' + k] = Z * ct - y * st; } return this; }
+  dot(x, y, r, z, c, o) { return this.cap(x, y, r, x, y, r, z, c, o); }
+  curve(pts, z, c, o) { for (let i = 1; i < pts.length; i++) this.cap(...pts[i - 1], ...pts[i], z, c, o); return this; }
+  bake({ skin, scale = 1, outline = .3, pad = 3, depth = .1, ground = null, ao = 1, edge = null, cel = 0 } = {}) {
+    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    for (const p of this.p) { p.x1 *= scale; p.y1 *= scale; p.x2 *= scale; p.y2 *= scale; p.r1 *= scale; p.r2 *= scale; p.z1 *= scale; p.z2 *= scale;
+      x0 = Math.min(x0, p.x1 - p.r1, p.x2 - p.r2); x1 = Math.max(x1, p.x1 + p.r1, p.x2 + p.r2); y0 = Math.min(y0, p.y1 - p.r1, p.y2 - p.r2); y1 = Math.max(y1, p.y1 + p.r1, p.y2 + p.r2); }
+    const ox = Math.ceil(-x0) + pad, oy = Math.ceil(-y0) + pad, w = Math.ceil(x1) + ox + pad, h = Math.ceil(y1) + oy + pad, n = w * h;
+    const H = new Float32Array(n).fill(-1e4), id = new Int16Array(n).fill(-1), T = new Float32Array(n), S = new Float32Array(n), col = new Float32Array(n * 3);
+    const k = 2.2 * scale;
+    this.p.forEach((p, pi) => {
+      const dx = p.x2 - p.x1, dy = p.y2 - p.y1, dd = dx * dx + dy * dy || 1e-6, rm = Math.max(p.r1, p.r2);
+      const ax = Math.max(0, Math.floor(Math.min(p.x1, p.x2) - rm + ox)), bx = Math.min(w - 1, Math.ceil(Math.max(p.x1, p.x2) + rm + ox));
+      const ay = Math.max(0, Math.floor(Math.min(p.y1, p.y2) - rm + oy)), by = Math.min(h - 1, Math.ceil(Math.max(p.y1, p.y2) + rm + oy));
+      for (let y = ay; y <= by; y++) for (let x = ax; x <= bx; x++) {
+        const px = x - ox + .5, py = y - oy + .5, t = clamp(((px - p.x1) * dx + (py - p.y1) * dy) / dd, 0, 1);
+        const qx = px - p.x1 - dx * t, qy = py - p.y1 - dy * t, r = Math.max(.55, mix(p.r1, p.r2, t)), d2 = qx * qx + qy * qy;
+        if (d2 >= r * r) continue;
+        const i = y * w + x; let z = mix(p.z1, p.z2, t) + Math.sqrt(r * r - d2) * (p.flat || 1); const o = H[i];
+        if (p.g && id[i] >= 0 && this.p[id[i]].g === p.g) { const m = clamp(.5 + .5 * (z - o) / k, 0, 1), s = mix(o, z, m) + k * m * (1 - m) * .5; if (z > o) { id[i] = pi; T[i] = t; S[i] = (qx * dy - qy * dx) / Math.sqrt(dd) / r; } H[i] = s; }
+        else if (z > o) { H[i] = z; id[i] = pi; T[i] = t; S[i] = qy / r; }
+      }
+    });
+    /* surface: colour and relief */
+    for (let i = 0; i < n; i++) if (id[i] >= 0) { const p = this.p[id[i]], x = (i % w - ox) / scale, y = (Math.floor(i / w) - oy) / scale; let c = p.c;
+      if (cel && (p.m === 'leaf' || p.m === 'bark' || p.m === 'rock')) { if (p.m === 'leaf' && T[i] > .7 && p.tip) c = C(p.tip); }
+      else if (p.m === 'skin' && skin) { let mx = x, my = y, mz = 0; if (this.R) { const [cy, sy, ct, st] = this.R, D = H[i] / scale, Z = y * st + D * ct; my = y * ct - D * st; mx = x * cy + Z * sy; mz = -x * sy + Z * cy; } c = skin(mx, my, mz, p); }
+      else if (p.m === 'leaf') { const v = hash(Math.floor(i % w / 2 + (Math.floor(i / w) >> 1) % 2 * .5), Math.floor(i / w) >> 1); c = mixc(c, v > .5 ? [255, 255, 190] : [10, 30, 60], Math.abs(v - .5) * .26); H[i] += (v - .5) * 1.1; }
+      else if (p.m === 'bark') { const v = vnoise(x * 1.1 + 7, y * .22); c = mixc(c, [20, 12, 28], v * .45); H[i] += (v - .5) * 2; }
+      else if (p.m === 'rock') { const v = fbm(x * .3, y * .3); c = mixc(c, [30, 26, 52], v * .4); H[i] += v * 4; }
+      else if (p.tip) c = cel ? (T[i] > .62 ? C(p.tip) : c) : mixc(c, C(p.tip), T[i] * T[i]);
+      col[i * 3] = c[0]; col[i * 3 + 1] = c[1]; col[i * 3 + 2] = c[2]; }
+    const eyes = cel && new Uint8Array(n), dark = cel && new Uint8Array(n); const A = new ImageData(w, h), N = new ImageData(w, h), G = new ImageData(w, h); let glow = false;
+    const at = (x, y, f) => x < 0 || y < 0 || x >= w || y >= h || id[y * w + x] < 0 ? f : H[y * w + x];
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = y * w + x, j = i * 4;
+      if (id[i] < 0) { // outline: darkest neighbour colour
+        let q = -1; if (outline) { if (x && id[i - 1] >= 0) q = i - 1; else if (x < w - 1 && id[i + 1] >= 0) q = i + 1; else if (y && id[i - w] >= 0) q = i - w; else if (y < h - 1 && id[i + w] >= 0) q = i + w; }
+        if (q >= 0) { const c = mixc([col[q * 3], col[q * 3 + 1], col[q * 3 + 2]], [14, 8, 34], 1 - outline); A.data.set(edge ? [...edge, 255] : [c[0] * .8, c[1] * .75, c[2] * .9, 255], j); N.data.set(edge ? [84, 54, depth * 255, 255] : [128, 128, depth * 255, 255], j); G.data[j + 3] = 255; }
+        continue; }
+      const e = 2.2, hh = H[i], l = at(x - 1, y, hh - e), r = at(x + 1, y, hh - e), u = at(x, y - 1, hh - e), d = at(x, y + 1, hh - e);
+      let nx = clamp((l - r) * .5, -2, 2), ny = clamp((u - d) * .5, -2, 2); const m = 1 / hyp(nx, ny, 1.15); nx *= m; ny *= m; if (this.p[id[i]].eye) { nx = -.3; ny = -.4; }
+      let occ = 0; const R = Math.max(2, Math.round(2 * scale)); // neighbours standing taller than me block the sky
+      for (const [a, b] of [[R, 0], [-R, 0], [0, -R], [1, -1], [-1, -1], [0, R]]) occ += clamp((at(x + a, y + b, -1e4) - hh) / (3 * scale) - .15, 0, 1);
+      if (cel) { if (this.p[id[i]].eye || this.p[id[i]].glow) eyes[i] = 1; if (occ > 1.1) dark[i] = 1; } let f = cel ? 1 : 1 - clamp(occ * .15 * ao, 0, .55); if (cel || this.p[id[i]].eye) f = 1; else if (depth < .17) f = f > .84 ? 1 : f > .66 ? .8 : .62; const p = this.p[id[i]];
+      if (ground !== null && depth >= .17) f *= 1 - .25 * clamp(1 - (ground * scale - (y - oy)) / (9 * scale), 0, 1);
+      if (p.glow) { glow = true; G.data.set([col[i * 3] * p.glow, col[i * 3 + 1] * p.glow, col[i * 3 + 2] * p.glow, 255], j); f = 1; } else G.data[j + 3] = 255;
+      A.data.set([mix(18, col[i * 3], f), mix(10, col[i * 3 + 1], f), mix(44, col[i * 3 + 2], f), 255], j);
+      N.data.set([128 + nx * 127, 128 + ny * 127, depth * 255, 255], j);
+    }
+    const sp = new Sprite(w, h, ox, oy, A, N, glow ? G : null); if (cel) { sp.eyes = eyes; sp.occ = dark; } return sp;
+  }
+}
+/* Redraw a forged sprite under NES rules: big pixels, one flat shade block, a black outline and a
+   hard colour limit. K×K fine pixels vote on each big one, so shapes stay solid instead of speckled. */
+const K = 3, UP = 2;
+function cel(f, { colors = 5, edge = null, ...o }) {
+  const hi = f.bake({ ...o, scale: o.scale * K / UP, outline: 0, pad: K * 2, cel: 1 }), { w, h, A, N, G } = hi;
+  const W = Math.ceil(w / K) + 2, H = Math.ceil(h / K) + 2, offx = K - hi.ox % K, offy = K - hi.oy % K, key = new Int32Array(W * H).fill(-1), glow = new Uint8Array(W * H), eye = new Uint8Array(W * H), votes = new Map();
+  const tone = i => { const j = i * 4, nx = (N.data[j] - 128) / 127, ny = (N.data[j + 1] - 128) / 127, e = hi.eyes[i]; let c = [A.data[j], A.data[j + 1], A.data[j + 2]]; if (!e && nx * -.35 + ny * -.8 < (hi.occ[i] ? .1 : -.3)) c = shade(c); return (c[0] >> 3 << 3) << 16 | (c[1] >> 3 << 3) << 8 | (c[2] >> 3 << 3); };
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { votes.clear(); let n = 0, g = 0, ey = 0;
+    for (let b = 0; b < K; b++) for (let c = 0; c < K; c++) { const u = x * K + c - offx, v = y * K + b - offy; if (u < 0 || v < 0 || u >= w || v >= h) continue; const i = v * w + u; if (!A.data[i * 4 + 3]) continue; n++; const e = hi.eyes[i], k = tone(i); if (G && G.data[i * 4] + G.data[i * 4 + 1] + G.data[i * 4 + 2] > 0) g++; if (e) ey++; votes.set(k, (votes.get(k) || 0) + (e ? 1.7 : 1)); }
+    if (n * 2 < K * K - 1) continue; let bk = 0, bn = 0; for (const [k, m] of votes) if (m > bn) { bn = m; bk = k; } key[y * W + x] = bk; glow[y * W + x] = g * 2 > n ? 1 : 0; eye[y * W + x] = ey * 2 >= n ? 1 : 0; }
+  /* keep only the busiest colours; everything else snaps to the nearest one */
+  const near = (p, q) => ((p >> 16) - (q >> 16)) ** 2 * .9 + ((p >> 8 & 255) - (q >> 8 & 255)) ** 2 * 1.4 + ((p & 255) - (q & 255)) ** 2 * .7;
+  const count = new Map(); key.forEach((k, i) => { if (k >= 0) count.set(k, (count.get(k) || 0) + (eye[i] ? 9 : 1)); });
+  /* pick colours that are both common and unlike the ones already picked, so a species keeps its signature hues at every angle */
+  const pal = [], cs = [...count]; while (pal.length < colors) { let bk = -1, bs = 0; for (const [k, n] of cs) { const d = pal.length ? Math.min(...pal.map(q => near(k, q))) : 1; if (pal.length && d < 1300) continue; const sc = Math.sqrt(n) * (pal.length ? Math.sqrt(d) : 1); if (n > 2 && sc > bs) { bs = sc; bk = k; } } if (bk < 0) break; pal.push(bk); }
+  if (!pal.length) pal.push(cs[0]?.[0] ?? 0);
+  for (let i = 0; i < key.length; i++) if (key[i] >= 0) { let b = pal[0], m = 1e9; for (const q of pal) { const d = near(key[i], q); if (d < m) { m = d; b = q; } } key[i] = b; }
+  /* no orphans: a lone pixel joins its neighbours */
+  for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { const i = y * W + x; if (key[i] < 0 || eye[i]) continue; const q = [key[i - 1], key[i + 1], key[i - W], key[i + W]]; if (q.includes(key[i])) continue; const live = q.filter(k => k >= 0); if (live.length < 2) { if (!live.length) key[i] = -1; continue; } key[i] = live.find((k, j) => live.indexOf(k) !== j) ?? live[0]; }
+  const ink = [18, 12, 34], ia = new ImageData(W, H), inn = new ImageData(W, H), ig = new ImageData(W, H); let any = 0;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = y * W + x, j = i * 4, k = key[i]; let c;
+    if (k >= 0) c = [k >> 16, k >> 8 & 255, k & 255]; else { const t = (x && key[i - 1] >= 0) || (x < W - 1 && key[i + 1] >= 0) || (y && key[i - W] >= 0) || (y < H - 1 && key[i + W] >= 0); if (!t) continue; c = edge || ink; }
+    ia.data.set([...c, 255], j); inn.data.set([128, 84, (o.depth ?? .08) * 255, 255], j); if (glow[i] && k >= 0) { any = 1; ig.data.set([...c.map(v => v * .8), 255], j); } else ig.data[j + 3] = 255; }
+  const s = new Sprite(W, H, (hi.ox + offx) / K, (hi.oy + offy) / K, ia, inn, any ? ig : null); s.up = UP; return s;
+}
+const shade = c => [c[0] * .58, c[1] * .5, Math.min(255, c[2] * .62 + 18)];
+
+class Sprite {
+  constructor(w, h, ox, oy, A, N, G) { Object.assign(this, { w, h, ox, oy, A, N, G }); this.side = [null, null]; }
+  /* canvases for one facing: a albedo, n normal, g glow, s silhouette */
+  face(flip) {
+    const k = flip ? 1 : 0; if (this.side[k]) return this.side[k];
+    const put = (src, nf) => { const c = canvas(this.w, this.h), g = c.getContext('2d'); let d = src;
+      if (flip) { d = new ImageData(this.w, this.h); for (let y = 0; y < this.h; y++) for (let x = 0; x < this.w; x++) { const a = (y * this.w + x) * 4, b = (y * this.w + this.w - 1 - x) * 4; d.data[a] = nf ? 256 - src.data[b] : src.data[b]; d.data[a + 1] = src.data[b + 1]; d.data[a + 2] = src.data[b + 2]; d.data[a + 3] = src.data[b + 3]; } }
+      g.putImageData(d, 0, 0); return c; };
+    const s = canvas(this.w, this.h), sg = s.getContext('2d'); const a = put(this.A); sg.drawImage(a, 0, 0); sg.globalCompositeOperation = 'source-in'; sg.fillStyle = '#0c0626'; sg.fillRect(0, 0, this.w, this.h);
+    const u = this.up || 1, big = c => { if (u === 1 || !c) return c; const o = canvas(this.w * u, this.h * u), g = o.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(c, 0, 0, this.w * u, this.h * u); return o; };
+    return this.side[k] = { a: big(a), n: big(put(this.N, true)), g: big(this.G && put(this.G)), s: big(s), ox: (flip ? this.w - this.ox : this.ox) * u, oy: this.oy * u, w: this.w * u, h: this.h * u, u };
+  }
+  /* standalone lit picture for menus: banded light, cool shadow, warm rim */
+  lit({ sun = [-.5, -.65, .58], warm = [255, 240, 214], cool = [92, 88, 150] } = {}) {
+    if (this._lit) return this._lit;
+    if (this.up) { const c = canvas(this.w, this.h); c.getContext('2d').putImageData(this.A, 0, 0); return this._lit = c; }
+    const o = new ImageData(this.w, this.h);
+    for (let i = 0; i < this.w * this.h; i++) { const j = i * 4; if (!this.A.data[j + 3]) continue;
+      const nx = (this.N.data[j] - 128) / 127, ny = (this.N.data[j + 1] - 128) / 127, nz = Math.sqrt(Math.max(0, 1 - nx * nx - ny * ny));
+      let l = Math.max(0, nx * sun[0] + ny * sun[1] + nz * sun[2]); l = l > .8 ? 1 : l > .42 ? .66 : .16;
+      const g = this.G ? this.G.data[j] + this.G.data[j + 1] + this.G.data[j + 2] : 0;
+      for (let c = 0; c < 3; c++) o.data[j + c] = g ? this.A.data[j + c] : this.A.data[j + c] * (cool[c] / 255 * .95 + warm[c] / 255 * l * .92);
+      o.data[j + 3] = 255; }
+    const c = canvas(this.w, this.h); c.getContext('2d').putImageData(o, 0, 0); return this._lit = c;
+  }
+}
+
+/* ---------- creature genome ----------
+   body: { n: five spine nodes [x, y, r] rump→head, leg }, parts, at: per-slot {u, v, s}, c: [base, belly, accent], pat */
+const PLANS = {
+  puff:  { n: [[-7, 1, 6.5], [-2, 0, 8], [3, 0, 7], [6.5, -3, 5.5], [9.5, -5.5, 5.6]], leg: 4 },
+  lope:  { n: [[-10, 0, 4.6], [-4, 0, 4.4], [3, -1, 5.4], [8, -6.5, 3.2], [12.5, -11, 4.2]], leg: 10 },
+  slink: { n: [[-13, 1, 3.8], [-5, .5, 4.6], [4, 0, 4.4], [10, -2.2, 3.4], [15.5, -4, 4]], leg: 3.6 },
+  hunch: { n: [[-10, 2.5, 5], [-4, -.5, 7], [3, -3, 9], [9, -3, 6.2], [14, -1.5, 5.6]], leg: 6 },
+  strut: { n: [[-7, 0, 4.4], [-2, .4, 6.2], [3, -2.5, 5.4], [6, -8.5, 2.9], [9, -13, 4.2]], leg: 10 },
+  apple: { n: [[-3.5, .5, 9], [-1.5, -.5, 10.4], [1.5, -.5, 10.4], [3.5, -.3, 9.4], [4.2, 0, 8.4]], leg: 5, us: [.2, 1.6, 3.2] },
+  octo:  { n: [[-9, -10, 5], [-6, -8, 7.2], [-1.5, -4, 7], [2, -2, 5.6], [5.5, -3.4, 5.4]], leg: 13, us: [1.3, 2.1, 3.1] },
+  disc:  { n: [[-6, 1, 5], [-3, 0, 6.6], [0, -.5, 7], [3, 0, 6.6], [6, 1, 5]], leg: 12, us: [.4, 2, 3.6] },
+  titan: { n: [[-13, 1, 7.5], [-4, -1.5, 10], [6, -3.5, 11], [14, -6, 7], [20, -7, 6.6]], leg: 8 },
+};
+const AT = { eyes: { u: 4, v: -.42, s: 1 }, ears: { u: 3.85, v: -1, s: 1 }, mouth: { u: 4, v: .35, s: 1 }, legs: { u: .35, u2: 2.15, v: .5, s: 1 }, arms: { u: 2.5, v: .45, s: 1 }, tail: { u: 0, v: -.3, s: 1 }, skin: { u: 1.5, v: -1, s: 1 } };
+const PATS = ['none', 'stripe', 'spot', 'mask', 'back'];
+
+function spine(B, u) { const i = Math.min(3, Math.floor(clamp(u, 0, 4))), t = clamp(u, 0, 4) - i, a = B.n[i], b = B.n[i + 1]; return [mix(a[0], b[0], t), mix(a[1], b[1], t), mix(a[2], b[2], t)]; }
+/* point on the body surface: u along the spine, v −1 top … 1 bottom, side −1…1; returns [x, y, z, r, outward normal] */
+function surf(B, u, v, side = 1, k = .9) { const [x, y, r] = spine(B, u), q = v * Math.PI / 2, f = u > 3.5 ? .62 : 0; let n = [cos(q) * f, sin(q), cos(q) * side * .82]; const m = 1 / (hyp(...n) || 1); n = n.map(a => a * m); return [x + n[0] * r * k, y + n[1] * r * k, n[2] * r * k, r, n]; }
+
+function skinFn(G) {
+  const [base, belly, acc] = G.c.map(C), sk = G.parts.skin, lv = G.show?.skin || 0, B = G.body, P0 = G.parts.body, tox = G.toxin || 0;
+  const vivid = tox > 5 ? toxic(tox) : null, light = mixc(base, [255, 250, 220], .2);
+  /* asked for a colour at a point on the model, so patterns turn with the animal */
+  return (x, y, z, p) => {
+    let c = base; const near = p.k === 'body';
+    if (!near && p.k !== 'limb') c = p.c;
+    if (near) {
+      let best = 1e9, by = 0, br = 1; for (let i = 0; i < 4; i++) { const a = B.n[i], b = B.n[i + 1], t = clamp(((x - a[0]) * (b[0] - a[0]) + (y - a[1]) * (b[1] - a[1])) / ((b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2 || .01), 0, 1), xx = mix(a[0], b[0], t), yy = mix(a[1], b[1], t), d = hyp(x - xx, y - yy) - mix(a[2], b[2], t) * .5; if (d < best) { best = d; by = yy; br = mix(a[2], b[2], t); } }
+      const v = (y - by) / br, side = Math.abs(z);
+      if (v > .34) c = belly;
+      if (G.pat === 'stripe' && v < .3 && sin(x * .8 + side * .25) > .4) c = acc;
+      if (G.pat === 'spot' && v < .34) { const q = x + z * .35, cx = Math.floor(q / 5), cy = Math.floor(y / 4.6), ox = hash(cx, cy) * 1.6 + 1.6, oy = hash(cy, cx) * 1.4 + 1.5; if (hyp(q - cx * 5 - ox, y - cy * 4.6 - oy) < 1.6) c = acc; }
+      if (G.pat === 'back' && v < -.15) c = acc;
+      if (G.pat === 'mask' && x > B.n[P0 === 'octo' ? 2 : 3][0] + 1 && (v < .1 || P0 === 'titan' || P0 === 'octo')) c = P0 === 'octo' ? belly : acc;
+      if (vivid && sin(x * .55 - y * .55) > .5) c = vivid;
+    }
+    /* bold marks on flat colour: a few big shapes per animal, never texture */
+    const q = x + z * .3, cell = (w2, h2) => { const row = Math.floor(y / h2), X = q / w2 + (row & 1) * .5, cx = Math.floor(X); return [X - cx - .5, y / h2 - row - .5, cx, row]; };
+    if (sk === 'scale') { const [u, w] = cell(5.4, 4.6); if (near && hyp(u, w) < .3) c = light; }
+    else if (sk === 'plate' && near) { const f = ((x / 4.6) % 1 + 1) % 1; if (y < B.n[2][1] + 3) c = mixc(c, belly, f < .22 ? 0 : .42); if (f < .22) c = mixc(c, acc, .6); }
+    else if (sk === 'apple' && near) { if (y > 5 + sin(Math.atan2(z, x) * 5) * 1) c = mixc(base, belly, .5); else c = base; }
+    else if (sk === 'cactus') { const f = sin((near ? Math.atan2(z, -y + 6) * 7 : y)); if (f > .3) c = mixc(base, belly, .6); else c = base; }
+    else if (sk === 'cone') { const [u, w] = cell(6, 4.8); if (near) c = w > .18 ? mixc(base, [50, 24, 30], .5) : Math.abs(u) < .2 && w < -.1 ? belly : base; }
+    else if (sk === 'jelly') { if (vnoise(x * .24 + z * .2 + 5, y * .24) > .6) c = belly; }
+    else if (sk === 'star') { const h = hash(Math.floor(q / 1.7), Math.floor(y / 1.7)); c = h > .93 ? [255, 255, 255] : h > .87 ? acc : vnoise(q * .2, y * .2) > .55 ? mixc(base, belly, .5) : base; }
+    else if (sk === 'slick') { if (vnoise(x * .3 + 3, y * .3 + z * .2) > .58) c = toxic(8 + lv); }
+    return c;
+  };
+}
+const toxic = t => mixc([255, 214, 40], [255, 60, 120], clamp((t - 6) / 10, 0, 1));
+
+/* ---------- plants. t: traits, so thorns, poison and height are visible ---------- */
+function plant(kind, c, t = {}, seed = 1, scale = 1, depth = .1) {
+  const f = new Forge(), r = rng(seed * 7919 + 13), [a, b, x] = c.map(C), th = clamp((t.armor || 0) - 2, 0, 6), tox = t.toxin || 0, H = 1 + (t.size || 0) * .05;
+  const A = tox > 4 ? mixc(a, [150, 50, 170], clamp((tox - 4) * .1, 0, .5)) : a, dk = mixc(A, [20, 40, 90], .3), bone = [250, 240, 214];
+  const thorn = (px, py, q, l = 3) => f.cap(px, py, .8, px + cos(q) * l, py + sin(q) * l, .45, 9, bone);
+  const thorns = (n, R, cy) => { for (let i = 0; i < n; i++) { const q = Math.PI + r() * Math.PI; thorn(cos(q) * R * .8, cy + sin(q) * R * .6, q, 2.5 + th * .5); } };
+  const PL = {
+    fern() { for (let i = 0; i < 9; i++) { const q = -Math.PI * (.08 + .84 * i / 8), l = (12 + r() * 5) * H, z = (i * 5 % 9) * .8, col = i % 2 ? A : dk, P = []; for (let j = 0; j <= 6; j++) { const u = j / 6; P.push([cos(q) * l * u * (1 + .25 * u), sin(q) * l * u * 1.35 + u * u * l * .5, 1.1 - u * .5]); } f.curve(P, z, mixc(col, b, .5)); for (let j = 1; j <= 6; j++) { const [px, py] = P[j], w = 3.4 * (1 - j / 8); f.cap(px, py, .8, px - w * .6, py + w, .55, z - .3, col).cap(px, py, .8, px + w, py + w * .5, .55, z + .3, mixc(col, b, .3)); } } if (tox > 3) for (let i = 0; i < 4; i++) f.dot(r() * 14 - 7, -7 - r() * 8, 1.1, 9, [220, 120, 255], { glow: .5 }); thorns(th * 2, 8, -5); },
+    bush() { for (let i = 0; i < 9; i++) { const q = r() * TAU, d = r() * 7; f.dot(cos(q) * d * 1.3, -7 * H + sin(q) * d * .8, 4 + r() * 2.4, sin(q) * 2, i % 3 ? A : dk, { m: 'leaf' }); } f.dot(-2, -10 * H, 4.4, 3, mixc(A, b, .5), { m: 'leaf' }); for (let i = 0; i < 6; i++) f.dot(r() * 16 - 8, -3 - r() * 10 * H, 1.35, 9, x, { glow: .35 }); thorns(th * 3, 10, -7); },
+    shroom() { for (const [px, h, R] of [[0, 13 * H, 6.5], [-7, 7, 4], [6.5, 5.5, 3.4]]) { f.cap(px, 0, 1.9, px + 1, -h, 1.5, 0, b).cap(px - R * .7, -h, 2.6, px + R * .7 + 1, -h, 2.6, 2, a).dot(px + .5, -h - 1.4, R * .72, 2.4, tox > 6 ? [230, 60, 190] : a); f.cap(px - R * .6, -h + 2.2, .7, px + R * .6 + 1, -h + 2.2, .7, 5, x, { glow: .75 }); for (let i = 0; i < 3; i++) f.dot(px + (r() - .5) * R * 1.3, -h - 1.5 - r() * 2.6, .85, 11, [255, 246, 226]); } },
+    cactus() { const k = { m: '', g: 1 }; f.cap(0, 0, 3.4, 0, -20 * H, 3.2, 0, A, k).curve([[0, -8, 2], [-7, -9, 2.2], [-7.5, -15 * H, 2]], -1, A, k).curve([[0, -11, 2], [6.5, -12, 2], [7, -18 * H, 1.8]], 1, A, k); for (let y = 2; y < 21 * H; y += 2.4) for (const q of [-1.7, 1.7]) f.dot(q + (r() - .5) * .4, -y, .55, 5, y % 4.8 < 2.4 ? b : bone, { flat: .1 }); for (let i = 0; i < 6 + th * 3; i++) { const y = -2 - r() * 18 * H, q = r() > .5 ? 1 : -1; f.cap(q * 3, y, .5, q * (4.6 + th * .4), y - .8, .45, 0, bone); } f.dot(0, -21.5 * H, 1.9, 3, x).dot(7, -19 * H, 1.4, 3, x).dot(-7.5, -16 * H, 1.2, 3, x); },
+    agave() { for (let i = 0; i < 11; i++) { const q = -Math.PI * (.04 + .92 * i / 10), l = (9 + (5 - Math.abs(i - 5)) * 1.1) * H; f.cap(0, -1, 2.3, cos(q) * l, sin(q) * l * .9 - 1, .55, (i % 2) * 2 - Math.abs(i - 5) * .2, i % 2 ? A : mixc(A, b, .4), { tip: i % 2 ? b : x }); } if (r() > .45) { f.cap(0, -6, .9, 1, -24 * H, .7, -3, mixc(A, x, .4)); for (let i = 0; i < 6; i++) f.dot(1 + (i % 2 ? 2 : -2), -14 - i * 2 * H, 1.3, 0, x); } thorns(th, 9, -6); },
+    shrub() { for (let i = 0; i < 13; i++) { const q = -Math.PI * (.1 + .8 * r()), l = 8 + r() * 6; f.curve([[0, 0, .9], [cos(q) * l * .5, sin(q) * l * .55, .7], [cos(q) * l, sin(q) * l * H, .55]], i % 3, dk); f.dot(cos(q) * l, sin(q) * l * H, 1.8 + r(), i % 3 + 1, i % 2 ? A : b, { m: 'leaf' }); } for (let i = 0; i < 4; i++) f.dot(r() * 14 - 7, -5 - r() * 7, .9, 8, x); thorns(th * 2, 9, -6); },
+    palmlet() { f.curve([[0, 0, 2.2], [1.5, -8 * H, 1.7], [0, -17 * H, 1.4]], 0, [142, 98, 66], { m: 'bark' }); for (let i = 0; i < 9; i++) { const q = -Math.PI * (-.08 + 1.16 * i / 8), l = 11 + r() * 3, ex = cos(q) * l, ey = -17 * H + sin(q) * l * .5; f.curve([[0, -17 * H, 1.1], [ex * .6, ey - 2.5, 1.7], [ex, ey + 3.4, .7]], i % 3, i % 2 ? A : dk, { tip: b }); } f.dot(-1.6, -16 * H, 1.6, 5, x).dot(1.6, -15.6 * H, 1.6, 5, x); thorns(th, 4, -8); },
+    kelp() { for (let i = 0; i < 7; i++) { const px = (i - 3) * 2.4, l = 8 + r() * 9, w = r() * 3 - 1.5; f.curve([[px, 0, 1.2], [px + w, -l * .4, 1.7], [px - w, -l * .75, 1.5], [px + w * 1.4, -l * H, .6]], i % 3, i % 2 ? A : mixc(A, b, .45), { tip: b }); f.dot(px + w, -l * .45, 1.1, 5, x); } thorns(th, 7, -6); },
+    flower() { for (let i = 0; i < 12; i++) { const px = r() * 18 - 9, l = 3 + r() * 7; f.cap(px, 0, .8, px * 1.1, -l, .6, 0, i % 2 ? A : dk); if (i % 2) { f.dot(px * 1.1, -l, 1.5, 4, x).dot(px * 1.1, -l - .2, .6, 8, [255, 240, 170]); } else f.cap(px, -1, 1.2, px + 2, -3, .6, 1, b); } thorns(th * 2, 8, -3); },
+    lichen() { f.dot(0, -3, 6.5, 0, [104, 104, 128], { m: 'rock' }).dot(6, -2, 4, -1, [92, 92, 118], { m: 'rock' }).dot(-6.5, -1.6, 3.4, 1, [120, 118, 140], { m: 'rock' }); for (let i = 0; i < 14; i++) f.dot(r() * 15 - 8, -1 - r() * 7, 1 + r(), 6.5, i % 3 ? mixc(A, x, .55) : x, { flat: .3, m: 'leaf' }); thorns(th, 6, -4); },
+    pinelet() { f.cap(0, 0, 1.4, 0, -6, 1.1, -1, [104, 70, 60], { m: 'bark' }); for (let i = 0; i < 4; i++) { const y = -4 - i * 4.4 * H, R = 8 - i * 1.9; f.curve([[-R, y + 1.4, 1], [0, y - 1.6, 2.6], [R, y + 1.4, 1]], i, i % 2 ? A : dk, { m: 'leaf' }).cap(-R * .5, y - .6, .7, R * .3, y - 1.8, .7, i + 3, [236, 246, 255]); } f.dot(3, -7, 1, 9, x).dot(-4, -11, 1, 9, x); thorns(th, 6, -9); },
+    /* scenery */
+    tree() { const h = 60; f.curve([[0, 0, 7], [1, -20, 4.6], [-1, -h, 3.4]], -4, a, { m: 'bark', g: 4 }).cap(0, -34, 3, -14, -52, 1.6, -3, a, { m: 'bark', g: 4 }).cap(0, -40, 3, 15, -56, 1.6, -3, a, { m: 'bark', g: 4 }).cap(-1, 0, 4, -10, 2, 1.5, -4, a, { m: 'bark' }).cap(1, 0, 4, 11, 2, 1.5, -4, a, { m: 'bark' }); for (let i = 0; i < 34; i++) { const q = r() * TAU, d = Math.sqrt(r()); f.dot(cos(q) * d * 26, -h - 10 + sin(q) * d * 19, 7 + r() * 5, (1 - d) * 8 - sin(q) * 3, r() < .4 + sin(q) * .3 ? mixc(b, [14, 20, 60], .35) : b, { m: 'leaf' }); } if (x) for (let i = 0; i < 6; i++) f.dot((r() - .5) * 40, -h - 8 + (r() - .4) * 28, 5, 9, x, { m: 'leaf' }); },
+    pine() { const h = 84; f.cap(0, 0, 4, 0, -h * .8, 1.4, -3, a, { m: 'bark' }); for (let i = 0; i < 8; i++) { const y = -13 - i * 9.6, R = 22 - i * 2.5; f.curve([[-R, y + 6, 1.6], [-R * .4, y, 4.4], [0, y - 3, 5.4], [R * .4, y, 4.4], [R, y + 6, 1.6]], i * .8, i % 2 ? b : mixc(b, [14, 20, 60], .28), { m: 'leaf' }); if (x) f.cap(-R * .7, y + 1, 1.3, -R * .05, y - 4.4, 1.7, i * .8 + 6, x).cap(R * .15, y - 2.6, 1.3, R * .6, y + 1, 1.1, i * .8 + 5, x); } },
+    palm() { const lean = (r() - .5) * 22, pts = []; for (let i = 0; i <= 8; i++) { const u = i / 8; pts.push([lean * u * u, -68 * u, 3.6 - u * 1.6]); } f.curve(pts, 0, a, { m: 'bark' }); for (let i = 1; i < 8; i++) f.cap(pts[i][0] - 2.4, pts[i][1], .5, pts[i][0] + 2.4, pts[i][1] + .8, .5, 3, mixc(a, [30, 14, 40], .4), { flat: .4 }); for (let i = 0; i < 13; i++) { const q = -Math.PI * (-.16 + 1.32 * i / 12), l = 27 + r() * 7, ex = lean + cos(q) * l, ey = -68 + sin(q) * l * .42; const P = [[lean, -68, 1.6], [lean + cos(q) * l * .5, ey - 8, 2.6], [ex, ey + 9, .8]]; f.curve(P, i % 4, i % 2 ? b : mixc(b, [10, 30, 60], .35), { m: 'leaf' }); } f.dot(lean - 2, -65, 2.6, 6, x).dot(lean + 3, -64.5, 2.6, 6, x); },
+    saguaro() { const g = { g: 5 }; f.cap(0, 0, 6, 0, -54, 5, 0, b, g).curve([[0, -20, 3.6], [-14, -23, 4], [-15, -42, 3.6]], -1, b, g).curve([[0, -28, 3.6], [13, -30, 3.8], [14, -48, 3.4]], 1, b, g); for (let y = 2; y < 56; y += 3) for (const q of [-3.2, 0, 3.2]) f.dot(q, -y, .6, 7, mixc(b, [250, 240, 190], .5), { flat: .1 }); f.dot(0, -57, 2.6, 4, x).dot(14, -50, 2, 4, x); },
+    rock() { for (let i = 0; i < 5; i++) f.dot((r() - .5) * 18, -r() * 6 - 2, 5 + r() * 5, r() * 4, i % 2 ? a : mixc(a, b, .5), { m: 'rock' }); for (let i = 0; i < 4; i++) f.dot((r() - .5) * 16, -10 - r() * 3, 2 + r() * 1.5, 9, x, { flat: .4, m: 'leaf' }); },
+    tuft() { for (let i = 0; i < 6; i++) { const px = i * 1.4 - 3.5; f.cap(px, 0, .7, px * 1.6, -3 - r() * 4, .5, i % 2, i % 2 ? a : b); } if (x && r() > .5) f.dot(r() * 4 - 2, -5, 1.05, 5, x); },
+  };
+  (PL[kind] || PL.bush)(); if (depth < .13) return cel(f, { scale, depth, colors: 4 }); return f.bake({ scale, ground: 0, outline: depth > .3 ? 0 : .3, depth, ao: 1.1 });
+}
+
+const bodyScale = size => 1.12 + clamp(size, 0, 14) * .062;
+
+globalThis.ART = { Forge, Sprite, cel, skinFn, toxic, C, plant, PLANS, AT, PATS, spine, surf, bodyScale, canvas, hex, toHex, mixc, mix, clamp, hash, vnoise, fbm, rng };
+})();

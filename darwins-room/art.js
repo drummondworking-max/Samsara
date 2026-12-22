@@ -14,6 +14,7 @@ const rng = seed => () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(se
 function canvas(w, h) { const c = document.createElement('canvas'); c.width = Math.max(1, w | 0); c.height = Math.max(1, h | 0); return c; }
 
 /* ---------- forge ---------- */
+const POOL = { n: 0 };
 class Forge {
   constructor() { this.p = []; this.q = []; }
   /* capsule from (x1,y1,r1) to (x2,y2,r2), depth z, colour c; o: {g: blend group, m: material, flat, glow, tip} */
@@ -34,37 +35,41 @@ class Forge {
     for (const p of [...this.p, ...this.q]) for (const k of [1, 2]) { const x = p['x' + k], y = p['y' + k], z = p['z' + k], Z = x * s + z * c; p['x' + k] = x * c - z * s; p['y' + k] = y * ct + Z * sr; p['z' + k] = Z * ct - y * st; } return this; }
   dot(x, y, r, z, c, o) { return this.cap(x, y, r, x, y, r, z, c, o); }
   curve(pts, z, c, o) { for (let i = 1; i < pts.length; i++) this.cap(...pts[i - 1], ...pts[i], z, c, o); return this; }
-  bake({ skin, scale = 1, outline = .3, pad = 3, depth = .1, ground = null, ao = 1, edge = null, cel = 0 } = {}) {
+  /* scale the shapes and fill the height field: H height, id which shape, T how far along it. Buffers are shared between calls */
+  raster(scale, pad) {
     let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
     for (const p of this.p) { p.x1 *= scale; p.y1 *= scale; p.x2 *= scale; p.y2 *= scale; p.r1 *= scale; p.r2 *= scale; p.z1 *= scale; p.z2 *= scale;
       x0 = Math.min(x0, p.x1 - p.r1, p.x2 - p.r2); x1 = Math.max(x1, p.x1 + p.r1, p.x2 + p.r2); y0 = Math.min(y0, p.y1 - p.r1, p.y2 - p.r2); y1 = Math.max(y1, p.y1 + p.r1, p.y2 + p.r2); }
     for (const p of this.q) if (!p.name) { for (const k of ['x1', 'y1', 'z1', 'x2', 'y2', 'z2']) p[k] *= scale; x0 = Math.min(x0, p.x1, p.x2); x1 = Math.max(x1, p.x1, p.x2); y0 = Math.min(y0, p.y1, p.y2); y1 = Math.max(y1, p.y1, p.y2); }
     const ox = Math.ceil(-x0) + pad, oy = Math.ceil(-y0) + pad, w = Math.ceil(x1) + ox + pad, h = Math.ceil(y1) + oy + pad, n = w * h;
-    const H = new Float32Array(n).fill(-1e4), id = new Int16Array(n).fill(-1), T = new Float32Array(n), S = new Float32Array(n), col = new Float32Array(n * 3);
-    const k = 2.2 * scale;
-    this.p.forEach((p, pi) => {
-      const dx = p.x2 - p.x1, dy = p.y2 - p.y1, dd = dx * dx + dy * dy || 1e-6, rm = Math.max(p.r1, p.r2);
-      const ax = Math.max(0, Math.floor(Math.min(p.x1, p.x2) - rm + ox)), bx = Math.min(w - 1, Math.ceil(Math.max(p.x1, p.x2) + rm + ox));
-      const ay = Math.max(0, Math.floor(Math.min(p.y1, p.y2) - rm + oy)), by = Math.min(h - 1, Math.ceil(Math.max(p.y1, p.y2) + rm + oy));
-      for (let y = ay; y <= by; y++) for (let x = ax; x <= bx; x++) {
-        const px = x - ox + .5, py = y - oy + .5, t = clamp(((px - p.x1) * dx + (py - p.y1) * dy) / dd, 0, 1);
-        const qx = px - p.x1 - dx * t, qy = py - p.y1 - dy * t, r = Math.max(.55, mix(p.r1, p.r2, t)), d2 = qx * qx + qy * qy;
-        if (d2 >= r * r) continue;
-        const i = y * w + x; let z = mix(p.z1, p.z2, t) + Math.sqrt(r * r - d2) * (p.flat || 1); const o = H[i];
-        if (p.g && id[i] >= 0 && this.p[id[i]].g === p.g) { const m = clamp(.5 + .5 * (z - o) / k, 0, 1), s = mix(o, z, m) + k * m * (1 - m) * .5; if (z > o) { id[i] = pi; T[i] = t; S[i] = (qx * dy - qy * dx) / Math.sqrt(dd) / r; } H[i] = s; }
-        else if (z > o) { H[i] = z; id[i] = pi; T[i] = t; S[i] = qy / r; }
-      }
-    });
+    if (POOL.n < n) Object.assign(POOL, { n: n * 1.5 | 0, H: new Float32Array(n * 1.5 | 0), id: new Int16Array(n * 1.5 | 0), T: new Float32Array(n * 1.5 | 0) });
+    const { H, id, T } = POOL, k = 2.2 * scale; H.fill(-1e4, 0, n); id.fill(-1, 0, n);
+    for (let pi = 0; pi < this.p.length; pi++) { const p = this.p[pi], { x1, y1, z1, r1 } = p;
+      const dx = p.x2 - x1, dy = p.y2 - y1, dz = p.z2 - z1, dr = p.r2 - r1, dd = dx * dx + dy * dy || 1e-6, rm = Math.max(r1, p.r2, .55), flat = p.flat || 1, g = p.g;
+      const ax = Math.max(0, Math.floor(Math.min(x1, p.x2) - rm + ox)), bx = Math.min(w - 1, Math.ceil(Math.max(x1, p.x2) + rm + ox));
+      const ay = Math.max(0, Math.floor(Math.min(y1, p.y2) - rm + oy)), by = Math.min(h - 1, Math.ceil(Math.max(y1, p.y2) + rm + oy));
+      for (let y = ay; y <= by; y++) { const py = y - oy + .5 - y1; for (let x = ax, i = y * w + ax; x <= bx; x++, i++) {
+        const px = x - ox + .5 - x1; let t = (px * dx + py * dy) / dd; t = t < 0 ? 0 : t > 1 ? 1 : t;
+        const qx = px - dx * t, qy = py - dy * t, r = Math.max(.55, r1 + dr * t), d2 = r * r - qx * qx - qy * qy;
+        if (d2 <= 0) continue;
+        const z = z1 + dz * t + Math.sqrt(d2) * flat, o = H[i];
+        if (g && id[i] >= 0 && this.p[id[i]].g === g) { let m = .5 + .5 * (z - o) / k; m = m < 0 ? 0 : m > 1 ? 1 : m; if (z > o) { id[i] = pi; T[i] = t; } H[i] = o + (z - o) * m + k * m * (1 - m) * .5; }
+        else if (z > o) { H[i] = z; id[i] = pi; T[i] = t; }
+      } }
+    }
+    return { w, h, ox, oy, n, H, id, T };
+  }
+  bake({ skin, scale = 1, outline = .3, pad = 3, depth = .1, ground = null, ao = 1, edge = null } = {}) {
+    const { w, h, ox, oy, n, H, id, T } = this.raster(scale, pad), col = new Float32Array(n * 3);
     /* surface: colour and relief */
     for (let i = 0; i < n; i++) if (id[i] >= 0) { const p = this.p[id[i]], x = (i % w - ox) / scale, y = (Math.floor(i / w) - oy) / scale; let c = p.c;
-      if (cel && (p.m === 'leaf' || p.m === 'bark' || p.m === 'rock')) { if (p.m === 'leaf' && T[i] > .7 && p.tip) c = C(p.tip); }
-      else if (p.m === 'skin' && skin) { let mx = x, my = y, mz = 0; if (this.R) { const [cy, sy, ct, st, sr, dt] = this.R, D = H[i] / scale, Z = (y * st + D * ct) / dt; my = (y * ct - D * sr) / dt; mx = x * cy + Z * sy; mz = -x * sy + Z * cy; } c = skin(mx, my, mz, p); }
+      if (p.m === 'skin' && skin) { let mx = x, my = y, mz = 0; if (this.R) { const [cy, sy, ct, st, sr, dt] = this.R, D = H[i] / scale, Z = (y * st + D * ct) / dt; my = (y * ct - D * sr) / dt; mx = x * cy + Z * sy; mz = -x * sy + Z * cy; } c = skin(mx, my, mz, p); }
       else if (p.m === 'leaf') { const v = hash(Math.floor(i % w / 2 + (Math.floor(i / w) >> 1) % 2 * .5), Math.floor(i / w) >> 1); c = mixc(c, v > .5 ? [255, 255, 190] : [10, 30, 60], Math.abs(v - .5) * .26); H[i] += (v - .5) * 1.1; }
       else if (p.m === 'bark') { const v = vnoise(x * 1.1 + 7, y * .22); c = mixc(c, [20, 12, 28], v * .45); H[i] += (v - .5) * 2; }
       else if (p.m === 'rock') { const v = fbm(x * .3, y * .3); c = mixc(c, [30, 26, 52], v * .4); H[i] += v * 4; }
-      else if (p.tip) c = cel ? (T[i] > .62 ? C(p.tip) : c) : mixc(c, C(p.tip), T[i] * T[i]);
+      else if (p.tip) c = mixc(c, C(p.tip), T[i] * T[i]);
       col[i * 3] = c[0]; col[i * 3 + 1] = c[1]; col[i * 3 + 2] = c[2]; }
-    const eyes = cel && new Uint8Array(n), dark = cel && new Uint8Array(n); const A = new ImageData(w, h), N = new ImageData(w, h), G = new ImageData(w, h); let glow = false;
+    const A = new ImageData(w, h), N = new ImageData(w, h), G = new ImageData(w, h); let glow = false;
     const at = (x, y, f) => x < 0 || y < 0 || x >= w || y >= h || id[y * w + x] < 0 ? f : H[y * w + x];
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = y * w + x, j = i * 4;
       if (id[i] < 0) { // outline: darkest neighbour colour
@@ -75,40 +80,51 @@ class Forge {
       let nx = clamp((l - r) * .5, -2, 2), ny = clamp((u - d) * .5, -2, 2); const m = 1 / hyp(nx, ny, 1.15); nx *= m; ny *= m; if (this.p[id[i]].eye) { nx = -.3; ny = -.4; }
       let occ = 0; const R = Math.max(2, Math.round(2 * scale)); // neighbours standing taller than me block the sky
       for (const [a, b] of [[R, 0], [-R, 0], [0, -R], [1, -1], [-1, -1], [0, R]]) occ += clamp((at(x + a, y + b, -1e4) - hh) / (3 * scale) - .15, 0, 1);
-      if (cel) { if (this.p[id[i]].eye || this.p[id[i]].glow) eyes[i] = 1; if (occ > 1.1) dark[i] = 1; if (this.p[id[i]].far) dark[i] = 2; } let f = cel ? 1 : 1 - clamp(occ * .15 * ao, 0, .55); if (cel || this.p[id[i]].eye) f = 1; else if (depth < .17) f = f > .84 ? 1 : f > .66 ? .8 : .62; const p = this.p[id[i]];
+      let f = 1 - clamp(occ * .15 * ao, 0, .55); if (this.p[id[i]].eye) f = 1; else if (depth < .17) f = f > .84 ? 1 : f > .66 ? .8 : .62; const p = this.p[id[i]];
       if (ground !== null && depth >= .17) f *= 1 - .25 * clamp(1 - (ground * scale - (y - oy)) / (9 * scale), 0, 1);
       if (p.glow) { glow = true; G.data.set([col[i * 3] * p.glow, col[i * 3 + 1] * p.glow, col[i * 3 + 2] * p.glow, 255], j); f = 1; } else G.data[j + 3] = 255;
       A.data.set([mix(18, col[i * 3], f), mix(10, col[i * 3 + 1], f), mix(44, col[i * 3 + 2], f), 255], j);
       N.data.set([128 + nx * 127, 128 + ny * 127, depth * 255, 255], j);
     }
-    const sp = new Sprite(w, h, ox, oy, A, N, glow ? G : null); if (cel) { sp.eyes = eyes; sp.occ = dark; sp.H = H; } return sp;
+    return new Sprite(w, h, ox, oy, A, N, glow ? G : null);
   }
 }
 /* Redraw a forged sprite under NES rules: big pixels, one flat shade block, a black outline and a
    hard colour limit. K×K fine pixels vote on each big one, so shapes stay solid instead of speckled. */
 const K = 3, UP = 2;
-function cel(f, { colors = 5, edge = null, pal: fixed, ...o }) {
-  const hi = f.bake({ ...o, scale: o.scale * K / UP, outline: 0, pad: K * 2, cel: 1 }), { w, h, A, N, G } = hi;
-  const W = Math.ceil(w / K) + 2, H = Math.ceil(h / K) + 2, offx = K - hi.ox % K, offy = K - hi.oy % K, key = new Int32Array(W * H).fill(-1), glow = new Uint8Array(W * H), eye = new Uint8Array(W * H), votes = new Map();
-  const tone = i => { const j = i * 4, nx = (N.data[j] - 128) / 127, ny = (N.data[j + 1] - 128) / 127, e = hi.eyes[i]; let c = [A.data[j], A.data[j + 1], A.data[j + 2]]; if (!e && (hi.occ[i] > 1 || nx * -.35 + ny * -.8 < (hi.occ[i] ? .1 : -.42))) c = shade(c); return (c[0] >> 3 << 3) << 16 | (c[1] >> 3 << 3) << 8 | (c[2] >> 3 << 3); };
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { votes.clear(); let n = 0, g = 0, ey = 0;
-    for (let b = 0; b < K; b++) for (let c = 0; c < K; c++) { const u = x * K + c - offx, v = y * K + b - offy; if (u < 0 || v < 0 || u >= w || v >= h) continue; const i = v * w + u; if (!A.data[i * 4 + 3]) continue; n++; const e = hi.eyes[i], k = tone(i); if (G && G.data[i * 4] + G.data[i * 4 + 1] + G.data[i * 4 + 2] > 0) g++; if (e) ey++; votes.set(k, (votes.get(k) || 0) + (e ? 1.7 : 1)); }
-    if (n * 2 < K * K - 1) continue; let bk = 0, bn = 0; for (const [k, m] of votes) if (m > bn) { bn = m; bk = k; } key[y * W + x] = bk; glow[y * W + x] = g * 2 > n ? 1 : 0; eye[y * W + x] = ey * 2 >= n ? 1 : 0; }
+const pack = c => c[0] << 16 | c[1] << 8 | c[2], pack8 = c => pack([c[0] & 248, c[1] & 248, c[2] & 248]), VK = new Int32Array(K * K), VN = new Float32Array(K * K);
+function cel(f, { skin, scale = 1, depth = .08, colors = 5, edge = null, pal: fixed }) {
+  const fs = scale * K / UP, R = Math.max(2, Math.round(2 * fs)), hi = f.raster(fs, Math.max(K * 2, R + 1)), { w, h, ox, oy, H: Z, id, T } = hi, ps = f.p;
+  const W = Math.ceil(w / K) + 2, H = Math.ceil(h / K) + 2, offx = K - ox % K, offy = K - oy % K, key = new Int32Array(W * H).fill(-1), glow = new Uint8Array(W * H), eye = new Uint8Array(W * H);
+  /* only the body itself is patterned; every other shape has one colour and one shade, worked out once */
+  for (const p of ps) { const live = p.m === 'skin' && skin, c = live && p.k !== 'body' ? skin(0, 0, 0, p) : p.c; p.a = live && p.k === 'body' ? -1 : pack8(c); p.b = pack8(shade(c)); const tip = p.tip && !live && p.m !== 'bark' && p.m !== 'rock' ? C(p.tip) : null; p.t = tip ? p.m === 'leaf' ? .7 : .62 : 2; if (tip) { p.ta = pack8(tip); p.tb = pack8(shade(tip)); } p.lum = p.eye || p.glow ? 1 : 0; }
+  const [cy, sy, ct, st, sr, dt] = f.R || [1, 0, 1, 0, 0, 1], e = 2.2, lift = 3 * fs;
+  const tone = i => { const p = ps[id[i]], hh = Z[i]; let dark = false;
+    if (!p.lum) { if (p.far) dark = true; else { const v = q => Z[q] < -9e3 ? hh - e : Z[q]; let nx = (v(i - 1) - v(i + 1)) * .5, ny = (v(i - w) - v(i + w)) * .5; nx = nx < -2 ? -2 : nx > 2 ? 2 : nx; ny = ny < -2 ? -2 : ny > 2 ? 2 : ny; const nn = (nx * -.35 + ny * -.8) / Math.sqrt(nx * nx + ny * ny + 1.3225);
+        if (nn < -.42) dark = true; else if (nn < .1) { let o = 0; for (const q of [R, -R, -R * w, 1 - w, -1 - w, R * w]) { const u = (Z[i + q] - hh) / lift - .15; o += u < 0 ? 0 : u > 1 ? 1 : u; } dark = o > 1.1; } } }
+    if (p.a >= 0) return T[i] > p.t ? dark ? p.tb : p.ta : dark ? p.b : p.a;
+    const x = (i % w - ox) / fs, y = ((i / w | 0) - oy) / fs, D = hh / fs, q = (y * st + D * ct) / dt, c = skin(x * cy + q * sy, (y * ct - D * sr) / dt, q * cy - x * sy, p); return pack8(dark ? shade(c) : c); };
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { let n = 0, g = 0, ey = 0, vn = 0, seen = 0;
+    const u0 = x * K - offx, v0 = y * K - offy; if (u0 < 0 || v0 < 0 || u0 + K > w || v0 + K > h) continue;
+    for (let b = 0; b < K; b++) for (let c = 0; c < K; c++) if (id[(v0 + b) * w + u0 + c] >= 0) seen++;
+    if (seen * 2 < K * K - 1) continue;
+    for (let b = 0; b < K; b++) for (let c = 0; c < K; c++) { const i = (v0 + b) * w + u0 + c; if (id[i] < 0) continue; n++; const p = ps[id[i]], k = tone(i); if (p.glow) g++; if (p.lum) ey++; let a = 0; while (a < vn && VK[a] !== k) a++; if (a === vn) { VK[vn] = k; VN[vn++] = 0; } VN[a] += p.lum ? 1.7 : 1; }
+    let bk = 0, bn = 0; for (let a = 0; a < vn; a++) if (VN[a] > bn) { bn = VN[a]; bk = VK[a]; } const i = y * W + x; key[i] = bk; glow[i] = g * 2 > n ? 1 : 0; eye[i] = ey * 2 >= n ? 1 : 0; }
   /* a part standing well in front of another casts a one-pixel dark edge on it, which keeps heads and limbs apart */
-  { const D = new Float32Array(W * H).fill(-1e4), lim = 4.6 * o.scale * K / UP, c = K >> 1; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const u = x * K + c - offx, v = y * K + c - offy; if (key[y * W + x] >= 0 && u >= 0 && v >= 0 && u < w && v < h) D[y * W + x] = hi.H[v * w + u]; }
-    for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { const i = y * W + x, d = D[i]; if (d > -1e3 && Math.max(D[i - 1], D[i + 1], D[i - W]) - d > lim) { const k = key[i], q = shade([k >> 16, k >> 8 & 255, k & 255]); key[i] = (q[0] >> 3 << 3) << 16 | (q[1] >> 3 << 3) << 8 | (q[2] >> 3 << 3); } } }
+  { const D = new Float32Array(W * H).fill(-1e4), lim = 4.6 * fs, c = K >> 1; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const u = x * K + c - offx, v = y * K + c - offy; if (key[y * W + x] >= 0 && u >= 0 && v >= 0 && u < w && v < h) D[y * W + x] = Z[v * w + u]; }
+    for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { const i = y * W + x, d = D[i]; if (d > -1e3 && Math.max(D[i - 1], D[i + 1], D[i - W]) - d > lim) { const k = key[i]; key[i] = pack8(shade([k >> 16, k >> 8 & 255, k & 255])); } } }
   /* keep only the busiest colours; everything else snaps to the nearest one */
   const near = (p, q) => ((p >> 16) - (q >> 16)) ** 2 * .9 + ((p >> 8 & 255) - (q >> 8 & 255)) ** 2 * 1.4 + ((p & 255) - (q & 255)) ** 2 * .7;
   const count = new Map(); key.forEach((k, i) => { if (k >= 0) count.set(k, (count.get(k) || 0) + (eye[i] ? 9 : 1)); });
   /* pick colours that are both common and unlike the ones already picked, so a species keeps its signature hues at every angle */
   const pal = fixed ? [...fixed] : [], cs = fixed ? [] : [...count]; while (pal.length < colors) { let bk = -1, bs = 0; for (const [k, n] of cs) { const d = pal.length ? Math.min(...pal.map(q => near(k, q))) : 1; if (pal.length && d < 1300) continue; const sc = Math.sqrt(n) * (pal.length ? Math.sqrt(d) : 1); if (n > 2 && sc > bs) { bs = sc; bk = k; } } if (bk < 0) break; pal.push(bk); }
   if (!pal.length) pal.push(cs[0]?.[0] ?? 0);
-  for (let i = 0; i < key.length; i++) if (key[i] >= 0) { let b = pal[0], m = 1e9; for (const q of pal) { const d = near(key[i], q); if (d < m) { m = d; b = q; } } key[i] = b; }
+  const snap = new Map(); for (let i = 0; i < key.length; i++) if (key[i] >= 0) { let b = snap.get(key[i]); if (b === undefined) { let m = 1e9; for (const q of pal) { const d = near(key[i], q); if (d < m) { m = d; b = q; } } snap.set(key[i], b); } key[i] = b; }
   /* no orphans: a lone pixel joins its neighbours */
   for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { const i = y * W + x; if (key[i] < 0 || eye[i]) continue; const q = [key[i - 1], key[i + 1], key[i - W], key[i + W]]; if (q.includes(key[i])) continue; const live = q.filter(k => k >= 0); if (live.length < 2) { if (!live.length) key[i] = -1; continue; } key[i] = live.find((k, j) => live.indexOf(k) !== j) ?? live[0]; }
   /* marks: only where the surface under them faces us and nothing stands in front */
-  const pack = c => c[0] << 16 | c[1] << 8 | c[2], big = (v, o2, off) => Math.floor((v + o2 + off) / K), on = (x, y) => x > 0 && y > 0 && x < W - 1 && y < H - 1 && key[y * W + x] >= 0, sc = (o.scale || 1) * K / UP;
-  const seen = (x, y, z, tol) => { const u = Math.floor(x + hi.ox), v = Math.floor(y + hi.oy); return u < 0 || v < 0 || u >= w || v >= h || hi.H[v * w + u] - z < tol * sc; };
+  const big = (v, o2, off) => Math.floor((v + o2 + off) / K), on = (x, y) => x > 0 && y > 0 && x < W - 1 && y < H - 1 && key[y * W + x] >= 0;
+  const seen = (x, y, z, tol) => { const u = Math.floor(x + hi.ox), v = Math.floor(y + hi.oy); return u < 0 || v < 0 || u >= w || v >= h || Z[v * w + u] - z < tol * fs; };
   for (const q of f.q) if (q.name) continue; else if (q.map) { const L = hyp(q.x2 - q.x1, q.y2 - q.y1, q.z2 - q.z1) || 1; if ((q.z2 - q.z1) / L < (q.min ?? .12) || !seen(q.x1, q.y1, q.z1, q.tol ?? 2.5)) continue;
     const m = q.map, mh = m.length, mw = m[0].length, X = q.pair ? big(0, hi.ox, offx) + (q.pair > 0 ? -q.gap - mw + 1 : q.gap) : big(q.x1, hi.ox, offx) - (mw >> 1), Y = big(q.y1, hi.oy, offy) - (mh >> 1); let best = -1e9, bx = 0, by = 0;
     /* nudge the picture until it sits on the head with a rim of coat around it */
@@ -116,11 +132,11 @@ function cel(f, { colors = 5, edge = null, pal: fixed, ...o }) {
     if (q.free) bx = by = 0;
     for (let b = 0; b < mh; b++) for (let a = 0; a < mw; a++) { const ch = m[b][q.flip ? mw - 1 - a : a]; if (ch === '.') continue; const x = X + bx + a, y = Y + by + b; if (!q.free && !on(x, y) || x < 1 || y < 1 || x > W - 2 || y > H - 2) continue; const i = y * W + x; key[i] = pack(ch === 'W' ? [255, 250, 240] : ch === 'K' ? [18, 12, 34] : q.ink[ch]); if (ch !== 'K') glow[i] = q.glow ? 1 : 0; } }
   else { const n = Math.max(1, Math.ceil(Math.max(Math.abs(q.x2 - q.x1), Math.abs(q.y2 - q.y1)) / K)); for (let k = 0; k <= n; k++) { const t = k / n, x = mix(q.x1, q.x2, t), y = mix(q.y1, q.y2, t); if (!seen(x, y, mix(q.z1, q.z2, t), q.tol ?? 1.2)) continue; const a = big(x, hi.ox, offx), b = big(y, hi.oy, offy); if (a < 1 || b < 1 || a > W - 2 || b > H - 2 || q.on && !on(a, b)) continue; key[b * W + a] = pack(q.tip && t > .6 ? C(q.tip) : q.c); glow[b * W + a] = q.glow ? 1 : 0; } }
-  const ink = [18, 12, 34], ia = new ImageData(W, H), inn = new ImageData(W, H), ig = new ImageData(W, H); let any = 0;
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = y * W + x, j = i * 4, k = key[i]; let c;
-    if (k >= 0) c = [k >> 16, k >> 8 & 255, k & 255]; else { const t = (x && key[i - 1] >= 0) || (x < W - 1 && key[i + 1] >= 0) || (y && key[i - W] >= 0) || (y < H - 1 && key[i + W] >= 0); if (!t) continue; c = edge || ink; }
-    ia.data.set([...c, 255], j); inn.data.set([128, 84, (o.depth ?? .08) * 255, 255], j); if (glow[i] && k >= 0) { any = 1; ig.data.set([...c.map(v => v * .8), 255], j); } else ig.data[j + 3] = 255; }
-  const s = new Sprite(W, H, (hi.ox + offx) / K, (hi.oy + offy) / K, ia, inn, any ? ig : null); s.up = UP; s.pal = pal; return s;
+  /* pixels are written as whole words (little-endian ABGR), outline last */
+  const ink = edge || [18, 12, 34], ia = new ImageData(W, H), inn = new ImageData(W, H), any = glow.includes(1), ig = any ? new ImageData(W, H) : null, wd = c => (255 << 24 | c[2] << 16 | c[1] << 8 | c[0]) >>> 0, a32 = new Uint32Array(ia.data.buffer), n32 = new Uint32Array(inn.data.buffer), g32 = any && new Uint32Array(ig.data.buffer), INKW = wd(ink), NW = wd([128, 84, depth * 255 | 0]);
+  for (let y = 0, i = 0; y < H; y++) for (let x = 0; x < W; x++, i++) { const k = key[i]; if (k < 0 && !((x && key[i - 1] >= 0) || (x < W - 1 && key[i + 1] >= 0) || (y && key[i - W] >= 0) || (y < H - 1 && key[i + W] >= 0))) continue;
+    a32[i] = k >= 0 ? wd([k >> 16, k >> 8 & 255, k & 255]) : INKW; n32[i] = NW; if (any) g32[i] = glow[i] && k >= 0 ? wd([(k >> 16) * .8, (k >> 8 & 255) * .8, (k & 255) * .8]) : 0xff000000; }
+  const s = new Sprite(W, H, (ox + offx) / K, (oy + offy) / K, ia, inn, ig); s.up = UP; s.pal = pal; return s;
 }
 /* pale colours fall to a warm mid tone, deep ones to a cool dark one, so bellies never go muddy */
 const shade = c => { const l = clamp((c[0] * .3 + c[1] * .59 + c[2] * .11 - 90) / 130, 0, 1); return [c[0] * mix(.56, .8, l), c[1] * mix(.5, .7, l), Math.min(255, c[2] * mix(.62, .68, l) + mix(18, 8, l))]; };
@@ -172,33 +188,36 @@ function spine(B, u) { const i = Math.min(3, Math.floor(clamp(u, 0, 4))), t = cl
 /* point on the body surface: u along the spine, v −1 top … 1 bottom, side −1…1; returns [x, y, z, r, outward normal] */
 function surf(B, u, v, side = 1, k = .9) { const [x, y, r] = spine(B, u), q = v * Math.PI / 2, f = u > 3.5 ? .62 : 0; let n = [cos(q) * f, sin(q), cos(q) * side * .82]; const m = 1 / (hyp(...n) || 1); n = n.map(a => a * m); return [x + n[0] * r * k, y + n[1] * r * k, n[2] * r * k, r, n]; }
 
-function skinFn(G) {
+function skinFn(G, back) {
   const [base, belly, acc] = G.c.map(C), sk = G.parts.skin, lv = G.show?.skin || 0, B = G.body, P0 = G.parts.body, tox = G.toxin || 0;
   const vivid = tox > 5 && sk !== 'star' ? toxic(tox) : null, light = mixc(base, [255, 250, 220], .2);
   /* asked for a colour at a point on the model, so patterns turn with the animal */
+  const [ox, oy] = G.off || [0, 0];
   return (x, y, z, p) => {
+    const gx = x, gy = y;
     let c = base, v0 = 1; const near = p.k === 'body';
     if (!near && p.k !== 'limb') c = p.c;
     if (near) {
       let best = 1e9, by = 0, br = 1; for (let i = 0; i < 4; i++) { const a = B.n[i], b = B.n[i + 1], t = clamp(((x - a[0]) * (b[0] - a[0]) + (y - a[1]) * (b[1] - a[1])) / ((b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2 || .01), 0, 1), xx = mix(a[0], b[0], t), yy = mix(a[1], b[1], t), d = hyp(x - xx, y - yy) - mix(a[2], b[2], t) * .5; if (d < best) { best = d; by = yy; br = mix(a[2], b[2], t); } }
       const v = v0 = (y - by) / br, side = Math.abs(z);
-      if (v > .26) c = belly;
-      if (G.pat === 'stripe' && v < .3 && sin(x * .8 + side * .25) > .4) c = acc;
+      if (v > .26) c = belly; else if (back && (!G.pat || /back|mask/.test(G.pat)) && side < 1.7 && /fur|hide/.test(sk) && !/apple|disc|octo/.test(P0)) c = mixc(base, [16, 8, 40], .42);
+      x -= ox; y -= oy; if (G.pat === 'stripe' && v < .3 && sin(x * .8 + side * .25) > .4) c = acc;
       if (G.pat === 'spot' && v < .34) { const q = x + z * .35, cx = Math.floor(q / 5), cy = Math.floor(y / 4.6), ox = hash(cx, cy) * 1.6 + 1.6, oy = hash(cy, cx) * 1.4 + 1.5; if (hyp(q - cx * 5 - ox, y - cy * 4.6 - oy) < 1.6) c = acc; }
-      if (G.pat === 'back' && v < -.1 && x < mix(B.n[2][0], B.n[3][0], .7) && x > B.n[0][0] - 2) c = acc;
-      if (G.pat === 'mask' && x > B.n[P0 === 'octo' ? 2 : 3][0] + 1 && (v < .1 || P0 === 'titan' || P0 === 'octo')) c = P0 === 'octo' ? belly : acc;
+      if (G.pat === 'back' && v < -.1 && gx < mix(B.n[2][0], B.n[3][0], .7) && gx > B.n[0][0] - 2) c = acc;
+      if (G.pat === 'mask' && gx > B.n[P0 === 'octo' ? 2 : 3][0] + 1 && (v < .1 || P0 === 'titan' || P0 === 'octo')) c = P0 === 'octo' ? belly : acc;
       if (vivid && sin(x * .55 - y * .55) > .5) c = vivid;
     }
     /* bold marks on flat colour: a few big shapes per animal, never texture */
     const q = x + z * .3, cell = (w2, h2) => { const row = Math.floor(y / h2), X = q / w2 + (row & 1) * .5, cx = Math.floor(X); return [X - cx - .5, y / h2 - row - .5, cx, row]; };
-    if (sk === 'scale') { const [u, w] = cell(5.4, 4.6); if (near && hyp(u, w) < .3) c = light; }
-    else if (sk === 'plate' && near) { if (v0 < .3) c = ((x / 7) % 1 + 1) % 1 < .26 ? mixc(base, acc, .6) : mixc(base, belly, .42); }
+    if (sk === 'fur' && near && !G.pat && !G.mix && c === base && v0 < -.12 + sin((x + z) * 1.9) * .22) c = [base[0] * .95, base[1] * .82, base[2] * .8];
+    if (sk === 'scale' && G.parts.feat !== 'kettle') { const [u, w] = cell(5.4, 4.6); if (near && v0 < .3 && Math.abs(u) + Math.abs(w) < .36) c = acc; }
+    else if (sk === 'plate' && near) { if (v0 < .3) c = mixc(base, [40, 24, 50], .35); }
     else if (sk === 'apple' && near) { if (y > 5 + sin(Math.atan2(z, x) * 5) * 1) c = mixc(base, belly, .5); else c = base; }
     else if (sk === 'cactus') { c = near && Math.abs(Math.atan2(z, -y + 6)) % .9 < .28 ? mixc(base, belly, .6) : base; }
-    else if (sk === 'cone') { if (near && v0 < .3 && x < B.n[3][0]) c = mixc(base, [50, 24, 30], .4); }
+    else if (sk === 'cone') { if (near && v0 < .3 && gx < B.n[3][0]) c = mixc(base, [50, 24, 30], .5); }
     else if (sk === 'jelly') { if (near && v0 < -.25) c = belly; }
-    else if (sk === 'star') { if (near && v0 > .1) c = mixc(base, belly, .4); }
-    else if (sk === 'slick') { const [u, w] = cell(7, 5.4); if (near && hyp(u * 1.2, w) < .34) c = toxic(8 + lv); }
+    else if (sk === 'star') { if (near || p.k === 'limb') c = near && v0 > .26 ? mixc(base, belly, .4) : mixc(base, [34, 24, 110], .6); }
+    else if (sk === 'slick') { const [u, w] = cell(7, 5.4); const d = near ? hyp(u * 1.1, w) : 1; if (near && v0 > .26) c = toxic(8 + lv * 2); else if (d < .24 + lv * .02) c = toxic(8 + lv * 2); else if (d < .46 || p.k === 'limb') c = [38, 26, 50]; }
     return c;
   };
 }

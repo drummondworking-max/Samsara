@@ -18,9 +18,14 @@ function shapeTraits(D) {
 const fresh = f => ({ name: f.name, parts: { ...f.parts }, body: clone(PLANS[f.parts.body]), at: {}, c: [...COATS[f.hue].c], pat: f.pat || 'none' });
 const genome = D => ({ body: { ...D.body, us: PLANS[D.parts.body].us }, parts: D.parts, at: D.at, c: D.c, pat: D.pat });
 
-/* a part shown alone on a plain grey animal, so the difference is what you see */
+/* a part tried on the player's own animal. o (optional): { show, form, armor, toxin } as in a run, before: 1 for the animal as it is now, up: levels to add to the part. slot may be null for the whole animal */
 const thumbs = new Map();
-function thumb(slot, id, D) { const k = slot + id + (slot === 'body' ? '' : D.parts.body); if (thumbs.has(k)) return copy(thumbs.get(k)); const f = { body: slot === 'body' ? id : D.parts.body, mouth: 'molar', eyes: 'bead', ears: 'nub', legs: 'paw', arms: 'fore', skin: 'hide', tail: 'stub', [slot]: id }; const c = creature({ body: PLANS[f.body], parts: f, at: {}, c: slot === 'skin' ? D.c : ['#a8a4bc', '#e4e0ec', '#5c5678'] }, { a: slot === 'arms' && /wing|moth/.test(id) ? 'air' : 'idle', p: .15 }, slot === 'body' ? .9 : 1.05, { dir: 1 }).lit(); thumbs.set(k, c); return copy(c); }
+function thumb(slot, id, D, o = {}) {
+  const swap = slot && !o.before && D.parts[slot] !== id, parts = swap ? { ...D.parts, [slot]: id } : D.parts, at = { ...D.at }; if (swap) delete at[slot];
+  const show = { ...o.show }; if (slot && !o.before && o.up) show[slot] = (show[slot] || 0) + o.up;
+  const G = { body: swap && slot === 'body' ? PLANS[id] : { ...D.body, us: PLANS[parts.body].us }, parts, at, c: D.c, pat: D.pat, show, form: o.form, armor: o.armor, toxin: o.toxin }, k = slot + JSON.stringify(G); if (thumbs.has(k)) return copy(thumbs.get(k));
+  const c = creature(G, { a: slot === 'arms' && /wing|moth/.test(parts.arms) ? 'air' : 'idle', p: .15 }, slot === 'body' ? .9 : 1.05, { dir: 1 }).lit(); if (thumbs.size > 240) thumbs.clear(); thumbs.set(k, c); return copy(c);
+}
 const copy = c => { const o = canvas(c.width, c.height); o.getContext('2d').drawImage(c, 0, 0); return o; };
 
 let D, tab, sel, dir, meta, done, view, drag = null, held = {}, t = 0, on = false;

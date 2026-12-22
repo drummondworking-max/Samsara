@@ -19,7 +19,7 @@ const GROUND = {
 
 const VS = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
 const FS = `precision highp float;
-uniform sampler2D uA,uN,uG,uO;uniform vec2 uR;uniform float uT,uHz,uNight,uFog,uHeat,uStorm,uRay,uShake,uFlash;
+uniform sampler2D uA,uN,uG,uO;uniform vec2 uR;uniform float uT,uHz,uNight,uFog,uHeat,uStorm,uRay,uShake,uFlash,uMood;
 uniform vec3 uZen,uMid,uHor,uSun,uAmb,uDir;uniform vec2 uSP,uMP,uSea;uniform vec3 uL[12];uniform vec3 uLC[12];uniform vec4 uTint;
 float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}
@@ -49,25 +49,29 @@ void main(){vec2 p=floor(vec2(gl_FragCoord.x,uR.y-gl_FragCoord.y));p.x+=uShake;
   dep=.5;}
  else{vec3 n=vec3(nn.xy*2.-1.004,0.);n.z=sqrt(max(0.,1.-dot(n.xy,n.xy)));dep=nn.b;
   float b=bay(p);float l=max(0.,dot(n,uDir));float cs=p.y>uHz?smoothstep(.42,.58,fb(vec2(p.x*.012+uT*.03,p.y*.03)))*.3:0.;l*=1.-cs;
-  bool spr=dep<.17;l=spr?.72:floor(l*5.+b*.75+.1)/5.;vec3 amb=uAmb*(.78-.3*n.y);
-  vec3 li=amb*(1.-.12*uNight)+uSun*l*(1.08-.5*uNight-uStorm*.35);
+  bool spr=dep<.17;float who=step(dep,.13);l=spr?.72:floor(l*5.+b*.75+.1)/5.;vec3 amb=uAmb*(.78-.3*n.y);
+  vec3 li=amb*(1.+.3*uNight)+uSun*l*(1.08-.34*uNight-uStorm*.35);
   float rim=pow(1.-n.z,2.)*max(0.,n.x*uDir.x+.35-n.y*.5);li+=uSun*rim*.4*(1.-uNight*.4);
   for(int i=0;i<12;i++){if(uL[i].z>0.){vec2 d=uL[i].xy-p;float r=length(d)/uL[i].z;if(r<1.){float f=(1.-r)*(1.-r);f=floor(f*6.+b)/6.;li+=uLC[i]*f*(.6+.6*max(0.,dot(n,normalize(vec3(d,uL[i].z*.35)))));}}}
-  c=a.rgb*li;
+  li=mix(li,vec3(max(li.r,max(li.g,li.b)))*vec3(1.,.97,1.04),who*(.46+.04*uNight));li*=1.+who*uNight*.22;c=a.rgb*li;
   float fg=clamp(dep*dep*1.25*uFog,0.,.93);vec3 fc=mix(uHor,uMid,.25)*(1.-uNight*.25);c=mix(c,fc,fg);}
  if(uRay>0.){vec2 d=(uSP-p)/16.;float s=0.;vec2 q=p+d*bay(p);for(int i=0;i<16;i++){q+=d;if(q.x<0.||q.x>uR.x||q.y<0.)break;s+=texture2D(uA,(floor(q)+.5)/uR).a<.5?1.:0.;}
   s/=16.;float f=exp(-distance(p,uSP)/(uR.y*.42));c+=uSun*uRay*floor(s*f*8.+bay(p))/8.*(a.a<.5?.12:.5);}
  vec4 ov=texture2D(uO,uv);if(ov.a>.01)c=mix(c,ov.rgb/ov.a*(uAmb*.62+uSun*(.42-.22*uNight)),ov.a);
  vec3 g=texture2D(uG,uv).rgb;vec3 bl=vec3(0.);for(int i=0;i<8;i++){float an=float(i)*.785;vec2 o=vec2(cos(an),sin(an));bl+=texture2D(uG,uv+o*2./uR).rgb+texture2D(uG,uv+o*4.5/uR).rgb*.6;}
- float gk=.3+.7*uNight;c+=g*(.25+.75*uNight)+bl*.085*gk;
+ float gk=.3+.7*uNight;c=max(c,g*(.35+.65*uNight))+min(bl*.05*gk,vec3(.2));
  c=mix(c,uTint.rgb*(.4+dot(c,vec3(.33))),uTint.a);
- vec2 vq=uv-.5;c*=1.-dot(vq,vq)*.42;float lm=dot(c,vec3(.3,.55,.15));c=mix(vec3(lm),c,1.14);c+=uFlash;
+ vec2 vq=uv-.5;c*=1.-dot(vq,vq)*(.42+uMood*1.5);c=mix(c,vec3(dot(c,vec3(.33)))*vec3(1.1,.72,.8),uMood*.42);float lm=dot(c,vec3(.3,.55,.15));c=mix(vec3(lm),c,1.14);c+=uFlash;
  c=floor(c*30.+bay(p)*.9)/30.;gl_FragColor=vec4(c,1.);}`;
 
+/* plants ring a clearing, so what the animals do in the middle is never hidden */
+const RING = [[.1, .2], [.88, .22], [.36, -.02], [.64, 0], [.04, .66], [.95, .7], [.2, .02], [.8, .02], [.5, -.06]];
+const GLYPH = { alert: ['#ffe04a', '.##.', '.##.', '.##.', '.##.', '....', '....', '.##.'], heart: ['#ff7aa8', '.#.#.', '#####', '#####', '.###.', '..#..'], sleep: ['#a8c8ff', '####', '..#.', '.#..', '####'], leaf: ['#a8e070', '...##', '.####', '####.', '.##..', '#....'], skull: ['#f0ecff', '.###.', '#.#.#', '#####', '.#.#.'] };
+const GALE = { forest: ['#a8d468', '#e8c060', '#6aa850'], desert: ['#f0cc78', '#d89858', '#fff0c0'], beach: ['#ffffff', '#c8f0ff', '#dce08a'], mountain: ['#ffffff', '#d8e8ff', '#a8c0e8'] };
 class Scene {
   constructor(cv) {
     this.cv = cv; const gl = this.gl = cv.getContext('webgl', { antialias: false, alpha: false, preserveDrawingBuffer: true });
-    this.t = 0; this.tod = 0; this.todTo = 0; this.agents = []; this.plants = []; this.bits = []; this.floaters = []; this.cache = new Map(); this.shake = 0; this.jobs = []; this.flash = 0; this.wx = null; this.wxK = 0; this.W = 0;
+    this.t = 0; this.tod = 0; this.todTo = 0; this.agents = []; this.plants = []; this.bits = []; this.marks = []; this.fl = []; this.mood = this.moodTo = this.hold = 0; this.bolt = null; this.zap = 5; this.cache = new Map(); this.shake = 0; this.jobs = []; this.flash = 0; this.wx = null; this.wxK = 0; this.W = 0;
     this.onFloat = () => {}; this.onSound = () => {}; this.calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (gl) this.initGL(); cv.addEventListener('webglcontextlost', e => e.preventDefault()); cv.addEventListener('webglcontextrestored', () => this.initGL());
   }
@@ -84,10 +88,10 @@ class Scene {
     const k = Math.max(1, Math.round(Math.max(dh / 270, Math.min(dw / 196, dh / 190)))), W = Math.ceil(dw / k), H = Math.ceil(dh / k);
     this.css = k / dpr; this.cv.width = W; this.cv.height = H; this.cv.style.setProperty('--px', this.css + 'px');
     if (W === this.W && H === this.H) return; this.W = W; this.H = H; this.hz = Math.round(H * .42); this.v = H / 300;
-    const mk = () => { const c = canvas(W, H), g = c.getContext('2d'); g.imageSmoothingEnabled = false; return [c, g]; };
+    const mk = () => { const c = canvas(W, H), g = c.getContext('2d', { willReadFrequently: true }); g.imageSmoothingEnabled = false; return [c, g]; };
     [this.ca, this.a] = mk(); [this.cn, this.n] = mk(); [this.cg, this.g] = mk(); [this.co, this.o] = mk(); if (this.biome) this.build();
   }
-  setup(biome, S) { this.biome = biome; this.agents = []; this.plants = []; this.bits = []; this.jobs = []; this.cache.clear(); if (this.W) this.build(); if (S) { this.tod = this.todTo = S.turn; this.sync(S, true); } }
+  setup(biome, S) { this.biome = biome; this.agents = []; this.plants = []; this.bits = []; this.jobs = []; this.marks = []; this.air = []; this.falls = null; this.grave = this.fest = 0; this.wx = null; this.wxK = 0; this.mood = this.moodTo = this.hold = 0; this.cache.clear(); if (this.W) this.build(); if (S) { this.tod = this.todTo = S.turn; this.sync(S, true); } }
 
   /* ---------- static layers ---------- */
   layer(f) { const w = this.W + 40, a = canvas(w, this.H), n = canvas(w, this.H), A = a.getContext('2d'), N = n.getContext('2d'); f(A, N, w); return { a, n }; }
@@ -128,29 +132,31 @@ class Scene {
     L.push([1, this.layer((A, N, w) => this.ground(A, N, w))]);
     /* framing trees, near the lens */
     const F = { forest: ['tree', ['#6a4a48', '#4f9a50', '#a8cc58'], 1.75], desert: ['saguaro', ['#5a4a40', '#4f9070', '#ff7a90'], 1.6], beach: ['palm', ['#a87a58', '#4ca458', '#c87840'], 1.95], mountain: ['pine', ['#5c4458', '#2f7068', '#f2f8ff'], 1.55] }[b];
+    const big = (...q) => { const s = plant(q[0], q[1], {}, q[2], q[3] * V / 2, q[4]); s.up = 2; return s; }; // near things share the animals' big pixels
     const g = H - hz, near = b === 'beach' ? [.36, .52] : [.16, .34]; // rooted well inside the land, never in the surf
-    this.frames = [{ x: .04, y: hz + g * near[0], s: plant(F[0], F[1], {}, 4, F[2] * V, .16) }, { x: .99, y: hz + g * near[1], s: plant(F[0], F[1], {}, 9, F[2] * 1.06 * V, .14) }];
+    this.frames = [{ x: .04, y: hz + g * near[0], s: big(F[0], F[1], 4, F[2], .16) }, { x: .99, y: hz + g * near[1], s: big(F[0], F[1], 9, F[2] * 1.06, .14) }];
     /* against the lens: see-through, so nothing behind is ever hidden */
     const low = { forest: ['fern', ['#3f8a4a', '#90c860', 0]], desert: ['agave', ['#5a9a90', '#b0e0c8', '#e8b050']], beach: ['fern', ['#4a9a58', '#a8d870', 0]], mountain: ['pinelet', ['#2f6a68', '#68a890', '#f0f8ff']] }[b];
-    this.fore = [{ x: -.1, y: H * 1.12, a: .5, s: plant(F[0], F[1], {}, 9, F[2] * (b === 'forest' ? 1.9 : 1.75) * V, .5) }, { x: .97, y: H + 5, a: .62, s: plant(low[0], low[1], {}, 3, 2.7 * V, .5) }, { x: .74, y: H + 9, a: .55, s: plant(low[0], low[1], {}, 5, 1.9 * V, .5) }];
+    this.fore = [{ x: -.1, y: H * 1.12, a: .5, s: big(F[0], F[1], 9, F[2] * (b === 'forest' ? 1.9 : 1.75), .5) }, { x: .99, y: H + 11, a: .55, s: plant(low[0], low[1], {}, 3, 1.7 * V, .5) }, { x: .8, y: H + 14, a: .5, s: plant(low[0], low[1], {}, 5, 1.25 * V, .5) }];
     /* small dressing */
-    const D = { forest: [['rock', ['#7a7890', '#a09cb0', '#6aa850'], .5], ['tuft', ['#4c8c44', '#90c860', '#ffe080'], 1]], desert: [['rock', ['#b8705c', '#e8a478', '#d88858'], .5], ['tuft', ['#b88a48', '#e8c070', 0], .9]], beach: [['rock', ['#7a8498', '#a8b0bc', '#60a080'], .45], ['tuft', ['#8aa050', '#c8d070', 0], 1]], mountain: [['rock', ['#687090', '#98a0c0', '#ffffff'], .6], ['tuft', ['#6a8a80', '#a8c8b0', '#c0a8ff'], .9]] }[b];
-    this.decor = []; const area = W * (H - hz); for (let i = 0; i < area / 3800; i++) { const q = D[r() < .14 ? 0 : 1], d = r(); this.decor.push({ x: r(), d, s: this.spr('dec' + q[0] + (i % 4) + (d > .5 ? 1 : 0), () => plant(q[0], q[1], {}, i % 4, q[2] * (d > .5 ? 1 : .8) * .85, .12)), f: r() > .5 }); }
+    const D = { forest: ['tuft', ['#4a8c42', '#a8d468', '#ffe080'], 'rock', ['#74728c', '#bcb8cc', '#6aa850'], 'log', ['#7a5648', '#c89868', '#6aa850']], desert: ['tuft', ['#b07c40', '#f0cc78', 0], 'rock', ['#b0685a', '#f0b488', 0], 'bone', ['#c8b8a0', '#fff4e0', 0]], beach: ['tuft', ['#8a9c4c', '#dce08a', 0], 'shell', ['#f08a70', '#ffe0c0', 0], 'rock', ['#74809a', '#c0ccd4', '#60a080']], mountain: ['tuft', ['#5c8280', '#c0dcc8', '#c0a8ff'], 'rock', ['#687090', '#b8c0dc', '#f4f8ff'], 'crystal', ['#78a8e8', '#e8f8ff', 0]] }[b];
+    this.decor = []; const n = Math.round(W * (H - hz) / 1500), hv = i => { let f = 0, o = 0; for (; i; i >>= 1) o += (i & 1) / 2 ** ++f; return o; }; /* evenly scattered: grass everywhere, the odd stone, one showpiece */
+    for (let i = 0; i < n; i++) { const q = i === 4 ? 4 : i % 6 === 2 ? 2 : 0, d = hv(i + 1), x = ((i * .618 + r() * .08) % 1), v = i % 4, z = (.55 + d * .4) * (q ? .74 : .82); this.decor.push({ x, d, s: this.spr(`dec${q}.${v}.${z.toFixed(1)}`, () => plant(D[q], D[q + 1], {}, v + 1, +z.toFixed(1), .13)), f: r() > .5 }); }
   }
   ground(A, N, w) {
     const { H, hz } = this, b = this.biome, G = GROUND[b], ca = hex(G.a), cb = hex(G.b), cc = hex(G.c), cd = hex(G.d), iA = A.createImageData(w, H), iN = N.createImageData(w, H), shore = this.sea[1];
     const y0 = b === 'beach' ? hz - 6 : hz + 4, rel = (u, v) => b === 'desert' || b === 'beach' ? sin(v * 2.2 + fbm(u * .06, v * .12) * 9) * (b === 'desert' ? 1 : .45) + fbm(u * .2, v * .3) * 1.4 : fbm(u * .22, v * .3) * 3.4 + vnoise(u * .8, v) * .9;
-    for (let y = y0; y < H; y++) { const d = (y - hz) / (H - hz), z = 26 / (Math.max(0, d) + .16), sc = .5 + d * .8;
-      for (let x = 0; x < w; x++) { const i = (y * w + x) * 4, u = (x - w / 2) / sc + 300, v = z * 2.2;
+    for (let yy = y0 & ~1; yy < H; yy += 2) { const y = yy, d = (y - hz) / (H - hz), z = 26 / (Math.max(0, d) + .16), sc = .5 + d * .8;
+      for (let x = 0; x < w; x += 2) { const put = (c, n) => { for (let q = 0; q < 4; q++) { const i = ((y + (q >> 1)) * w + x + (q & 1)) * 4; if (x + (q & 1) < w && y + (q >> 1) >= y0 && y + (q >> 1) < H) { iA.data.set(c, i); iN.data.set(n, i); } } }, u = (x - w / 2) / sc + 300, v = z * 2.2;
         const edge = shore + sin(x * .045) * 3 + fbm(x * .04, 5) * 7;
-        if (b === 'beach' && y < edge) { const foam = edge - y < 1.6 || (edge - y < 5 && edge - y > 3.6 && vnoise(x * .2, 2) > .45); iA.data.set(foam ? [250, 252, 255, 255] : [255, 0, 255, 255], i); iN.data.set([128, 90, 60, 255], i); continue; }
+        if (b === 'beach' && y < edge) { const foam = edge - y < 1.6 || (edge - y < 5 && edge - y > 3.6 && vnoise(x * .2, 2) > .45); put(foam ? [250, 252, 255, 255] : [255, 0, 255, 255], [128, 90, 60, 255]); continue; }
         const rr = rel(u, v), nx = clamp((rel(u - 1, v) - rel(u + 1, v)) * .4, -.8, .8), ny = clamp((rel(u, v + .35) - rel(u, v - .35)) * .45 - .34, -.9, .6), p = fbm(u * .018 + 4, v * .035), q = vnoise(u * .9, v * 2.4);
         let c = mixc(ca, cb, clamp((p - .32) * 2.4, 0, 1)); c = mixc(c, cd, clamp((fbm(u * .05 + 9, v * .09) - .56) * 3.4, 0, .75));
         if (b === 'forest') { const path = Math.abs(u - 300 - sin(v * .055) * 60 - 20) / 26; if (path < 1 + (q - .5) * .5) c = mixc(c, cc, .75); if (q > .8) c = mixc(c, cd, .5); else if (q < .16) c = mixc(c, [22, 46, 62], .3); }
         if (b === 'desert') { if (rr > 1.3) c = mixc(c, cd, .4); if (p > .62) c = mixc(c, cc, .4); }
         if (b === 'beach') { const wet = clamp(1 - (y - edge) / 13, 0, 1); c = mixc(c, [150, 122, 112], wet * .62); if (hash(x, y) > .996) c = [255, 214, 214]; }
         if (b === 'mountain') { const rk = fbm(u * .045 + 31, v * .08); if (rk > .57) c = mixc(cc, [150, 152, 176], q * .5); else if (rk > .53) c = mixc(c, [122, 150, 130], .6); }
-        iA.data.set([...c, 255], i); iN.data.set([128 + nx * 127, 128 + ny * 127, clamp(.42 - d * .7, .18, .42) * 255, 255], i); } }
+        put([...c, 255], [128 + nx * 127, 128 + ny * 127, clamp(.42 - d * .7, .18, .42) * 255, 255]); } }
     A.putImageData(iA, 0, 0); N.putImageData(iN, 0, 0);
   }
 
@@ -169,17 +175,20 @@ class Scene {
     const by = k => up.filter(s => k.includes(s.kind)).sort((a, b) => rank(b) - rank(a)); put(by(['carn']), 2); put(by(['herb', 'omni']), 1); put(by(['bug', 'para']), 1);
     const you = S.sp[0]; m.set(you.id, you.pop < .5 ? 0 : you.pop < 8 ? 1 : you.pop < 18 ? 2 : 3); return m;
   }
-  spawn(s, x, d, o = {}) { const a = { sp: s.id, kind: s.kind, x: x ?? Math.random(), d: d ?? Math.random(), dir: Math.floor(Math.random() * 5), st: 'idle', p: Math.random(), wait: Math.random() * 3, fly: SIM.abil(this.S, s).fly, grow: 1, ...o }; this.agents.push(a); return a; }
+  /* a free patch of the clearing: of a few guesses, the one furthest from everyone's destination */
+  room(me, cx, cd, reach = 9) { let best = null, bs = -1; const G = (this.H - this.hz) * .76, m = Math.max(.13, ((me?.hw || 24) + 4) / this.W); for (let i = 0; i < 18; i++) { let x = m + Math.random() * (1 - 2 * m), d = .26 + Math.random() * .74; if (cx !== undefined) { x = clamp(cx + (x - .5) * reach, m, 1 - m); d = clamp(cd + (d - .6) * reach, .18, 1); } let q = x > .7 && d > .8 ? 30 : 1e9; for (const p of this.plants) if (p.d > d - .04 && p.d < d + .34 && Math.abs(p.x - x) < .17) q = Math.min(q, 12); for (const b of this.agents) if (b !== me && !b.gone && !b.dead) q = Math.min(q, Math.hypot(((b.st === 'go' ? b.tx : b.x) - x) * this.W, ((b.st === 'go' ? b.td : b.d) - d) * G * 1.6)); if (q > bs) { bs = q; best = [x, d]; } if (q > 95) break; } return best; }
+  mark(a, k, t = 1.1) { this.marks = this.marks.filter(m => m.a !== a); this.marks.push({ a, k, t, T: t }); }
+  spawn(s, x, d, o = {}) { if (x === undefined) { const q = this.room({ hw: 24 }); x = q[0]; d ??= q[1]; } const a = { sp: s.id, kind: s.kind, x, d: d ?? .3 + Math.random() * .6, dir: Math.floor(Math.random() * 5), st: 'idle', p: Math.random(), wait: Math.random() * 3, fly: SIM.abil(this.S, s).fly, grow: 1, ...o }; this.agents.push(a); return a; }
   sync(S, fresh) {
     this.S = S; const cast = this.cast(S);
     for (const s of S.sp) {
       if (s.kind === 'plant') {
         const n = s.pop <= .5 ? 0 : clamp(Math.round(s.pop / s.base * 1.7), 1, 3), mine = this.plants.filter(p => p.sp === s.id && !p.die);
-        for (let i = mine.length; i < n; i++) { let q = s.id * 31 + i * 7, x, d, tries = 0; do { x = hash(q, 3 + tries); d = hash(q, 11 + tries); tries++; } while (tries < 14 && this.plants.some(p => Math.abs(p.x - x) < .16 && Math.abs(p.d - d) < .16)); this.plants.push({ sp: s.id, i, x: .03 + x * .94, d, k: fresh ? 1 : 0, f: hash(q, 5) > .5, v: i % 3 }); }
+        for (let i = mine.length; i < n; i++) { const q = s.id * 31 + i * 7, tall = /cactus|palmlet|pinelet|shroom/.test(s.look.plant); const fit = r => hash(q, r[0] * 99) + (tall && r[1] > .6 ? 1 : 0) + this.plants.reduce((n, p) => n + (p.ring && Math.hypot(p.ring[0] - r[0], (p.ring[1] - r[1]) * .7) < .2 ? .7 : 0), 0) + (i && Math.abs(r[0] - .5) < .3 ? .4 : 0); const free = RING.filter(r => !this.plants.some(p => p.ring === r)), r = free.sort((a, b) => fit(a) - fit(b))[0] || RING[0]; this.plants.push({ sp: s.id, i, ring: r, x: r[0] + (hash(q, 5) - .5) * .05, d: r[1] + (hash(q, 9) - .5) * .06, k: fresh ? 1 : 0, f: hash(q, 5) > .5, v: i % 3 }); }
         for (let i = n; i < mine.length; i++) mine[i].die = 1;
       } else {
         const mine = this.agents.filter(a => a.sp === s.id && !a.gone), n = cast.get(s.id) || 0;
-        for (let i = mine.length; i < n; i++) { if (s.kind === 'you') { const m = mine[0]; this.spawn(s, m ? clamp(m.x + (Math.random() - .5) * .3, .06, .94) : .3 + Math.random() * .4, m ? clamp(m.d + (Math.random() - .5) * .4, .05, .95) : .35 + Math.random() * .5, fresh ? {} : { grow: .45, spark: 1 }); } else if (fresh) this.spawn(s); else { const side = Math.random() > .5; this.spawn(s, side ? 1.12 : -.12, undefined, { st: 'go', tx: .15 + Math.random() * .7, td: Math.random(), spd: .16 }); } }
+        for (let i = mine.length; i < n; i++) { if (s.kind === 'you') { const m = mine[0]; const q = fresh || !m ? this.room({ hw: 26 }) : this.room({ hw: 20 }, m.x, m.d, .5); this.spawn(s, q[0], q[1], fresh ? {} : { grow: .4, spark: 1, hop: 1 }); } else if (fresh) this.spawn(s); else { const side = Math.random() > .5; this.spawn(s, side ? 1.12 : -.12, undefined, { st: 'go', ...(q => ({ tx: q[0], td: q[1] }))(this.room()), spd: .2 }); } }
         for (let i = n; i < mine.length; i++) { const m = mine[mine.length - 1 - (i - n)]; m.gone = 1; m.st = 'go'; m.tx = m.x > .5 ? 1.25 : -.25; m.td = m.d; m.spd = .3; }
       }
     }
@@ -187,39 +196,56 @@ class Scene {
   herd() { return this.agents.filter(a => a.kind === 'you' && !a.gone && !a.dead); }
   after(t, f) { this.jobs.push({ t: this.t + t, f }); }
   pos(a) { return [a.x * this.W, this.yOf(a.d)]; }
-  float(a, text, cls) { const [x, y] = this.pos(a); this.onFloat(clamp(x, 24, this.W - 24) * this.css, (y - 26) * this.css, text, cls); }
-  /* act out one turn's report; returns seconds it needs */
+  /* numbers rise from whoever they belong to, and step aside for one another */
+  float(a, text, cls) { let [x, y] = this.pos(a); x = clamp(x, 30, this.W - 30) * this.css; y = Math.max(132, (y - (cls === 'born' ? 58 : 38)) * this.css); this.fl = this.fl.filter(f => this.t - f.t < 1.3); for (let i = 0; i < 6 && this.fl.some(f => Math.abs(f.x - x) < 96 && Math.abs(f.y - 46 * (this.t - f.t) / 1.5 - y) < 34); i++) y -= 32; if (y < 112) { y = 124; x += x > this.W * this.css / 2 ? -84 : 84; } this.fl.push({ x, y, t: this.t }); this.onFloat(x, y, text, cls); }
+  /* Act out one turn's report; returns the seconds it needs. Four beats, each easy to follow: everyone feeds,
+     the hunters come, the young arrive, and then the light moves on. */
   play(R, S) {
-    this.S = S; this.todTo = S.turn; const you = this.herd(), hunters = R.eatenBy.filter(e => e.n >= .12).sort((a, b) => b.n - a.n).slice(0, 2), dur = 2.7;
-    const ate = R.ate.slice().sort((a, b) => b.food - a.food).slice(0, 4), tot = ate.reduce((n, x) => n + x.food, 0) || 1;
+    this.S = S; const you = this.herd(), hunters = R.eatenBy.filter(e => e.n >= .12).sort((a, b) => b.n - a.n).slice(0, 2), hunt = hunters.length > 0, late = hunt ? 2.35 + (hunters.length - 1) * .75 : 1.5;
+    const ate = R.ate.slice().sort((a, b) => b.food - a.food).slice(0, 4), tot = ate.reduce((n, x) => n + x.food, 0) || 1, sp = id => S.sp.find(q => q.id === id); this.marks = [];
     you.forEach((a, i) => {
-      if (R.action === 'hide' && i % 3) { const p = this.plants[(i * 5) % Math.max(1, this.plants.length)]; if (p) this.go(a, p.x + (i % 2 ? .03 : -.03), Math.max(0, p.d - .02), .3, 'rest'); return; }
-      if (R.action === 'roam' && i % 4) { this.go(a, Math.random(), Math.random(), .42, 'idle'); this.after(1.2, () => a.dead || this.go(a, Math.random(), Math.random(), .4, 'idle')); return; }
-      if (R.action === 'breed' && i % 2 && you[i - 1]) { this.go(a, you[i - 1].x + .05, you[i - 1].d, .25, 'idle'); return; }
-      let q = Math.random() * tot, e = ate[0]; for (const x of ate) { if ((q -= x.food) <= 0) { e = x; break; } } if (!e) return;
-      if (e.kind === 'plant') { const c = this.plants.filter(p => p.sp === e.id && !p.die).sort((m, n) => Math.abs(m.x - a.x) + Math.abs(m.d - a.d) - Math.abs(n.x - a.x) - Math.abs(n.d - a.d)); const p = c[i % Math.min(3, c.length || 1)]; if (p) this.go(a, p.x + (a.x < p.x ? -.055 : .055), clamp(p.d + .02, 0, 1), .3, 'eat', () => this.crumbs(p, S)); }
-      else { let v = this.agents.filter(b => b.sp === e.id && !b.dead && !b.gone)[0]; if (!v && i === 0) { const sp = S.sp.find(q => q.id === e.id); v = this.spawn(sp, a.x > .5 ? -.08 : 1.08, a.d); } if (v) this.chase(a, v, 1.5 + Math.random() * .5, e.n > .5); }
+      if (R.action === 'hide' && i % 3 !== 1) { const p = this.plants.filter(p => !p.die).sort((m, n) => Math.abs(m.x - a.x) - Math.abs(n.x - a.x))[i >> 1]; if (p) this.go(a, p.x + (p.x < .5 ? .07 : -.07), Math.max(0, p.d - .03), .34, 'rest', () => this.mark(a, 'sleep')); return; }
+      if (R.action === 'roam' && i % 3 !== 1) { const q = this.room(a); this.go(a, q[0], q[1], .46, 'idle'); this.after(1, () => { if (a.dead || a.st === 'flee') return; const q = this.room(a); this.go(a, q[0], q[1], .42, 'idle'); }); return; }
+      if (R.action === 'breed' && i % 2 && you[i - 1]) { const m = you[i - 1], q = m.x < .5 ? .2 : -.2; this.go(a, m.x + q, m.d, .34, 'idle', () => { a.dir = q > 0 ? 4 : 0; this.mark(a, 'heart'); if (!m.dead) { this.mark(m, 'heart'); m.dir = q > 0 ? 0 : 4; m.st = 'idle'; m.wait = 2; } }); return; }
+      let q = ((i + .5) / you.length) * tot, e = ate[0]; for (const x of ate) { if ((q -= x.food) <= 0) { e = x; break; } } if (!e) return;
+      if (e.kind === 'plant') { const c = this.plants.filter(p => p.sp === e.id && !p.die).sort((m, n) => Math.abs(m.x - a.x) + Math.abs(m.d - a.d) - Math.abs(n.x - a.x) - Math.abs(n.d - a.d)), p = c[i % (c.length || 1)], side = p && (p.x < .3 ? 1 : p.x > .7 ? -1 : a.x > p.x ? 1 : -1); if (p) this.go(a, p.x + side * (a.hw || 26) * 1.25 / this.W, clamp(p.d + .1, .05, 1), .4, 'eat', () => { a.dir = side > 0 ? 4 : 0; for (let j = 0; j < 3; j++) this.after(j * .28, () => a.dead || a.st !== 'eat' || (this.crumbs(p, S), i || this.onSound('munch'))); }); }
+      else { let v = this.agents.filter(b => b.sp === e.id && !b.dead && !b.gone && !b.prey)[0]; if (!v && i === 0) v = this.spawn(sp(e.id), a.x > .5 ? -.08 : 1.08, a.d); if (v) { v.prey = 1; this.chase(a, v, .7, e.n > .3 || i === 0, true); } }
     });
-    if (R.gained > .5) this.after(1.5, () => you[0] && this.float(you[0], `+${Math.round(R.gained)} food`, 'food'));
-    let vic = you.slice().sort(() => Math.random() - .5);
-    hunters.forEach((h, hi) => { let a = this.agents.find(b => b.sp === h.id && !b.gone && !b.busy); const sp = S.sp.find(s => s.id === h.id); if (!a && sp) a = this.spawn(sp, Math.random() > .5 ? 1.1 : -.1); const n = hi ? 1 : clamp(Math.round(h.n * .35), 1, 2); a && (a.busy = 1); this.after(1.6, () => a && (a.busy = 0));
-      for (let j = 0; j < n; j++) { const v = vic.pop(); if (!v || !a) break; const at = .55 + hi * .3 + j * .5; this.after(at - .5, () => this.chase(a, v, .55, h.n >= .45 || j > 0, true)); } if (vic[0] || you[0]) this.after(1.1 + hi * .3, () => { const n = Math.round(h.n); if (n > 0 && a) this.float(a, `−${n}`, 'loss'); }); });
-    const other = Math.round(R.hunger + R.exposure); if (other > 0) this.after(1.7, () => { for (let i = 0; i < Math.min(3, other); i++) { const v = vic.pop(); if (v && !v.dead) { v.dead = 1; v.st = 'rest'; this.puff(v, R.exposure > R.hunger ? (R.temp < 0 ? '#d8ecff' : '#ffb070') : '#c8b8a0', 10); } } const v = this.herd()[0]; v && this.float(v, `−${other}`, 'loss'); });
-    if (R.born >= .5) this.after(1.9, () => { const v = this.herd()[0]; v && this.float(v, `+${Math.round(R.born)}`, 'born'); });
-    for (const e of R.events) if (e.type === 'mut') this.after(2, () => { for (const b of this.agents) if (b.sp === e.id) { this.puff(b, '#c8a0ff', 12, 1); b.hop = 1; } for (const p of this.plants) if (p.sp === e.id) this.puff(p, '#c8a0ff', 5, 1); });
-    this.after(2.1, () => { this.wx = S.weather ? S.weather.id : null; this.agents = this.agents.filter(a => !a.dead); this.sync(S); });
-    return dur;
+    if (R.gained > .5) this.after(.8, () => { const l = this.herd(), v = l[l.length - 1]; v && this.float(v, `+${Math.round(R.gained)} food`, 'food'); });
+    hunters.forEach((h, hi) => { const T = 1.1 + hi * .8, s = sp(h.id); let a = this.agents.find(b => b.sp === h.id && !b.gone && !b.busy && !b.dead); if (!a && s) a = this.spawn(s, hi ? 1.15 : -.15, .5); if (!a) return; a.busy = 1; const kill = h.n >= .45; let v;
+      const pickV = () => { const l = this.herd().filter(b => !b.marked).sort((m, n) => Math.abs(m.x - a.x) - Math.abs(n.x - a.x)); return l[0] || this.herd()[0]; };
+      this.after(T - .75, () => { v = pickV(); if (!v) return; if (kill) v.marked = 1; this.go(a, v.x + (a.x > v.x ? .3 : -.3), v.d, .3, 'idle'); });
+      this.after(T, () => { if (!v || v.dead) return; this.mark(v, 'alert', .8); this.mark(a, 'alert', .5); v.hop = .5; this.onSound('alert'); });
+      this.after(T + .3, () => { if (v && !v.dead) this.chase(a, v, .34, kill, true, () => { a.busy = 0; const n = Math.round(h.n); if (n > 0) this.float(v, `−${n}`, 'loss'); else if (hunters.length < 2) this.float(v, 'Escaped', 'calm'); }); }); });
+    const other = Math.round(R.hunger + R.exposure); if (other > 0) this.after(late - .2, () => { const cold = R.exposure > R.hunger ? R.temp < 0 ? '#d8ecff' : '#ffb070' : '#d8ccb8', l = this.herd(), v = l[l.length - 1]; if (!v) return; this.float(v, `−${other}`, 'loss'); if (l.length > 1 || S.over) { this.shatter(v, null, cold); v.dead = 1; this.onSound('fade'); } else this.puff(v, cold, 12); });
+    this.after(late, () => { this.agents = this.agents.filter(a => !a.dead); const n = Math.round(R.born), l = this.herd(), m = l[0]; this.sync(S); if (n > 0 && m) { this.float(m, `+${n}`, 'born'); this.onSound('born'); for (const a of l.slice(0, 2)) { this.mark(a, 'heart'); a.hop = 1; } } });
+    this.after(late - .5, () => { this.todTo = S.turn; });
+    for (const e of R.events) if (e.type === 'mut') this.after(late + .15, () => { let k = 0; for (const b of this.agents) if (b.sp === e.id && !b.gone) { this.puff(b, '#c8a0ff', 14, 1); b.hop = 1; k = 1; } for (const p of this.plants) if (p.sp === e.id) { this.puff(p, '#c8a0ff', 6, 1); k = 1; } if (k) this.onSound('mutate'); });
+      else if (e.type === 'weather') this.after(late + .2, () => { this.wx = e.id; this.banner(e.id); });
+    this.after(late + .25, () => { this.wx = S.weather ? S.weather.id : null; for (const a of this.agents) { a.busy = 0; a.marked = 0; a.prey = 0; } });
+    return late + .75;
   }
-  starfall(id) { const x = .5, d = .45; this.falls = { t: 0, x, d }; this.after(.75, () => { this.flash = .7; this.shake = 6; for (const a of this.agents) if (a.sp === id) Object.assign(a, { x, d, dir: 2, st: 'idle', wait: 2.5, cb: null }); for (let i = 0; i < 46; i++) { const q = Math.random() * TAU, r = 30 + Math.random() * 70, X = x * this.W, Y = this.yOf(d); this.bit(X, Y - 3, cos(q) * r, sin(q) * r * .5 - 50, i % 3 ? '#8af0e0' : GROUND[this.biome].c, Y + Math.random() * 10, 1.8, i % 3); } for (const a of this.agents) if (a.sp !== id && !a.fly && !a.gone) { a.st = 'flee'; a.from = { x, d }; a.tl = 1; } }); }
-  go(a, x, d, spd, then, cb) { Object.assign(a, { st: 'go', tx: clamp(x, .12, .88), td: clamp(d, 0, 1), spd, then, cb }); }
-  chase(a, v, t, kill, big) { Object.assign(a, { st: 'chase', v, tl: t, spd: .6, kill, big }); if (v.st !== 'chase') { v.st = 'flee'; v.from = a; v.tl = t; } }
+  /* a change takes hold: light gathers from the ground, then bursts */
+  evolve(col) { for (const a of this.herd()) { a.st = 'idle'; a.wait = 2; a.hop = 1; const [x, y] = this.pos(a); for (let i = 0; i < 26; i++) { const q = i / 26 * TAU, up = i % 2; this.bit(x + cos(q) * (up ? 24 : 6), y + sin(q) * 6 - (up ? 0 : 14), up ? 0 : cos(q) * 60, up ? -46 - Math.random() * 40 : sin(q) * 46 - 20, i % 5 ? col : '#ffffff', y + 8, up ? .8 : .6, 1); } } this.flash = .12; }
+  party() { const f = () => { if (!this.fest) return; const l = this.herd(), a = l[Math.random() * l.length | 0]; if (a) { a.hop = 1; this.mark(a, 'heart'); this.puff(a, ['#ffe890', '#ff9ab8', '#a8f0ff'][Math.random() * 3 | 0], 8, 1); } this.after(.7, f); }; this.fest = 1; f(); }
+  banner(id) { this.onBanner?.(id); if (/rain|tide|gale/.test(id)) this.zap = .3; else if (/fire|sand|heat|blizzard/.test(id)) this.shake = 2; }
+  /* newcomers with bad intentions: the light sours, the ground shakes, and they walk in together */
+  invade(id) { this.moodTo = 1; this.after(2.6, () => { this.moodTo = 0; }); this.shake = 5; for (let i = 1; i < 4; i++) this.after(i * .35, () => { this.shake = 3; this.onSound('step'); }); const own = this.agents.filter(a => a.sp === id); own.forEach((a, i) => { const q = this.room(a); Object.assign(a, { x: i % 2 ? -.15 : 1.15, d: .4 + i * .2, st: 'go', tx: q[0], td: q[1], spd: .32 }); }); this.after(.7, () => { for (const a of this.herd()) { this.mark(a, 'alert', 1.3); a.hop = .6; a.dir = own[0]?.x > a.x ? 0 : 4; } }); }
+  starfall(id) { const x = .5, d = .42; this.moodTo = 1; this.falls = { t: 0, x, d }; for (const a of this.agents) if (a.sp === id) a.hid = 1; for (const a of this.herd()) this.mark(a, 'alert', .7);
+    this.after(1, () => { this.moodTo = .35; this.flash = .4; this.shake = 7; this.beam = { x, d, t: 3.2 }; for (const a of this.agents) if (a.sp === id) Object.assign(a, { x, d, dir: 2, st: 'idle', wait: 3, cb: null, hid: 0 }); const X = x * this.W, Y = this.yOf(d); for (let i = 0; i < 70; i++) { const q = i / 70 * TAU, r = 50 + (i % 3) * 32; this.bit(X, Y - 3, cos(q) * r, sin(q) * r * .45 - (i % 3 ? 10 : 60), i % 3 ? '#8af0e0' : GROUND[this.biome].c, Y + sin(q) * 20 + 4, 1.8, i % 3); } for (const a of this.agents) if (a.sp !== id && !a.fly && !a.gone) { a.st = 'flee'; a.from = { x, d }; a.tl = .8; } }); this.after(4, () => { this.moodTo = 0; }); }
+  go(a, x, d, spd, then, cb) { Object.assign(a, { st: 'go', tx: clamp(x, .1, .9), td: clamp(d, 0, 1), spd, then, cb }); }
+  chase(a, v, t, kill, big, cb) { Object.assign(a, { st: 'chase', v, tl: t, spd: .6, kill, big, cb, then: null }); if (v.st !== 'chase') { v.st = 'flee'; v.from = a; v.tl = t; } }
   crumbs(p, S) { const s = S.sp.find(q => q.id === p.sp); if (!s) return; const [x, y] = this.pos(p); for (let i = 0; i < 7; i++) this.bit(x + (Math.random() - .5) * 10, y - 4 - Math.random() * 8, (Math.random() - .5) * 30, -20 - Math.random() * 25, s.look.c[i % 2], y + 2 + Math.random() * 3, 1.6); }
+  /* the victim comes apart into its own pixels: they burst, then stream into whoever ate it, or drift up as dust */
+  shatter(v, eater, dust) { const L = v.last; if (!L) return; const s = L.s, id = s.a.getContext('2d').getImageData(0, 0, s.w, s.h).data, c = []; for (let y = 0; y < s.h; y += 2) for (let x = 0; x < s.w; x += 2) { const j = (y * s.w + x) * 4; if (id[j + 3] && id[j] + id[j + 1] + id[j + 2] > 90) c.push([x, y, id[j], id[j + 1], id[j + 2]]); }
+    const n = Math.min(c.length, 150), st = c.length / n; for (let i = 0; i < n; i++) { const [x, y, r, g, b] = c[i * st | 0], dx = x - s.w / 2, dy = y - s.h / 2, k = 2.2 + Math.random() * 2; this.bits.push({ x: L.x + x, y: L.y + y, vx: dust ? dx * .4 + 6 : dx * k, vy: dust ? -8 - Math.random() * 22 : dy * k - 40, c: dust && i % 3 ? dust : `rgb(${r},${g},${b})`, floor: L.y + s.h + Math.random() * 6 - 3, life: dust ? .7 + Math.random() * .9 : 1 + Math.random() * .3, g: dust ? -6 : 150, to: eater, age: 0 }); } }
   puff(a, col, n, glow) { const [x, y] = this.pos(a); for (let i = 0; i < n; i++) { const q = Math.random() * TAU; this.bit(x + cos(q) * 4, y - 7 + sin(q) * 4, cos(q) * 34, sin(q) * 26 - 22, col, y + 2 + Math.random() * 4, glow ? .9 : 2.2, glow); } }
   bit(x, y, vx, vy, c, floor, life, glow) { if (this.bits.length < 420) this.bits.push({ x, y, vx, vy, c, floor, life, glow, g: glow ? 20 : 120 }); }
 
   update(dt) {
+    if (this.hold > 0) { this.hold -= dt; dt *= .06; } this.mood += (this.moodTo - this.mood) * Math.min(1, dt * 3); if (this.beam && (this.beam.t -= dt) <= 0) this.beam = null; for (const m of this.marks) m.t -= dt; this.marks = this.marks.filter(m => m.t > 0 && !m.a.dead);
     this.t += dt; for (let i = 0; i < this.jobs.length; i++) if (this.jobs[i].t <= this.t) { const j = this.jobs.splice(i--, 1)[0]; j.f(); }
-    if (this.tod < this.todTo) this.tod = Math.min(this.todTo, this.tod + dt * Math.max(.38, (this.todTo - this.tod) * .5));
+    if (this.tod < this.todTo) this.tod = Math.min(this.todTo, this.tod + dt * Math.max(.5, (this.todTo - this.tod) * .8));
     this.shake *= Math.exp(-dt * 9); this.flash *= Math.exp(-dt * 7); this.wxK = clamp(this.wxK + (this.wx ? dt : -dt), 0, 1); if (this.wx) this.wxS = this.wx;
     for (const p of this.plants) p.k = clamp(p.k + (p.die ? -dt : dt * 1.3), 0, 1); this.plants = this.plants.filter(p => !p.die || p.k > 0);
     for (const a of this.agents) {
@@ -231,30 +257,42 @@ class Scene {
         a.x += clamp(ux * st * m, -Math.abs(dx), Math.abs(dx)) / this.W; a.d += clamp(uy * st * m, -Math.abs(dy), Math.abs(dy)) / G;
         a.dir = ux > 0 ? (uy > 0 ? 1 : uy < 0 ? 7 : 0) : ux < 0 ? (uy > 0 ? 3 : uy < 0 ? 5 : 4) : uy > 0 ? 2 : 6;
         if (s > .35 && !a.fly && Math.random() < dt * 9) { const [x, y] = this.pos(a); this.bit(x - ux * 6, y - 1, -ux * 14, -14 - Math.random() * 14, GROUND[this.biome][Math.random() > .5 ? 'd' : 'c'], y + 1, .7); } return false; };
-      if (a.st === 'go') { if (mv(a.tx, a.td, a.spd)) { a.st = a.then || 'idle'; a.wait = 1 + Math.random() * 3; a.then = null; a.cb && a.cb(); a.cb = null; if (a.gone) a.dead = 1; } }
-      else if (a.st === 'chase') { a.tl -= dt; const v = a.v; if (!v || v.dead) a.st = 'idle'; else if (mv(v.x, v.d, a.tl < 0 ? 1.6 : .55) || a.tl < -.5) { a.st = 'eat'; a.wait = 1.1; if (a.kill && !v.dead) { v.dead = 1; this.blood(v); this.onSound(a.kind === 'you' ? 'kill' : 'hurt'); if (a.big) this.shake = 3; } else if (!a.kill) { v.st = 'go'; v.tx = clamp(v.x + (v.x > a.x ? .3 : -.3), .05, .95); v.td = Math.random(); v.spd = .6; } } }
-      else if (a.st === 'flee') { a.tl -= dt; const f = a.from; if (a.tl < -.8 || !f) a.st = 'idle'; else mv(clamp(a.x + (a.x > f.x ? .2 : -.2), .09, .91), clamp(a.d + (a.d > f.d ? .1 : -.1), 0, 1), .34); }
-      else { a.wait -= dt; if (a.st === 'idle' && !this.S?.show0 && Math.random() < dt * .25) a.dir = [1, 2, 3, 2, 0, 4][Math.random() * 6 | 0]; if (a.wait <= 0) { if (a.st === 'rest' && Math.random() < .5) a.wait = 2; else { const near = a.kind === 'you' || a.kind === 'herb'; this.go(a, a.x + (Math.random() - .5) * (near ? .3 : .6), a.d + (Math.random() - .5) * .5, a.kind === 'bug' ? .1 : .085, Math.random() < .35 && near ? 'eat' : 'idle'); } } }
+      if (a.st === 'go') { if (mv(a.tx, a.td, a.spd)) { a.st = a.then || 'idle'; a.wait = 2 + Math.random() * 4; a.then = null; a.cb && a.cb(); a.cb = null; if (a.gone) a.dead = 1; } }
+      else if (a.st === 'chase') { a.tl -= dt; const v = a.v; if (!v || v.dead) { a.st = 'idle'; a.wait = 1; } else { const near = Math.hypot((v.x - a.x) * this.W, (v.d - a.d) * 110) < (a.hw || 20) * .8; if (near || mv(v.x, v.d, a.tl < 0 ? 1.9 : .75) || a.tl < -.8) { const cb = a.cb; a.cb = null; a.st = a.kill ? 'eat' : 'idle'; a.wait = 1.3;
+        if (a.kill) { v.dead = 1; this.shatter(v, a); this.puff(v, '#fff4d8', 8); this.hold = this.rate > 1 ? 0 : .1; if (a.big) this.shake = a.kind === 'you' ? 2 : 4; this.onSound(a.kind === 'you' ? 'kill' : 'hurt'); } else { const q = this.room(v); this.puff(v, GROUND[this.biome].d, 8); this.go(v, q[0], q[1], .7, 'idle'); this.onSound('miss'); } cb && cb(); } } }
+      else if (a.st === 'flee') { a.tl -= dt; const f = a.from; if (a.tl < -.8 || !f) a.st = 'idle'; else { const m = Math.max(.12, (a.hw || 20) / this.W); mv(clamp(a.x + (a.x > f.x ? .2 : -.2), m, 1 - m), clamp(a.d + (a.d > f.d ? .1 : -.1), .1, 1), .4); } }
+      else { a.wait -= dt; if (a.st === 'idle' && !this.S?.show0 && Math.random() < dt * .25) a.dir = [1, 2, 3, 2, 0, 4][Math.random() * 6 | 0]; if (a.wait <= 0) { if (a.st === 'rest' && Math.random() < .5) a.wait = 2; else { const near = a.kind === 'you' || a.kind === 'herb', q = this.room(a, a.x, a.d, .6); this.go(a, q[0], q[1], a.kind === 'bug' ? .1 : .085, Math.random() < .35 && near ? 'eat' : 'idle'); } } }
     }
-    /* personal space, so nobody stacks up */
-    const G = (this.H - this.hz) * .76; for (let i = 0; i < this.agents.length; i++) for (let j = i + 1; j < this.agents.length; j++) { const a = this.agents[i], b = this.agents[j]; if (this.S?.show0 || a.fly !== b.fly || a.st === 'chase' || b.st === 'chase' || a.gone || b.gone) continue; const dx = (a.x - b.x) * this.W, dy = (a.d - b.d) * G * 1.5, l = Math.hypot(dx, dy) || 1, R = 44; if (l < R) { const f = (R - l) / l * dt * 1.6; a.x = clamp(a.x + dx * f / this.W, .09, .91); b.x = clamp(b.x - dx * f / this.W, .09, .91); a.d = clamp(a.d + dy * f / G, 0, 1); b.d = clamp(b.d - dy * f / G, 0, 1); } }
+    /* personal space, by actual width, so nobody stacks up or hangs off the edge */
+    const G = (this.H - this.hz) * .76; if (!this.S?.show0) for (let i = 0; i < this.agents.length; i++) { const a = this.agents[i]; if (a.gone || a.dead || a.hid) continue; const m = Math.min(.3, (a.hw || 0) * .96 / this.W); if (a.st !== 'go' && a.st !== 'chase') a.x += (clamp(a.x, m, 1 - m) - a.x) * Math.min(1, dt * 5);
+      for (let j = i + 1; j < this.agents.length; j++) { const b = this.agents[j]; if (b.gone || b.dead || a.st === 'chase' || b.st === 'chase') continue; const dx = (a.x - b.x) * this.W, dy = (a.d - b.d) * G * 1.9, l = Math.hypot(dx, dy) || 1, R = ((a.hw || 20) + (b.hw || 20)) * .92 + 3; if (l < R) { const f = (R - l) / l * dt * 2.4, ma = a.st === 'eat' ? .2 : 1, mb = b.st === 'eat' ? .2 : 1, q = Math.abs(dx) < 2 ? 2 : dx; a.x += q * f * ma / this.W; b.x -= q * f * mb / this.W; a.d = clamp(a.d + dy * f * ma / G, .02, 1); b.d = clamp(b.d - dy * f * mb / G, .02, 1); } } }
     this.agents = this.agents.filter(a => !(a.gone && a.dead));
-    for (const b of this.bits) { b.vy += b.g * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt; if (b.y > b.floor) { b.y = b.floor; b.vy *= -.25; b.vx *= .5; if (Math.abs(b.vy) < 8) { b.vy = 0; b.vx = 0; b.g = 0; } } } this.bits = this.bits.filter(b => b.life > 0);
+    for (const b of this.bits) { if (b.to && (b.age += dt) > .32) { const [ex, ey] = this.pos(b.to), dx = ex + (b.to.dir === 4 || b.to.dir === 3 || b.to.dir === 5 ? -14 : b.to.dir % 4 === 2 ? 0 : 14) - b.x, dy = ey - 14 - b.y, l = Math.hypot(dx, dy) || 1, k = 90 + (b.age - .32) * 520; b.g = 0; b.vx = dx / l * k; b.vy = dy / l * k; b.floor = 1e4; if (l < 7) b.life = 0; } b.vy += b.g * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt; if (b.y > b.floor) { b.y = b.floor; b.vy *= -.25; b.vx *= .5; if (Math.abs(b.vy) < 8) { b.vy = 0; b.vx = 0; b.g = 0; } } } this.bits = this.bits.filter(b => b.life > 0);
     this.ambient(dt);
   }
-  blood(v) { const [x, y] = this.pos(v), s = this.S.sp.find(q => q.id === v.sp), c = v.kind === 'you' ? this.S.coat : s?.look.c || ['#ccc', '#fff', '#888']; for (let i = 0; i < 22; i++) { const q = Math.random() * TAU, r = 20 + Math.random() * 50; this.bit(x + cos(q) * 5, y - 6 + sin(q) * 4, cos(q) * r, sin(q) * r * .7 - 30, i % 3 ? c[i % 2 ? 0 : 1] : '#e23a4c', y + Math.random() * 6 - 1, 2.4 + Math.random()); } }
   ambient(dt) {
     const { W, H, hz } = this, w = this.wxK > .1 ? this.wxS : null, A = this.air ||= [], night = this.night || 0, want = this.calm ? 10 : 34, add = (o) => A.length < 190 && A.push({ x: Math.random() * W, y: -2, vx: 0, vy: 0, life: 6, c: '#fff', ...o });
     const n = k => { for (let i = Math.floor(k * dt + Math.random()); i > 0; i--) yield_(); }; let yield_;
-    if (w === 'rain' || w === 'tide') { yield_ = () => add({ vx: -30, vy: 230, len: 5, c: '#b8d8ff', life: 2, x: Math.random() * W * 1.2 }); n(110); }
-    else if (w === 'blizzard' || w === 'gale' || w === 'frost') { yield_ = () => add({ vx: w === 'frost' ? -12 : -120, vy: w === 'frost' ? 26 : 50, c: '#ffffff', x: Math.random() * W * 1.7, life: 5 }); n(w === 'frost' ? 16 : 80); }
-    else if (w === 'sand') { yield_ = () => add({ x: W + 5, y: Math.random() * H, vx: -210, vy: 8, len: -5, c: '#ffd890', life: 2.5 }); n(90); }
-    else if (w === 'fire') { yield_ = () => add({ y: H, vy: -40 - Math.random() * 40, vx: 14, c: Math.random() > .5 ? '#ffb040' : '#ff6a30', glow: 1, life: 4 }); n(36); }
-    else if (w === 'bloom') { yield_ = () => add({ vy: 18, vx: 12, c: ['#ffc8e0', '#fff0b0', '#ffffff'][Math.random() * 3 | 0], life: 9, sway: 1 }); n(16); }
+    if (w === 'rain' || w === 'tide') { yield_ = () => add({ vx: -46, vy: 270, len: 8, c: '#b8d8ff', life: 2, x: Math.random() * W * 1.25, land: hz + 6 + Math.random() * (H - hz) }); n(120); }
+    else if (w === 'blizzard' || w === 'gale' || w === 'frost') { yield_ = () => add({ vx: w === 'frost' ? -12 : -120, vy: w === 'frost' ? 26 : 50, c: w === 'gale' ? GALE[this.biome][Math.random() * 3 | 0] : '#ffffff', big: Math.random() < (w === 'gale' ? .8 : .3), len: w === 'blizzard' && Math.random() < .3 ? -4 : 0, x: Math.random() * W * 1.7, y: w === 'gale' ? Math.random() * H * .8 : -2, life: 5, sway: 1 }); n(w === 'frost' ? 16 : w === 'gale' ? 26 : 90); }
+    else if (w === 'sand') { yield_ = () => add({ x: W + 5, y: Math.random() * H, vx: -190 - Math.random() * 120, vy: 8, len: Math.random() < .3 ? -14 : -6, c: Math.random() < .4 ? '#fff0c0' : '#f0b868', big: Math.random() < .25, life: 2.5 }); n(130); }
+    else if (w === 'fire') { yield_ = () => add({ y: H, vy: -40 - Math.random() * 40, vx: 14, c: Math.random() > .5 ? '#ffb040' : '#ff6a30', glow: 1, big: Math.random() < .4, y: hz + Math.random() * (H - hz), sway: 1, life: 4 }); n(44); }
+    else if (w === 'bloom') { yield_ = () => add({ vy: 18, vx: 12, c: ['#ffc8e0', '#fff0b0', '#ffffff'][Math.random() * 3 | 0], life: 9, sway: 1, big: Math.random() < .7 }); n(18); }
     else if (w === 'redtide') { yield_ = () => add({ y: hz + Math.random() * (H - hz), vy: -7, c: '#ff7090', glow: 1, life: 3, sway: 1 }); n(9); }
     if (A.length < want) { const b = this.biome; if (b === 'mountain') { yield_ = () => add({ vy: 11, vx: -7, c: '#eef4ff', life: 14, sway: 1 }); n(6); } else if (night > .5 && b !== 'desert') { yield_ = () => add({ y: hz + Math.random() * (H - hz) * .85, c: b === 'beach' ? '#80fff0' : '#d8ff80', glow: 1, fire: 1, life: 6, vx: (Math.random() - .5) * 8, vy: (Math.random() - .5) * 5 }); n(3); } else { yield_ = () => add({ y: Math.random() * H, x: Math.random() * W, vx: b === 'desert' ? -14 : 5, vy: b === 'forest' ? 4 : -2, c: b === 'forest' ? '#fff6b8' : '#fff0d0', life: 6, sway: 1 }); n(4); } }
-    for (const p of A) { p.life -= dt; p.x += (p.vx + (p.sway || p.fire ? sin(this.t * 1.7 + p.y * .1) * 7 : 0)) * dt; p.y += (p.vy + (p.fire ? cos(this.t * 2 + p.x * .1) * 5 : 0)) * dt; if (p.y > H + 4 || p.x < -8) p.life = 0; } this.air = A.filter(p => p.life > 0);
+    /* storms: a bolt behind the hills, one soft flash, thunder a moment later */
+    if (w && /rain|tide|gale/.test(w) && (this.zap -= dt) <= 0) { this.zap = 5 + Math.random() * 7; const P = []; let x = W * (.15 + Math.random() * .7), y = 0; while (y < hz) { P.push([x, y]); y += 5 + Math.random() * 7; x += (Math.random() - .5) * 13; } this.bolt = { P, t: .32 }; if (!this.calm) this.flash = .16; this.after(.5, () => { this.shake = 2; this.onSound('thunder'); }); } if (this.bolt && (this.bolt.t -= dt) <= 0) this.bolt = null;
+    /* a few birds cross while it is light */
+    this.flock ||= { x: -90, y: .3, n: 4 }; const K = this.flock; K.x += dt * 13; if (K.x > W + 60) { K.x = -120 - Math.random() * 300; K.y = .22 + Math.random() * .4; K.n = 2 + Math.random() * 4 | 0; }
+    for (const p of A) { p.life -= dt; if (p.land && p.y > p.land) { p.life = 0; if (this.bits.length < 200 && Math.random() < .6) for (const q of [-1, 1]) this.bits.push({ x: p.x, y: p.land, vx: q * 22, vy: -26, c: '#cfe4ff', floor: p.land + 1, life: .22, g: 160 }); } p.x += (p.vx + (p.sway || p.fire ? sin(this.t * 1.7 + p.y * .1) * 7 : 0)) * dt; p.y += (p.vy + (p.fire ? cos(this.t * 2 + p.x * .1) * 5 : 0)) * dt; if (p.y > H + 4 || p.x < -8) p.life = 0; } this.air = A.filter(p => p.life > 0);
   }
+
+  /* the sea breathes: a thin sheet of water runs up the sand and slides back; a king tide pushes it far inland */
+  surf(A, N, cam) { if (this.biome !== 'beach') return; const { W, t } = this, hi = this.wxS === 'tide' ? this.wxK * 13 : 0, k = this.calm ? .3 : .5 + .5 * sin(t * .8), run = 3 + k * 5 + hi, y0 = this.sea[1]; for (let x = 0; x < W; x += 2) { const q = x + cam + 20, e = Math.round(sin(q * .045) * 3 + fbm(q * .04, 5) * 7 + run + sin(q * .09 + t * .5) * 2), y = y0 - 6; A.fillStyle = KEY; A.fillRect(x, y, 2, e + 6); N.fillStyle = 'rgb(128,90,60)'; N.fillRect(x, y, 2, e + 8); A.fillStyle = '#fafcff'; A.fillRect(x, y0 + e, 2, 2); if (vnoise(q * .2, 2 + Math.floor(t * .7)) > .55) A.fillRect(x, y0 + e - 5, 2, 1); } }
+  skyLife(A, N, G) { const { W, hz, t } = this, K = this.flock, n = this.night || 0;
+    if (K && n < .4 && !this.calm && !(this.wxK > .3)) for (let i = 0; i < K.n; i++) { const x = Math.round(K.x - i * 9), y = Math.round(hz * K.y + Math.abs(i - 1.5) * 5 + sin(t * 1.3 + i) * 2), up = (t * 4 + i * .7) % 2 < 1; A.fillStyle = '#3a3560'; N.fillStyle = 'rgb(128,90,110)'; for (const [a, b] of up ? [[-2, -1], [-1, 0], [0, 0], [1, 0], [2, -1]] : [[-2, 1], [-1, 0], [0, 0], [1, 0], [2, 1]]) { A.fillRect(x + a, y + b, 1, 1); N.fillRect(x + a, y + b, 1, 1); } }
+    if (this.bolt) { const P = this.bolt.P, on = this.bolt.t > .2 || this.bolt.t < .1; if (on) for (let i = 1; i < P.length; i++) { const [a, b] = P[i - 1], [c, d] = P[i], l = Math.ceil(Math.hypot(c - a, d - b)); for (let j = 0; j < l; j++) { G.fillStyle = '#f4f0ff'; G.fillRect(Math.round(mix(a, c, j / l)), Math.round(mix(b, d, j / l)), i % 4 ? 2 : 1, 2); } if (i % 5 === 3) G.fillRect(c + 2, d, 7, 1); } }
+    if (this.wxS === 'fire' && this.wxK > 0) for (let x = 0; x < W; x += 2) { const h = (fbm(x * .05, t * .5) * 62 - 30 + vnoise(x * .4, t * 7) * 6) * this.wxK, y0 = hz + 5 + Math.round(vnoise(x * .15, 7) * 4) * 2; for (let y = 0; y < h; y += 2) { const u = y / h; G.fillStyle = u < .3 ? '#ffd870' : u < .62 ? '#ff8a30' : '#c83a28'; G.fillRect(x, y0 - y, 2, 2); } } }
 
   /* ---------- draw ---------- */
   draw() {
@@ -262,34 +300,39 @@ class Scene {
     A.clearRect(0, 0, W, H); N.clearRect(0, 0, W, H); G.fillStyle = '#000'; G.fillRect(0, 0, W, H);
     const cam = this.calm ? 0 : sin(t * .11) * 9, L = this.light();
     for (const [k, l] of this.layers) { if (k === 1 && this.biome === 'beach') { A.fillStyle = KEY; A.fillRect(0, hz - 6, W, 12); N.fillStyle = 'rgb(128,90,60)'; N.fillRect(0, hz - 6, W, 12); } const x = Math.round(-20 - cam * k); A.drawImage(l.a, x, 0); N.drawImage(l.n, x, 0); }
+    this.surf(A, N, cam); this.skyLife(A, N, G);
     const list = [], cx = x => Math.round(x * W - cam), lights = [];
     for (const f of this.frames) list.push({ y: f.y, x: cx(f.x), s: f.s.face(f.x > .5), sway: 2 });
     for (const d of this.decor) list.push({ y: this.yOf(d.d * 1.1 - .08), x: cx(d.x), s: d.s.face(d.f), sway: 1, noShadow: 1 });
     if (S) {
       const by = this.byId ||= new Map(); by.clear(); for (const s of S.sp) by.set(s.id, s);
-      for (const p of this.plants) { const s = by.get(p.sp); if (!s) continue; const z = p.d > .66 ? 1.08 : p.d > .33 ? .96 : .84, sp = this.spr(`p${s.id}.${p.v}.${z}.${s.muts.length}`, () => plant(s.look.plant, s.look.c, s.t, s.id * 5 + p.v, z, .1)); const y = this.yOf(p.d), x = cx(p.x); list.push({ y, x, s: sp.face(p.f), sway: 1, k: p.k }); if (s.look.plant === 'shroom' && p.v < 2) lights.push([x, y - 9, 24, s.look.c[2], .8]); }
-      for (const a of this.agents) { if (a.dead) continue; const s = by.get(a.sp); if (!s) continue; const y = this.yOf(a.d), x = cx(a.x), z = a.d > .66 ? 1.08 : a.d > .33 ? .95 : .82, v = this.ver(S, s);
-        if (s.look.bug) { const f = Math.floor(a.p * 4), [hd, fl] = heading(a.dir), sp = this.spr(`b${s.id}.${f}.${v}.${hd}`, () => insect({ ...s.look, armor: s.t.armor }, f / 4, 2.1, hd)); list.push({ y, x, s: sp.face(fl), up: a.fly ? 12 + sin(t * 2 + a.x * 30) * 5 : 0 }); if (s.look.bug === 'moth' && L.night > .4 && a.p < 2) lights.push([x, y - 14, 16, s.look.c[1], .35]); continue; }
+      for (const p of this.plants) { const s = by.get(p.sp); if (!s) continue; const z = p.d > .66 ? .88 : p.d > .33 ? .8 : .72, sp = this.spr(`p${s.id}.${p.v}.${z}.${s.muts.length}`, () => plant(s.look.plant, s.look.c, s.t, s.id * 5 + p.v, z, .1)); const y = this.yOf(p.d), x = cx(p.x); list.push({ y, x, s: sp.face(p.f), sway: 1, k: p.k }); if (s.look.plant === 'shroom' && p.v < 2) lights.push([x, y - 14, 34, s.look.c[2], .45]); }
+      for (const a of this.agents) { if (a.dead || a.hid) continue; const s = by.get(a.sp); if (!s) continue; const y = this.yOf(a.d), x = cx(a.x), z = a.d > .66 ? 1.08 : a.d > .33 ? .95 : .82, v = this.ver(S, s);
+        if (s.look.bug) { const f = Math.floor(a.p * 4), [hd, fl] = heading(a.dir), sp = this.spr(`b${s.id}.${f}.${v}.${hd}`, () => insect({ ...s.look, armor: s.t.armor }, f / 4, 2.1, hd)); a.hw = sp.w * (sp.up || 1) * .5; list.push({ a, y, x, s: sp.face(fl), up: a.fly ? 12 + sin(t * 2 + a.x * 30) * 5 : 0 }); if (s.look.bug === 'moth' && L.night > .4 && a.p < 2) lights.push([x, y - 14, 16, s.look.c[1], .35]); continue; }
         if (s.alien) lights.push([x, y - 8, 34, s.look.c[1], .9]);
         const pose = a.st === 'go' || a.st === 'chase' || a.st === 'flee' ? (a.fly && a.st !== 'go' || a.fly && a.kind !== 'you' ? 'air' : 'walk') : a.st === 'eat' ? 'eat' : a.st === 'rest' ? 'rest' : 'idle', fr = pose === 'walk' || pose === 'air' ? 6 : pose === 'eat' ? 4 : 3, f = Math.floor(a.p * fr) % fr;
         const g = a.grow < .62 ? .55 : a.grow < .85 ? .75 : 1, sc = bodyScale(s.t.size) * z * g;
         const [hd, fl] = heading(a.dir), sp = this.spr(`c${s.id}.${pose}${f}.${z}.${g}.${v}.${hd}`, () => creature(this.look(S, s), { a: pose, p: f / fr }, sc, { dir: hd, })); const up = (pose === 'air' ? 14 + sin(t * 3 + a.x * 9) * 2 : 0) + (a.hop ? Math.abs(sin(a.hop * TAU)) * 6 : 0);
-        list.push({ y, x, s: { ...sp.face(fl), foot: sp.ground }, up, you: a.kind === 'you' }); }
+        a.hw = sp.w * (sp.up || 1) * .5; list.push({ a, y, x, s: { ...sp.face(fl), foot: sp.ground }, up, you: a.kind === 'you' }); }
     }
+    if (this.grave) list.push({ y: this.yOf(.5), x: cx(.5), s: this.spr('grave', () => plant('bone', ['#c8b8a0', '#fff4e0', 0], {}, 3, 1.7, .1)).face(false), noShadow: 1 });
     if (S && S.cache > 3) { const n = Math.min(3, 1 + S.cache / 18 | 0), sp = this.spr('nuts' + n, () => { const f = new ART.Forge(); for (let i = 0; i < [0, 1, 3, 6][n]; i++) { const X = [0, -5, 5, -2.5, 2.5, 0][i], Y = [0, 0, 0, -4, -4, -8][i]; f.dot(X, Y, 3.2, '#b87838', { z: i }); f.dot(X, Y - 2, 2.6, '#6a4428', { z: i + .5 }); } return ART.cel(f, { scale: 1.3, depth: .1, colors: 4 }); }); list.push({ y: this.yOf(.86), x: cx(.14), s: sp.face(false) }); }
+    if (this.wxS === 'fire' && this.wxK > .2) for (const q of [.2, .5, .8]) lights.push([q * W, hz + 12, 70, '#ff7a30', .6 * this.wxK]);
     list.sort((p, q) => p.y - q.y);
     /* shadows first: a skewed silhouette from the sun, plus contact shade */
     const sx = -L.dir[0] * 1.5, sy = clamp(.75 - L.el * .5, .22, .7);
     for (const o of list) if (!o.noShadow) { const s = o.s, foot = s.foot ?? 0, y = Math.round(o.y); A.globalAlpha = .34 * L.shade; A.setTransform(1, 0, sx * sy, sy, o.x - s.ox - sx * sy * (s.oy + foot), y - (s.oy + foot) * sy + (o.up || 0) * .2); A.drawImage(s.s, 0, 0); A.setTransform(1, 0, 0, 1, 0, 0); A.globalAlpha = .26; A.fillStyle = '#100830'; const w = Math.min(26, s.w * (o.sway ? .2 : .3)); A.fillRect(Math.round(o.x - w), y - 1, Math.round(w * 2), 2); A.fillRect(Math.round(o.x - w * .7), y - 2, Math.round(w * 1.4), 4); if (o.you) { const w2 = Math.round(w / 2) * 2 + 4, X = Math.round(o.x / 2) * 2; A.globalAlpha = 1; A.fillStyle = '#ffd25e'; A.fillRect(X - w2, y - 2, 2, 4); A.fillRect(X + w2 - 2, y - 2, 2, 4); A.fillRect(X - w2 + 2, y + 2, 4, 2); A.fillRect(X + w2 - 6, y + 2, 4, 2); A.fillRect(X - w2 + 6, y + 4, w2 * 2 - 12, 2); } } A.globalAlpha = 1;
-    for (const o of list) { const s = o.s, E2 = s.u === 2 ? 2 : 1, x = Math.round((o.x - s.ox) / E2) * E2, y = Math.round((o.y - (o.up || 0) - (s.foot ?? 0) - s.oy) / E2) * E2;
+    for (const o of list) { const s = o.s, E2 = s.u === 2 ? 2 : 1, x = Math.round((o.x - s.ox) / E2) * E2, y = Math.round((o.y - (o.up || 0) - (s.foot ?? 0) - s.oy) / E2) * E2; if (o.a) o.a.last = { s, x, y };
       if (o.k !== undefined && o.k < 1) { const h = Math.round(s.oy * o.k); A.drawImage(s.a, 0, s.oy - h, s.w, h, x, y + s.oy - h, s.w, h); N.drawImage(s.n, 0, s.oy - h, s.w, h, x, y + s.oy - h, s.w, h); continue; }
       if (o.sway && !this.calm) { const wind = sin(t * 1.3 + o.x * .04) * (this.wx === 'gale' || this.wx === 'sand' || this.wx === 'blizzard' ? 2.4 : 1), b = o.sway > 1 ? 5 : 3; for (let i = 0; i < b; i++) { const y0 = Math.floor(s.h * i / b), h = Math.floor(s.h * (i + 1) / b) - y0, dx = Math.round(wind * (1 - i / (b - 1)) * (o.sway > 1 ? 1.4 : 1)); A.drawImage(s.a, 0, y0, s.w, h, x + dx, y + y0, s.w, h); N.drawImage(s.n, 0, y0, s.w, h, x + dx, y + y0, s.w, h); if (s.g) { G.globalCompositeOperation = 'lighten'; G.drawImage(s.g, 0, y0, s.w, h, x + dx, y + y0, s.w, h); G.globalCompositeOperation = 'source-over'; } } continue; }
       A.drawImage(s.a, x, y); N.drawImage(s.n, x, y); G.drawImage(s.g || s.s, x, y); if (!s.g) { /* silhouettes keep far glow from bleeding through */ } }
-    if (this.falls) { const F = this.falls; if ((F.t += .016 * (this.rate || 1)) > .75) this.falls = null; else { const k = F.t / .75, X = F.x * W + (1 - k) * W * .5, Y = this.yOf(F.d) * k; G.fillStyle = '#8af0e0'; for (let i = 0; i < 14; i++) G.fillRect(Math.round(X + i * 2.6), Math.round(Y - i * 4), i < 4 ? 3 : 2, 3); lights.push([X, Y, 60, '#8af0e0', 1.6]); } }
+    for (const m of this.marks) { const L = m.a.last; if (!L) continue; const g = GLYPH[m.k], u = 2, w = g[1].length, age = m.T - m.t, up = age < .12 ? 6 : age < .2 ? 10 : 8, X = Math.round((L.x + L.s.w / 2) / 2) * 2 - w, Y = Math.max(2, Math.round(L.y / 2) * 2 - (g.length - 1) * u - up + 6 - (m.k === 'alert' ? 0 : (age * 7 | 0) * 2)); for (let q = 0; q < 2; q++) for (let j = 1; j < g.length; j++) for (let i = 0; i < w; i++) if (g[j][i] === '#') { const x = X + i * u, y = Y + (j - 1) * u; if (!q) { A.fillStyle = G.fillStyle = '#120c22'; A.fillRect(x - 2, y - 2, 6, 6); G.fillStyle = '#000'; G.fillRect(x - 2, y - 2, 6, 6); N.fillStyle = 'rgb(128,84,20)'; N.fillRect(x - 2, y - 2, 6, 6); } else { A.fillStyle = G.fillStyle = g[0]; A.fillRect(x, y, 2, 2); G.fillRect(x, y, 2, 2); } } }
+    if (this.falls) { const F = this.falls; if (t < (F.t0 ??= t) || (F.t = t - F.t0) > 1) this.falls = null; else { const k = F.t * F.t, X = F.x * W + (1 - k) * W * .5, Y = this.yOf(F.d) * k; G.fillStyle = '#8af0e0'; for (let i = 0; i < 26; i++) { const w = i < 4 ? 12 : i < 9 ? 8 : i < 17 ? 6 : 4; if (i < 12 || (i + (t * 30 | 0)) % 3) { G.fillStyle = i < 5 ? '#e8fff8' : i < 14 ? '#8af0e0' : '#4a90d8'; G.fillRect(Math.round((X + i * 4 - w / 2) / 2) * 2, Math.round((Y - i * 7 - w / 2) / 2) * 2, w, w); } } lights.push([X, Y, 90, '#8af0e0', 2]); } }
+    if (this.beam) { const B = this.beam, X = Math.round(B.x * W / 2) * 2, Y = this.yOf(B.d), w = 34 * clamp(B.t, 0, 1); for (let y = 0; y < Y; y += 2) { const q = Math.round(w * (.45 + .55 * y / Y) / 2) * 2; G.fillStyle = (y >> 1) % 3 === ((t * 14 | 0) % 3) ? '#4a9c9c' : '#2c6a72'; G.globalCompositeOperation = 'lighten'; G.fillRect(X - q, y, q * 2, 2); } G.globalCompositeOperation = 'source-over'; lights.push([X, Y - 8, 90, '#8af0e0', 1.5]); }
     const px = (c, g, x, y, w, h) => { c.fillStyle = g; c.fillRect(Math.round(x), Math.round(y), w, h); };
-    for (const b of this.bits) { px(b.glow ? G : A, b.c, b.x, b.y, b.glow ? 1 : 2, b.glow ? 1 : 1 + (b.vy ? 1 : 0)); if (!b.glow) px(N, 'rgb(128,70,20)', b.x, b.y, 2, 2); }
-    for (const p of this.air || []) { const w = p.len < 0 ? -p.len : 1, h = p.len > 0 ? p.len : 1; if (p.glow) { const on = p.fire ? sin(t * 3 + p.life * 5) > -.3 : 1; if (on) { px(G, p.c, p.x, p.y, 1, 1); if (p.fire && lights.length < 10) lights.push([p.x, p.y, 15, p.c, .7]); } } else { A.globalAlpha = p.len ? .55 : .9; px(A, p.c, p.x, p.y, w, h); A.globalAlpha = 1; px(N, 'rgb(128,80,10)', p.x, p.y, w, h); } }
-    const O = this.o; O.clearRect(0, 0, W, H); for (const f of this.fore) { const s = f.s.face(false); O.globalAlpha = f.a; O.drawImage(s.a, Math.round(f.x * W - cam * 1.6 - s.ox + (this.calm ? 0 : sin(t * .9 + f.x * 5) * 1.5)), Math.round(f.y - s.oy)); }
+    for (const b of this.bits) { { const X = Math.round(b.x / 2) * 2, Y = Math.round(b.y / 2) * 2; px(b.glow ? G : A, b.c, X, Y, 2, 2); if (b.glow) px(A, b.c, X, Y, 2, 2); px(N, 'rgb(128,84,26)', X, Y, 2, 2); } }
+    const O = this.o; O.clearRect(0, 0, W, H);
+    for (const p of this.air || []) { const w = p.len < 0 ? -p.len : p.big ? 2 : 1, h = p.len > 0 ? p.len : p.big ? 2 : 1; if (p.glow) { const on = p.fire ? sin(t * 3 + p.life * 5) > -.3 : 1; if (on) { px(G, p.c, p.x, p.y, p.big ? 2 : 1, p.big ? 2 : 1); if (p.fire && lights.length < 10) lights.push([p.x, p.y, 15, p.c, .7]); } } else { O.globalAlpha = p.len ? .7 : .95; px(O, p.c, p.x, p.y, w, h); } } for (const f of this.fore) { const s = f.s.face(false); O.globalAlpha = f.a; O.drawImage(s.a, Math.round(f.x * W - cam * 1.6 - s.ox + (this.calm ? 0 : sin(t * .9 + f.x * 5) * 1.5)), Math.round(f.y - s.oy)); }
     this.paint(L, lights);
   }
   light() {
@@ -306,12 +349,14 @@ class Scene {
     gl.uniform2f(u.uR, this.W, this.H); gl.uniform1f(u.uT, this.calm ? 3 : this.t % 1000); gl.uniform1f(u.uHz, this.hz); gl.uniform1f(u.uNight, L.night);
     const dim = { rain: 1, tide: 1, gale: .7, blizzard: 1, sand: .8, fire: .7, frost: .4 }[w] || 0, tint = { rain: [.62, .74, .95, .22], tide: [.5, .7, .9, .25], sand: [1.25, .85, .45, .45], fire: [1.3, .6, .35, .3], blizzard: [.95, 1.02, 1.2, .42], frost: [.8, .95, 1.2, .2], heat: [1.25, .95, .6, .2], drought: [1.2, .95, .65, .22], redtide: [1.2, .55, .65, .2], gale: [.7, .8, 1, .2], bloom: [1.15, .95, 1, .08] }[w] || [1, 1, 1, 0];
     gl.uniform1f(u.uStorm, dim * k); gl.uniform4f(u.uTint, tint[0], tint[1], tint[2], tint[3] * k); gl.uniform1f(u.uFog, 1 + dim * k * .7); gl.uniform1f(u.uHeat, this.calm ? 0 : (w === 'heat' || w === 'drought' || w === 'fire' ? 1.6 * k : this.biome === 'desert' && L.night < .3 ? .55 : 0));
-    gl.uniform1f(u.uRay, L.night > .5 ? 0 : (.5 - L.el * .25) * (1 - dim * k * .8)); gl.uniform1f(u.uShake, this.calm ? 0 : Math.round((Math.random() - .5) * this.shake * 2)); gl.uniform1f(u.uFlash, this.flash);
+    gl.uniform1f(u.uRay, L.night > .5 ? 0 : (.5 - L.el * .25) * (1 - dim * k * .8)); gl.uniform1f(u.uShake, this.calm ? 0 : Math.round((Math.random() - .5) * this.shake * 2)); gl.uniform1f(u.uFlash, this.calm ? 0 : this.flash); gl.uniform1f(u.uMood, this.mood);
     L.P.forEach((c, i) => gl.uniform3f(u[['uZen', 'uMid', 'uHor', 'uSun', 'uAmb'][i]], ...c)); gl.uniform3f(u.uDir, ...L.dir); gl.uniform2f(u.uSP, ...L.sun); gl.uniform2f(u.uMP, ...L.moon); gl.uniform2f(u.uSea, ...this.sea);
     const pos = new Float32Array(36), col = new Float32Array(36); lights.slice(0, 12).forEach((l, i) => { pos.set([l[0], l[1], l[2]], i * 3); const p = l[4] * (.15 + .95 * L.night); col.set(v3(l[3]).map(v => v * p), i * 3); }); gl.uniform3fv(u['uL[0]'], pos); gl.uniform3fv(u['uLC[0]'], col);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
   tick(dt) { this.update(dt); this.draw(); }
+  /* a small picture of this biome at another hour, in other weather, with nobody in it */
+  postcard(tod, wx, w, h, top = .16) { const k = ['tod', 'S', 'wx', 'wxS', 'wxK', 'air', 'marks', 'bits', 'flash', 'mood'], o = k.map(q => this[q]); Object.assign(this, { tod, S: null, wx, wxS: wx, wxK: wx ? 1 : 0, air: [], marks: [], bits: [], flash: 0, mood: 0 }); if (wx) for (let i = 0; i < 40; i++) this.ambient(.05); this.bolt = null; this.draw(); const c = canvas(w, h), g = c.getContext('2d'), s = Math.min(this.W / w, this.H / h); g.imageSmoothingEnabled = false; g.drawImage(this.cv, (this.W - w * s) / 2, clamp(this.H * top, 0, this.H - h * s), w * s, h * s, 0, 0, w, h); k.forEach((q, i) => { this[q] = o[i]; }); return c; }
   /* which animal or plant is under this point? (css px) */
   hit(x, y) { x /= this.css; y /= this.css; let b = null, m = 20; for (const a of [...this.agents, ...this.plants]) { if (a.dead) continue; const [px, py] = this.pos(a), d = Math.hypot(px - x, (py - (a.fly ? 16 : 7)) - y) + (a.i !== undefined ? 5 : 0); if (d < m) { m = d; b = a.sp; } } return b; }
 }

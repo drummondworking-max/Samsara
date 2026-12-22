@@ -133,6 +133,14 @@ const COATS = [
   { name: 'Moss', lv: 12, c: ['#7fa03c', '#eee8a0', '#3e5520'] },
   { name: 'Midnight', lv: 16, c: ['#46508f', '#a8d8e8', '#f0b04a'] },
   { name: 'Gilded', lv: 25, c: ['#e2b23c', '#fff3c0', '#a3432a'] },
+  { name: 'Lagoon', lv: 1, c: ['#38b4b8', '#f4f0c0', '#f07850'] },
+  { name: 'Bubblegum', lv: 1, c: ['#f08ab0', '#fff0e4', '#6a4ab0'] },
+  { name: 'Slate', lv: 1, c: ['#6a7690', '#e4e0d0', '#2c3050'] },
+  { name: 'Parrot', lv: 1, c: ['#e0483c', '#ffd45c', '#2c5ac0'] },
+  { name: 'Chestnut', lv: 1, c: ['#96543a', '#f2d8a8', '#40222c'] },
+  { name: 'Ember', lv: 1, c: ['#4a3048', '#ffb45c', '#e85038'] },
+  { name: 'Oat', lv: 1, c: ['#e8cf9c', '#fffaea', '#8c5a48'] },
+  { name: 'Lichen', lv: 1, c: ['#b4cc5c', '#fff4c8', '#2c7a70'] },
 ];
 const DIETS = {
   herb: { name: 'Herbivore', line: 'Eats plants. Steady food, and herds are safer.' },
@@ -198,7 +206,7 @@ const M = {
   /* stats provisional: each stands in for a chimera that used to appear in two biomes */
   watermelephant: S('Watermelephant', 'herb', 6, { size: 6, speed: 2, sense: 3, bite: 4, armor: 5, gut: 3, heat: 4 }, g('titan', 'tusk', 'bead', 'fan', 'hoof', 'fore', 'hide', 'whip', ['#58a84c', '#f0586a', '#24603c'], 'stripe', { mouth: { s: 1.1 }, ears: { s: 1.5 } }, { trunk: 1 }), { mix: 'Watermelon × elephant' }),
   dandelion: S('Dandelion', 'carn', 5, { size: 5, speed: 5, sense: 4, bite: 5, fert: 3, cold: 2 }, g('lope', 'fang', 'hunter', 'fluff', 'paw', 'claw', 'hide', 'whip', ['#f0b428', '#fff0b8', '#5a9a3c'], 0, { ears: { s: 1.12 } }, { feat: 'pom' }), { mix: 'Dandelion × lion' }),
-  corncobra: S('Corncobra', 'carn', 5, { size: 5, speed: 5, sense: 4, bite: 5, toxin: 3, heat: 4, stealth: 2 }, g('cobra', 'fang', 'hunter', 'hood', 'none', 'none', 'cob', 'whip', ['#ffd23c', '#fff4b0', '#d88a20'], 0, { ears: { s: 1.15 } }), { mix: 'Corn × cobra' }),
+  corncobra: S('Corncobra', 'carn', 5, { size: 5, speed: 5, sense: 4, bite: 5, toxin: 3, heat: 4, stealth: 2 }, g('cobra', 'fang', 'hunter', 'hood', 'none', 'none', 'cob', 'whip', ['#ffd83c', '#fff4b0', '#c06a1c'], 0, { ears: { s: 1.15 } }), { mix: 'Corn × cobra' }),
   coralligator: S('Coralligator', 'carn', 3, { size: 9, speed: 3, sense: 4, bite: 8, armor: 6, heat: 3 }, g('croc', 'jaws', 'hunter', 'none', 'paw', 'none', 'coral', 'whip', ['#2c8a86', '#d8f0b8', '#1c5a6a'], 0, { tail: { s: 1.7 } }), { mix: 'Coral × alligator', apex: 1 }),
   strawbeary: S('Strawbeary', 'omni', 5, { size: 5, speed: 4, sense: 4, bite: 4, armor: 2, stealth: 1, cold: 4 }, g('hunch', 'mixed', 'bead', 'nub', 'paw', 'claw', 'berry', 'stub', ['#e23c50', '#ffd8c8', '#ffe27a']), { mix: 'Strawberry × bear' }),
 };

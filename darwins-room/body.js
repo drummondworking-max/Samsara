@@ -12,10 +12,10 @@ const heading = d => d === 3 ? [1, true] : d === 4 ? [0, true] : d === 5 ? [7, t
 
 /* eye pictures from small to large, looking right. W white, K ink, others per kind */
 const EYE = {
-  spark: [['WK', 'BK'], ['WWK', 'WKK', 'WBB'], ['WWWK', 'WWKK', 'WKKB', 'WWBB'], ['.WWW.', 'WWWKK', 'WWKKK', 'WWKBB', '.WBB.']],
-  bead: [['WK', 'WK'], ['WWK', 'WKK', 'WKK'], ['WWWK', 'WWKK', 'WKKK', 'WWKK'], ['.WWW.', 'WWWKK', 'WWKKK', 'WWKKK', '.WWW.']],
-  round: [['YK', 'YK'], ['YYY', 'YKK', 'YKK'], ['.YY.', 'YWKY', 'YKKY', '.YY.'], ['.YYY.', 'YYWKY', 'YYKKY', 'YYKKY', '.YYY.']],
-  slant: [['LL', 'YK'], ['LL.', 'YLL', 'YYK'], ['LL..', 'YLLL', 'YYKK', '.YKK'], ['LLL..', 'YYLLL', 'YYYKK', 'YYYKK', '.YYY.']],
+  spark: [['WK', 'BK'], ['WWK', 'WKK', 'WBB'], ['WWWK', 'WWKK', 'WKKB', 'WWBB'], ['.WWW.', 'WWWKK', 'WWKKK', 'WWKBB', '.WBB.'], ['.WWWW.', 'WWWWKK', 'WWWKKK', 'WWWKKK', 'WWWKBB', '.WWBB.']],
+  bead: [['WK', 'WK'], ['WWK', 'WKK', 'WKK'], ['WWWK', 'WWKK', 'WKKK', 'WWKK'], ['.WWW.', 'WWWKK', 'WWKKK', 'WWKKK', '.WWW.'], ['.WWWW.', 'WWWWKK', 'WWWKKK', 'WWWKKK', 'WWWKKK', '.WWWW.']],
+  round: [['YK', 'YK'], ['YYY', 'YKK', 'YKK'], ['.YY.', 'YWKY', 'YKKY', '.YY.'], ['.YYY.', 'YYWKY', 'YYKKY', 'YYKKY', '.YYY.'], ['.YYYY.', 'YYYKKY', 'YYWKKY', 'YYKKKY', 'YYKKKY', '.YYYY.']],
+  slant: [['LL', 'YK'], ['LL.', 'YLL', 'YYK'], ['LL..', 'YLLL', 'YYKK', '.YKK'], ['LLL..', 'YYLLL', 'YYYKK', 'YYYKK', '.YYY.'], ['LLL...', 'YYLLL.', 'YYYLLL', 'YYYKKK', 'YYYKKK', '.YYYY.']],
   comp: [['RP', 'RR'], ['RRR', 'RPR', 'RRR'], ['.RR.', 'RPRR', 'RRPR', '.RR.'], ['.RRR.', 'RPRPR', 'RRRRR', 'RPRPR', '.RRR.']],
   human: [['WK', 'WK'], ['LLL', 'WIK', 'WIK'], ['LLLL', 'WIII', 'WIKI', 'WIII'], ['LLLLL', 'WWIIW', 'WIWKI', 'WIKKI', '.WII.']],
 };
@@ -24,12 +24,13 @@ const EYE = {
 const BOUND = [[0, .16, .05, 0, 0, 1, 0, 2, -1], [2.6, -.13, -.14, 0, 1, -1, 0, -4, 3], [5.6, -.07, -.03, 0, .5, 0, 0, -4.5, 4], [3.4, -.04, .12, 0, 0, .5, 0, 0, 3], [0, .2, .1, 0, .5, 1.6, 0, 2, 0], [0, .06, 0, 0, 0, .3, 0, 3, -2]];
 const BITE = [[0, .2, -.1, -3, -1.5, -1.5, 1.2], [1.5, -.16, .06, 6, 3.5, 0, 2.6], [0, .08, .12, 6.5, 2.5, 1.6, 0], [0, .08, .03, 2, 0, .5, 0], [0, 0, 0, 0, 0, 0, 0]];
 const HURT = [[1, .24, -.08, -3, -2, 1, 1.6], [3.2, -.14, -.12, -4.5, -1, -1.5, 1.2], [0, .16, .04, -3, 0, 1, 0], [0, 0, 0, 0, 0, 0, 0]];
+const HOP = [[0, .26, 0, 0, 0, 1, 0], [4.5, -.2, -.06, 0, 0, -1, .8], [6, -.1, 0, 0, 0, 0, 0], [0, .24, .03, 0, 0, 1.2, 0], [0, -.08, 0, 0, 0, -.4, 0], [0, 0, 0, 0, 0, 0, 0]];
 const tween = (T, p, loop) => { const n = loop ? T.length : T.length - 1, u = loop ? (p % 1 + 1) % 1 * n : clamp(p, 0, 1) * n, i = Math.min(Math.floor(u), n - 1), a = T[i], b = T[(i + 1) % T.length]; return a.map((v, k) => v + (b[k] - v) * (u - i)); };
 function motion(a, p, P, leg) {
   const S = sin(p * TAU);
   if (a === 'walk' && P.legs === 'crab') return [Math.abs(S) * 2.4, .07 - Math.abs(S) * .12, S * .16, S * 1.2, 0, 0, 0];
   if (a === 'walk') return P.body === 'puff' && P.legs !== 'tent' && P.legs !== 'crab' || P.legs === 'spring' ? tween(BOUND, p, 1) : [(1 - cos(p * TAU * 2)) * .8, cos(p * TAU * 2) * .05, S * .035, 0, 0, sin(p * TAU * 2 - 1.2) * .9, 0];
-  if (a === 'bite') return tween(BITE, p); if (a === 'hurt') return tween(HURT, p);
+  if (a === 'hop') return tween(HOP, p); if (a === 'bite') return tween(BITE, p); if (a === 'hurt') return tween(HURT, p);
   if (a === 'air') return [-S * 1.5, 0, -.05, 0, 0, S * .5, 0];
   if (a === 'rest') return [-leg * .75, .1 + S * .05, .02, 0, 0, 0, 0];
   if (a === 'eat') return [0, .05, .1, 0, 0, 0, tween([[1.6], [0], [.9], [0]], p, 1)[0]];
@@ -48,6 +49,7 @@ function creature(G, pose = { a: 'idle', p: 0 }, scale = 1, opt = {}) {
   const [up, sq, lean, lunge, hX, hY, open, hindX, foreX] = motion(a, p, P, B.leg), mid = B.n[1][0], was = [B.n[2][0], B.n[2][1]];
   B.n.forEach((n, i) => { n[1] = ground - (ground - n[1]) * (1 - sq) - up + (n[0] - mid) * lean; n[0] = mid + (n[0] - mid) * (1 + sq * .45) + lunge; n[2] *= 1 + sq * .4; if (i > 2 && !apple && !disc) { n[0] += hX * (i - 2) / 2; n[1] += hY * (i - 2) / 2; } });
   if ((a === 'eat' || a === 'rest') && !apple && !disc) { const chew = a === 'eat' ? tween([[1.2], [0], [3.4], [2.2]], p, 1)[0] : 1.5 - S * .5, d = Math.min(ground - B.n[4][2] * (octo ? 1.2 : .8) - B.n[4][1] - chew, octo ? 4 : 99) * (a === 'rest' ? .7 : 1); B.n[4][1] += d; B.n[4][0] += 1.5 + Math.max(0, d) * .2; B.n[3][1] += d * .5; B.n[3][0] += 1 + Math.max(0, d) * .1; }
+  if (opt.gaze && !apple && !disc) { B.n[4][0] += opt.gaze[0] * 1.1; B.n[4][1] += opt.gaze[1] * 1.6; }
   G = { ...G, body: B, off: [B.n[2][0] - was[0], B.n[2][1] - was[1]] };
   if (!apple && !disc) { B.n[4][2] *= 1.36 + clamp(6 - B.n[4][2], 0, 2.4) * .16; B.n[4][1] -= 1.6; }
   const post = (dir === 2 || dir === 6) && !apple && !disc && !biped && B.n[2][2] < 6; if ((dir === 2 || dir === 6) && !apple && !disc) { B.n.forEach((n, i) => n[2] *= post && i < 3 ? 1.32 : 1.1); if (dir === 2) B.n[4][1] += 1.4; }
@@ -58,14 +60,39 @@ function creature(G, pose = { a: 'idle', p: 0 }, scale = 1, opt = {}) {
   /* the drawn head is bigger than its spine node, so points under it are lifted to its surface */
   const lift = (q, sd) => { const d = hr * hr * .9 - (q[0] - hx) ** 2 - (q[1] - hy) ** 2; return d > q[2] * q[2] ? [q[0], q[1], sd * Math.sqrt(d), ...q.slice(3)] : q; };
 
+  /* Where each part is rooted. The drawing and the workbench both read this, so a handle is never off its part.
+     u along the spine, v around it, w round the head, x and y a pull away from the body on a stub of flesh */
+  const bk = P.legs, look = apple || disc || octo ? 0 : clamp((P.mouth === 'trumpet' && dir === 7 ? -.25 : LOOK[dir]) + (opt.gaze ? opt.gaze[2] : 0), -.5, 1.3), hipX = hx - hr * .2;
+  const ruff = /^(petal|fluff|hood)$/.test(P.ears), lone = /^(cap|crest)$/.test(P.ears), third = P.eyes === 'third';
+  const hipsOf = L => B.us ? B.us.map(u => B.us[0] + (u - B.us[0]) * (L.u2 - L.u) / 1.8) : bk === 'crab' || bk === 'tent' ? (biped ? [L.u + .5, L.u + 1.2] : [L.u, (L.u + L.u2) / 2, L.u2]) : null;
+  const eyeAt = (t, sd) => { const q = surf(B, t.u, t.v + (third ? .34 : .12), sd * (apple ? .72 : 1), .92, t.w || 0); return apple || t.u > 3.9 ? q : lift(q, sd); };
+  const skin0 = (slot, t, sd) => { /* the point on the skin */
+    if (slot === 'tail' && P.tail === 'shell') { const [cx, cy, cr] = spine(B, t.u + 1.1); return [cx, cy + (t.v + .3) * cr * .8, 0]; }
+    if (slot === 'ears' && P.ears === 'stem') { const [cx, cy, cr] = spine(B, t.u - 1.85); return [cx, cy - cr + (t.v + 1) * cr * .8, 0]; }
+    if (slot === 'tail') { const [cx, cy, cr] = spine(B, t.u); return [cx - cr * .7, cy + sin(t.v * 1.5) * cr * .7, 0]; }
+    if (slot === 'mouth') return [hx + hr * (.82 + (t.w || 0)), hy + t.v * hr * .9, 0];
+    if (slot === 'eyes') return eyeAt(t, sd);
+    if (slot === 'arms') return surf(B, t.u, t.v, sd, .8);
+    if (slot === 'ears') { if (ruff) { const q = spine(B, t.u), o = spine(B, AT.ears.u); return [hx + q[0] - o[0], hy + q[1] - o[1] + (t.v + 1) * hr * .9, 0]; } const q = surf(B, t.u, lone ? t.v : Math.max(-1, t.v + .28), sd, .9, t.w || 0); return lone ? [q[0], q[1], 0] : [q[0] - clamp(t.u - 3, 0, .5) * hr * .7, q[1], q[2]]; } };
+  const root = (slot, sd = 1, t = at(slot)) => { const q = skin0(slot, t, sd); q[0] += t.x || 0; q[1] += t.y || 0; if (q[2]) q[2] += sd * (t.z || 0); return q; };
+  const pull = (slot, r, c = base, o = skin) => { const t = at(slot); if (Math.hypot(t.x || 0, t.y || 0, t.z || 0) < .7) return; for (const sd of slot === 'mouth' || slot === 'tail' || lone || ruff ? [1] : sides) { const q = skin0(slot, t, sd), e = root(slot, sd); const b = slot === 'eyes' ? r * .8 : 0; /* an eye sits on the front of its stalk */ f.rod([q[0], q[1], q[2] * .8, r * 1.25], [e[0] - b, e[1], e[2] - sd * b, r], c, o); } };
+  const hip = u => { const q = spine(B, u); if (u < 0) q[0] += u * q[2]; else if (u > 4) q[0] += (u - 4) * q[2]; return q; }; /* hips may sit a little past either end */
+  const foot = (hind, t = at('legs')) => { const h = hipsOf(t) || (biped ? [t.u + .75] : [t.u, t.u2]), u = h[hind ? 0 : h.length - 1], [x, , r] = hip(u); return [x, low + (t.leg ?? B.leg) + (ground - low - B.leg) - 1.5, r * (post ? .85 : .62)]; };
+  if (opt.rig) { /* only the anchors: (slot, placement) → drawn position */
+    const Y = opt.yaw ?? (apple && !dir ? .8 : YAW[dir]), c = cos(Y), s = sin(Y), ct = cos(TILT), sr = sin(TILT) * RISE[dir] * (post ? .55 : 1), cl = cos(look), sl = sin(look);
+    const put = ([x, y, z], head) => { if (head) { const X = x - hipX; x = hipX + X * cl - z * sl; z = X * sl + z * cl; } return [x * c - z * s, y * ct + (x * s + z * c) * sr]; };
+    return { at: (slot, t) => slot === 'legs' ? put(foot(0, t)) : slot === 'hips' ? put(foot(1, t)) : slot[0] === 'n' && B.n[slot[1]] ? put([B.n[slot[1]][0], B.n[slot[1]][1], 0]) : put(root(slot, 1, t), /mouth|eyes|ears/.test(slot)), biped, us: !!B.us, lone, ruff, pt: put, hr };
+  }
+  const cut = [], tag = s => cut.push([s, f.p.length, f.q.length]); tag(1);
+
   /* trunk */
   for (let i = 0; i < 4; i++) { const m = B.n[i], q = B.n[i + 1]; f.rod([m[0], m[1], 0, m[2]], [q[0], q[1], 0, q[2]], base, { m: 'skin', k: 'body', g: 1 }); }
 
   /* legs */
-  const L = at('legs'), ls = big('legs'), kind = P.legs, many = B.us || (kind === 'crab' || kind === 'tent' ? (biped ? [L.u + .5, L.u + 1.2] : [L.u, (L.u + L.u2) / 2, L.u2]) : null);
-  const hips = many || (biped ? [clamp(L.u + .75, 0, 4)] : [L.u, L.u2]);
+  const L = at('legs'), ls = big('legs'), kind = P.legs, many = hipsOf(L); tag(2);
+  const hips = many || (biped ? [L.u + .75] : [L.u, L.u2]);
   hips.forEach((u, i) => sides.forEach(sd => {
-    const front = i > 0, [x, y0, r] = spine(B, u), y = y0 + r * .35, z = sd * r * (post ? .85 : .62), floor = ground - Math.max(0, hindX === undefined ? up * (a === 'walk' || a === 'air' ? 0 : 1) : up), len = Math.max(1.5, ground - y - Math.max(0, up)), ph = many ? i * .33 + (sd > 0 ? 0 : .5) : (sd > 0) === front ? .5 : 0, q = (p + ph) * TAU, g = 10 + i * 2 + (sd > 0 ? 1 : 0);
+    const front = i > 0, [x, y0, r] = hip(u), y = y0 + r * .35, z = sd * r * (post ? .85 : .62), floor = ground - Math.max(0, hindX === undefined ? up * (a === 'walk' || a === 'air' ? 0 : 1) : up), len = Math.max(1.5, ground - y - Math.max(0, up)), ph = many ? i * .33 + (sd > 0 ? 0 : .5) : (sd > 0) === front ? .5 : 0, q = (p + ph) * TAU, g = 10 + i * 2 + (sd > 0 ? 1 : 0);
     const far = sd < 0 && (dir < 2 || dir === 7);
     if (kind === 'none') return;
     if (kind === 'tent') { const ox = (i - (hips.length - 1) / 2) * 2.6, tc = octo || disc || P.skin === 'jelly' ? acc : base, r0 = clamp(r * .5, 1.4, 3) * ls, pts = []; const w = a === 'walk' ? 2 : 1;
@@ -75,7 +102,6 @@ function creature(G, pose = { a: 'idle', p: 0 }, scale = 1, opt = {}) {
     let fx = x + (front ? .6 : -.4), fy = ground - 1; const stride = Math.min(6, 2 + len * .32);
     fy = floor - 1; if (hindX !== undefined) fx += (front ? foreX : hindX) * (.6 + len * .05) + (sd > 0 ? .7 : -.7); else if (a === 'walk') { fx += cos(q) * stride; fy -= Math.max(0, sin(q)) * (1.6 + len * .16); } else if (lunge) fx -= lunge * (lunge > 0 && !front ? .9 : .5); if (a === 'air') { fx -= 3; fy = y + len * .55; } if (a === 'rest') fx += front ? 3 : -2;
     const spring = kind === 'spring', stilt = kind === 'stilt', kx = (x + fx) / 2 + (front ? 1 : -1) * len * (spring ? .3 : .16) * (stilt ? -.6 : 1), ky = (y + fy) / 2 - (spring ? 1 : 0), th = (stilt ? .75 : spring && !front ? 1.5 : kind === 'hoof' ? .9 : 1.1) * ls, r0 = clamp(r * .42, 1.5, 3.6) * th, o = { m: 'skin', k: 'limb', g, far }, fz = z * 1.08;
-    if (sd > 0 && front) f.pin('legs', [x, (y0 + ground) / 2 + 1, fz]);
     f.rod([x, y, z, r0], [kx, ky, z * 1.08, Math.max(1, r0 * .7)], base, o).rod([kx, ky, z * 1.08, Math.max(1, r0 * .7)], [fx, fy - .6, fz, Math.max(.95, r0 * .5)], base, o);
     if (kind === 'paw' && lv('legs') >= 1) f.ball([fx + .8, fy - .6, fz, 1.75 * ls], trim('legs', belly), { far }); if (P.feat === 'boots') f.rod([fx, fy - len * .38, fz, 2.4], [fx + .8, fy - .8, fz, 2.9], WHITE, { far });
     if (kind === 'hoof') { f.rod([fx, fy - 1, fz, 1.9 * ls], [fx + .8, fy - .2, fz, 1.9 * ls], acc, { far }); if (lv('legs') >= 1) f.ball([fx - .4, fy - 2.6 * ls, fz, 1.7 * ls], trim('legs', belly), { far }); }
@@ -86,7 +112,7 @@ function creature(G, pose = { a: 'idle', p: 0 }, scale = 1, opt = {}) {
   }));
 
   /* tail */
-  { const t = at('tail'), s = big('tail'), [cx, cy, cr] = spine(B, t.u), x = cx - cr * .7, y = cy + sin(t.v * 1.5) * cr * .7, w = S * (a === 'walk' ? 1.4 : .8); f.pin('tail', [x, y, 0]);
+  { const t = at('tail'), s = big('tail'), [x, y] = root('tail'), w = S * (a === 'walk' ? 1.4 : .8); tag(3); if (P.tail !== 'shell') pull('tail', 2.2 * s);
     const T = { none: () => {},
       stub: () => f.ball([x - 1.6 * s, y - 1.4, 0, (P.skin === 'fur' ? 3.3 : 2.5) * s * (dir === 6 ? 1.35 : 1)], P.feat === 'thistle' ? base : belly, skin),
       brush: () => f.path([[x, y, 0, 1.6 * s], [x - 5 * s, y - 2, w, 3 * s], [x - 10 * s, y - 6 * s, w * 1.6, 3.8 * s], [x - 12 * s, y - 10 * s, w * 2, 2 * s]], base, skin).ball([x - 12 * s, y - 11 * s, w * 2, 2.4 * s], trim('tail', belly)),
@@ -95,9 +121,10 @@ function creature(G, pose = { a: 'idle', p: 0 }, scale = 1, opt = {}) {
       fan: () => { for (let i = 0; i < 7; i++) { const q = -1.25 + i / 6 * 2.5, l = (11 + i % 2) * s, e = [x - l * .55, y - cos(q) * l * .8 + 1, sin(q) * l, 2.1 * s]; f.rod([x, y, 0, 1], e, i % 2 ? base : deep, { tip: trim('tail', acc) }).ball([e[0] + .8, e[1], e[2], 1.5 * s], i % 2 ? belly : acc); } },
       train: () => { const n = 11; for (let i = 0; i < n; i++) { const q = -1.65 + i / (n - 1) * 3.3, l = (i % 2 ? 24 : 19) * s, e = [x - l * .42 - 2, y - cos(q) * l * .88, sin(q) * l + w * .4]; f.rod([x, y, 0, 1.2], [...e, 3 * s], i % 2 ? [28, 128, 104] : [24, 98, 118], { tip: [70, 190, 110] }).ball([e[0], e[1], e[2], 3.4 * s], [236, 180, 60]); for (const d of [.9, -.9]) f.ball([e[0] + d * 1.6 * s, e[1], e[2], 2.5 * s], [30, 150, 200]).ball([e[0] + d * 3 * s, e[1], e[2], 1.4 * s], [26, 20, 90]); } },
       sting: () => { const P6 = [[x, y, 0, 2.8 * s], [x - 6 * s, y - 2, 0, 2.7 * s], [x - 10 * s, y - 8 * s, w * .4, 2.5 * s], [x - 9.5 * s, y - 15 * s, w * .7, 2.3 * s], [x - 4.5 * s, y - 20 * s, w, 2.2 * s], [x + 1 * s, y - 20.5 * s, w, 2.4 * s]]; P6.slice(1).forEach((q, i) => f.rod(P6[i], q, base).ball([q[0], q[1], q[2], q[3] * 1.16], i % 2 ? acc : mixc(base, belly, .4))); f.path([[x + 2 * s, y - 20 * s, w, 1.7 * s], [x + 5.4 * s, y - 18.6 * s, w, 1.1 * s], [x + 6.6 * s, y - 15 * s, w, .7]], [40, 20, 40], { tip: [180, 255, 90] }); },
-      shell: () => { const [mx, my, mr] = spine(B, 1.1), R = clamp(mr * 1.1 + 4.2, 7.5, apple ? 9 : 13) * s, sy = my - mr * .5 - R * .62, zz = mr * .55; f.rod([mx, sy, -zz, R], [mx, sy, zz, R], acc, { flat: .5 }).rod([mx + R * .5, sy + R * .75, -zz, R * .42], [mx + R * .5, sy + R * .75, zz, R * .42], acc, { flat: .5 }); let o = null; for (let i = 0; i <= 26; i++) { const q = .9 - i * .42, d = R * (.8 - i * .028); const e = [mx + cos(q) * d, sy + sin(q) * d]; if (o) for (const sd of sides) f.line([...o, sd * (zz + R * .45)], [...e, sd * (zz + R * .45)], [255, 232, 190], { on: 1, tol: 3 }); o = e; } } };
+      shell: () => { const [, , mr] = spine(B, at('tail').u + 1.1), mx = x, my = y, R = clamp(mr * 1.1 + 4.2, 7.5, apple ? 9 : 13) * s, sy = my - mr * .5 - R * .62, zz = mr * .55; f.rod([mx, sy, -zz, R], [mx, sy, zz, R], acc, { flat: .5 }).rod([mx + R * .5, sy + R * .75, -zz, R * .42], [mx + R * .5, sy + R * .75, zz, R * .42], acc, { flat: .5 }); let o = null; for (let i = 0; i <= 26; i++) { const q = .9 - i * .42, d = R * (.8 - i * .028); const e = [mx + cos(q) * d, sy + sin(q) * d]; if (o) for (const sd of sides) f.line([...o, sd * (zz + R * .45)], [...e, sd * (zz + R * .45)], [255, 232, 190], { on: 1, tol: 3 }); o = e; } } };
     (T[P.tail] || T.stub)(); }
 
+  tag(4);
   /* coats change the outline too: a ruff, a ridge, a plume */
   if (!apple && !disc && !octo) { const [nx, ny, nr] = spine(B, 3), k = 1 + .5 * (1 - Math.exp(-.35 * lv('skin')));
     if (P.skin === 'fur') { const n = 3 + Math.min(2, lv('skin') | 0), l = 1 + .16 * lv('skin'); f.rod([nx + nr * .1, ny + nr * .35, 0, nr * 1.12 * k], [nx + nr * .3, ny + nr * .5, 0, nr * .9 * k], lv('skin') >= 3 ? mixc(belly, GOLD, .35) : belly).path([[hx - hr * .2, hy - hr * .8, 0, 1.6], [hx + hr * .25, hy - hr * (1.1 + .2 * l), 0, 1]], base, skin);
@@ -138,8 +165,8 @@ function creature(G, pose = { a: 'idle', p: 0 }, scale = 1, opt = {}) {
   if (disc) { const [cx, cy, cr] = spine(B, 2); for (let i = 0; i < 12; i++) { const k = i / 12 * TAU, on = (i + Math.floor(p * 6)) % 3 === 0; f.rod([cx + cos(k) * cr * .9, cy + 1.5, sin(k) * cr * .9, 2.4], [cx + cos(k) * cr * 1.75, cy + 2.4, sin(k) * cr * 1.75, 1.7], mixc(base, belly, .4), { g: 9 }).ball([cx + cos(k) * cr * 1.95, cy + 2, sin(k) * cr * 1.95, 1.2], on ? [255, 255, 220] : acc, { glow: on ? 1 : .5 }); } }
 
   /* ears and headgear */
-  const h0 = f.p.length, h1 = f.q.length, look = apple || disc || octo ? 0 : LOOK[dir];
-  { const t = at('ears'), s = big('ears'), w = S * .5, pair = fn => sides.forEach(sd => { const q = surf(B, t.u, Math.max(-1, t.v + .28), sd); fn(sd, q[0] - (t.u > 3.5 ? hr * .35 : 0), q[1], q[2]); }), top = surf(B, t.u, -1), X = top[0], Y = top[1]; { const q = surf(B, t.u, Math.max(-1, t.v + .28)); f.pin('ears', [q[0] - (t.u > 3.5 ? hr * .35 : 0), q[1] - 2, 0]); }
+  const h0 = f.p.length, h1 = f.q.length; tag(5);
+  { const t = at('ears'), s = big('ears'), w = S * .5, pair = fn => sides.forEach(sd => { const q = root('ears', sd); fn(sd, q[0], q[1], q[2]); }), [X, Y] = root('ears'); if (!/none|stem/.test(P.ears)) pull('ears', ruff ? hr * .7 : 1.7 * s); const [hx, hy] = ruff ? [X, Y] : B.n[4];
     const H = { none: () => {},
       nub: () => pair((sd, x, y, z) => { const Y = y - (1.6 + hr * .32) * s; f.ball([x - 1, Y, z * 1.08, 2.5 * s], base, skin); if (/fur|hide/.test(P.skin)) f.ball([x + .8, Y + .2, z * 1.08 + sd * .5, 1.6 * s], belly); if (lv('ears') >= 1) f.rod([x - 1, Y - 1.4 * s, z * 1.08, 1.2 * s], [x - 2, Y - 4.6 * s, z * 1.2, .7], trim('ears', acc)); }),
       tall: () => pair((sd, x, y, z) => f.rod([x, y, z, 1.8 * s], [x - 2 * s, y - 9.5 * s + w, z + sd * 2 * s, 1.3 * s], base, skin).rod([x + .9, y - 1.5, z, .9 * s], [x - .9 * s, y - 8.4 * s + w, z + sd * 1.9 * s, .8], belly).ball([x - 2.2 * s, y - 9.8 * s + w, z + sd * 2 * s, lv('ears') >= 1 ? 1.7 * s : .5], lv('ears') >= 1 ? trim('ears', acc) : base)),
@@ -147,7 +174,7 @@ function creature(G, pose = { a: 'idle', p: 0 }, scale = 1, opt = {}) {
       antler: () => pair((sd, x, y, z) => { const at2 = (dx, dy, dz, r) => [x + dx * s, y + dy * s, z + sd * dz * s, r]; const horn = P.feat === 'bramble' ? [86, 158, 62] : horn0, tn = Math.min(3, Math.floor(lv('ears'))); if (P.feat === 'bramble') for (const e of [at2(-6, -8.8, 6.6, 1.75), at2(1.6, -13.8, 5, 1.75), at2(4, -9.8, 1.4, 1.75)]) f.ball(e, [214, 40, 84]); for (let i = 0; i < tn; i++) f.rod(at2(-1.4, -9 - i, 4.6, 1), at2(-6 + i * 4, -13 - i * 1.6, 8 - i * 2, .9), horn, { tip: trim('ears', BONE) });
         f.path([at2(0, 0, 0, 1.3 * s), at2(-2, -5, 3, 1.15 * s), at2(-1, -10, 5, 1 * s), at2(1.4, -13, 5, .8)], horn, { tip: P.feat === 'bramble' ? horn : trim('ears', BONE) }).rod(at2(-1.8, -4.6, 2.8, 1), at2(-5.6, -8, 6.4, .85), horn).rod(at2(-1.2, -8, 4.2, 1), at2(3.4, -9.6, 1.6, .85), horn); }),
       feeler: () => pair((sd, x, y, z) => f.path([[x, y, z, .9 * s], [x + 2 * s, y - 6 * s, z + sd * 1.6 * s, .8], [x + 6 * s, y - 8 * s + w * 2, z + sd * 3 * s, .8]], acc).ball([x + 6.6 * s, y - 8 * s + w * 2, z + sd * 3.2 * s, 1.6 * s], lv('ears') >= 1 ? trim('ears', [120, 255, 220]) : belly)),
-      stem: () => { const [cx, cy, cr] = B.n[2]; f.path([[cx - 1, cy - cr * .8, 0, 1.4], [cx - .6, cy - cr - 3.6, 0, 1.1], [cx + .8, cy - cr - 6.4, w, 1.4]], [106, 66, 44]).path([[cx - .8, cy - cr - 2, 0, .8], [cx - 4, cy - cr - 5, w + 1, 2.6], [cx - 8.6, cy - cr - 3.6, w + 2, .8]], [96, 176, 72], { flat: .5, tip: [180, 226, 110] }); f.ball([cx - 1, cy - cr * .86, 0, 3], deep, { flat: .3 }); },
+      stem: () => { const cr = spine(B, t.u - 1.85)[2], cx = X, cy = Y + cr; f.path([[cx - 1, cy - cr * .8, 0, 1.4], [cx - .6, cy - cr - 3.6, 0, 1.1], [cx + .8, cy - cr - 6.4, w, 1.4]], [106, 66, 44]).path([[cx - .8, cy - cr - 2, 0, .8], [cx - 4, cy - cr - 5, w + 1, 2.6], [cx - 8.6, cy - cr - 3.6, w + 2, .8]], [96, 176, 72], { flat: .5, tip: [180, 226, 110] }); f.ball([cx - 1, cy - cr * .86, 0, 3], deep, { flat: .3 }); },
       cap: () => { const R = 6.4 * s, ty = Y - 3 * s + w * .4; f.rod([X, Y + 2, 0, 2 * s], [X, ty, 0, 2 * s], belly); for (let i = 0; i < 9; i++) { const k = i / 9 * TAU; f.ball([X + cos(k) * R * .72, ty + .6, sin(k) * R * .72, R * .4], acc, { g: 7 }); } f.ball([X, ty - R * .22, 0, R * .8], acc, { g: 7 }); for (let i = 0; i < 6; i++) { const k = i / 6 * TAU + .5; f.ball([X + cos(k) * R * .74, ty - R * .32, sin(k) * R * .74, 1.8 * s], [255, 246, 228]); } f.ball([X - .4, ty - R * .92, 0, 2.1 * s], [255, 246, 228]); },
       ram: () => pair((sd, x, y, z) => { const pts = [], R = (3.7 + Math.min(4, lv('ears')) * .5) * s, gold = trim('ears', [226, 170, 84]); for (let i = 0; i <= 9 + Math.min(4, lv('ears')); i++) { const q = -1.2 - i * .6; pts.push([x - R * .7 + cos(q) * R * (1 - i * .02), y + R * .7 + sin(q) * R, sd * (hr * .8 + i * .3), (2 - i * .12) * s]); } pts.slice(1).forEach((q, i) => f.rod(pts[i], q, i % 3 === 2 ? [150, 92, 60] : gold)); if (lv('ears') >= 1) f.rod(pts[pts.length - 1], [x + R * .8, y + R * 1.5, sd * (hr * .8 + 4.5), .8], BONE); }),
       petal: () => { if (lv('ears') >= 1) for (let k = 0; k < 9; k++) { const q = (k + .5) / 9 * TAU, R = hr * 2 * s; f.rod([hx - hr * .9, hy, 0, 1.8], [hx - hr * 1.1, hy - sin(q) * R, cos(q) * R, 2 * s], [240, 112, 44]); } for (let k = 0; k < 11; k++) { const q = k / 11 * TAU + w * .06, R = hr * 1.7 * s, cy = -sin(q), cz = cos(q); f.rod([hx - hr * .55, hy + cy * hr * .8, cz * hr * .8, 1.9 * s], [hx - hr * .75, hy + cy * R, cz * R, 1.9 * s], [255, 214, 58]); } },
@@ -159,8 +186,8 @@ function creature(G, pose = { a: 'idle', p: 0 }, scale = 1, opt = {}) {
   for (const k of forms) formHead(f, k, B, G, face, p);
 
   /* mouth */
-  { const t = at('mouth'), s = big('mouth') * clamp(hr / 4.6, .75, 1.5), x = hx + hr * .82, y = hy + t.v * hr * .9, op = open, tooth = [255, 252, 238]; f.pin('mouth', [x + 2.4 * s, y + 1, 0]);
-    const snout = (l, r, c = base) => f.rod([hx + hr * .3, y, 0, r * 1.15], [x + l, y + .2, 0, r * .85], c, { m: 'skin', k: 'x', g: 1 }); const nose = l => f.mark([x + l, y - 1.2 * s, 0], [1, -.1, .4], s * scale > 1.9 ? ['KK', 'KK'] : dir === 2 ? ['K'] : ['KK'], { min: 0, tol: 4 });
+  { const t = at('mouth'), s = big('mouth') * clamp(hr / 4.6, .75, 1.5), [x, y] = root('mouth'), op = open, tooth = [255, 252, 238]; tag(6); pull('mouth', 2.7 * s);
+    const snout = (l, r, c = base) => f.rod([Math.min(hx + hr * .3, x - 1), y, 0, r * 1.15], [x + l, y + .2, 0, r * .85], c, { m: 'skin', k: 'x', g: 1 }); const nose = l => f.mark([x + l, y - 1.2 * s, 0], [1, -.1, .4], s * scale > 1.9 ? ['KK', 'KK'] : dir === 2 ? ['K'] : ['KK'], { min: 0, tol: 4 });
     const pair = (X, dy, z, r, l) => sides.forEach(sd => f.line([x + X * s, y + dy * s, sd * z * s], [x + X * s, y + (dy + l) * s, sd * z * s], tooth));
     if (op > .7 && !/beak|sieve|jaws|trumpet/.test(P.mouth)) f.rod([x - hr * .3, y + 1.6 * s, 0, 1.4 * s], [x + 1.6 * s, y + (1.2 + op * .5) * s, 0, (.7 + op * .35) * s], [120, 24, 48], E).rod([x - hr * .4, y + (1.8 + op) * s, 0, 1.4 * s], [x + 1.4 * s, y + (1.9 + op * 1.1) * s, 0, 1 * s], belly);
     const M = { none: () => { const n = []; for (let i = -3; i <= 3; i++) { const q = i * .21; n.push([hx + cos(q) * (hr + .4), hy + hr * (.52 - i * i * .02) + (i ? 0 : op), sin(q) * (hr + .4), .8]); } n.slice(1).forEach((q, i) => f.line(n[i], q, [70, 8, 34], { tol: 1.6, on: 1 })); },
@@ -180,21 +207,23 @@ function creature(G, pose = { a: 'idle', p: 0 }, scale = 1, opt = {}) {
 
   const shut = pose.blink || a === 'rest' || a === 'hurt' && p > .6, pain = a === 'hurt' && !shut, look1 = { 0: -.75, 1: -.3, 7: -1.3 }[dir] || 0;
   /* eyes: small pictures, always crisp, placed on the head and turned with it */
-  if (P.eyes !== 'none') { const t = at('eyes'), eye = sd => { const q = surf(B, t.u, t.v + (third ? .34 : .12), sd * (apple ? .72 : 1), .92); return apple || t.u > 3.9 ? q : lift(q, sd); }, third = P.eyes === 'third', e0 = eye(1); f.pin('eyes', e0); const s = big('eyes') * clamp(hr / 6, .85, 1.5) * scale, lid = mixc(base, [40, 10, 30], .55);
+  if (P.eyes !== 'none') { const t = at('eyes'), eye = sd => { const q = eyeAt(t, sd); q[0] += t.x || 0; q[1] += t.y || 0; q[2] += sd * (t.z || 0); return q; }; tag(7); pull('eyes', 1.7 * big('eyes')); const s = big('eyes') * clamp(hr / 6, .85, 1.5) * scale, lid = mixc(base, [40, 10, 30], .55);
     const [k, r0, inks, o] = { bead: lv('eyes') >= 1 ? ['spark', 1.95, { B: lv('eyes') >= 3 ? GOLD : [96, 208, 255] }] : ['bead', 1.7], wide: ['round', 2.3, { Y: [255, 226, 92] }, { glow: 1 }], hunter: ['slant', 1.9, { Y: [255, 206, 66], L: deep }], comp: ['comp', 2.3, { R: mixc(acc, [255, 60, 90], .6), P: [255, 200, 190] }], third: ['bead', 1.35], human: ['human', apple ? 3 : 2.2, { I: [64, 140, 220], L: lid }] }[P.eyes] || ['bead', 1.7];
-    const set = EYE[k], d = clamp(Math.round(r0 * s), 2, 5), map = set[Math.min(set.length - 1, d - 2)];
-    if (third && (disc || apple)) { const yw = dir ? YAW[dir] : .8, [ex, ey, er] = apple ? B.n[2] : B.n[4], n = apple ? [sin(yw) * .8 + .45, -.2, cos(yw) * .8] : [cos(look1), -.25, -sin(look1)]; if (dir < 3) f.mark([ex + n[0] * er * .7, ey - 2.6, n[2] * er * .7], n, shut ? ['KKKKK'] : pain ? ['KK...', '..KK.', 'KK...'] : ['.CCC.', 'CCWKC', 'CCKKC', 'CCKKC', '.CCC.'], { ink: { C: [120, 255, 230] }, glow: 1, min: .1 }); }
-    else sides.forEach(sd => { const q = eye(sd), m = shut ? ['K'.repeat(map[0].length)] : pain ? (d < 4 ? ['K..', '.KK', 'K..'] : ['KK..', '..KK', 'KK..']) : map; f.mark(q, q[4], m, { ink: inks || {}, flip: dir === 2 && sd < 0, pair: dir === 2 && t.u > 3 ? sd : 0, gap: Math.max(1, Math.round((t.u > 3 ? hr : 5) * scale * .13)), dx: dir === 2 ? [0, 0] : dir === 1 ? (sd > 0 ? [-1, 1] : [-1, 0]) : [-3, 1], ...(shut || pain ? {} : o) }); });
+    const set = EYE[k], d = clamp(Math.round(r0 * s), 2, at('eyes').s > 1.3 ? 6 : 5), map = set[Math.min(set.length - 1, d - 2)];
+    if (third && (disc || apple)) { const yw = dir ? YAW[dir] : .8, [ex0, ey0, er] = apple ? B.n[2] : B.n[4], e1 = eye(1), e2 = eyeAt(AT.eyes, 1), ex = ex0 + e1[0] - e2[0], ey = ey0 + e1[1] - e2[1], n = apple ? [sin(yw) * .8 + .45, -.2, cos(yw) * .8] : [cos(look1), -.25, -sin(look1)]; if (dir < 3) f.mark([ex + n[0] * er * .7, ey - 2.6, n[2] * er * .7], n, shut ? ['KKKKK'] : pain ? ['KK...', '..KK.', 'KK...'] : ['.CCC.', 'CCWKC', 'CCKKC', 'CCKKC', '.CCC.'], { ink: { C: [120, 255, 230] }, glow: 1, min: .1 }); }
+    else sides.forEach(sd => { const q = eye(sd), m = shut ? ['K'.repeat(map[0].length)] : pain ? (d < 4 ? ['K..', '.KK', 'K..'] : ['KK..', '..KK', 'KK..']) : map; f.mark(q, q[4], m, { min: G.at?.eyes && 'u' in G.at.eyes ? -.35 : .12, ink: inks || {}, flip: dir === 2 && sd < 0, pair: dir === 2 && t.u > 3 ? sd : 0, gap: Math.max(1, Math.round((t.u > 3 ? hr : 5) * scale * .13 + (G.at?.eyes && t.u > 3 ? (q[2] - eyeAt(AT.eyes, 1)[2]) * scale * .5 : 0))), put: !!(G.at?.eyes && 'u' in G.at.eyes), dx: dir === 2 ? [0, 0] : dir === 1 ? (sd > 0 ? [-1, 1] : [-1, 0]) : [-3, 1], ...(shut || pain ? {} : o) }); });
     if (third && !disc && !apple) f.mark([hx + hr * .45, hy - hr * .95, 0], [.6, -.6, .3], d > 3 ? ['.CC.', 'CWKC', 'CKKC', '.CC.'] : ['CC', 'CC'], { ink: { C: [120, 255, 230] }, glow: 1, min: -.2 }); }
   if (look) f.spin(h0, h1, look, hx - hr * .2);
 
   /* arms */
+  tag(8);
+  if (P.arms !== 'none' && P.arms !== 'fore') pull('arms', 1.9 * big('arms'));
   if (!(P.arms === 'fore' && !biped && lv('arms') < 1) && P.arms !== 'none') sides.forEach(sd => {
-    const t = at('arms'), s = big('arms'), q = surf(B, t.u, t.v, sd, .8), [x, y, z, r] = q, sw = sin(p * TAU + (sd > 0 ? 0 : 2)) * .6, g = 20 + (sd > 0 ? 1 : 0); if (sd > 0) f.pin('arms', [x + 2.5 * s, y + 2 * s, z]);
+    const t = at('arms'), s = big('arms'), q = root('arms', sd), [x, y, z, r] = q, sw = sin(p * TAU + (sd > 0 ? 0 : 2)) * .6, g = 20 + (sd > 0 ? 1 : 0);
     if (P.arms === 'claw') { const e = [x + 5 * s, y + 3.4 * s + sw, z + sd * .8, 1.6 * s]; f.rod([x, y, z, 2 * s], e, base, { ...skin, g }); for (const d of [-1.1, 1.1]) if (s * scale > 1.5) f.rod([e[0] + 1.6 * s, e[1] + .3 * s, e[2] + d * 1.3, 1.1 * s], [e[0] + 3.4 * s, e[1] + 2.6 * s, e[2] + d * 1.3, .7], trim('arms', [255, 250, 236])); else f.line([e[0] + 1.8 * s, e[1] + .4 * s + d * .5, e[2] + d], [e[0] + 3 * s, e[1] + 2.6 * s + d * .5, e[2] + d], trim('arms', [255, 250, 236]), { tol: 3 }); }
     else if (P.arms === 'spade') { const e = [x + 4 * s, y + 3.6 * s + sw, z + sd * 1.2, 1.7 * s]; f.rod([x, y, z, 2 * s], e, base, { ...skin, g }).rod([e[0], e[1], e[2], 1.6 * s], [e[0] + 3.4 * s, e[1] + 2 * s, e[2] + sd, 2.6 * s], horn, { tip: trim('arms', horn) }); }
     else if (P.arms === 'wing') { const air = a === 'air', fl = air ? .32 + S * .68 : 0, ty = y - r * .5, l = (air ? 19 : 13) * s; for (let i = 0; i < 7; i++) { const u = i / 6, L2 = l * (1 - u * .3), e = air ? [x - (5 + u * 12) * s, ty - sin(fl + .15) * L2 * (1 - u * .5), z + sd * cos(fl) * L2 * (1 - u * .55)] : [x - (9 - u * 1.5) * s - 3, ty + (u * 7 - 1) * s, z + sd * (1.8 + u * .8)]; f.rod([x + 1 - u * 5 * s, ty + (air ? 0 : u * 2), z + sd * .6, 1.9 * s], [...e, 1.5 * s], i % 2 ? base : mixc(base, acc, .28), { tip: i % 2 ? acc : trim('arms', acc) }); } if (air) f.rod([x + 1, ty, z, 2.2 * s], [x - 1 * s, ty - sin(fl + .15) * l * .7, z + sd * cos(fl) * l * .7, 1.5 * s], base); }
-    else if (P.arms === 'moth' && a !== 'air') { const [bx, by, br] = spine(B, 1.7), luna = [160, 236, 190], o = { g: 50 + g }, W = (u, v, d) => [bx + br * .7 - u * 12 * s, by - br * .75 + v * 6 * s + S * .3, sd * (br * (.66 + v * .3) + d)]; f.rod([...W(0, 0, 0), 2.4 * s], [...W(.6, .3, 1), 4.6 * s], luna, o).rod([...W(.6, .3, 1), 4.6 * s], [...W(1.05, .6, 1.4), 2.2 * s], luna, o).rod([...W(1.05, .6, 1.4), 1.8 * s], [...W(1.4, 1.2, 1.4), 1 * s], trim('arms', [214, 130, 190])); const e = W(.58, .3, 1); f.ball([e[0], e[1], e[2] + sd * 3.6 * s, 2.5 * s], [255, 226, 120]).ball([e[0], e[1], e[2] + sd * 5.6 * s, 1.3 * s], [70, 30, 90]); }
+    else if (P.arms === 'moth' && a !== 'air') { const [bx0, by0, br] = spine(B, t.u - .8), bx = bx0 + (t.x || 0), by = by0 + (t.v - .45) * br * .8 + (t.y || 0), luna = [160, 236, 190], o = { g: 50 + g }, W = (u, v, d) => [bx + br * .7 - u * 12 * s, by - br * .75 + v * 6 * s + S * .3, sd * (br * (.66 + v * .3) + d)]; f.rod([...W(0, 0, 0), 2.4 * s], [...W(.6, .3, 1), 4.6 * s], luna, o).rod([...W(.6, .3, 1), 4.6 * s], [...W(1.05, .6, 1.4), 2.2 * s], luna, o).rod([...W(1.05, .6, 1.4), 1.8 * s], [...W(1.4, 1.2, 1.4), 1 * s], trim('arms', [214, 130, 190])); const e = W(.58, .3, 1); f.ball([e[0], e[1], e[2] + sd * 3.6 * s, 2.5 * s], [255, 226, 120]).ball([e[0], e[1], e[2] + sd * 5.6 * s, 1.3 * s], [70, 30, 90]); }
     else if (P.arms === 'moth') { const air = a === 'air', fl = air ? .5 + S * .7 : 1.12 + S * .06, ty = y - r * .6, luna = [160, 236, 190], rim = [214, 130, 190], pt = (fx, l) => [x - 2 + fx * s, ty - sin(fl) * l * s, z * .5 + sd * cos(fl) * l * s], A1 = pt(1.5, 13), A2 = pt(-7, 12), o = { g: 24 + g }; f.rod([x - 1, ty, z * .5, 2 * s], [...A1, 4.2 * s], luna, o).rod([x - 3, ty, z * .5, 2 * s], [...A2, 4.2 * s], luna, o).path([[...pt(-7, 7), 3.4 * s], [...pt(-13, 3), 2.2 * s], [...pt(-18, -1), 1]], luna, { tip: trim('arms', rim) }); for (const e of [A1, A2]) for (const d of sides) f.ball([e[0], e[1] + d * sin(fl) * .1, e[2] + d * 3.2 * s, 2 * s], [255, 226, 120]).ball([e[0], e[1], e[2] + d * 4.6 * s, 1.1 * s], [70, 30, 90]); f.rod([x + 1, ty - 1, z * .5, 1.1], [A1[0] + 3.6 * s, A1[1] - 1 * s, A1[2], 1.1], rim); }
     else if (P.arms === 'scythe') { const o = { g: 30 + g }, zz = z + sd * 3 * s, h = [x + 4 * s, y - 2.6 * s + sw, zz]; f.rod([x, y, z, 1.8 * s], [x + 1.4 * s, y + 2.2 * s, zz, 1.6 * s], base, { ...skin, g }).rod([x + 1.4 * s, y + 2.2 * s, zz, 1.6 * s], [...h, 1.6 * s], base, { ...skin, g }).path([[...h, 1.5 * s], [h[0] + 4 * s, h[1] - 1.4 * s, zz, 2 * s], [h[0] + 7.6 * s, h[1] + 1.2 * s, zz, 1.7 * s], [h[0] + 9 * s, h[1] + 5.6 * s, zz, .8]], acc, { ...o, tip: trim('arms', mixc(acc, WHITE, .55)) }); }
     else if (P.arms === 'pincer') { const c = apple ? mixc(base, [255, 150, 120], .3) : P.skin === 'plate' ? mixc(base, [255, 170, 90], .4) : acc, o = { g }, op = 1 + S;
@@ -204,13 +233,12 @@ function creature(G, pose = { a: 'idle', p: 0 }, scale = 1, opt = {}) {
     else { const e = [x + 3 * s, y + 3 * s + sw, z + sd * .6, 1.35 * s]; f.rod([x, y, z, 1.8 * s], e, base, { ...skin, g }).ball([e[0] + .6, e[1] + .5, e[2], (lv('arms') >= 1 ? 2.1 : 1.5) * s], trim('arms', belly)); }
   });
 
-  B.n.forEach((n, i) => f.pin('n' + i, [n[0], n[1] + n[2] * (i === 3 ? .8 : -.9), 0]));
+  if (opt.who) cut.forEach(([s, i, j], k) => { for (const p of f.p.slice(i, cut[k + 1]?.[1])) p.s = s; for (const q of f.q.slice(j, cut[k + 1]?.[2])) q.s = s; });
   const yaw = opt.yaw ?? (apple && !dir ? .8 : YAW[dir]); /* crabs go sideways, so the face stays with us */
   f.turn(yaw, TILT, RISE[dir] * (post ? .55 : 1));
-  const pins = Object.fromEntries(f.q.filter(q => q.name).map(q => [q.name, [q.x1, q.y1]])); if (opt.pins) return pins;
   /* the palette is chosen once per species, so it never flickers as the animal turns */
   const aura = forms.length ? forms.flatMap(k => [FORM[k].ring, FORM[k].ring2].filter(Boolean)) : null, must = forms.flatMap(k => FORM[k].c), tox = Math.max(0, (G.toxin || 0) - 5), pk = [...Object.values(P).filter(v => typeof v === 'string'), G.c, G.pat, forms, tox, !!G.armor, SLOTK.map(k => lv(k) >= 3 ? 2 : lv(k) >= 1 ? 1 : 0)].join(); if (!opt.pal && !PALS.has(pk)) { if (PALS.size > 300) PALS.clear(); PALS.set(pk, creature(G0, { a: 'idle', p: 0 }, 1.6, { dir: 1, pal: 1 }).pal); }
-  const s = cel(f, { skin: skinFn(G, back), scale, depth: opt.depth ?? .08, edge: opt.edge || (P.ink && C(P.ink)), must: forms.length ? [...G.c, ...must] : [], aura: opt.pal ? null : aura, colors: opt.colors || (forms.length ? 9 + must.length : G.mix || P.feat || P.tail === 'train' || P.arms === 'moth' || P.ears === 'ram' || SLOTK.some(k => lv(k) >= 1) ? 8 : 6), pal: opt.pal ? null : PALS.get(pk) }); s.ground = ground * scale * cos(TILT); s.geo = { B, ground, pins, yaw }; return s;
+  const s = cel(f, { who: opt.who, skin: skinFn(G, back), scale, depth: opt.depth ?? .08, edge: opt.edge || (P.ink && C(P.ink)), must: forms.length ? [...G.c, ...must] : [], aura: opt.pal ? null : aura, colors: opt.colors || (forms.length ? 9 + must.length : G.mix || P.feat || P.tail === 'train' || P.arms === 'moth' || P.ears === 'ram' || SLOTK.some(k => lv(k) >= 1) ? 8 : 6), pal: opt.pal ? null : PALS.get(pk) }); s.ground = ground * scale * cos(TILT); s.geo = { B, ground, yaw }; return s;
 }
 
 /* ---------- insects ---------- */
@@ -223,7 +251,7 @@ const formList = G => [].concat(G.form || []).filter(k => FORM[k]).slice(0, 2);
 function formBody(f, id, B, G, e, p) { /* e: which way is across the screen, for flat things that should face us */
   const k = FORM[id].c.map(C), [bx, by, br] = spine(B, 1.3), [cx, cy, cr] = spine(B, 2), [nx, ny, nr] = spine(B, 3), [hx, hy, hr] = B.n[4], w = sin(p * TAU), top = (u, d = 0) => { const q = spine(B, u); return [q[0], q[1] - q[2] * .9 + d]; }, R = clamp((br + cr) / 2 * 1.15, 7, 11.5), sides = [1, -1];
   if (id === 'jugger') for (const [u, l] of [[.35, 1], [1.3, 1.45], [2.25, 1.1]]) { const [x, y] = top(u, 1.5), h = R * l; f.rod([x + R * .1, y, 0, R * .5], [x - R * .35, y - h, 0, 1.1], k[0], { tip: k[1] }); if (u === 2.25) for (const sd of sides) { const q = surf(B, 2.2, -.5, sd, .8); f.rod([q[0], q[1], q[2], R * .42], [q[0] - R * .2, q[1] - R * .75, q[2] + sd * R * .95, .9], k[0], { tip: k[1] }); } }
-  if (id === 'swarm') { const c = C(G.c[0]); [[.2, 1], [1.8, 1.2]].forEach(([u, s], i) => { const [x, y] = top(u, .5), r = R * .56 * s, Y = y - r * 1.15 - Math.max(0, sin((p + i / 2) * TAU)) * 2.4; f.ball([x, Y, 0, r], k[0], { g: 62 + i }); for (const sd of sides) f.ball([x + e[0] * sd * r * .7, Y - r * .85, e[1] * sd * r * .7, r * .38], c).mark([x + e[0] * (sd * r * .42 + r * .15), Y - r * .1, e[1] * (sd * r * .42 + r * .15)], [-e[1] || 0, 0, e[0]], ['K', 'K'], { min: -9, tol: 9, dx: [0, 0] }); }); }
+  if (id === 'swarm') { const c = C(G.c[0]); (B.n[2][0] - B.n[0][0] < 12 ? [[.75, 1.3]] : [[.2, 1], [1.8, 1.2]]).forEach(([u, s], i) => { const [x, y] = top(u, .5), r = R * .56 * s, Y = y - r * 1.15 - Math.max(0, sin((p + i / 2) * TAU)) * 2.4; f.ball([x, Y, 0, r], k[0], { g: 62 + i }); for (const sd of sides) f.ball([x + e[0] * sd * r * .7, Y - r * .85, e[1] * sd * r * .7, r * .38], c).mark([x + e[0] * (sd * r * .42 + r * .15), Y - r * .1, e[1] * (sd * r * .42 + r * .15)], [-e[1] || 0, 0, e[0]], ['K', 'K'], { min: -9, tol: 9, dx: [0, 0] }); }); }
   if (id === 'ghost') for (let i = 0; i < 4; i++) { const [x, y] = top(.1 + i * .75, 1), l = R * (1.5 - i * .12); f.path([[x, y + 1, 0, R * .36], [x - l * .6, y - l * .4 + w * .8, 0, R * .26], [x - l * 1.25, y - l * .55 + sin(p * TAU + i) * 1.6, 0, .8]], C(G.c[0]), { tip: k[0] }); }
   if (id === 'venom') { const [x, y] = top(1.1), r = R * 1.05, Y = y - r * 1.15; f.rod([x, y + 2, 0, 1.7], [x, Y, 0, 1.7], [60, 130, 50]); for (let i = 0; i < 6; i++) { const q = i / 6 * TAU + .52, X = cos(q) * r; f.rod([x, Y, 0, 1.8], [x + e[0] * X, Y - sin(q) * r * .95, e[1] * X, r * .44], i % 2 ? k[0] : k[1], { flat: .5 }); } f.ball([x, Y, 0, r * .55], k[2], { glow: .7 }); }
   if (id === 'garden') { const [x, y0] = top(1.2), r = R * .8, y = y0 - r * .75; f.rod([x, y0 + 2, 0, 2.1], [x, y - r, 0, 1.8], [120, 76, 44]); for (const [a, b, c, q] of [[-1, -1.1, 0, .85], [.95, -1.05, 0, .8], [0, -1.8, 0, 1], [0, -1.1, .7, .8], [0, -1.1, -.7, .8]]) f.ball([x + a * r, y + b * r, c * r, q * r], k[0], { g: 60 }); f.ball([x - r * .2, y - r * 2.15, r * .3, r * .65], k[1], { g: 60 }); for (const [a, b] of [[-1.1, -1], [.9, -1.2], [-.1, -1.45]]) for (const sd of sides) f.ball([x + a * r, y + b * r, sd * r * (a > -.2 && a < .2 ? 1.35 : .75), 2], k[2]); }

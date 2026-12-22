@@ -93,9 +93,9 @@ class Forge {
    hard colour limit. K×K fine pixels vote on each big one, so shapes stay solid instead of speckled. */
 const K = 3, UP = 2;
 const pack = c => c[0] << 16 | c[1] << 8 | c[2], pack8 = c => pack([c[0] & 248, c[1] & 248, c[2] & 248]), VK = new Int32Array(K * K), VN = new Float32Array(K * K);
-function cel(f, { skin, scale = 1, depth = .08, colors = 5, edge = null, pal: fixed, must = [], aura = null }) {
+function cel(f, { skin, scale = 1, depth = .08, colors = 5, edge = null, pal: fixed, must = [], aura = null, who = 0 }) {
   const fs = scale * K / UP, R = Math.max(2, Math.round(2 * fs)), hi = f.raster(fs, Math.max(K * 2, R + 1)), { w, h, ox, oy, H: Z, id, T } = hi, ps = f.p;
-  const W = Math.ceil(w / K) + 2, H = Math.ceil(h / K) + 2, offx = K - ox % K, offy = K - oy % K, key = new Int32Array(W * H).fill(-1), glow = new Uint8Array(W * H), eye = new Uint8Array(W * H);
+  const W = Math.ceil(w / K) + 2, H = Math.ceil(h / K) + 2, offx = K - ox % K, offy = K - oy % K, key = new Int32Array(W * H).fill(-1), glow = new Uint8Array(W * H), eye = new Uint8Array(W * H), W0 = who ? new Uint8Array(W * H) : null;
   /* only the body itself is patterned; every other shape has one colour and one shade, worked out once */
   for (const p of ps) { const live = p.m === 'skin' && skin, c = live && p.k !== 'body' ? skin(0, 0, 0, p) : p.c; p.a = live && p.k === 'body' ? -1 : pack8(c); p.b = pack8(shade(c)); const tip = p.tip && !live && p.m !== 'bark' && p.m !== 'rock' ? C(p.tip) : null; p.t = tip ? p.m === 'leaf' ? .7 : .62 : 2; if (tip) { p.ta = pack8(tip); p.tb = pack8(shade(tip)); } p.lum = p.eye || p.glow ? 1 : 0; }
   const [cy, sy, ct, st, sr, dt] = f.R || [1, 0, 1, 0, 0, 1], e = 2.2, lift = 3 * fs;
@@ -109,7 +109,7 @@ function cel(f, { skin, scale = 1, depth = .08, colors = 5, edge = null, pal: fi
     for (let b = 0; b < K; b++) for (let c = 0; c < K; c++) if (id[(v0 + b) * w + u0 + c] >= 0) seen++;
     if (seen * 2 < K * K - 1) continue;
     for (let b = 0; b < K; b++) for (let c = 0; c < K; c++) { const i = (v0 + b) * w + u0 + c; if (id[i] < 0) continue; n++; const p = ps[id[i]]; if (p.glow) g++; if (p.lum) ey++; if ((b + c & 1) && seen === K * K && !p.lum) continue; /* five of nine votes settle a full pixel */ const k = tone(i); let a = 0; while (a < vn && VK[a] !== k) a++; if (a === vn) { VK[vn] = k; VN[vn++] = 0; } VN[a] += p.lum ? 1.7 : 1; }
-    let bk = 0, bn = 0; for (let a = 0; a < vn; a++) if (VN[a] > bn) { bn = VN[a]; bk = VK[a]; } const i = y * W + x; key[i] = bk; glow[i] = g * 2 > n ? 1 : 0; eye[i] = ey * 2 >= n ? 1 : 0; }
+    let bk = 0, bn = 0; for (let a = 0; a < vn; a++) if (VN[a] > bn) { bn = VN[a]; bk = VK[a]; } const i = y * W + x; key[i] = bk; if (W0) { let q = -1, qn = 0; for (let b = 0; b < K; b++) for (let c = 0; c < K; c++) { const j = (v0 + b) * w + u0 + c; if (id[j] < 0) continue; const s = ps[id[j]].s || 0; let n = 0; for (let k = 0; k < K * K; k++) { const l = (v0 + (k / K | 0)) * w + u0 + k % K; if (id[l] >= 0 && (ps[id[l]].s || 0) === s) n++; } if (n > qn) { qn = n; q = s; } } W0[i] = q; } glow[i] = g * 2 > n ? 1 : 0; eye[i] = ey * 2 >= n ? 1 : 0; }
   /* a part standing well in front of another casts a one-pixel dark edge on it, which keeps heads and limbs apart */
   { const D = new Float32Array(W * H).fill(-1e4), lim = 4.6 * fs, c = K >> 1; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const u = x * K + c - offx, v = y * K + c - offy; if (key[y * W + x] >= 0 && u >= 0 && v >= 0 && u < w && v < h) D[y * W + x] = Z[v * w + u]; }
     for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { const i = y * W + x, d = D[i]; if (d > -1e3 && Math.max(D[i - 1], D[i + 1], D[i - W]) - d > lim) { const k = key[i]; key[i] = pack8(shade([k >> 16, k >> 8 & 255, k & 255])); } } }
@@ -128,17 +128,17 @@ function cel(f, { skin, scale = 1, depth = .08, colors = 5, edge = null, pal: fi
   for (const q of f.q) if (q.name) continue; else if (q.map) { const L = hyp(q.x2 - q.x1, q.y2 - q.y1, q.z2 - q.z1) || 1; if ((q.z2 - q.z1) / L < (q.min ?? .12) || !seen(q.x1, q.y1, q.z1, q.tol ?? 2.5)) continue;
     const m = q.map, mh = m.length, mw = m[0].length, X = q.pair ? big(0, hi.ox, offx) + (q.pair > 0 ? -q.gap - mw + 1 : q.gap) : big(q.x1, hi.ox, offx) - (mw >> 1), Y = big(q.y1, hi.oy, offy) - (mh >> 1); let best = -1e9, bx = 0, by = 0;
     /* nudge the picture until it sits on the head with a rim of coat around it */
-    for (let dy = q.pair ? 0 : -1; dy <= (q.pair ? 0 : 2); dy++) for (let dx = q.dx?.[0] ?? -3; dx <= (q.dx?.[1] ?? 3); dx++) { let n = -(dx * dx + dy * dy) * .45; for (let b = -1; b <= mh; b++) for (let a = -1; a <= mw; a++) if (on(X + dx + a, Y + dy + b)) n += a < 0 || b < 0 || a === mw || b === mh ? 1 : 1.5; if (n > best) { best = n; bx = dx; by = dy; } }
+    for (let dy = q.pair ? 0 : -1; dy <= (q.pair ? 0 : 2); dy++) for (let dx = q.dx?.[0] ?? -3; dx <= (q.dx?.[1] ?? 3); dx++) { let n = -(dx * dx + dy * dy) * (q.put ? 4 : .45); for (let b = -1; b <= mh; b++) for (let a = -1; a <= mw; a++) if (on(X + dx + a, Y + dy + b)) n += a < 0 || b < 0 || a === mw || b === mh ? 1 : 1.5; if (n > best) { best = n; bx = dx; by = dy; } }
     if (q.free) bx = by = 0;
-    for (let b = 0; b < mh; b++) for (let a = 0; a < mw; a++) { const ch = m[b][q.flip ? mw - 1 - a : a]; if (ch === '.') continue; const x = X + bx + a, y = Y + by + b; if (!q.free && !on(x, y) || x < 1 || y < 1 || x > W - 2 || y > H - 2) continue; const i = y * W + x; key[i] = pack(ch === 'W' ? [255, 250, 240] : ch === 'K' ? [18, 12, 34] : q.ink[ch]); if (ch !== 'K') glow[i] = q.glow ? 1 : 0; } }
-  else { const n = Math.max(1, Math.ceil(Math.max(Math.abs(q.x2 - q.x1), Math.abs(q.y2 - q.y1)) / K)); for (let k = 0; k <= n; k++) { const t = k / n, x = mix(q.x1, q.x2, t), y = mix(q.y1, q.y2, t); if (!seen(x, y, mix(q.z1, q.z2, t), q.tol ?? 1.2)) continue; const a = big(x, hi.ox, offx), b = big(y, hi.oy, offy); if (a < 1 || b < 1 || a > W - 2 || b > H - 2 || q.on && !on(a, b)) continue; key[b * W + a] = pack(q.tip && t > .6 ? C(q.tip) : q.c); glow[b * W + a] = q.glow ? 1 : 0; } }
+    for (let b = 0; b < mh; b++) for (let a = 0; a < mw; a++) { const ch = m[b][q.flip ? mw - 1 - a : a]; if (ch === '.') continue; const x = X + bx + a, y = Y + by + b; if (!q.free && !on(x, y) || x < 1 || y < 1 || x > W - 2 || y > H - 2) continue; const i = y * W + x; if (W0) W0[i] = q.s || 0; key[i] = pack(ch === 'W' ? [255, 250, 240] : ch === 'K' ? [18, 12, 34] : q.ink[ch]); if (ch !== 'K') glow[i] = q.glow ? 1 : 0; } }
+  else { const n = Math.max(1, Math.ceil(Math.max(Math.abs(q.x2 - q.x1), Math.abs(q.y2 - q.y1)) / K)); for (let k = 0; k <= n; k++) { const t = k / n, x = mix(q.x1, q.x2, t), y = mix(q.y1, q.y2, t); if (!seen(x, y, mix(q.z1, q.z2, t), q.tol ?? 1.2)) continue; const a = big(x, hi.ox, offx), b = big(y, hi.oy, offy); if (a < 1 || b < 1 || a > W - 2 || b > H - 2 || q.on && !on(a, b)) continue; if (W0) W0[b * W + a] = q.s || 0; key[b * W + a] = pack(q.tip && t > .6 ? C(q.tip) : q.c); glow[b * W + a] = q.glow ? 1 : 0; } }
   /* pixels are written as whole words (little-endian ABGR), outline last */
   const ink = edge || [18, 12, 34], ia = new ImageData(W, H), inn = new ImageData(W, H), any = !!aura || glow.includes(1), ig = any ? new ImageData(W, H) : null, wd = c => (255 << 24 | c[2] << 16 | c[1] << 8 | c[0]) >>> 0, a32 = new Uint32Array(ia.data.buffer), n32 = new Uint32Array(inn.data.buffer), g32 = any && new Uint32Array(ig.data.buffer), INKW = wd(ink), NW = wd([128, 84, depth * 255 | 0]);
   for (let y = 0, i = 0; y < H; y++) for (let x = 0; x < W; x++, i++) { const k = key[i]; if (k < 0 && !((x && key[i - 1] >= 0) || (x < W - 1 && key[i + 1] >= 0) || (y && key[i - W] >= 0) || (y < H - 1 && key[i + W] >= 0))) continue;
     a32[i] = k >= 0 ? wd([k >> 16, k >> 8 & 255, k & 255]) : INKW; n32[i] = NW; if (any) g32[i] = glow[i] && k >= 0 ? wd([(k >> 16) * .8, (k >> 8 & 255) * .8, (k & 255) * .8]) : 0xff000000; }
   /* a second, coloured outline: one colour per Form, taking turns along the edge when there are two */
   if (aura) { const done = a32.slice(), ring = aura.map(C); for (let y = 1, i; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { i = y * W + x; if (done[i] || !(done[i - 1] || done[i + 1] || done[i - W] || done[i + W])) continue; const c = ring[(x + y >> 2) % ring.length]; a32[i] = wd(c); n32[i] = NW; g32[i] = wd(c.map(v => v * .7)); } }
-  const s = new Sprite(W, H, (ox + offx) / K, (oy + offy) / K, ia, inn, ig); s.up = UP; s.pal = pal; return s;
+  const s = new Sprite(W, H, (ox + offx) / K, (oy + offy) / K, ia, inn, ig); s.up = UP; s.pal = pal; s.who = W0; return s;
 }
 /* pale colours fall to a warm mid tone, deep ones to a cool dark one, so bellies never go muddy */
 const shade = c => { const l = clamp((c[0] * .3 + c[1] * .59 + c[2] * .11 - 90) / 130, 0, 1); return [c[0] * mix(.56, .8, l), c[1] * mix(.5, .7, l), Math.min(255, c[2] * mix(.62, .68, l) + mix(18, 8, l))]; };
@@ -186,17 +186,18 @@ const PLANS = {
   titan: { n: [[-13, 1, 7.5], [-4, -1.5, 10], [6, -3.5, 11], [14, -6, 7], [20, -7, 6.6]], leg: 8 },
 };
 const AT = { eyes: { u: 4, v: -.42, s: 1 }, ears: { u: 3.85, v: -1, s: 1 }, mouth: { u: 4, v: .35, s: 1 }, legs: { u: .35, u2: 2.15, v: .5, s: 1 }, arms: { u: 2.5, v: .45, s: 1 }, tail: { u: 0, v: -.3, s: 1 }, skin: { u: 1.5, v: -1, s: 1 } };
-const PATS = ['none', 'stripe', 'spot', 'mask', 'back'];
+const PATS = ['none', 'stripe', 'spot', 'mask', 'back', 'patch', 'belt', 'socks'];
 
 function spine(B, u) { const i = Math.min(3, Math.floor(clamp(u, 0, 4))), t = clamp(u, 0, 4) - i, a = B.n[i], b = B.n[i + 1]; return [mix(a[0], b[0], t), mix(a[1], b[1], t), mix(a[2], b[2], t)]; }
 /* point on the body surface: u along the spine, v −1 top … 1 bottom, side −1…1; returns [x, y, z, r, outward normal] */
-function surf(B, u, v, side = 1, k = .9) { const [x, y, r] = spine(B, u), q = v * Math.PI / 2, f = u > 3.5 ? .62 : 0; let n = [cos(q) * f, sin(q), cos(q) * side * .82]; const m = 1 / (hyp(...n) || 1); n = n.map(a => a * m); return [x + n[0] * r * k, y + n[1] * r * k, n[2] * r * k, r, n]; }
+/* w turns the point further round the front of the head */
+function surf(B, u, v, side = 1, k = .9, w = 0) { const [x, y, r] = spine(B, u), q = v * Math.PI / 2, f = clamp(u - 3, 0, .5) * 1.24 + w; let n = [cos(q) * f, sin(q), cos(q) * side * .82]; const m = 1 / (hyp(...n) || 1); n = n.map(a => a * m); return [x + n[0] * r * k, y + n[1] * r * k, n[2] * r * k, r, n]; }
 
 function skinFn(G, back) {
   const [base, belly, acc] = G.c.map(C), sk = G.parts.skin, lv = G.show?.skin || 0, B = G.body, P0 = G.parts.body, tox = G.toxin || 0;
   const vivid = tox > 5 && sk !== 'star' ? toxic(tox) : null, light = mixc(base, [255, 250, 220], .2);
   /* asked for a colour at a point on the model, so patterns turn with the animal */
-  const [ox, oy] = G.off || [0, 0];
+  const [ox, oy] = G.off || [0, 0], wide = Math.max(...B.n.map(n => n[2]));
   return (x, y, z, p) => {
     const gx = x, gy = y;
     let c = base, v0 = 1; const near = p.k === 'body';
@@ -209,12 +210,15 @@ function skinFn(G, back) {
       if (G.pat === 'spot' && v < .34) { const q = x + z * .35, cx = Math.floor(q / 5), cy = Math.floor(y / 4.6), ox = hash(cx, cy) * 1.6 + 1.6, oy = hash(cy, cx) * 1.4 + 1.5; if (hyp(q - cx * 5 - ox, y - cy * 4.6 - oy) < 1.6) c = acc; }
       if (G.pat === 'back' && v < -.1 && gx < mix(B.n[2][0], B.n[3][0], .7) && gx > B.n[0][0] - 2) c = acc;
       if (G.pat === 'mask' && gx > B.n[P0 === 'octo' ? 2 : 3][0] + 1 && (v < .1 || P0 === 'titan' || P0 === 'octo')) c = P0 === 'octo' ? belly : acc;
+      if (G.pat === 'belt') { const m = mix(B.n[1][0], B.n[2][0], .55), h = (B.n[3][0] - B.n[0][0]) * .15; if (Math.abs(gx - m) < h) c = acc; }
+      if (G.pat === 'patch') for (const [u, w, r] of [[0, -.5, .95], [2.1, .1, .85], [4, -.75, .8]]) { const [a, b, q] = spine(B, u); if (hyp(gx - a, gy - b - w * q, u > 3 ? z * .6 : 0) < q * r) c = acc; }
       if (vivid && sin(x * .55 - y * .55) > .5) c = vivid;
     }
+    if (p.k === 'limb' && G.pat === 'socks') c = acc;
     /* bold marks on flat colour: a few big shapes per animal, never texture */
     const q = x + z * .3, cell = (w2, h2) => { const row = Math.floor(y / h2), X = q / w2 + (row & 1) * .5, cx = Math.floor(X); return [X - cx - .5, y / h2 - row - .5, cx, row]; };
     if (sk === 'hide' && near && !G.pat && c === base && v0 < -.5 && v0 > -.86) c = light;
-    if (sk === 'cob' && near && v0 < .5) { const [u, w] = cell(5.6, 5); c = hyp(u, w) < .36 ? base : acc; }
+    if (sk === 'cob' && near && v0 < .5) { const [u, w] = cell(6.4, 4.8); c = Math.abs(u) < .37 && Math.abs(w) < .35 ? base : acc; }
     if (sk === 'fur' && near && !G.pat && !G.mix && c === base && v0 < -.12 + sin((x + z) * 1.9) * .22) c = base[2] > base[0] ? [base[0] * .8, base[1] * .82, base[2] * .92] : [base[0] * .95, base[1] * .82, base[2] * .8];
     if (sk === 'scale' && G.parts.feat !== 'kettle') { const [u, w] = cell(5.4, 4.6); if (near && v0 < .3 && Math.abs(u) + Math.abs(w) < .36) c = acc; }
     else if (sk === 'plate' && near) { if (v0 < .3) c = mixc(base, [40, 24, 50], .35); }
@@ -223,7 +227,7 @@ function skinFn(G, back) {
     else if (sk === 'cone') { if (near && v0 < .3 && gx < B.n[3][0]) c = mixc(base, [50, 24, 30], .5); }
     else if (sk === 'jelly') { if (near && v0 < -.25) c = belly; }
     else if (sk === 'star') { if (near || p.k === 'limb') c = near && v0 > .26 ? mixc(base, belly, .4) : mixc(base, [34, 24, 110], .6); }
-    else if (sk === 'slick') { const [u, w] = P0 === 'titan' ? cell(12, 9.5) : cell(7, 5.4); const d = near ? hyp(u * 1.1, w) : 1; if (near && v0 > .26) c = toxic(8 + lv * 2); else if (d < .24 + lv * .02) c = toxic(8 + lv * 2); else if (d < .46 || p.k === 'limb') c = [38, 26, 50]; }
+    else if (sk === 'slick') { const [u, w] = P0 === 'titan' ? cell(12, 9.5) : cell(Math.max(7, wide * 1.15), Math.max(5.4, wide * .95)); const d = near ? hyp(u * 1.1, w) : 1; if (near && v0 > .26) c = toxic(8 + lv * 2); else if (d < .24 + lv * .02) c = toxic(8 + lv * 2); else if (d < .46 || p.k === 'limb') c = [38, 26, 50]; }
     return c;
   };
 }

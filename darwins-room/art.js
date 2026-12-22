@@ -108,7 +108,7 @@ function cel(f, { skin, scale = 1, depth = .08, colors = 5, edge = null, pal: fi
     const u0 = x * K - offx, v0 = y * K - offy; if (u0 < 0 || v0 < 0 || u0 + K > w || v0 + K > h) continue;
     for (let b = 0; b < K; b++) for (let c = 0; c < K; c++) if (id[(v0 + b) * w + u0 + c] >= 0) seen++;
     if (seen * 2 < K * K - 1) continue;
-    for (let b = 0; b < K; b++) for (let c = 0; c < K; c++) { const i = (v0 + b) * w + u0 + c; if (id[i] < 0) continue; n++; const p = ps[id[i]], k = tone(i); if (p.glow) g++; if (p.lum) ey++; let a = 0; while (a < vn && VK[a] !== k) a++; if (a === vn) { VK[vn] = k; VN[vn++] = 0; } VN[a] += p.lum ? 1.7 : 1; }
+    for (let b = 0; b < K; b++) for (let c = 0; c < K; c++) { const i = (v0 + b) * w + u0 + c; if (id[i] < 0) continue; n++; const p = ps[id[i]]; if (p.glow) g++; if (p.lum) ey++; if ((b + c & 1) && seen === K * K && !p.lum) continue; /* five of nine votes settle a full pixel */ const k = tone(i); let a = 0; while (a < vn && VK[a] !== k) a++; if (a === vn) { VK[vn] = k; VN[vn++] = 0; } VN[a] += p.lum ? 1.7 : 1; }
     let bk = 0, bn = 0; for (let a = 0; a < vn; a++) if (VN[a] > bn) { bn = VN[a]; bk = VK[a]; } const i = y * W + x; key[i] = bk; glow[i] = g * 2 > n ? 1 : 0; eye[i] = ey * 2 >= n ? 1 : 0; }
   /* a part standing well in front of another casts a one-pixel dark edge on it, which keeps heads and limbs apart */
   { const D = new Float32Array(W * H).fill(-1e4), lim = 4.6 * fs, c = K >> 1; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const u = x * K + c - offx, v = y * K + c - offy; if (key[y * W + x] >= 0 && u >= 0 && v >= 0 && u < w && v < h) D[y * W + x] = Z[v * w + u]; }

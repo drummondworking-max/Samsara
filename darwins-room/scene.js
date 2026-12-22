@@ -222,7 +222,7 @@ class Scene {
     const S = this.S, V = S.sp.find(q => q.id === v.sp), A = S.sp.find(q => q.id === a.sp), [x, y0] = this.pos(v), y = y0 - (v.lift || 0) - 10, side = a.x > v.x ? 1 : -1, mine = a.kind === 'you' || v.kind === 'you'; a.one = { k: 'bite', t: 0, T: .42 };
     if (a.kill) {
       v.dead = 1; this.shatter(v, a); this.puff(v, '#fff4d8', 8); this.hold = this.rate > 1 ? 0 : .09; if (a.big) this.shake = a.kind === 'you' ? 2 : 4; if (mine) this.onSound(a.kind === 'you' ? 'kill' : 'hurt');
-      if (V?.t.armor >= SIM.SHELL) { for (let i = 0; i < 16; i++) this.bit(x, y, cos(i * .4 + .2) * (50 + i * 5), -70 - Math.random() * 70, i % 3 ? '#f4e8cc' : '#8a7a9a', y0 + 2 + i % 5, 2.2, 0, 4); if (mine) { this.onSound('crack'); this.say(a, 'Shell cracked'); } }
+      if (V?.t.armor >= SIM.SHELL && A && SIM.abil(S, A).crack) { for (let i = 0; i < 16; i++) this.bit(x, y, cos(i * .4 + .2) * (50 + i * 5), -70 - Math.random() * 70, i % 3 ? '#f4e8cc' : '#8a7a9a', y0 + 2 + i % 5, 2.2, 0, 4); if (mine) { this.onSound('crack'); this.say(a, 'Shell cracked'); } }
       else if (v.lift > 12 && a.kind === 'you') this.say(a, 'Caught in flight');
       if (V && A && V.t.toxin >= 5 && V.t.toxin > A.t.detox + 1) this.after(.4, () => this.sicken(a, v.kind === 'you'));
     } else {

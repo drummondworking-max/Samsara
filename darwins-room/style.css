@@ -167,3 +167,5 @@ input[type=text]{flex:1;width:100%;height:46px;background:#0006;border:0;border-
 .tallies{display:grid;grid-template-columns:1fr 1fr;gap:6px 16px;flex:none}.tallies .tally{grid-template-columns:auto minmax(20px,1fr) auto}
 @media(prefers-reduced-motion:reduce){.card.up>i>canvas:first-child:not(:last-child){display:none}.card.up>i>canvas:nth-child(2){animation:none}}
 [data-screen=end] .unl canvas{height:42px}[data-screen=end] .unl .card{padding:5px 6px 7px;line-height:1.2}@media(max-aspect-ratio:1/1){[data-screen=end]:has(.unl) #stage{flex-basis:35dvh}}
+@media(max-aspect-ratio:1/1) and (min-height:721px){[data-q=arrive] #panel,[data-q=level] #panel{max-height:68dvh}}
+@media(max-aspect-ratio:1/1) and (max-height:720px){[data-q=arrive] #panel{max-height:76dvh}}

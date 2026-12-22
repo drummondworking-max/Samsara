@@ -119,13 +119,13 @@ const budget = lv => 9 + Math.min(9, Math.floor(lv / 3));
 const spent = parts => Object.keys(parts).reduce((n, s) => n + PARTS[s][parts[s]].cost, 0);
 
 const FOUNDERS = [
-  { name: 'Tufflet', diet: 'herb', line: 'A nervous puff that out-breeds its problems', parts: { body: 'puff', mouth: 'molar', eyes: 'bead', ears: 'nub', legs: 'paw', arms: 'fore', skin: 'fur', tail: 'stub' }, hue: 0 },
+  { name: 'Tufflet', diet: 'herb', line: 'A nervous puff that out-breeds its problems', parts: { body: 'puff', mouth: 'molar', eyes: 'bead', ears: 'nub', legs: 'paw', arms: 'fore', skin: 'fur', tail: 'stub' }, hue: 0, pat: 'socks' },
   { name: 'Skerrit', diet: 'omni', line: 'A low, scaled opportunist', parts: { body: 'slink', mouth: 'mixed', eyes: 'bead', ears: 'nub', legs: 'paw', arms: 'fore', skin: 'scale', tail: 'stub' }, hue: 1, pat: 'back' },
   { name: 'Vesk', diet: 'carn', line: 'A small hunter with a large opinion of itself', parts: { body: 'lope', mouth: 'fang', eyes: 'bead', ears: 'nub', legs: 'paw', arms: 'fore', skin: 'hide', tail: 'stub' }, hue: 2, pat: 'mask' },
 ];
 /* base, belly, accent */
 const COATS = [
-  { name: 'Apricot', lv: 1, c: ['#d98a4e', '#f6dcae', '#7a3b2c'] },
+  { name: 'Apricot', lv: 1, c: ['#d4622e', '#fff0c8', '#5a2434'] },
   { name: 'Verdigris', lv: 1, c: ['#3f9c8c', '#d3e6a8', '#1d4a63'] },
   { name: 'Plum', lv: 1, c: ['#8b5aa8', '#f0c4c8', '#3d2560'] },
   { name: 'Frost', lv: 4, c: ['#b9cfe6', '#ffffff', '#5a7fb8'] },
@@ -192,7 +192,7 @@ const S = (name, kind, pop, t, look, x) => ({ name, kind, pop, t, look, ...x });
 const M = {
   toadstool: S('Toadstool', 'herb', 13, { size: 3, speed: 3, toxin: 5, detox: 3, immune: 3, fert: 2, gut: 1, bite: 1 }, g('puff', 'mixed', 'wide', 'cap', 'spring', 'fore', 'hide', 'none', ['#7a9a58', '#e8dcb0', '#d8405a'], 0, { ears: { u: 3.6, s: 1.4 } }), { mix: 'Fungus × toad' }),
   crabapple: S('Crabapple', 'omni', 6, { size: 6, speed: 2, sense: 4, bite: 4, armor: 5, detox: 2, gut: 2 }, g('apple', 'none', 'human', 'stem', 'crab', 'pincer', 'apple', 'none', ['#d8303c', '#f4b048', '#7a1430']), { mix: 'Apple × crab' }),
-  lunawolf: S('Lunawolf', 'carn', 5, { size: 5, speed: 6, sense: 5, bite: 4, stealth: 3, cold: 3 }, g('hunch', 'fang', 'hunter', 'plume', 'paw', 'moth', 'fur', 'brush', ['#8a90b8', '#f0f0ff', '#58c8a0']), { mix: 'Wolf × luna moth' }),
+  lunawolf: S('Lunawolf', 'carn', 5, { size: 5, speed: 6, sense: 5, bite: 4, stealth: 3, cold: 3 }, g('hunch', 'fang', 'hunter', 'plume', 'paw', 'moth', 'fur', 'brush', ['#b4bce0', '#ffffff', '#4cc8a0']), { mix: 'Wolf × luna moth' }),
   pavobear: S('Pavobear', 'carn', 3, { size: 8, speed: 3, sense: 5, bite: 7, armor: 4, fert: 2 }, g('titan', 'fang', 'hunter', 'crest', 'paw', 'claw', 'fur', 'train', ['#7a5038', '#d8a870', '#1f6ad0'], 'mask'), { mix: 'Bear × peacock', apex: 1 }),
   cactupine: S('Cactupine', 'herb', 12, { size: 4, speed: 1, armor: 7, gut: 2, heat: 4, bite: 3 }, g('puff', 'molar', 'bead', 'nub', 'paw', 'fore', 'cactus', 'stub', ['#4a9a68', '#a8d890', '#ff6a90']), { mix: 'Cactus × porcupine' }),
   sunflowl: S('Sunflowl', 'carn', 5, { size: 4, speed: 5, sense: 7, bite: 4, heat: 4, stealth: 2 }, g('strut', 'beak', 'wide', 'petal', 'paw', 'wing', 'feather', 'stub', ['#8a5230', '#f8e0a0', '#c07838']), { mix: 'Sunflower × owl' }),
@@ -250,13 +250,13 @@ const BIOMES = {
       S('Rustbrush', 'plant', 80, { toxin: 3, fert: 3 }, { plant: 'shrub', c: ['#a8683a', '#e0a858', '#f8d878'] }),
       S('Ember locust', 'bug', 50, { speed: 4, fert: 3 }, { bug: 'moth', c: ['#e8743a', '#ffd080', '#8a2a1a'] }),
       S('Glass scarab', 'bug', 40, { armor: 5, fert: 2 }, { bug: 'beetle', c: ['#3aa8a0', '#c0fff0', '#1a4a58'] }, { helps: 1 }),
-      S('Dune jerrit', 'herb', 20, { size: 1, speed: 5, sense: 3, fert: 3, stealth: 2, heat: 3, gut: 1, bite: 2 }, g('puff', 'molar', 'wide', 'fan', 'spring', 'fore', 'fur', 'whip', ['#e0b070', '#fff0d0', '#a8683a'], 0, { ears: { s: 1.5 } }, { feat: 'pom' })),
+      S('Dune jerrit', 'herb', 20, { size: 1, speed: 5, sense: 3, fert: 3, stealth: 2, heat: 3, gut: 1, bite: 2 }, g('puff', 'molar', 'wide', 'fan', 'spring', 'fore', 'fur', 'whip', ['#fbeed2', '#ffffff', '#9a4a5a'], 0, { ears: { s: 1.5 } }, { feat: 'pom' })),
       M.cactupine,
-      S('Sandwhip', 'carn', 7, { size: 3, speed: 4, sense: 3, bite: 3, stealth: 4, heat: 3 }, g('slink', 'fang', 'hunter', 'nub', 'paw', 'fore', 'scale', 'whip', ['#d8904a', '#fbe0a0', '#7a3a2a'], 'stripe')),
+      S('Sandwhip', 'carn', 7, { size: 3, speed: 4, sense: 3, bite: 3, stealth: 4, heat: 3 }, g('slink', 'fang', 'hunter', 'nub', 'paw', 'fore', 'scale', 'whip', ['#a03c34', '#fbe0a0', '#4a1a2c'], 'stripe')),
       S('Dust tick', 'para', 18, { bite: 3, stealth: 2, fert: 2 }, { bug: 'gnat', c: ['#a8483a', '#f0a070', '#4a1a18'] }),
     ],
     arrive: [
-      [0.2, S('Kettle skink', 'omni', 7, { size: 4, sense: 3, bite: 3, armor: 3, detox: 2, heat: 4, speed: 2 }, g('slink', 'mixed', 'bead', 'feeler', 'paw', 'claw', 'scale', 'club', ['#4a7a9a', '#f0d090', '#e8603a'], 0, 0, { feat: 'kettle' })), M.watermelephant],
+      [0.2, S('Kettle skink', 'omni', 7, { size: 4, sense: 3, bite: 3, armor: 3, detox: 2, heat: 4, speed: 2 }, g('slink', 'mixed', 'bead', 'feeler', 'paw', 'claw', 'scale', 'club', ['#55536a', '#f6c078', '#e8603a'], 0, 0, { feat: 'kettle' })), M.watermelephant],
       [0.4, S('Sunstalker', 'carn', 5, { size: 5, speed: 6, sense: 4, bite: 4, heat: 4 }, g('strut', 'beak', 'hunter', 'fan', 'stilt', 'scythe', 'feather', 'fan', ['#c84a3a', '#ffe0a8', '#2a3a6a'])), M.sunflowl, M.corncobra],
       [0.58, S('Mirage wyrm', 'carn', 3, { size: 8, speed: 4, sense: 5, bite: 7, stealth: 3, heat: 5 }, g('slink', 'saber', 'third', 'antler', 'paw', 'claw', 'scale', 'whip', ['#8a5ab0', '#ffc8a0', '#f0d070'], 0, { ears: { s: 1.25 }, tail: { s: 1.5 } }), { apex: 1 }), M.scorvulture],
     ],
@@ -273,7 +273,7 @@ const BIOMES = {
       S('Sandhopper', 'bug', 45, { armor: 2, speed: 2, fert: 3 }, { bug: 'beetle', c: ['#e8a090', '#ffe0d0', '#a04a5a'] }),
       S('Pebbleback', 'herb', 14, { size: 4, armor: 6, gut: 2, bite: 2, heat: 1, detox: 1 }, g('puff', 'beak', 'bead', 'nub', 'web', 'fore', 'plate', 'stub', ['#5aa0a0', '#f0e8c0', '#2a5a70'])),
       M.jellyhart,
-      S('Reef stoat', 'carn', 7, { size: 3, speed: 4, sense: 4, bite: 3, stealth: 3, detox: 1 }, g('slink', 'fang', 'hunter', 'nub', 'web', 'fore', 'fur', 'brush', ['#3a5a88', '#d0e8f0', '#1c2c50'])),
+      S('Reef stoat', 'carn', 7, { size: 3, speed: 4, sense: 4, bite: 3, stealth: 3, detox: 1 }, g('slink', 'fang', 'hunter', 'nub', 'web', 'fore', 'fur', 'brush', ['#7a4a40', '#ffe8c8', '#3a2030'])),
       S('Kelp louse', 'para', 20, { bite: 3, armor: 1, fert: 3 }, { bug: 'gnat', c: ['#6a5a30', '#c8c070', '#2a2410'] }),
     ],
     arrive: [
@@ -299,7 +299,7 @@ const BIOMES = {
     ],
     arrive: [
       [0.2, S('Raven duke', 'omni', 7, { size: 3, speed: 5, sense: 6, bite: 3, detox: 3, cold: 5 }, g('strut', 'beak', 'hunter', 'nub', 'paw', 'wing', 'feather', 'fan', ['#30344a', '#6a78a0', '#e0c060'])), M.pinegolin],
-      [0.4, S('Talus wolf', 'carn', 6, { size: 5, speed: 5, sense: 5, bite: 5, cold: 5 }, g('hunch', 'fang', 'wide', 'tall', 'paw', 'claw', 'fur', 'brush', ['#586078', '#c8c8d8', '#282c40'], 'stripe', 0, { feat: 'crag' })), M.strawbeary],
+      [0.4, S('Talus wolf', 'carn', 6, { size: 5, speed: 5, sense: 5, bite: 5, cold: 5 }, g('hunch', 'fang', 'wide', 'tall', 'paw', 'claw', 'fur', 'brush', ['#3c3848', '#e8dcd0', '#c8583a'], 'stripe', 0, { feat: 'crag' })), M.strawbeary],
       [0.56, S('Avalanche', 'carn', 3, { size: 9, speed: 3, sense: 4, bite: 7, armor: 6, cold: 6 }, g('titan', 'saber', 'bead', 'antler', 'paw', 'claw', 'plate', 'stub', ['#d8e8f8', '#ffffff', '#5a90c8']), { apex: 1 }), M.mantoth],
     ],
   },

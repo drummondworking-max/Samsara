@@ -329,7 +329,6 @@ function creature(G, pose = { a: 'idle', p: 0 }, scale = 1, opt = {}) {
   if (E.armR) { const q = root('arms'); f.tip(r0, [f.p.length, f.q.length], E.armR, q[0], q[1]); }
   /* whole-body turns come last, and the coat pattern is asked for in the pose before them */
   if (E.curl && !apple && !disc && !octo) { const r = Math.max((B.n[4][0] - B.n[1][0]) / 2.5, Math.max(...B.n.map(n => n[2]))), X = B.n[1][0]; f.curl(r, X); f.undo = (x, y, z) => { const t = Math.atan2(x - X, r - z); return [X + t * r, y, r - hypot2(x - X, r - z)]; }; }
-  if (E.curl) { /* a drifting z */ const h = f.p.reduce((m, q) => q.y1 - q.r1 < m[1] ? [q.x1, q.y1 - q.r1, q.z1] : m, [0, 99, 0]), w = 1.9, x = h[0] + 4 + p * 2, y = h[1] - 4 - p * 4; plus.push(WHITE); for (const [a, b] of [[[-1, -1], [1, -1]], [[1, -1], [-1, 1]], [[-1, 1], [1, 1]]]) f.line([x + a[0] * w, y + a[1] * w, h[2]], [x + b[0] * w, y + b[1] * w, h[2]], WHITE, { tol: 99 }); }
   if (E.pitch) { const X = B.n[0][0], Y = ground, c = cos(E.pitch), s = sin(E.pitch), lift = E.pitch > 0 ? sin(E.pitch) * (B.n[4][0] - X) : 0; f.tip([0, 0], [f.p.length, f.q.length], E.pitch, X, Y); for (const q of [...f.p, ...f.q]) { q.y1 -= lift; q.y2 -= lift; } f.undo = (x, y, z) => { x -= X; y += lift - Y; return [X + x * c + y * s, Y - x * s + y * c, z]; }; }
   if (E.water) { f.water = (B.n[1][1] + B.n[1][2] * .3) * cos(TILT); f.wave = E.wave; }
   if (opt.who) cut.forEach(([s, i, j], k) => { for (const p of f.p.slice(i, cut[k + 1]?.[1])) p.s ??= s; for (const q of f.q.slice(j, cut[k + 1]?.[2])) q.s = s; });

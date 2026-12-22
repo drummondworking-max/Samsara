@@ -78,6 +78,8 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid
 .line.new{animation:in .25s steps(4) both}
 @keyframes in{from{opacity:0;transform:translateX(-8px)}}
 .line.tip{color:var(--gold)}
+.line.pack{order:-1;padding:4px 8px;margin:-2px 0 2px;background:#5a1f2c;color:#ffe9dc}.line.pack.now{background:#a8283a}.act.urge{box-shadow:inset 0 0 0 3px var(--gold),inset 0 -6px 0 #0003}
+.track i.hunt{background:var(--bad)!important}
 .acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;flex:none}
 .act{background:var(--lift);padding:6px 10px 9px 9px;text-align:left;box-shadow:inset 0 0 0 3px color-mix(in srgb,var(--edge) 55%,transparent),inset 0 -6px 0 #0003;min-height:66px;display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:2px 7px;align-items:center;align-content:center}
 .act .px-i{grid-row:1/3}.act strong{font:400 23px/1.05 var(--px)}.act b{font:700 14px/1.2 "Atkinson Hyperlegible",sans-serif;white-space:nowrap}.act strong+b{text-align:right}.act.on{background:var(--gold);color:#2a1c10}.act.on b{color:#2a1c10}
@@ -188,3 +190,5 @@ input[type=text]{flex:1;width:100%;height:46px;background:#0006;border:0;border-
 @media(max-aspect-ratio:1/1){[data-screen=create] #panel{padding-bottom:0}[data-screen=create] #panel>.b.main{position:sticky;bottom:0;z-index:2;flex:none;margin:0 -14px;clip-path:none;min-height:calc(56px + env(safe-area-inset-bottom));padding-bottom:calc(9px + env(safe-area-inset-bottom));box-shadow:inset 0 -5px 0 #c98a2c,0 -10px 14px var(--bg)}}
 @media(max-aspect-ratio:1/1) and (max-height:720px){[data-screen=create] .parts canvas{height:44px}[data-screen=create] .parts .card{line-height:1.22;padding-block:5px 7px}[data-screen=create] .sl{gap:8px}[data-screen=create] .sl input{height:44px;margin-block:-4px}[data-screen=create] .tabs button{height:44px;padding-inline:10px}[data-screen=create] .bars{gap:2px 16px}[data-screen=create] .sw{height:44px}}
 @media(max-aspect-ratio:1/1){[data-screen=end] .unl{display:flex;overflow-x:auto;margin:0 -14px;padding:0 14px;scrollbar-width:none}[data-screen=end] .unl .card{flex:0 0 106px}[data-screen=end] #panel{gap:8px}}
+.fold summary{display:flex!important;align-items:center;min-height:32px}.fold summary h3{flex:1}.fold summary::after{content:"";width:12px;height:12px;border:solid var(--gold);border-width:0 4px 4px 0;transform:rotate(45deg);margin:0 6px 6px 0}.fold[open] summary::after{transform:rotate(225deg);margin:6px 6px 0 0}.fold p.s+p.s{margin-top:9px}
+.track>i:has(img){z-index:2}

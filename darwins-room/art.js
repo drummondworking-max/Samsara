@@ -174,7 +174,7 @@ function surf(B, u, v, side = 1, k = .9) { const [x, y, r] = spine(B, u), q = v 
 
 function skinFn(G) {
   const [base, belly, acc] = G.c.map(C), sk = G.parts.skin, lv = G.show?.skin || 0, B = G.body, P0 = G.parts.body, tox = G.toxin || 0;
-  const vivid = tox > 5 ? toxic(tox) : null, light = mixc(base, [255, 250, 220], .2);
+  const vivid = tox > 5 && sk !== 'star' ? toxic(tox) : null, light = mixc(base, [255, 250, 220], .2);
   /* asked for a colour at a point on the model, so patterns turn with the animal */
   return (x, y, z, p) => {
     let c = base, v0 = 1; const near = p.k === 'body';

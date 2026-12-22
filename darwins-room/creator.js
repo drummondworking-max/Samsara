@@ -1,6 +1,6 @@
 /* Darwin's Room: the workbench. Drag the spine to sculpt, drag parts along the body, paint. Shape has consequences. */
 (() => {
-const { PARTS, SLOTS, FOUNDERS, COATS, TRAITS, DIETS, clash, budget, spent } = DATA, { creature, PLANS, AT, PATS, clamp, canvas, TILT, YAW } = ART;
+const { PARTS, SLOTS, FOUNDERS, COATS, TRAITS, DIETS, clash, budget, spent } = DATA, { creature, PLANS, AT, PATS, clamp, canvas, TILT } = ART;
 const $ = s => document.querySelector(s), esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const TABS = { body: 'Shape', mouth: 'Teeth', eyes: 'Eyes', ears: 'Ears', legs: 'Legs', arms: 'Arms', skin: 'Skin', tail: 'Tail', paint: 'Paint' };
 const PAL = ['#fff4e0', '#b9b4c8', '#5a5672', '#2a2440', '#f0c04a', '#f08a3c', '#d8483c', '#8a2440', '#f08ab0', '#b060c0', '#5a3a90', '#3a5ac0', '#58a8e8', '#58d0c0', '#2a8a78', '#5aa848', '#b8d050', '#8a6040'];
@@ -34,13 +34,13 @@ function traits() { const t = Object.fromEntries(Object.keys(TRAITS).map(k => [k
 
 /* screen ↔ model, side view only */
 const Z = () => view.zoom, pinAt = k => { const q = view.pins[k] || [0, 0]; return [view.x + q[0] * view.k * Z(), view.y + q[1] * view.k * Z()]; };
-const toModel = (X, Y) => { const c = Math.cos(YAW[0]), s = Math.sin(YAW[0]), x = (X - view.x) / view.k / Z() / c; return [x, ((Y - view.y) / view.k / Z() - x * s * Math.sin(TILT)) / Math.cos(TILT)]; };
+const toModel = (X, Y) => { const c = Math.cos(view.yaw), s = Math.sin(view.yaw), x = (X - view.x) / view.k / Z() / c; return [x, ((Y - view.y) / view.k / Z() - x * s * Math.sin(TILT)) / Math.cos(TILT)]; };
 
 function draw() {
   const st = $('#stage').getBoundingClientRect(), k = 1.7, zoom = Math.max(3, Math.floor(Math.min(st.width / 52, st.height / 46) / (k / 2)));
   const pose = { a: tab === 'legs' ? 'walk' : tab === 'arms' && /wing|moth/.test(D.parts.arms) ? 'air' : 'idle', p: tab === 'body' || drag ? 0 : Math.floor(t * 6) % 6 / 6, blink: t % 4 > 3.85 };
   const [hd, fl] = ART.heading(dir), s = creature(genome(D), pose, k, { dir: hd }), pic = s.lit(), b = $('#bench'); b.width = pic.width; b.height = pic.height; const g = b.getContext('2d'); g.save(); if (fl) { g.translate(pic.width, 0); g.scale(-1, 1); } g.drawImage(pic, 0, 0); g.restore();
-  const ox = fl ? pic.width - s.ox : s.ox, x = st.width / 2 - 3 * zoom, y = st.height * .5; Object.assign(b.style, { left: x - ox * zoom + 'px', top: y - s.oy * zoom + 'px', width: pic.width * zoom + 'px', height: pic.height * zoom + 'px' }); view = { x, y, k: k / 2, zoom, pins: s.geo.pins };
+  const ox = fl ? pic.width - s.ox : s.ox, x = st.width / 2 - 3 * zoom, y = st.height * .5; Object.assign(b.style, { left: x - ox * zoom + 'px', top: y - s.oy * zoom + 'px', width: pic.width * zoom + 'px', height: pic.height * zoom + 'px' }); view = { x, y, k: k / 2, zoom, yaw: s.geo.yaw, pins: s.geo.pins };
   if (!drag) handles();
 }
 

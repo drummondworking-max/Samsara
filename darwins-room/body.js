@@ -28,7 +28,7 @@ function creature(G, pose = { a: 'idle', p: 0 }, scale = 1, opt = {}) {
   const low = Math.max(B.n[0][1] + B.n[0][2] * .8, B.n[2][1] + B.n[2][2] * .72), ground = low + B.leg + ({ stilt: 5, spring: 1.4 }[P.legs] || 0), octo = P.body === 'octo', apple = P.body === 'apple', disc = P.body === 'disc', biped = P.body === 'strut';
   const bob = a === 'walk' ? -Math.abs(S) * 1.9 : a === 'idle' ? S * .9 : a === 'air' ? S : a === 'rest' ? B.leg * .8 : 0;
   B.n.forEach((n, i) => { n[1] += bob * (i === 4 && a === 'idle' ? 1.5 : 1) + (a === 'walk' ? sin(p * TAU * 2 - i * .5) * .5 : 0); });
-  if (a === 'eat' && !apple && !disc) { const d = ground - B.n[4][2] * .7 - B.n[4][1] - (S + 1) * .8; B.n[4][1] += d; B.n[4][0] += 1.5; B.n[3][1] += d * .5; B.n[3][0] += 1; }
+  if (a === 'eat' && !apple && !disc) { const d = Math.min(ground - B.n[4][2] * (octo ? 1.2 : .7) - B.n[4][1] - (S + 1) * .8, octo ? 4 : 99); B.n[4][1] += d; B.n[4][0] += 1.5 + Math.max(0, d) * .2; B.n[3][1] += d * .5; B.n[3][0] += 1 + Math.max(0, d) * .1; }
   G = { ...G, body: B };
   if (!apple && !disc) { B.n[4][2] *= 1.36 + clamp(6 - B.n[4][2], 0, 2.4) * .16; B.n[4][1] -= 1.6; }
   if ((dir === 2 || dir === 6) && !apple && !disc) { B.n.forEach(n => n[2] *= 1.1); if (dir === 2) B.n[4][1] += 1.4; }
@@ -66,7 +66,7 @@ function creature(G, pose = { a: 'idle', p: 0 }, scale = 1, opt = {}) {
   /* tail */
   { const t = at('tail'), s = big('tail'), [cx, cy, cr] = spine(B, t.u), x = cx - cr * .7, y = cy + sin(t.v * 1.5) * cr * .7, w = S * (a === 'walk' ? 1.4 : .8); f.pin('tail', [x, y, 0]);
     const T = { none: () => {},
-      stub: () => f.ball([x - 1.6 * s, y - 1, 0, 2.5 * s], belly, skin),
+      stub: () => f.ball([x - 1.6 * s, y - 1.4, 0, (P.skin === 'fur' ? 3.3 : 2.5) * s], belly, skin),
       brush: () => f.path([[x, y, 0, 1.6 * s], [x - 5 * s, y - 2, w, 3 * s], [x - 10 * s, y - 6 * s, w * 1.6, 3.8 * s], [x - 12 * s, y - 10 * s, w * 2, 2 * s]], base, skin).ball([x - 12 * s, y - 11 * s, w * 2, 2.4 * s], belly),
       whip: () => f.path([[x, y, 0, 1.9 * s], [x - 6 * s, y + 1, w, 1.4 * s], [x - 12 * s, y - 2, w * 2.4, 1.1 * s], [x - 17 * s, y - 7, w * 4, .9 * s]], base, { ...skin, tip: acc }),
       club: () => { f.path([[x, y, 0, 2.6 * s], [x - 6 * s, y + 1, w, 2 * s], [x - 11 * s, y, w * 2, 1.8 * s]], base, skin).ball([x - 13 * s, y, w * 2, 4 * s], horn); for (let i = 0; i < 6; i++) { const q = i / 6 * TAU; f.rod([x - 13 * s, y, w * 2, 1.6], [x - 13 * s, y + sin(q) * 6 * s, w * 2 + cos(q) * 6 * s, .6], BONE); } },
@@ -86,6 +86,8 @@ function creature(G, pose = { a: 'idle', p: 0 }, scale = 1, opt = {}) {
   const spikes = Math.floor(clamp((G.armor || 0) / 2.4 - (P.skin === 'plate' ? -1 : 1), 0, 6));
   if (!apple && P.skin !== 'cactus') for (let i = 0; i < spikes; i++) { const q = surf(B, .3 + i * (2.7 / Math.max(1, spikes - 1)), -1), l = 2.6 + (G.armor || 0) * .17; f.rod([q[0], q[1], 0, 1.7], [q[0] - 1.6, q[1] - l, 0, .6], horn, { tip: BONE }); }
   if (P.skin === 'cactus') { for (let i = 0; i < 4; i++) { const q = surf(B, i * .62 + .1, -1), l = 4.6 + i % 2 * 1.4; f.line([q[0] + q[4][0] * 1.5, q[1] + q[4][1] * 1.5, q[2] + q[4][2] * 1.5], [q[0] + q[4][0] * l - 1.6, q[1] + q[4][1] * l, q[2] + q[4][2] * l], [255, 246, 214]); } for (const sd of sides) { const q = surf(B, sd > 0 ? 1.7 : .7, -.55, sd), h = sd > 0 ? 10.5 : 8.5, X = q[0], Z = q[2]; f.path([[X, q[1], Z, 2], [X, q[1] - 1.5, Z + sd * 3.4, 2.1], [X, q[1] - h, Z + sd * 3.6, 2.1]], base, { g: 5 }).line([X + 1, q[1] - 2, Z + sd * 5.4], [X + 1, q[1] - h + 1, Z + sd * 5.4], belly).ball([X, q[1] - h - 2, Z + sd * 3.6, 1.9], acc); } const q = surf(B, 3.9, -1); f.ball([hx - 1.4, hy - hr - .4, 0, 2.3], acc).ball([hx + 1.4, hy - hr - .4, 0, 2.3], acc).ball([hx, hy - hr - 1.6, 0, 1.6], [255, 226, 110]); }
+  if (P.leaf) { for (let i = 0; i < 8; i++) for (const sd of sides) { const q = surf(B, .25 + i * .42, [-.8, -.25, .1][i % 3], sd, 1); f.line(q, q, acc, { on: 1, tol: 1.5 }); }
+    for (let i = 0; i < 6; i++) { const k = i / 6 * TAU, R = hr * 1.05; f.path([[hx - 1, hy - hr * .98, 0, 1.5], [hx - 1 + cos(k) * R * .6, hy - hr * 1.2, sin(k) * R * .6, 1.9], [hx - 1 + cos(k) * R, hy - hr * .75, sin(k) * R, .9]], [84, 176, 72], { tip: [150, 214, 96] }); } f.rod([hx - 1, hy - hr, 0, 1.1], [hx - 2, hy - hr * 1.6, 0, 1], [84, 130, 60]); }
   if (P.skin === 'star') for (let i = 0; i < 9; i++) for (const sd of sides) { const q = surf(B, .2 + i * .42, [-.75, -.1, -.5, .15, -.85][i % 5], sd, 1); f.line(q, q, i % 3 ? WHITE : acc, { on: 1, tol: 1.5, glow: 1 }); }
   if (P.skin === 'cone') { for (let row = 0; row < 4; row++) for (const j of [-2, -1, 0, 1, 2]) { const u = .25 + row * .9 + (j & 1 ? .4 : 0); if (u > 3) continue; const q = surf(B, u, -1 + Math.abs(j) * .5, j < 0 ? -1 : 1), r = q[3] * .4, n = q[4]; f.rod([q[0] + r * .6, q[1], q[2], r], [q[0] - r * 1.3 + n[0], q[1] + n[1] * 2.2, q[2] + n[2] * 2.2, r * .5], base, { tip: belly }); }
     for (const k of [-.7, 0, .7]) f.rod([hx - hr * .4, hy - hr * .8, 0, 1.2], [hx - hr * .4 - 3 + k * 3, hy - hr * 1.7 + Math.abs(k) * 1.5, k * 3, .9], acc); }
@@ -138,7 +140,7 @@ function creature(G, pose = { a: 'idle', p: 0 }, scale = 1, opt = {}) {
     const t = at('arms'), s = big('arms'), q = surf(B, t.u, t.v, sd, .8), [x, y, z, r] = q, sw = sin(p * TAU + (sd > 0 ? 0 : 2)) * .6, g = 20 + (sd > 0 ? 1 : 0); if (sd > 0) f.pin('arms', [x + 2.5 * s, y + 2 * s, z]);
     if (P.arms === 'claw') { const e = [x + 5 * s, y + 3.4 * s + sw, z + sd * .8, 1.6 * s]; f.rod([x, y, z, 2 * s], e, base, { ...skin, g }); for (const d of [-1.1, 1.1]) if (s * scale > 1.5) f.rod([e[0] + 1.6 * s, e[1] + .3 * s, e[2] + d * 1.3, 1.1 * s], [e[0] + 3.4 * s, e[1] + 2.6 * s, e[2] + d * 1.3, .7], [255, 250, 236]); else f.line([e[0] + 1.8 * s, e[1] + .4 * s + d * .5, e[2] + d], [e[0] + 3 * s, e[1] + 2.6 * s + d * .5, e[2] + d], [255, 250, 236], { tol: 3 }); }
     else if (P.arms === 'spade') { const e = [x + 4 * s, y + 3.6 * s + sw, z + sd * 1.2, 1.7 * s]; f.rod([x, y, z, 2 * s], e, base, { ...skin, g }).rod([e[0], e[1], e[2], 1.6 * s], [e[0] + 3.4 * s, e[1] + 2 * s, e[2] + sd, 2.6 * s], horn); }
-    else if (P.arms === 'wing') { const air = a === 'air', fl = air ? S * .85 : 0, ty = y - r * .5, l = (air ? 19 : 13) * s; for (let i = 0; i < 7; i++) { const u = i / 6, L2 = l * (1 - u * .3), e = air ? [x - (2 + u * 13) * s, ty - sin(fl + .15) * L2 * (1 - u * .5), z + sd * cos(fl) * L2 * (1 - u * .55)] : [x - (9 - u * 1.5) * s - 3, ty + (u * 7 - 1) * s, z + sd * (1.8 + u * .8)]; f.rod([x + 1 - u * 5 * s, ty + (air ? 0 : u * 2), z + sd * .6, 1.9 * s], [...e, 1.5 * s], i % 2 ? base : mixc(base, acc, .28), { tip: acc }); } if (air) f.rod([x + 1, ty, z, 2.2 * s], [x - 1 * s, ty - sin(fl + .15) * l * .7, z + sd * cos(fl) * l * .7, 1.5 * s], base); }
+    else if (P.arms === 'wing') { const air = a === 'air', fl = air ? .32 + S * .68 : 0, ty = y - r * .5, l = (air ? 19 : 13) * s; for (let i = 0; i < 7; i++) { const u = i / 6, L2 = l * (1 - u * .3), e = air ? [x - (5 + u * 12) * s, ty - sin(fl + .15) * L2 * (1 - u * .5), z + sd * cos(fl) * L2 * (1 - u * .55)] : [x - (9 - u * 1.5) * s - 3, ty + (u * 7 - 1) * s, z + sd * (1.8 + u * .8)]; f.rod([x + 1 - u * 5 * s, ty + (air ? 0 : u * 2), z + sd * .6, 1.9 * s], [...e, 1.5 * s], i % 2 ? base : mixc(base, acc, .28), { tip: acc }); } if (air) f.rod([x + 1, ty, z, 2.2 * s], [x - 1 * s, ty - sin(fl + .15) * l * .7, z + sd * cos(fl) * l * .7, 1.5 * s], base); }
     else if (P.arms === 'moth') { const air = a === 'air', fl = air ? .5 + S * .7 : 1.12 + S * .06, ty = y - r * .6, luna = [160, 236, 190], rim = [214, 130, 190], pt = (fx, l) => [x - 2 + fx * s, ty - sin(fl) * l * s, z * .5 + sd * cos(fl) * l * s], A1 = pt(1.5, 13), A2 = pt(-7, 12), o = { g: 24 + g }; f.rod([x - 1, ty, z * .5, 2 * s], [...A1, 4.2 * s], luna, o).rod([x - 3, ty, z * .5, 2 * s], [...A2, 4.2 * s], luna, o).path([[...pt(-7, 7), 3.4 * s], [...pt(-13, 3), 2.2 * s], [...pt(-18, -1), 1]], luna, { tip: rim }); for (const e of [A1, A2]) for (const d of sides) f.ball([e[0], e[1] + d * sin(fl) * .1, e[2] + d * 3.2 * s, 2 * s], [255, 226, 120]).ball([e[0], e[1], e[2] + d * 4.6 * s, 1.1 * s], [70, 30, 90]); f.rod([x + 1, ty - 1, z * .5, 1.1], [A1[0] + 3.6 * s, A1[1] - 1 * s, A1[2], 1.1], rim); }
     else if (P.arms === 'scythe') { const e = [x + 2 * s, y + 3 * s + sw, z + sd * 2.2 * s, 1.5 * s], h = [x + 5.4 * s, y - 1.4 * s + sw, z + sd * 2.8 * s, 1.5 * s]; f.rod([x, y, z, 1.8 * s], e, base, { ...skin, g }).rod(e, h, acc).path([[h[0], h[1], h[2], 1.7 * s], [h[0] + 3.6 * s, h[1] + 1.8 * s, h[2], 1.3 * s], [h[0] + 4.6 * s, h[1] + 6.4 * s, h[2], .8]], acc, { tip: BONE }); }
     else if (P.arms === 'pincer') { const c = apple ? mixc(base, [255, 150, 120], .3) : P.skin === 'plate' ? mixc(base, [255, 170, 90], .4) : acc, o = { g }, op = 1 + S;
@@ -148,12 +150,13 @@ function creature(G, pose = { a: 'idle', p: 0 }, scale = 1, opt = {}) {
     else { const e = [x + 3 * s, y + 3 * s + sw, z + sd * .6, 1.35 * s]; f.rod([x, y, z, 1.8 * s], e, base, { ...skin, g }).ball([e[0] + .6, e[1] + .5, e[2], 1.5 * s], belly); }
   });
 
-  B.n.forEach((n, i) => f.pin('n' + i, [n[0], n[1] - n[2] * .9, 0]));
-  f.turn(opt.yaw ?? YAW[dir], TILT, RISE[dir]);
+  B.n.forEach((n, i) => f.pin('n' + i, [n[0], n[1] + n[2] * (i === 3 ? .8 : -.9), 0]));
+  const yaw = opt.yaw ?? (apple && !dir ? .8 : YAW[dir]); /* crabs go sideways, so the face stays with us */
+  f.turn(yaw, TILT, RISE[dir]);
   const pins = Object.fromEntries(f.q.filter(q => q.name).map(q => [q.name, [q.x1, q.y1]])); if (opt.pins) return pins;
   /* the palette is chosen once per species, so it never flickers as the animal turns */
   const tox = Math.max(0, (G.toxin || 0) - 5), pk = [...Object.values(P).filter(v => typeof v === 'string'), G.c, G.pat, tox, !!G.armor].join(); if (!opt.pal && !PALS.has(pk)) { if (PALS.size > 300) PALS.clear(); PALS.set(pk, creature(G0, { a: 'idle', p: 0 }, 1.6, { dir: 1, pal: 1 }).pal); }
-  const s = cel(f, { skin: skinFn(G), scale, depth: opt.depth ?? .08, edge: opt.edge, colors: opt.colors || (G.mix ? 8 : 6), pal: opt.pal ? null : PALS.get(pk) }); s.ground = ground * scale * cos(TILT); s.geo = { B, ground, pins, yaw: opt.yaw ?? YAW[dir] }; return s;
+  const s = cel(f, { skin: skinFn(G), scale, depth: opt.depth ?? .08, edge: opt.edge, colors: opt.colors || (G.mix ? 8 : 6), pal: opt.pal ? null : PALS.get(pk) }); s.ground = ground * scale * cos(TILT); s.geo = { B, ground, pins, yaw }; return s;
 }
 
 /* ---------- insects ---------- */

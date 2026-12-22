@@ -189,6 +189,9 @@ const M = {
   ramshell: S('Ramshell', 'herb', 11, { size: 5, speed: 1, armor: 7, cold: 5, gut: 2, bite: 3 }, g('slink', 'molar', 'bead', 'ram', 'hoof', 'fore', 'fur', 'shell', ['#e4dcd8', '#ffffff', '#b04a3c'], 0, { ears: { s: 1.1 } }), { mix: 'Snail × ram' }),
   pinegolin: S('Pinegolin', 'omni', 7, { size: 4, speed: 2, sense: 4, bite: 3, armor: 7, cold: 5 }, g('hunch', 'mixed', 'bead', 'nub', 'paw', 'claw', 'cone', 'whip', ['#9a6a48', '#e8c898', '#4a8060']), { mix: 'Pine cone × pangolin' }),
   mantoth: S('Mantoth', 'carn', 3, { size: 9, speed: 3, sense: 5, bite: 8, armor: 4, cold: 6 }, g('titan', 'tusk', 'comp', 'feeler', 'paw', 'scythe', 'fur', 'stub', ['#8a5a48', '#d8b090', '#68c050'], 0, { arms: { s: 1.5, v: .5 }, mouth: { s: 1.2 }, ears: { s: 1.4 } }, { trunk: 1 }), { mix: 'Mantis × mammoth', apex: 1 }),
+  /* stats provisional: each stands in for a chimera that used to appear in two biomes */
+  watermelephant: S('Watermelephant', 'herb', 6, { size: 6, speed: 2, sense: 3, bite: 4, armor: 5, gut: 3, heat: 4 }, g('titan', 'tusk', 'bead', 'fan', 'hoof', 'fore', 'hide', 'whip', ['#58a84c', '#f0586a', '#24603c'], 'stripe', { mouth: { s: 1.1 }, ears: { s: 1.5 } }, { trunk: 1 }), { mix: 'Watermelon × elephant' }),
+  strawbeary: S('Strawbeary', 'omni', 5, { size: 5, speed: 4, sense: 4, bite: 4, armor: 2, stealth: 1, cold: 4 }, g('hunch', 'mixed', 'bead', 'nub', 'paw', 'claw', 'hide', 'stub', ['#e23c50', '#ffd8c8', '#ffe27a'], 0, 0, { leaf: 1 }), { mix: 'Strawberry × bear' }),
 };
 /* Uninvited. Invasives have no natural enemies here. Aliens study you and copy what works. */
 const EVENTS = {
@@ -236,7 +239,7 @@ const BIOMES = {
       S('Dust tick', 'para', 18, { bite: 3, stealth: 2, fert: 2 }, { bug: 'gnat', c: ['#a8483a', '#f0a070', '#4a1a18'] }),
     ],
     arrive: [
-      [0.2, S('Kettle skink', 'omni', 7, { size: 4, sense: 3, bite: 3, armor: 3, detox: 2, heat: 4, speed: 2 }, g('slink', 'mixed', 'bead', 'feeler', 'paw', 'claw', 'scale', 'club', ['#4a7a9a', '#f0d090', '#e8603a'], 'spot')), M.crabapple],
+      [0.2, S('Kettle skink', 'omni', 7, { size: 4, sense: 3, bite: 3, armor: 3, detox: 2, heat: 4, speed: 2 }, g('slink', 'mixed', 'bead', 'feeler', 'paw', 'claw', 'scale', 'club', ['#4a7a9a', '#f0d090', '#e8603a'], 'spot')), M.watermelephant],
       [0.4, S('Sunstalker', 'carn', 5, { size: 5, speed: 6, sense: 4, bite: 4, heat: 4 }, g('strut', 'beak', 'hunter', 'fan', 'stilt', 'scythe', 'feather', 'fan', ['#c84a3a', '#ffe0a8', '#2a3a6a'])), M.sunflowl],
       [0.58, S('Mirage wyrm', 'carn', 3, { size: 8, speed: 4, sense: 5, bite: 7, stealth: 3, heat: 5 }, g('titan', 'saber', 'third', 'antler', 'paw', 'claw', 'scale', 'whip', ['#8a5ab0', '#ffc8a0', '#f0d070'], 'stripe'), { apex: 1 }), M.scorvulture],
     ],
@@ -279,7 +282,7 @@ const BIOMES = {
     ],
     arrive: [
       [0.2, S('Raven duke', 'omni', 7, { size: 3, speed: 5, sense: 6, bite: 3, detox: 3, cold: 5 }, g('strut', 'beak', 'hunter', 'nub', 'paw', 'wing', 'feather', 'fan', ['#30344a', '#6a78a0', '#e0c060'])), M.pinegolin],
-      [0.4, S('Talus wolf', 'carn', 6, { size: 5, speed: 5, sense: 5, bite: 5, cold: 5 }, g('hunch', 'fang', 'wide', 'tall', 'paw', 'claw', 'fur', 'brush', ['#586078', '#c8c8d8', '#282c40'], 'stripe')), M.lunawolf],
+      [0.4, S('Talus wolf', 'carn', 6, { size: 5, speed: 5, sense: 5, bite: 5, cold: 5 }, g('hunch', 'fang', 'wide', 'tall', 'paw', 'claw', 'fur', 'brush', ['#586078', '#c8c8d8', '#282c40'], 'stripe')), M.strawbeary],
       [0.56, S('Avalanche', 'carn', 3, { size: 9, speed: 3, sense: 4, bite: 7, armor: 6, cold: 6 }, g('titan', 'saber', 'bead', 'antler', 'paw', 'claw', 'plate', 'stub', ['#d8e8f8', '#ffffff', '#5a90c8']), { apex: 1 }), M.mantoth],
     ],
   },

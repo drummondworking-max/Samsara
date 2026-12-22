@@ -74,10 +74,12 @@ const PERCH = { forest: [.89, .36, 58], desert: [.93, .36, 50], beach: [.9, .54,
 const PILE = [.3, .34], NUT = { forest: ['#b87838', '#6a4428'], desert: ['#b04a40', '#f0c878'], beach: ['#a87048', '#5c3c30'], mountain: ['#a8683c', '#4e3834'] };
 const GLYPH = { ask: ['#e8e0ff', '.##.', '#..#', '...#', '..#.', '....', '..#.'], alert: ['#ffe04a', '.##.', '.##.', '.##.', '.##.', '....', '....', '.##.'], heart: ['#ff7aa8', '.#.#.', '#####', '#####', '.###.', '..#..'], sleep: ['#a8c8ff', '####', '..#.', '.#..', '####'], leaf: ['#a8e070', '...##', '.####', '####.', '.##..', '#....'], skull: ['#f0ecff', '.###.', '#.#.#', '#####', '.#.#.'] };
 const GALE = { forest: ['#a8d468', '#e8c060', '#6aa850'], desert: ['#f0cc78', '#d89858', '#fff0c0'], beach: ['#ffffff', '#c8f0ff', '#dce08a'], mountain: ['#ffffff', '#d8e8ff', '#a8c0e8'] };
+/* one-shot poses and how many frames each is cut into */
+const SHOT = { bite: 5, hurt: 4, hop: 6 };
 class Scene {
   constructor(cv) {
     this.cv = cv; const gl = this.gl = cv.getContext('webgl', { antialias: false, alpha: false, preserveDrawingBuffer: true });
-    this.t = 0; this.tod = 0; this.todTo = 0; this.agents = []; this.plants = []; this.bits = []; this.marks = []; this.fl = []; this.mood = this.moodTo = this.hold = 0; this.bolt = null; this.zap = 5; this.cache = new Map(); this.shake = 0; this.jobs = []; this.flash = 0; this.wx = null; this.wxK = 0; this.W = 0; this.tier = 0; this.looks = new Map(); this.held = new Set(); this.said = new Set(); this.pile = 0; this.perilTo = this.peril = this.beat = this.finTo = this.fin = 0; this.lit = -9;
+    this.t = 0; this.tod = 0; this.todTo = 0; this.agents = []; this.plants = []; this.bits = []; this.marks = []; this.fl = []; this.mood = this.moodTo = this.hold = 0; this.bolt = null; this.zap = 5; this.cache = new Map(); this.shake = 0; this.jobs = []; this.flash = 0; this.wx = null; this.wxK = 0; this.W = 0; this.tier = 0; this.looks = new Map(); this.held = new Set(); this.said = new Set(); this.pile = 0; this.perilTo = this.peril = this.beat = this.finTo = this.fin = 0; this.lit = -9; this.eyes = 0;
     this.onFloat = () => {}; this.onSound = () => {}; this.calm = this.soft = matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (gl) this.initGL(); cv.addEventListener('webglcontextlost', e => e.preventDefault()); cv.addEventListener('webglcontextrestored', () => this.initGL());
   }
@@ -285,7 +287,8 @@ class Scene {
     return late + .6;
   }
   /* a change takes hold: light gathers from the ground, then bursts */
-  evolve(col) { for (const a of this.herd()) { a.st = 'idle'; a.wait = 2; a.hop = 1; const [x, y] = this.pos(a); for (let i = 0; i < 26; i++) { const q = i / 26 * TAU, up = i % 2; this.bit(x + cos(q) * (up ? 24 : 6), y + sin(q) * 6 - (up ? 0 : 14), up ? 0 : cos(q) * 60, up ? -46 - Math.random() * 40 : sin(q) * 46 - 20, i % 5 ? col : '#ffffff', y + 8, up ? .8 : .6, 1); } } this.blaze(.12); }
+  leap(a) { a.dir = 1; a.one = { k: 'hop', t: 0, T: .48 }; }
+  evolve(col) { for (const a of this.herd()) { a.st = 'idle'; a.wait = 2; this.leap(a); const [x, y] = this.pos(a); for (let i = 0; i < 26; i++) { const q = i / 26 * TAU, up = i % 2; this.bit(x + cos(q) * (up ? 24 : 6), y + sin(q) * 6 - (up ? 0 : 14), up ? 0 : cos(q) * 60, up ? -46 - Math.random() * 40 : sin(q) * 46 - 20, i % 5 ? col : '#ffffff', y + 8, up ? .8 : .6, 1); } } this.blaze(.12); }
   /* A Form: the light drains away, the animal burns down to a white shape that flickers between what it was and what it
      will be, and then it bursts out changed. Call before the look changes; cb fires at the reveal. */
   transform(S, cb) {
@@ -299,8 +302,10 @@ class Scene {
   }
   /* a panel is about to cover the lower part: make room for one another */
   spread() { const G = (this.H - this.hz) * .76; for (const a of this.agents) { if (a.gone || a.dead || a.perch || a.nap || a.st === 'chase') continue; if (this.agents.some(b => b !== a && !b.gone && !b.dead && Math.abs(b.x - a.x) * this.W < ((a.hw || 20) + (b.hw || 20)) && Math.abs(b.d - a.d) * G < 26)) { const q = this.room(a); this.go(a, q[0], q[1], .24, 'idle'); } } }
+  /* a pack hunt: eyes along the treeline a turn ahead, then the hunter steps out and the light sours */
+  stalk(near, id) { this.eyes = near; if (this.moodTo < 1) this.moodTo = near === 2 ? .4 : 0; if (near !== 2) return; let a = this.agents.find(b => b.sp === id && !b.gone && !b.dead); const s = this.S.sp.find(q => q.id === id); if (!a && s) a = this.spawn(s, 1.1, .3); if (!a) return; a.nap = 0; const q = this.room(a, .5, .25, .8); this.go(a, q[0], clamp(q[1], .1, .45), .3, 'idle', () => { a.wait = 6; a.dir = a.x < .5 ? 1 : 3; }); this.mark(a, 'skull', 2.5); for (const b of this.herd()) if (!b.perch) this.mark(b, 'alert', 1.3); }
   /* back from the brink: the herd shakes it off */
-  relief(big) { for (const a of this.herd()) { a.hop = 1; this.mark(a, 'heart', 1.5); if (big) { a.glow = .4; this.puff(a, '#ffe890', 16, 1); } } this.onSound(big ? 'relief' : 'born'); if (big) this.blaze(.14); }
+  relief(big) { for (const a of this.herd()) { a.perch ? a.hop = 1 : this.leap(a); this.mark(a, 'heart', 1.5); if (big) { a.glow = .4; this.puff(a, '#ffe890', 16, 1); } } this.onSound(big ? 'relief' : 'born'); if (big) this.blaze(.14); }
   /* the last scene of a run. Won: everyone gathers while the sun comes up. Lost: the light goes, and they blow away as dust */
   finale(won) {
     const h = this.herd(); this.perilTo = 0; this.finTo = 0; this.wx = null;
@@ -388,6 +393,7 @@ class Scene {
   skyLife(A, N, G) { const { W, hz, t } = this, K = this.flock, n = this.night || 0;
     if (K && n < .4 && !this.calm && !(this.wxK > .3)) for (let i = 0; i < K.n; i++) { const x = Math.round(K.x - i * 9), y = Math.round(hz * K.y + Math.abs(i - 1.5) * 5 + sin(t * 1.3 + i) * 2), up = (t * 4 + i * .7) % 2 < 1; A.fillStyle = '#3a3560'; N.fillStyle = 'rgb(128,90,110)'; for (const [a, b] of up ? [[-2, -1], [-1, 0], [0, 0], [1, 0], [2, -1]] : [[-2, 1], [-1, 0], [0, 0], [1, 0], [2, 1]]) { A.fillRect(x + a, y + b, 1, 1); N.fillRect(x + a, y + b, 1, 1); } }
     if (this.star) { const s = this.star, k = s.t / .5, X = s.x - k * 70, Y = s.y + k * 26; for (let i = 0; i < 9; i++) { G.fillStyle = ['#ffffff', '#c8d8ff', '#7088c8'][Math.min(2, i >> 1)]; if (k < .9 - i * .02) G.fillRect(Math.round(X + i * 3), Math.round(Y - i * 1.1), i ? 2 : 2, 1); } }
+    if (this.eyes) for (let i = 0; i < 3; i++) { const x = Math.round([.29, .43, .73][i] * W / 2) * 2, y = Math.round((hz + [12, 4, 10][i]) / 2) * 2 - ((t * .8 + i) % 2 < .3 ? 0 : 2), c = this.eyes > 1 ? '#ff5a4a' : '#ffd84a'; A.fillStyle = '#1a1030'; N.fillStyle = 'rgb(128,90,60)'; for (const [q, r, w, h] of [[-10, -8, 20, 14], [-8, -14, 4, 6], [4, -14, 4, 6], [-14, -4, 28, 10]]) { A.fillRect(x + q, y + r, w, h); N.fillRect(x + q, y + r, w, h); } if ((t * .6 + i * .9) % 3 > .2) for (const q of [-6, 2]) { G.fillStyle = A.fillStyle = c; A.fillRect(x + q, y - 4, 4, 4); G.fillRect(x + q, y - 4, 4, 4); } }
     if (this.tier && n > .4) for (let i = 0; i < 1 + this.tier * 2; i++) { const e = (t * .13 + i * .37) % 1, x = Math.round((hash(i, Math.floor(t * .13 + i * .37)) * .8 + .1) * W), y = hz + 1 - (i % 3) * 3; if (e > .12 && e < .8 && (t * 1.7 + i) % 5 > .15) { G.fillStyle = this.tier > 1 ? '#ff6a4a' : '#f0d860'; G.fillRect(x, y, 2, 2); G.fillRect(x + 5, y, 2, 2); } }
     if (this.bolt) { const P = this.bolt.P, on = this.bolt.t > .2 || this.bolt.t < .1; if (on) for (let i = 1; i < P.length; i++) { const [a, b] = P[i - 1], [c, d] = P[i], l = Math.ceil(Math.hypot(c - a, d - b)); for (let j = 0; j < l; j++) { G.fillStyle = '#f4f0ff'; G.fillRect(Math.round(mix(a, c, j / l)), Math.round(mix(b, d, j / l)), i % 4 ? 2 : 1, 2); } if (i % 5 === 3) G.fillRect(c + 2, d, 7, 1); } }
     if (this.wxS === 'fire' && this.wxK > 0) for (let x = 0; x < W; x += 2) { const h = (fbm(x * .05, t * .5) * 62 - 30 + vnoise(x * .4, t * 7) * 6) * this.wxK, y0 = hz + 5 + Math.round(vnoise(x * .15, 7) * 4) * 2; for (let y = 0; y < h; y += 2) { const u = y / h; G.fillStyle = u < .3 ? '#ffd870' : u < .62 ? '#ff8a30' : '#c83a28'; G.fillRect(x, y0 - y, 2, 2); } } }
@@ -395,7 +401,7 @@ class Scene {
   /* the look a species currently shows; a mutation stays hidden until its flash */
   seen(S, s) { const v = this.ver(S, s); let q = this.looks.get(s.id); if (!q || q.v !== v && !this.held.has(s.id)) this.looks.set(s.id, q = { v, L: s.look?.bug ? 0 : this.look(S, s), size: s.t.size }); return q; }
   frame(a, s, K, z, pose, k, dir = a.dir) {
-    let f = 0, n = 6, p = 0, blink = 0; const o = a.one; if (pose) f = k; else if (o) { pose = o.k; n = pose === 'bite' ? 5 : 4; f = Math.min(n - 1, o.t / o.T * n | 0); p = f / (n - 1); }
+    let f = 0, n = 6, p = 0, blink = 0; const o = a.one; if (pose) f = k; else if (o) { pose = o.k; n = SHOT[pose]; f = Math.min(n - 1, o.t / o.T * n | 0); p = f / (n - 1); }
     else { const mov = a.st === 'go' || a.st === 'chase' || a.st === 'flee'; pose = a.fly ? a.lift > 5 && a.st !== 'eat' ? 'air' : mov ? 'walk' : a.st : a.perch ? Math.abs((a.liftTo || 0) - (a.lift || 0)) > 3 ? 'walk' : 'rest' : a.leapt ? 'walk' : mov ? 'walk' : a.st; if (pose !== 'eat' && pose !== 'rest' && pose !== 'air' && pose !== 'walk') pose = 'idle'; n = pose === 'eat' || pose === 'rest' ? 4 : 6; f = Math.floor(a.p * n) % n; blink = a.blink > 0 && (pose === 'idle' || pose === 'eat') && f < 2 ? 1 : 0; }
     if (!o || pose !== o.k) { n = pose === 'eat' || pose === 'rest' ? 4 : 6; p = f / n; }
     const g = a.grow < .5 ? 1 : a.grow < .78 ? .5 : 0, [hd] = heading(dir), sc = bodyScale(K.size) * z; return [`c${s.id}.${K.v}.${pose}${f}${blink}.${z}.${g}.${hd}`, () => creature(K.L, { a: pose, p, blink: !!blink }, sc, { dir: hd, young: g })];
@@ -404,9 +410,9 @@ class Scene {
   warm(ms = 5) {
     const S = this.S; if (!S || !this.W || S.show0) return; const t0 = performance.now();
     if (!this.plan || this.planT !== S.turn + '.' + this.agents.length + '.' + (S.picks || 0)) { this.planT = S.turn + '.' + this.agents.length + '.' + (S.picks || 0); this.plan = []; const done = new Set(), cur = new Set(S.sp.map(s => `c${s.id}.${this.looks.get(s.id)?.v ?? this.ver(S, s)}.`)); for (const k of this.cache.keys()) if (k[0] === 'c' && !cur.has(k.split('.', 2).join('.') + '.')) this.cache.delete(k);
-      for (const a of this.agents) { if (a.gone || a.kind === 'bug' || a.kind === 'para' || a.nap || done.has(a.sp)) continue; const s = S.sp.find(q => q.id === a.sp); if (!s) continue; done.add(a.sp); const zs = [.95, .82, 1.08], mv = a.fly ? ['air', 'walk'] : ['walk']; zs.forEach((z, zi) => { for (const [pose, n, dirs] of [...mv.map(m => [m, 6, [0, 1, 7, 2, 6]]), ['bite', 5, [0, 1, 7]], ['hurt', 4, [0, 1]], ['eat', 4, [0]]]) dirs.forEach((d, di) => { for (let f = 0; f < n; f++) this.plan.push([di * 2 + zi + (pose === 'walk' ? 0 : 1), a, s, z, pose, f, d]); }); }); }
+      for (const a of this.agents) { if (a.gone || a.kind === 'bug' || a.kind === 'para' || a.nap || done.has(a.sp)) continue; const s = S.sp.find(q => q.id === a.sp); if (!s) continue; done.add(a.sp); const zs = [.95, .82, 1.08], mv = a.fly ? ['air', 'walk'] : ['walk']; zs.forEach((z, zi) => { for (const [pose, n, dirs] of [...mv.map(m => [m, 6, [0, 1, 7, 2, 6]]), ['bite', 5, [0, 1, 7]], ['hurt', 4, [0, 1]], ['hop', 6, [1]], ['eat', 4, [0]]]) dirs.forEach((d, di) => { for (let f = 0; f < n; f++) this.plan.push([di * 2 + zi + (pose === 'walk' ? 0 : 1), a, s, z, pose, f, d]); }); }); }
       this.plan.sort((p, q) => p[0] - q[0]); }
-    while (this.plan.length && performance.now() - t0 < ms) { const [, a, s, z, pose, f, d] = this.plan.shift(), n = { bite: 5, hurt: 4 }[pose], fake = { ...a, grow: 1, one: n ? { k: pose, t: f + .5, T: n } : null, blink: 0 }, [key, make] = this.frame(fake, s, this.seen(S, s), z, n ? null : pose, f, d); if (!this.cache.has(key)) { const q = this.spr(key, make); q.face(false); if (d % 4 !== 2) q.face(true); } }
+    while (this.plan.length && performance.now() - t0 < ms) { const [, a, s, z, pose, f, d] = this.plan.shift(), n = SHOT[pose], fake = { ...a, grow: 1, one: n ? { k: pose, t: f + .5, T: n } : null, blink: 0 }, [key, make] = this.frame(fake, s, this.seen(S, s), z, n ? null : pose, f, d); if (!this.cache.has(key)) { const q = this.spr(key, make); q.face(false); if (d % 4 !== 2) q.face(true); } }
   }
 
   /* ---------- draw ---------- */

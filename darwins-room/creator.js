@@ -100,7 +100,7 @@ function fit() {
   view = { zoom, k: TILE / 2 * zoom, x: Math.round(st.width / 2 - (s.w / 2 - ox) * zoom), y: Math.round(floor - low * zoom), low, w: st.width, h: st.height };
 }
 function draw() {
-  const pose = act ? { a: act.a, p: Math.min(1, act.t / act.d) } : { a: drag ? 'idle' : tab === 'legs' ? 'walk' : tab === 'arms' && /wing|moth/.test(D.parts.arms) ? 'air' : 'idle', p: tab === 'body' || drag ? 0 : Math.floor(t * 6) % 6 / 6, blink: t % 4 > 3.85 };
+  const pose = act ? { a: act.a, p: Math.min(1, act.t / act.d) } : { a: drag ? 'idle' : tab === 'legs' ? 'walk' : tab === 'arms' && /wing|moth/.test(D.parts.arms) ? 'air' : 'idle', p: tab === 'body' || drag ? 0 : Math.floor(t * 6) % 6 / 6, blink: t % 4 > 3.85 && tab !== 'eyes' };
   if (gaze && !(drag && (drag.head || drag.key[0] === 'n')) && dir < 5) pose.look = gaze;
   const s = bake(pose), pic = s.lit(), b = $('#bench'), fl = flipped(), z = view.zoom, g = b.getContext('2d'), ox = fl ? pic.width - s.ox : s.ox, sh = Math.ceil(view.low + s.oy), H = Math.max(pic.height, sh + 3); b.width = pic.width; b.height = H;
   /* a chunky shadow holds it to the ground */
@@ -121,7 +121,7 @@ function marks() {
   const H = $('#handles'), R = rig(), end = dir === 2 || dir === 6, box = [1e9, 1e9, -1, -1], slot = WHO.indexOf(tab), hasPart = tab in AT && D.parts[tab] !== 'none'; let count = 0;
   if (tab !== 'body' && slot > 0) for (let i = 0; i < view.who.length; i++) if (view.who[i] === slot) { const x = i % view.sw, y = i / view.sw | 0; count++; box[0] = Math.min(box[0], x); box[1] = Math.min(box[1], y); box[2] = Math.max(box[2], x + 1); box[3] = Math.max(box[3], y + 1); }
   pins = []; const seen = count > 3 || drag?.key === tab || drag?.key === 'hips', add = (key, label, q, kind) => pins.push({ key, label, x: q[0], y: q[1], kind });
-  if (tab === 'body') { D.body.n.forEach((n, i) => (!end || i === sel) && add('n' + i, ['Rump', 'Belly', 'Chest', 'Neck', 'Head'][i], onStage(R.at('n' + i)), i === sel ? 'on' : '')); const q = onStage(R.at('n' + sel)); add('fat', 'Width of the ' + ['rump', 'belly', 'chest', 'neck', 'head'][sel], [q[0], clamp(q[1] + (sel > 2 ? -1 : 1) * (D.body.n[sel][2] * view.k + 15), 16, view.h - 68)], 'size'); }
+  if (tab === 'body') { D.body.n.forEach((n, i) => (!end || i === sel) && add('n' + i, ['Rump', 'Belly', 'Chest', 'Neck', 'Head'][i], ((q, r) => i < 4 ? q : [q[0] + (end ? 0 : flipped() ? -r : r) * .3, q[1] - r * .8])(onStage(R.at('n' + i)), n[2] * view.k), i === sel /* the head's square sits on the brow, clear of the eye */ ? 'on' : '')); const q = onStage(R.at('n' + sel)); add('fat', 'Width of the ' + ['rump', 'belly', 'chest', 'neck', 'head'][sel], [q[0], clamp(q[1] + (sel > 2 ? -1 : 1) * (D.body.n[sel][2] * view.k + 15), 16, view.h - 68)], 'size'); }
   else if (hasPart && tab !== 'skin' && seen) { if (tab !== 'legs' || D.body.leg) { add(tab, 'Move ' + TABS[tab], onStage(R.at(tab)), tab === 'legs' ? 'on' : 'bare'); if (tab === 'legs' && !R.us && !R.biped && !/crab|tent/.test(D.parts.legs)) add('hips', 'Move back legs', onStage(R.at('hips')), 'on'); }
     const z = view.zoom, f = flipped(), L = view.left + (f ? view.sw - box[2] : box[0]) * z - 7, T = view.top + box[1] * z - 7, W = (box[2] - box[0]) * z + 14, V = (box[3] - box[1]) * z + 14; add('frame', '', [L, T, W, V], 'frame'); add('size', 'Size of ' + TABS[tab], [clamp(L + W + 8, 14, view.w - 14), clamp(T - 8, 14, view.h - 68)], 'size'); }
   const sig = pins.map(p => p.key + p.kind).join(); if (sig !== marksFor || !H.firstChild) { marksFor = sig; H.innerHTML = pins.map(p => p.kind === 'frame' ? '<div style="position:absolute;border:3px dashed #fff8e0;filter:drop-shadow(0 0 0 #1a1038);opacity:.85;pointer-events:none"></div>' : `<button class="h ${p.kind}" data-key="${p.key}" aria-label="${p.label}" ${p.kind === 'size' ? 'style="cursor:nwse-resize"' : p.kind === 'bare' ? 'style="opacity:0"' : ''}>${p.kind === 'size' ? '<i style="position:absolute;inset:9px;background:var(--rare);box-shadow:0 0 0 3px #1a1038;clip-path:none"></i><i style="position:absolute;inset:14px 14px 21px 21px;border:solid #fff8e0;border-width:4px 4px 0 0"></i><i style="position:absolute;inset:21px 21px 14px 14px;border:solid #fff8e0;border-width:0 0 4px 4px"></i>' : ''}</button>`).join(''); }
@@ -157,7 +157,7 @@ function swell(f, d0) { /* the whole animal, or the chosen part */
   else if (tab in AT && tab !== 'skin') D.at[tab] = { ...D.at[tab], s: clamp((d0.at[tab]?.s ?? 1) * f, .6, 1.9) };
 }
 
-const touch = new Map(); let pinch = null, wheel = 0;
+const touch = new Map(); let pinch = null, wheel = 0, tab0 = 'body';
 const spot = e => { const r = $('#stage').getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
 function watch(e) { const [X, Y] = spot(e), h = onStage(rig().at('n4')), f = flipped() ? -1 : 1, x = (X - h[0]) / view.w * 2.4 * f, y = (Y - h[1]) / view.h * 2; gaze = [clamp(x, -1, 1), clamp(y, -1, 1), clamp(-x * .5, -.3, .5)]; gaze.at = t; }
 function begin(key, X, Y) {
@@ -174,11 +174,11 @@ function pull(X, Y) {
 function end() { const m = drag?.moved || pinch; drag = pinch = null; if (m) { commit(); fit(); play('hop', .4); panel(); } draw(); }
 function down(e) {
   if (!on || e.button || e.target.closest('#tools')) return; e.preventDefault(); if (document.activeElement?.blur) document.activeElement.blur(); const [X, Y] = spot(e); $('#stage').setPointerCapture?.(e.pointerId); touch.set(e.pointerId, [X, Y]); watch(e);
-  if (touch.size === 2) { const [a, b] = [...touch.values()]; if (drag && drag.d0) { become(drag.d0); } drag = null; act = null; pinch = { l: Math.max(20, Math.hypot(a[0] - b[0], a[1] - b[1])), d0: clone(D) }; return; } if (touch.size > 2) return;
+  if (touch.size === 2) { const [a, b] = [...touch.values()]; if (drag?.d0) become(clone(drag.d0)); if (tab !== tab0) { tab = tab0; panel(); } drag = null; act = null; pinch = { l: Math.max(20, Math.hypot(a[0] - b[0], a[1] - b[1])), d0: clone(D) }; return; } if (touch.size > 2) return; tab0 = tab;
   /* a square under the finger wins, then the part under it, then empty air, which turns the animal */
   let key = null, best = 27; for (const p of pins) if (p.kind !== 'frame') { const d = Math.hypot(p.x - X, p.y - Y) + (p.kind === 'size' ? 3 : 0); if (d < best) { best = d; key = p.key; } }
-  /* the squares can cover a part: a touch well off the square, or one that never moves, means the part */
-  const over = tab !== 'paint' && key && !/size|fat/.test(key) ? under(X, Y, 0)?.slot : null, other = over && !/body|skin/.test(over) && over !== tab ? over : null; if (other && best > 13) key = null;
+  /* the squares can cover a part: a touch well off the square, or one near its rim that never moves, means the part */
+  const over = tab !== 'paint' && key && !/size|fat/.test(key) ? under(X, Y, 0)?.slot : null, other = over && !/body|skin/.test(over) && over !== tab && best > 8 ? over : null; if (other && best > 13) key = null;
   if (key) { if (key[0] === 'n') sel = +key[1]; begin(key, X, Y); drag.other = other; if (key[0] === 'n') panel(); draw(); return; }
   const hit = under(X, Y); if (!hit) { drag = { key: 'turn', X, dir }; return; }
   if (tab === 'paint') { const [r, g, b] = view.col.slice(hit.px, hit.px + 3), far = c => { const k = ART.C(c); return Math.hypot(k[0] - r, k[1] - g, k[2] - b); }; if (r + g + b > 90) chan = [0, 1, 2].reduce((m, i) => far(D.c[i]) < far(D.c[m]) ? i : m, 0); AUDIO.play('tap'); play('hop', .3); panel(); return; }

@@ -234,11 +234,11 @@ function rank(G) {
   return { dom, hero, big, star: hero === 'mut' ? muted[0] : '', keep, muts: muts.filter(m => FUSED[m] || PLAIN.includes(m) || muted.includes(m)), dim: wild.filter(m => !muted.includes(m)), voice: [last, dom].find(k => k?.startsWith('perk:'))?.slice(5) || (hero === 'part' ? '' : '-') };
 }
 /* Four steps of growth, at 0, 5, 10 and 15 picks: the whole animal steps up, no ornament added. Which way it grows is the family:
-   the traits it has gained most, helped by its habits, read afresh from the genome each time, so no save has to know of it */
+   what its cards gave most of, read afresh from the genome each time, so no save has to know of it. Gifts and weather do not count: the outline turns only with a card, under the morph */
 const TRIBE = { armor: ['thrift', 'groom'], speed: ['wander', 'kin'], bite: ['pack', 'bloodt', 'scav', 'gorge'], stealth: ['ambush', 'night', 'decoy', 'burrow'], fert: ['litters', 'nursery', 'herd', 'chew'], toxin: ['warn', 'web'] }, TRIBAL = { mouth: 'bite', legs: 'speed', skin: 'armor' };
 function family(G, g) {
   const sh = G.show || {}, pk = G.perks || {}, N = G.picks ?? Object.values(sh).reduce((n, v) => n + v / 1.2, 0) + Object.values(pk).reduce((n, q) => n + (q.n || 1), 0) + (G.mut?.length || 0) + formList(G).length + Math.max(0, g.size || 0) * .4 + Math.max(0, g.heat || 0, g.cold || 0) * .2;
-  const step = N < 4.4 ? 0 : N < 9.4 ? 1 : N < 14.4 ? 2 : 3, w = {}; for (const k in TRIBE) w[k] = Math.max(0, g[k] || 0) + (k === 'armor' ? Math.max(0, g.size || 0) * .4 : 0) + TRIBE[k].reduce((n, q) => n + (pk[q]?.n || 0) * 1.6, 0); for (const k in TRIBAL) w[TRIBAL[k]] += (sh[k] || 0) * .7;
+  const step = N < 4.4 ? 0 : N < 9.4 ? 1 : N < 14.4 ? 2 : 3, w = {}; for (const k in TRIBE) w[k] = (k === 'armor' ? Math.max(0, g.size || 0) * .7 : 0) + (G.mut || []).reduce((n, m) => n + (RULES.MUTS?.[m]?.t?.[k] || 0), 0) + TRIBE[k].reduce((n, q) => n + (pk[q]?.n || 0) * 1.6, 0); for (const s in sh) { const up = DATA.PARTS[s]?.[G.parts[s]]?.up || {}; for (const k in up) if (k in w) w[k] += up[k] * sh[s]; if (TRIBAL[s]) w[TRIBAL[s]] += sh[s] * .7; }
   const [a, b] = Object.keys(w).sort((p, q) => w[q] - w[p]), q = [0, .38, .7, 1.12][step], k = {}; if (w[a] > 1.5) k[a] = q; if (w[b] > 2.5) k[b] = q * clamp(w[b] / w[a] - .35, 0, .5); return { step, q, k, main: w[a] > 1.5 && step ? a : '' };
 }
 function stature(F, n, at, leg, solid, plan) {

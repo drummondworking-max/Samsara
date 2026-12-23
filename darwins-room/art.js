@@ -244,11 +244,14 @@ function skinFn(G, back) {
     if (G.perks && near) { const H = G.perks, V = k => H[k] && clamp(H[k].v || H[k].n || +H[k], 1, 3), u = (gx - B.n[0][0]) / (B.n[3][0] - B.n[0][0] || 1);
       if (H.chew && v0 > .14 - V('chew') * .2 && u < .85) c = belly;
       if (H.herd && u < .1 + V('herd') * .12) c = [255, 250, 236];
-      if (H.wander && v0 < .3 && u > .16 && u < .86) { const q = (x + Math.abs(y + 1) * .9) % 10; if ((q + 10) % 10 < 2.8 + V('wander') * 1) c = [255, 244, 214]; }
+      if (H.wander && v0 < .3 && u > .16 && u < .86) { const q = (x + Math.abs(y + 1) * .9) % 10; if ((q + 10) % 10 < 2.9 + V('wander') * 1.4) c = [255, 244, 214]; }
       if (H.ambush && v0 < .34) { const q = x + z * .35, cx = Math.floor(q / 6.6), cy = Math.floor(y / 5.6); if (Math.hypot((q - cx * 6.6 - 3.3) * .8, y - cy * 5.6 - 2.8) < 1.7 + V('ambush') * .6 && (cx + cy) % 2) c = [70, 84, 44]; }
       if (H.bloodt) { if (u > .6 - V('bloodt') * .16 && v0 > -.25) c = [178, 30, 46]; else if (v0 < .1 && u > .2 && Math.abs((x + y * .5) % 4.4) < 1.1 && u < .55) c = mixc(belly, [255, 255, 255], .4); }
       if (H.scav && !/apple|disc|octo/.test(P0) && gx > B.n[4][0] - B.n[4][2] * .8) c = [236, 96, 92];
+      if (H.night && v0 < -1.05 + V('night') * .32) c = mixc(base, [20, 18, 62], .62);
       if (H.warn && gx < B.n[3][0] + 1) { const q = ((x + Math.abs(z) * .2) % 7.6 + 7.6) % 7.6; c = q < 4.6 - V('warn') * .9 ? [255, 206, 48] : [38, 28, 46]; } }
+    if (p.k === 'limb' && G.perks?.wander) c = [255, 244, 214];
+    if (p.k === 'limb' && G.perks?.warn && (G.perks.warn.v || G.perks.warn.n || +G.perks.warn) >= 2) c = [38, 28, 46];
     if (near && warn) { const v = v0; if (v < .34 && (/apple|disc|octo/.test(P0) || gx < B.n[3][0])) { const q = x + z * .35, W = P0 === 'apple' ? 6 : clamp(wide * .95, 6.4, 8.6), cy = Math.floor(y / W + .5), u = q / W + (cy & 1) * .5, d = hyp(u - Math.floor(u) - .5, y / W + .5 - cy - .5), r = .13 + warn * .05; if (d < (P0 === 'apple' ? r * .7 : r)) c = warnC; else if (warn > 3 && d < r + .13) c = [44, 22, 58]; } }
     return c;
   };

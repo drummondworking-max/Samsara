@@ -445,8 +445,8 @@ scene.onCry = s => { if (screen === 'run') AUDIO.call(s.name); }; scene.onSound 
 let prev = 0, owed = 0; function loop(t) { const dt = Math.min(.05, (t - prev) / 1000 || 0); prev = t; if (!document.hidden) { scene.rate = rate; scene.busy = busy; owed += dt; const step = MAP.on ? MAP.walking ? .016 : .033 : !sheet.hidden ? .2 : busy && screen === 'run' && !scene.slow ? 0 : .031;
     if (book) { const t0 = performance.now(); while (book && performance.now() - t0 < 6) if (book.next().done) book = null; }
     if (easel) { const t0 = performance.now(); while (easel && performance.now() - t0 < 6) if (easel.next().done) easel = null; }
-    if (MAP.on) { if (owed >= step) { MAP.tick(owed); owed = 0; } }
-    else if (owed >= step) { const d = Math.min(owed, .2); owed = 0; if (screen === 'title' && !scene.calm) scene.tod = scene.todTo = scene.tod + d * .05; for (let i = 1; i < rate; i++) scene.update(d); scene.tick(d); follow(); } else if (!busy && screen === 'run') scene.warm();
+    if (MAP.on) { if (owed >= step) { MAP.tick(owed); owed = 0; } else scene.drill(); }
+    else if (owed >= step) { const d = Math.min(owed, .2); owed = 0; if (screen === 'title' && !scene.calm) scene.tod = scene.todTo = scene.tod + d * .05; for (let i = 1; i < rate; i++) scene.update(d); scene.tick(d); follow(); if (screen !== 'run' && !busy && scene.beatN % 3 === 0) scene.drill(1); } else if (!busy) screen === 'run' ? scene.warm() : scene.drill();
     if (!busy) rate = 1; CREATOR.tick(dt); AUDIO.music(dt); AUDIO.night(scene.night || 0); AUDIO.weather(scene.wx); } requestAnimationFrame(loop); }
 let started = false; function start(d) { if (started) return; started = true; let o = null; try { o = JSON.parse(localStorage.getItem(KEY)); } catch { /* start clean */ } load(d && d.M ? d : o); scene.zoom = M.zoom || 1; AUDIO.on = M.sound; gentle(); if (d?.M && S) resume(); else title(); new ResizeObserver(size).observe(stage); requestAnimationFrame(loop); }
 const hot = window.claude?.hot; hot?.snapshot?.(pack); hot?.ready ? hot.ready(start) : start(hot?.data ?? {});

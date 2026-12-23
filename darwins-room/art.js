@@ -137,7 +137,7 @@ function cel(f, { skin, scale = 1, depth = .08, colors = 5, edge = null, pal: fi
   /* a face is never lost: when a shell or a wing covers every eye, the one nearest to us is drawn over it */
   const turned = q => (q.z2 - q.z1) / (hyp(q.x2 - q.x1, q.y2 - q.y1, q.z2 - q.z1) || 1), shows = q => turned(q) >= (q.min ?? .12) && seen(q.x1, q.y1, q.z1, q.tol ?? 2.5), eyes = f.faced ? f.q.filter(q => q.face) : [], save = eyes.length && !eyes.some(shows) ? eyes.sort((a, b) => turned(b) - turned(a))[0] : null;
   for (const q of f.q) if (q.name) continue; else if (q.map) { if (q !== save && !shows(q)) continue;
-    const m = q.map, mh = m.length, mw = m[0].length, X = q.pair ? big(0, hi.ox, offx) + (q.pair > 0 ? -q.gap - mw + 1 : q.gap) : big(q.x1, hi.ox, offx) - (mw >> 1), Y = big(q.y1, hi.oy, offy) - (mh >> 1); let best = -1e9, bx = 0, by = 0;
+    const m = q.map, mh = m.length, mw = m[0].length, X = q.pair ? big(q.cx || 0, hi.ox, offx) + (q.pair > 0 ? -q.gap - mw + 1 : q.gap) : big(q.x1, hi.ox, offx) - (mw >> 1), Y = big(q.y1, hi.oy, offy) - (mh >> 1); let best = -1e9, bx = 0, by = 0;
     /* nudge the picture until it sits on the head with a rim of coat around it */
     for (let dy = q.pair ? 0 : -1; dy <= (q.pair ? 0 : 2); dy++) for (let dx = q.dx?.[0] ?? -3; dx <= (q.dx?.[1] ?? 3); dx++) { let n = -(dx * dx + dy * dy) * (q.put ? 4 : .45); for (let b = -1; b <= mh; b++) for (let a = -1; a <= mw; a++) if (on(X + dx + a, Y + dy + b)) n += a < 0 || b < 0 || a === mw || b === mh ? 1 : 1.5; if (n > best) { best = n; bx = dx; by = dy; } }
     if (q.free) bx = by = 0;

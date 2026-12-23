@@ -190,7 +190,7 @@ class Scene {
   deep() { return (this.H - this.hz) * (this.biome === 'beach' ? .62 : .76); }
   girth(a, w) { a.hw = !a.hw ? w : a.hw + (w - a.hw) * .04; }
   yOf(d) { const g = this.H - this.hz; return this.hz + g * (this.biome === 'beach' ? .3 : .16) + g * (this.biome === 'beach' ? .62 : .76) * d; }
-  look(S, s) { return s.kind === 'you' ? ART.now(S) : wildLook(s); }
+  look(S, s) { return s.kind === 'you' ? ART.now(S) : wildLook(s, S.coat); }
   ver(S, s) { return s.kind === 'you' ? (S.picks || 0) + 'f' + (S.forms?.length || 0) + 't' + Math.round(Object.values(s.t).reduce((n, v, i) => n + v * (i + 7) * 3, 0)) : s.muts.length; }
   /* a few large actors stand for the whole population; the HUD carries the real number */
   /* A few large actors stand in for the whole web: up to three of yours and at most four others, chosen by how much they

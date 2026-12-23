@@ -69,7 +69,7 @@ function music(dt) {
   if (night < .3 && place === 'forest' && !wx && Math.random() < .05) { const f = 1500 + Math.random() * 800; tone(f, 0, .09, 'sine', .014, 1.3, mus); tone(f * 1.2, .12, .12, 'sine', .012, .8, mus); } /* a bird */
   dst = fx; if (++beat % 8 === 0) bar++;
 }
-globalThis.AUDIO = { play, voice, music, make, biome: b => { place = b; }, night: n => { night = n; }, push: k => { push = k; }, pack: k => { near = k; }, weather: w => { wx = w; }, get on() { return on; }, set on(v) { on = v; if (ac) v ? ac.resume() : ac.suspend(); else if (v) start(); } };
+globalThis.AUDIO = { play, voice, music, make, biome: b => { place = b; }, night: n => { night = n; }, push: k => { push = k; }, pack: k => { near = k; }, weather: w => { wx = w; }, call: () => {}, get on() { return on; }, set on(v) { on = v; if (ac) v ? ac.resume() : ac.suspend(); else if (v) start(); } };
 addEventListener('pointerdown', start);
 document.addEventListener('visibilitychange', () => { if (ac) document.hidden || !on ? ac.suspend() : ac.resume(); });
 })();

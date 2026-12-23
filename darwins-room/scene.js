@@ -723,7 +723,8 @@ class Scene {
     if (this.grave) list.push({ y: this.yOf(.5), x: cx(.5), s: this.spr('grave', () => plant('bone', ['#c8b8a0', '#fff4e0', 0], {}, 3, 1.7, .1)).face(false), noShadow: 1 });
     if (S && this.pile > .6) { const sp = this.nuts(clamp(Math.ceil(this.pile / 6), 1, 6)); list.push({ y: this.yOf(PILE[1]), x: cx(PILE[0]), s: sp.face(false), over: 1 }); }
     if (this.wxS === 'fire' && this.wxK > .2) for (const q of [.2, .5, .8]) lights.push([q * W, hz + 12, 70, '#ff7a30', .6 * this.wxK]);
-    list.sort((p, q) => p.y - q.y);
+    if (this.hero) for (const o of list) if (o.a) o.z = Math.min(o.y, this.hero.y - 1); /* nobody steps in front of the one being looked at */
+    list.sort((p, q) => (p.z ?? p.y) - (q.z ?? q.y));
     /* leaves in front of the action turn to glass */
     const lead = this.star2 && list.find(o => o.a === this.star2.a); if (lead) for (const o of list) if (o !== lead && o.y > lead.y && o.y - o.s.oy < lead.y && Math.abs(o.x - lead.x) < (lead.s.w + o.s.w) * .42) o.glass = 1;
     const act = list.filter(o => o.a && (o.you || o.a.st === 'chase' || o.a.busy || o.a.marked || o.a.prey)); for (const o of list) if (o.over && act.some(b => b.y < o.y && o.y - b.y < o.s.oy + (b.up || 0) && Math.abs(b.x - o.x) < b.s.w * .4 + o.s.w * .36)) o.glass = 1;

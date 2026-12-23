@@ -34,7 +34,7 @@ function abil(S, s) {
     crack: t.bite >= 6 ? 1 : t.bite >= 4 && (L.arms === 'pincer' || L.mouth === 'beak') ? 1 : t.bite >= 5 ? .6 : 0 };
 }
 const LIGHT = 4; // heaviest animal the thin branches will hold
-const KN = { few: 12, horn: 2, ash: .75, price: 3, bark: .85, gaze: 1.5, roast: 1.5, arms: 1.8, shut: .75, tomb: 2, graze: 1, itch: .12, ageT: 1.5, ageF: .85, ageH: .5, ageB: .93, top: 1.6, tree: .47, twig: .57, shell: .7, lice: .65, past: .85, eat: 0, pack: .6, steep: .5, loud: 1.5, cover: .3, air: .9, up: 2, veil: .25, veilF: .85, lvc: .05, bin: 3, sculpt: .03, crowd: .5, first: 1, learn: 12, pk0: .65, pk1: .65, run: .25, tire: 3.5, tire0: 2.5, rut: .4, ebb: .1, luck: .42, shy: 1, keen: 1.6, tick: .3, meat: 1.6, wing: 1.3, bin0: .05, odd: .5, vamp: 2, starve: .1, lean: .5, lard: .6, xp0: 4.8, xpr: 2.8, mate: .4, toll0: 1.45, toll1: 2.7, toll2: 1.95, calm: .75, jaw: .2, fert: .09, den: 2, feed: 1.65, breed: .7, hide: .55, roam: .68, para: .7, gap: .7, room: 50, roomL: 3, draw: .025, birth: .118, brd: 1.75, idle: .7, brink: 2, need: 1.7, rare: .4, rmax: 1, rmin: .3, lvb: .03, cap: .65, cap0: .5, r0: .05, r1: 5, tox: 4.3, ptox: .25, follow: .07, evo: 1.4, floor: .08, rest: .4, catch: 10, ...globalThis.KN };
+const KN = { sc: 0, scar: .12, few: 12, horn: 2, ash: .75, price: 3, bark: .85, gaze: 1.5, roast: 1.5, arms: 1.8, shut: .75, tomb: 2, graze: 1, itch: .12, ageT: 1.5, ageF: .85, ageH: .5, ageB: .93, top: 1.6, tree: .47, twig: .57, shell: .7, lice: .65, past: .85, eat: 0, pack: .6, steep: .5, loud: 1.5, cover: .3, air: .9, up: 2, veil: .25, veilF: .85, lvc: .05, bin: 3, sculpt: .03, crowd: .5, first: 1, learn: 12, open0: 1.2, open1: 1.2, open2: 1.2, pk0: .65, pk1: .65, run: .25, tire: 3.5, tire0: 2.5, rut: .4, ebb: .1, luck: .42, shy: 1, keen: 1.6, tick: .3, meat: 1.6, wing: 1.3, bin0: .05, odd: .5, vamp: 2, starve: .1, lean: .5, lard: .6, xp0: 4.8, xpr: 2.8, mate: .4, toll0: 1.45, toll1: 2.7, toll2: 1.95, calm: .75, jaw: .2, fert: .09, den: 2, feed: 1.65, breed: .7, hide: .55, roam: .68, para: .7, gap: .7, room: 50, roomL: 3, draw: .025, birth: .118, brd: 1.75, idle: .7, brink: 2, need: 1.7, rare: .4, rmax: 1, rmin: .3, lvb: .03, cap: .65, cap0: .5, r0: .05, r1: 5, tox: 4.3, ptox: .25, follow: .07, evo: 1.4, floor: .08, rest: .4, catch: 10, ...globalThis.KN };
 const SHELL = 5; // armour at which an animal counts as shelled
 /* 0..1: can a physically get at b? */
 function access(S, a, b, A = a.t, B = b.t) {
@@ -64,13 +64,13 @@ const me = S => S.sp[0];
 const has = (S, id) => !!S.mut?.includes(id), mul = (S, k) => (S.mut || []).reduce((n, id) => n * (MUTS[id]?.[k] || 1), 1); // what mutations multiply
 const heads = S => Math.round(me(S).pop);
 
-function newRun({ biome, tier, parts, coat, name, seed, rerolls = 1, mod = {}, upAdj = 0, body = null, deep = 0, daily = '', cards = [] }) {
+function newRun({ biome, tier, parts, coat, name, seed, rerolls = 1, mod = {}, upAdj = 0, body = null, deep = 0, daily = '', cards = [], scars = 0 }) {
   const B = BIOMES[biome], T = TIERS[tier];
   const S = { v: 1, seed, rng: seed | 0, biome, tier, turn: 0, max: T.turns, parts, coat, name, diet: PARTS.mouth[parts.mouth].diet,
     lvl: {}, bonus: { ...mod }, upAdj, sculpt: Math.max(0, upAdj) + Math.max(0, mod.speed || 0), body, perks: {}, forms: [], sp: [], id: 0, xp: 0, level: 1, queue: [], food: 0, cache: 0, dev: {}, act: null, streak: 0,
     ema: { feed: .25, breed: .25, hide: .25, roam: .25 }, weather: null, next: null, fallow: 0, contest: 0, arrivals: [], rerolls0: rerolls,
     deaths: { hunted: 0, exposure: 0, parasites: 0, hunger: 0, wager: 0 }, by: {}, peak: 0, peakPop: 0, born: 0, kills: 0, miles: [], adapted: 0, over: null, seen: [] };
-  S.did = { feed: 0, breed: 0, hide: 0, roam: 0, sun: 0, ran: 0, deal: 0 }; S.first = FOUNDERS.find(f => Object.keys(f.parts).every(k => f.parts[k] === parts[k]))?.name || ''; S.cards = [...cards]; if (deep) S.deep = 1; if (daily) S.daily = daily; // what the challenges count
+  S.did = { feed: 0, breed: 0, hide: 0, roam: 0, sun: 0, ran: 0, deal: 0 }; S.first = FOUNDERS.find(f => Object.keys(f.parts).every(k => f.parts[k] === parts[k]))?.name || ''; S.cards = [...cards]; if (deep) S.deep = 1; if (daily) S.daily = daily; if (scars && !deep && !daily) S.scars = Math.min(5, scars); // what the challenges count
   addSp(S, { name, kind: 'you', pop: T.start, t: blank(), look: { ...parts } });
   S.alt = []; { const g = { rng: seed * 31 + 7 | 0 }, used = new Set(); for (const d of B.alt || []) if (!used.has(d.kind) && rnd(g) < .5) { S.alt.push(d.name); used.add(d.kind); } } // one of each role at most is swapped, by its own dice
   for (const d of B.start) addSp(S, B.alt?.find(a => a.for === d.name && S.alt.includes(a.name)) || d, T.boost);
@@ -205,9 +205,11 @@ function banned(S, a) {
 }
 /* ---------- one turn ---------- */
 function step(S, action, dry) {
+  /* a strike lands now: would another answer have beaten it? The end screen may ask */
+  const beat = !dry && S.did && S.hunt?.at === S.turn ? Object.keys(ACTIONS).filter(a => a !== action && !banned(S, a) && forecast(S, a).hunt?.foiled) : 0;
   const no = banned(S, action); if (no) action = 'breed'; // the buttons never let it come to this
   const Y = me(S), env = envOf(S, action), ev = [], R = { action, from: Y.pop, born: 0, eatenBy: [], ate: [], exposure: 0, parasites: 0, hunger: 0, events: ev, temp: env.temp, phase: env.phase }, house = action === 'hide' && has(S, 'snail'); if (no) R.no = no;
-  const cover = action !== 'hide' && S.act === 'hide' && Y.t.stealth >= 7 ? form(S, 'ghost') ? KN.veil : KN.cover : 1, few = (KN['toll' + S.tier] - Math.max(0, KN['toll' + S.tier] - 1.2) * Math.max(0, 1 - S.turn / KN.learn)) / (1 + KN.lvc * (S.level - 1)) * KN.ageT ** (S.age || 0), ch = S.chance && CHANCES[S.chance.id], took = !!ch && ch.act.includes(action), cx = (took ? ch : ch?.other) || {}; // out of hiding unseen; and every evolution makes you harder to hunt
+  const cover = action !== 'hide' && S.act === 'hide' && Y.t.stealth >= 7 ? form(S, 'ghost') ? KN.veil : KN.cover : 1, few = (KN['toll' + S.tier] - Math.max(0, KN['toll' + S.tier] - KN['open' + S.tier]) * Math.max(0, 1 - S.turn / KN.learn)) / (1 + KN.lvc * (S.level - 1)) * KN.ageT ** (S.age || 0) * (1 - KN.scar * Math.min(5, S.scars || KN.sc)), ch = S.chance && CHANCES[S.chance.id], took = !!ch && ch.act.includes(action), cx = (took ? ch : ch?.other) || {}; // out of hiding unseen; and every evolution makes you harder to hunt
   S.streak = S.act === action ? Math.min(3, S.streak + 1) : 0; S.act = action;
   for (const k in S.ema) S.ema[k] += ((k === action ? 1 : 0) - S.ema[k]) * KN.ebb;
   const stale = 1 - tired(S, action); // the same thing again, or most of the time, works less well
@@ -354,7 +356,7 @@ function step(S, action, dry) {
   /* bookkeeping only for real turns */
   S.deaths.hunted += huntedFinal; S.deaths.parasites += R.parasites; S.deaths.exposure += R.exposure; S.deaths.hunger += R.hunger;
   for (const e of R.eatenBy) S.by[e.name] = (S.by[e.name] || 0) + e.n;
-  if (S.did) { S.did[action]++; if (env.phase < 2 && (action === 'feed' || action === 'roam')) S.did.sun++; if (R.hunt && action !== 'feed') S.did.ran = (S.did.ran || 0) + 1; if (action === 'breed' && env.phase < 2) S.did.early = (S.did.early || 0) + 1; }
+  if (S.did) { S.did[action]++; if (env.phase < 2 && (action === 'feed' || action === 'roam')) S.did.sun++; if (R.hunt && action !== 'feed') S.did.ran = (S.did.ran || 0) + 1; if (action === 'breed' && env.phase < 2) S.did.early = (S.did.early || 0) + 1; if (S.food < Y.pop * .5) S.did.lean = (S.did.lean || 0) + 1; if (beat?.length && !R.hunt.foiled && R.hunt.n > (S.did.miss?.n || 1.5)) S.did.miss = { name: R.hunt.name, n: R.hunt.n, act: beat.sort((a, b) => a === 'breed' ? 1 : b === 'breed' ? -1 : 0)[0] }; }
   S.born += births; S.kills += kills; S.peak = Math.max(S.peak, R.dom); S.peakPop = Math.max(S.peakPop, Y.pop);
   S.turn++;
   if (R.hunt) { S.hunt = null; ev.unshift(R.hunt.tail ? { type: 'good', text: `The <b>${R.hunt.name.replace(/^The /, '')}</b> pack got your tail and nothing else.` } : R.hunt.foiled ? { type: 'good', text: { feed: `You stood your ground and broke the <b>${R.hunt.name.replace(/^The /, '')}</b> pack. A third of them are gone.`, roam: `You left the <b>${R.hunt.name.replace(/^The /, '')}</b> pack behind. +5 evolution.`, hide: `The <b>${R.hunt.name.replace(/^The /, '')}</b> pack never found you. +5 evolution.`, breed: `The <b>${R.hunt.name.replace(/^The /, '')}</b> pack barely dented your numbers.` }[action] } : { type: 'bad', text: `The <b>${R.hunt.name.replace(/^The /, '')}</b> hunt took ${Math.round(R.hunt.n)} of you.` }); }
@@ -406,6 +408,15 @@ function trial(S, id) {
 }
 /* the fusions a lineage has been: { have, of, coats: earned, next: { at, name, c } or null } */
 const fusions = M => { const have = Object.keys(M.fused || {}).filter(id => FUSE[id]).length; return { have, of: Object.keys(FUSE).length, coats: ALBUM.filter(a => a.at <= have), next: ALBUM.find(a => a.at > have) || null }; };
+/* the one thing that would have helped most in a run that was lost: { id, text }, or null when it was simply the hunters */
+function lesson(S) {
+  const d = S.did, n = d?.lean || 0; if (!d || S.over !== 'extinct') return null; const q = d.miss;
+  if (n >= 5 && n > S.turn * .5) return { id: 'larder', text: `Your larder was nearly empty on ${n} of ${S.turn} turns, and hungry parents have half as many young. Feed before it runs dry.` };
+  if (q && q.n >= 4) return { id: 'strike', text: `${q.name} struck and took ${Math.round(q.n)}. ${ACTIONS[q.act].name} would have beaten them. The turn before a strike, read what beats it.` };
+  if (S.level >= 4 && !S.forms.length && !fused(S)) return { id: 'plan', text: 'You changed often, but never into a Form. The first card is the one that leads to the nearest.' };
+  if (n >= 5 && n > S.turn * .3) return { id: 'larder', text: `Your larder was nearly empty on ${n} of ${S.turn} turns, and hungry parents have half as many young. Feed before it runs dry.` };
+  return null;
+}
 const wild = M => { const n = Object.keys(M.trials || {}).length; return Object.keys(MUTS).filter(k => MUTS[k].wild && MUTS[k].wild <= n); }; // the cards a player has earned
 const score = S => S.turn * 10 + heads(S) * 2 + Math.round(dominion(S) * 100) + (S.over === 'won' ? 100 : 0);
 /* The run of the day, from its date alone: hand it to newRun. Wild cards stay out, so it is the same for everybody. */
@@ -413,10 +424,11 @@ function daily(key) {
   let h = 2166136261; for (const c of key) h = Math.imul(h ^ c.charCodeAt(0), 16777619); const g = { rng: h | 0 }; rnd(g);
   return { key, biome: pick(g, ORDER), founder: pick(g, FOUNDERS).name, tier: 1, seed: rnd(g) * 2 ** 31 | 0 };
 }
-/* What a finished run adds to the player's memory M: trials { id: 1 }, deep { biome: turns }, daily { key, best, runs }, dailies, wears { id: 1 }, fused { id: 1 }. Returns what is new. */
+/* What a finished run adds to the player's memory M: trials { id: 1 }, deep { biome: turns }, daily { key, best, runs }, dailies, wears { id: 1 }, fused { id: 1 }, falls { stage: losses since the last win }. Returns what is new. */
 function record(M, S) {
   const had = wild(M), out = { trials: [], cards: [], wears: [], fused: [], coats: [], deep: 0, daily: 0 }, wear = id => { if (WEARS[id] && !M.wears?.[id]) { (M.wears ||= {})[id] = 1; out.wears.push(id); } }, of = n => wear(Object.keys(WEARS).find(k => WEARS[k].of === n));
   for (const id in TRIALS) if (!M.trials?.[id] && trial(S, id)?.done) { (M.trials ||= {})[id] = 1; out.trials.push(id); }
+  if (!S.deep && !S.daily) { const k = S.biome + S.tier; if (S.over === 'won') { if (M.falls) delete M.falls[k]; } else if (S.over) { (M.falls ||= {})[k] = Math.min(5, (M.falls[k] || 0) + 1); out.falls = M.falls[k]; } }
   const coats = fusions(M).coats.length; for (const id of S.mut || []) if (FUSE[id] && !M.fused?.[id]) { (M.fused ||= {})[id] = 1; out.fused.push(id); } out.coats = fusions(M).coats.slice(coats);
   out.cards = wild(M).filter(k => !had.includes(k));
   if (S.deep && S.turn > ((M.deep ||= {})[S.biome] || 0)) out.deep = M.deep[S.biome] = S.turn;
@@ -653,5 +665,5 @@ function forecast(S, action) { return step(clone(S), action, true); }
 /* Hunting pressure on you right now, for intent display. */
 function threats(S, action) { return forecast(S, action || 'feed').eatenBy.filter(e => e.n > .08).sort((a, b) => b.n - a.n); }
 
-globalThis.SIM = { banned, fused, fusions, trial, wild, score, daily, record, worn, value, gauge, has, mutOk, fuseState, nearFuse, awake, abil, access, opens, tax, slots, LIMIT, SHELL, strike, newRun, step, offers, take, skip, invaders, invade, accept, forecast, threats, grazed, attention, dominion, need, foodCap, heads, me, edge, envOf, exposure, formState, formOk, offerTraits, eats, clone, rnd, TK, buildTraits };
+globalThis.SIM = { lesson, banned, fused, fusions, trial, wild, score, daily, record, worn, value, gauge, has, mutOk, fuseState, nearFuse, awake, abil, access, opens, tax, slots, LIMIT, SHELL, strike, newRun, step, offers, take, skip, invaders, invade, accept, forecast, threats, grazed, attention, dominion, need, foodCap, heads, me, edge, envOf, exposure, formState, formOk, offerTraits, eats, clone, rnd, TK, buildTraits };
 })();

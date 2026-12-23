@@ -33,7 +33,7 @@ function abil(S, s) {
     crack: t.bite >= 6 ? 1 : t.bite >= 4 && (L.arms === 'pincer' || L.mouth === 'beak') ? 1 : t.bite >= 5 ? .6 : 0 };
 }
 const LIGHT = 4; // heaviest animal the thin branches will hold
-const KN = { top: 1.6, tree: .47, twig: .57, shell: .7, lice: .65, past: .6, eat: .007, pack: .6, steep: .5, loud: 1.5, cover: .3, air: .9, up: 2, veil: .15, veilF: 1, lvc: .05, bin: 3, sculpt: .03, crowd: .5, bin0: .05, odd: .5, vamp: 2, starve: .1, lean: .5, lard: .6, xp0: 4.8, xpr: 2.8, mate: .4, toll0: 1.25, toll1: 2.35, toll2: 2.1, calm: .75, jaw: .2, fert: .09, den: 2, feed: 1.65, breed: .7, hide: .55, roam: .68, para: .7, gap: .7, room: 50, roomL: 3, draw: .025, birth: .118, brd: 1.75, idle: .7, brink: 2, need: 1.7, rare: .4, rmax: 1, rmin: .3, lvb: .03, cap: .65, cap0: .5, r0: .05, r1: 5, tox: 4.3, ptox: .25, follow: .07, evo: 1.4, floor: .08, rest: .4, catch: 10, ...globalThis.KN };
+const KN = { top: 1.6, tree: .47, twig: .57, shell: .7, lice: .65, past: .6, eat: .007, pack: .6, steep: .5, loud: 1.5, cover: .3, air: .9, up: 2, veil: .15, veilF: 1, lvc: .05, bin: 3, sculpt: .03, crowd: .5, meat: 1.6, wing: 1.3, bin0: .05, odd: .5, vamp: 2, starve: .1, lean: .5, lard: .6, xp0: 4.8, xpr: 2.8, mate: .4, toll0: 1.25, toll1: 2.5, toll2: 2.1, calm: .75, jaw: .2, fert: .09, den: 2, feed: 1.65, breed: .7, hide: .55, roam: .68, para: .7, gap: .7, room: 50, roomL: 3, draw: .025, birth: .118, brd: 1.75, idle: .7, brink: 2, need: 1.7, rare: .4, rmax: 1, rmin: .3, lvb: .03, cap: .65, cap0: .5, r0: .05, r1: 5, tox: 4.3, ptox: .25, follow: .07, evo: 1.4, floor: .08, rest: .4, catch: 10, ...globalThis.KN };
 const SHELL = 5; // armour at which an animal counts as shelled
 /* 0..1: can a physically get at b? */
 function access(S, a, b, A = a.t, B = b.t) {
@@ -250,7 +250,7 @@ function step(S, action, dry) {
   for (const [b, v] of f.parts) {
     let n = wants * rate * sat * YOU[S.diet].eff * v / f.F, k = 1;
     if (b.kind === 'plant') { k *= 1 + .16 * pk(S, 'chew'); if (form(S, 'garden')) k *= 1.6; }
-    else { if (Y.pop >= 10) k *= 1 + .16 * pk(S, 'pack'); if (form(S, 'apex')) k *= 2; }
+    else { if (Y.pop >= 10) k *= 1 + .16 * pk(S, 'pack'); if (form(S, 'apex')) k *= 2; if (ab.crack >= 1 && b.t.armor >= SHELL) k *= KN.meat; }
     const got = n * k; gained += got;
     const eaten = Math.min(n / worth(b), b.pop * .35);
     if (b.kind !== 'plant') kills += eaten * (b.kind === 'bug' ? .3 : 1);
@@ -259,7 +259,7 @@ function step(S, action, dry) {
   }
   if (pk(S, 'scav')) gained += Math.min(carrion * .14 * pk(S, 'scav'), Y.pop * .5);
   gained *= noise();
-  const eatPer = (abil(S, Y).fly ? 1.16 : 1) * (.72 + S.up * .013 + t.size * .035 + Math.max(0, t.armor - 4) * KN.eat + (S.sculpt || 0) * KN.sculpt) * mul(S, 'eat') * Math.max(.5, 1 - .09 * pk(S, 'thrift'));
+  const eatPer = (abil(S, Y).fly ? KN.wing : 1) * (.72 + S.up * .013 + t.size * .035 + Math.max(0, t.armor - 4) * KN.eat + (S.sculpt || 0) * KN.sculpt) * mul(S, 'eat') * Math.max(.5, 1 - .09 * pk(S, 'thrift'));
   R.gained = gained; R.need = Y.pop * eatPer;
   S.food += gained - R.need;
   R.stash = 0;

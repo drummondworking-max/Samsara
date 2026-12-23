@@ -126,7 +126,7 @@ let easel = null;
 const cards = new Map();
 function begin() {
   const sh = CREATOR.shapeTraits(D), G = CREATOR.genome(D);
-  S = SIM.newRun({ biome: view.biome, tier: view.tier, parts: { ...D.parts }, coat: [...D.c], name: D.name, seed: Math.random() * 2 ** 31 | 0, rerolls: 2, mod: sh.t, upAdj: sh.up, body: G.body });
+  S = SIM.newRun({ biome: view.biome, tier: view.tier, parts: { ...D.parts }, coat: [...D.c], name: D.name, seed: view.daily ? SIM.daily(view.daily).seed : Math.random() * 2 ** 31 | 0, rerolls: 2, deep: view.deep, daily: view.daily, cards: view.daily ? [] : SIM.wild(M), mod: sh.t, upAdj: sh.up, body: G.body });
   S.at = SIM.clone(D.at); S.pat = D.pat; S.picks = 0; S.rr = S.diet === 'omni' ? 4 : 2; last = null; A = null; resume();
 }
 /* the family album: what they looked like at each turn of the road, and what turned it. Older saves start theirs where they are */
@@ -147,14 +147,14 @@ const upkeep = () => Math.max(.1, SIM.me(S).pop * (.72 + S.up * .013 + SIM.me(S)
 const fresh = k => novice() && S.taught?.[0] === S.turn && S.taught[1][0] === k ? 'fresh' : '';
 function head() {
   ROOM.met(S);
-  const n = SIM.heads(S), dom = SIM.dominion(S), att = SIM.attention(S), food = Math.max(0, Math.round(S.food)), turns = S.food / upkeep(), left = S.max - S.turn, w = Math.min(3, att * 4 | 0), marks = new Map(S.arrivals.map(t => [t, 'roam'])); for (const e of S.events) if (e[0] - S.turn <= 3) marks.set(e[0], 'alert'); if (S.next) marks.set(S.next.at, WICO[S.next.id]); marks.set(S.max - 1, 'flag'); if (S.hunt && S.hunt.at >= S.turn) marks.set(S.hunt.at, 'skull');
+  const n = SIM.heads(S), dom = SIM.dominion(S), att = SIM.attention(S), food = Math.max(0, Math.round(S.food)), turns = S.food / upkeep(), left = S.deep ? 99 : S.max - S.turn, w = Math.min(3, att * 4 | 0), marks = new Map(S.arrivals.map(t => [t, 'roam'])); for (const e of S.events) if (e[0] - S.turn <= 3) marks.set(e[0], 'alert'); if (S.next) marks.set(S.next.at, WICO[S.next.id]); marks.set(S.max - 1, 'flag'); if (S.hunt && S.hunt.at >= S.turn) marks.set(S.hunt.at, 'skull');
   const was = seen, mv = (k, v) => was[k] === undefined || was[k] === v ? '' : v > was[k] ? ' rose' : ' fell'; seen = { n, food };
   hud.innerHTML = `<div class="track ${left <= 5 ? 'last' : ''}" role="img" aria-label="Turn ${S.turn + 1} of ${S.max}">${Array.from({ length: S.max }, (_, i) => `<i class="p${i % 4} ${i < S.turn ? 'done' : i === S.turn ? 'now' : ''}">${marks.has(i) && i >= S.turn ? ico(marks.get(i), 1) : ''}</i>`).join('')}</div>
     <div class="stats"><div class="chip ${n <= 6 && !S.over ? 'dire' : ''}${mv('n', n)}" role="img" aria-label="${n} ${esc(S.name)}">${ico('breed', 1.5)}<b>${n}</b></div><div class="chip food ${turns < 1 && !S.over ? 'dire' : ''}${mv('food', food)}">${ico(S.diet === 'carn' ? 'meat' : 'feed', 1.5)}<b>${food}</b><span class="pips" role="img" aria-label="Food for ${turns.toFixed(1)} turns">${[0, 1, 2, 3].map(i => `<i style="--v:${clamp((turns - i) * 100, 0, 100).toFixed(0)}%"></i>`).join('')}</span></div>${knows('land') ? `<div class="chip land ${fresh('land')}" style="--c:${dom >= .4 ? 'var(--good)' : 'var(--gold)'}">${ico('land', 1.5)}<b class="meter" role="img" aria-label="Territory: ${Math.round(dom * 100)} percent, goal 40"><i style="width:${clamp(dom * 125, 2, 100)}%"></i></b></div>` : ''}${knows('eye') ? `<div class="chip w${w} ${fresh('eye')}" role="img" aria-label="Rivals: ${['calm', 'wary', 'alert', 'fierce'][w]}">${ico('eye', 1.5)}<b>${['Calm', 'Wary', 'Alert', 'Fierce'][w]}</b></div>` : ''}</div>`;
 }
 /* what is at stake: 2 when few are left, 1 when the next turn would starve you. It drives the light, the ring under your animals and the heartbeat */
 function stakes() {
-  const n = SIM.heads(S), now = S.over ? 0 : n <= 6 ? 2 : S.food / upkeep() < 1 ? 1 : 0, left = S.max - S.turn; if (!S.over) { if (dire === 2 && now !== 2) { scene.relief(1); banner('Back from the brink', '', 'evo'); } else if (dire === 1 && !now) scene.relief(); }
+  const n = SIM.heads(S), now = S.over ? 0 : n <= 6 ? 2 : S.food / upkeep() < 1 ? 1 : 0, left = S.deep ? 99 : S.max - S.turn; if (!S.over) { if (dire === 2 && now !== 2) { scene.relief(1); banner('Back from the brink', '', 'evo'); } else if (dire === 1 && !now) scene.relief(); }
   dire = now; const near = S.over || !S.hunt ? 0 : S.hunt.at === S.turn ? 2 : S.hunt.at === S.turn + 1 ? 1 : 0; scene.stalk(near, S.hunt?.id); if (near === 2 && struck !== S.turn) { struck = S.turn; banner('They strike', '', 'dire'); AUDIO.play('omen'); }
   scene.perilTo = [0, .45, 1][now]; scene.finTo = S.over || left > 5 ? 0 : (6 - left) / 5; AUDIO.push(scene.finTo); AUDIO.pack(near);
 }
@@ -193,7 +193,7 @@ const coach = F => { if (!M.hints || M.runs > 1 || S.turn > 11) return null; con
 let tags = []; function label(F) { tags.forEach(t => t.e.remove()); tags = []; const now = S.hunt?.at === S.turn && scene.agents.find(a => a.sp === S.hunt.id && !a.gone); if (S.turn > (M.runs < 2 ? 3 : 0) && !now) return; const top = l => l.slice().sort((a, b) => (b.n || b.food) - (a.n || a.food))[0], at = id => scene.agents.find(a => a.sp === id && !a.gone && !a.nap && !a.hid) || scene.plants.find(p => p.sp === id && !p.die), h = top(F.feed.eatenBy.filter(e => e.n > .4)), f = top(F.feed.ate); for (const [a, t, c] of [[scene.herd()[0], 'You', 'gold'], [now || h && at(h.id), now ? 'Strikes now' : 'Hunts you', 'bad'], [f && at(f.id), 'Food', 'good']]) if (a) { const e = document.createElement('i'); e.className = 'tag ' + c + (S.turn && !now ? '' : ' late'); e.textContent = t; $('#floats').append(e); tags.push({ a, e }); } }
 const follow = () => { const put = []; for (const { a, e } of tags) { const L = a.last, k = scene.css, w = scene.W * k; let x, y; if (a.sp !== undefined && L && !a.dead) { x = (L.x + L.s.w / 2) * k; y = L.y * k; } else { const q = scene.pos(a); x = q[0] * k; y = (q[1] - 34) * k; } const W = e.offsetWidth / 2 + 4; x = clamp(x, W, w - W); y = Math.max(88, y); for (let i = 0; i < 3; i++) for (const q of put) if (Math.abs(q[0] - x) < W + q[2] && Math.abs(q[1] - y) < 31) y = q[1] + 31; put.push([x, y, W]); e.style.transform = `translate(${x.toFixed(0)}px,${y.toFixed(0)}px) translate(-50%,-100%)`; e.hidden = !!a.dead || !!a.gone; } };
 function decide() {
-  app.dataset.q = 'decide'; busy = false; head(); const F = Object.fromEntries(Object.keys(ACTIONS).map(a => [a, SIM.forecast(S, a)])), p = S.turn % 4, tip = coach(F), left = S.max - S.turn, pop = SIM.me(S).pop, d = r => Math.round(r.to) - Math.round(pop);
+  app.dataset.q = 'decide'; busy = false; head(); const F = Object.fromEntries(Object.keys(ACTIONS).map(a => [a, SIM.forecast(S, a)])), p = S.turn % 4, tip = coach(F), left = S.deep ? 99 : S.max - S.turn, pop = SIM.me(S).pop, d = r => Math.round(r.to) - Math.round(pop);
   const ch = S.chance && RULES.CHANCES?.[S.chance.id]; if (ch && novice()) for (const a of ch.act) if (!knows(a)) S.known.push(a); scene.lay(S.chance);
   const les = lesson(F), nov = novice(), hot = S.hunt?.at === S.turn; head();
   panel.innerHTML = `<div class="box"><h3>${PHASES[p]}<span class="${left <= 5 ? 'gold' : ''}">${left === 1 ? 'Last turn' : left <= 5 ? left + ' turns left' : `Turn ${S.turn + 1} of ${S.max}`}</span></h3><div class="feed">${raid(F)}${tip && !S.turn ? line(sym('flag'), 'Reach the flag with <b>2 of you alive</b>', 'tip') : ''}${ch ? line(sym('habit'), `<b>${ch.name}.</b> ${ch.text}${S.chance.left > 1 ? ' <span class="dim">Two turns.</span>' : ''}`, 'luck') : ''}${les ? line(sym(les[1]), les[2], 'tip new') : tip && !hot && !ch ? line(sym('habit'), tip[1], 'tip') : ''}${past(last).slice(0, nov ? les || hot || ch ? 0 : 1 : ch ? 2 : 3).join('')}${coming(F).slice(0, nov ? hot || !S.turn ? 0 : 1 : 9).join('')}</div></div>
@@ -341,7 +341,7 @@ function settle() {
   const won = S.over === 'won', m = won ? 1 | (SIM.dominion(S) >= .4 ? 2 : 0) | (S.forms.length ? 4 : 0) : 0, k = S.biome + S.tier, fresh = m & ~(M.medals[k] || 0), bits = [1, 2, 4].filter(q => fresh & q).length, lv0 = M.lv;
   const gain = won ? 100 + S.tier * 60 + bits * 30 : Math.round(60 * S.turn / S.max); ROOM.raised(S); M.runs++; if (won) { M.wins++; M.medals[k] = (M.medals[k] || 0) | m; } M.xp += gain; while (M.xp >= 100) { M.xp -= 100; M.lv++; }
   const all = Object.entries(PARTS).flatMap(([s, o]) => Object.entries(o).map(([id, p]) => [s, id, p])), news = all.filter(([, , p]) => !p.from && p.lv > lv0 && p.lv <= M.lv), met = S.sp.filter(s => (s.mix || s.alien) && (won || s.pop <= 0)).map(s => s.name), claim = all.filter(([s, id, p]) => p.from && met.includes(p.from) && !M.claimed[s + '.' + id]);
-  return { S, won, m, gain, news, claim };
+  return { S, won, m, gain, news, claim, ...SIM.record(M, S) };
 }
 
 /* ---------- go ---------- */

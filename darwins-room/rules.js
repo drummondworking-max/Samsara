@@ -83,6 +83,35 @@ const ALBUM = [
   { at: 9, name: 'Test tube', c: ['#3ac8a0', '#e0fff0', '#d048a0'] },
   { at: 14, name: 'All of the above', c: ['#f4c840', '#fff4d8', '#7a3ad0'] },
 ];
+/* Bounties: three a day, each a stage with one condition; the harder ones also say what kind of animal. SIM.bounties(M, day) draws them, SIM.bounty(S) reads one.
+   how: most/least as in TRIALS, end: only the last turn counts. who: test(S), and diet if the parts alone decide it. */
+const BOUNTY = {
+  how: {
+    still: { text: 'Roam 4 times at most', most: 4, v: S => S.did.roam, unit: 'roamed' },
+    lean:  { text: 'Feed 5 times at most', most: 5, v: S => S.did.feed, unit: 'fed' },
+    few:   { text: 'Breed 8 times at most', most: 8, v: S => S.did.breed, unit: 'bred' },
+    open:  { text: 'Hide 3 times at most', most: 3, v: S => S.did.hide, unit: 'hidden' },
+    small: { text: 'Never be more than 20', most: 20, v: S => Math.round(S.peakPop), unit: 'at most' },
+    crowd: { text: 'End with 20 or more', least: 20, end: 1, v: S => Math.round(S.sp[0].pop), unit: 'alive' },
+    fuse:  { text: 'Become a fusion', least: 1, v: S => S.mut.filter(m => FUSE[m]).length, unit: 'fused' },
+    deals: { text: 'Say yes to 5 wagers', least: 5, v: S => S.did.deal, unit: 'wagers' },
+  },
+  who: {
+    herb:  { name: 'a herbivore', diet: 'herb', test: S => S.diet === 'herb' },
+    carn:  { name: 'a carnivore', diet: 'carn', test: S => S.diet === 'carn' },
+    fly:   { name: 'a flyer', test: (S, a) => a.fly },
+    climb: { name: 'a climber', test: (S, a) => a.climb },
+    dig:   { name: 'a digger', test: (S, a) => a.dig },
+    hoard: { name: 'a hoarder', test: (S, a) => a.hoard },
+  },
+  /* the coats that come of it, by marks collected */
+  coats: [
+    { at: 5, name: 'Wanted poster', c: ['#e8d8b0', '#fff8e0', '#8a3a2a'] },
+    { at: 15, name: 'Brass badge', c: ['#c89a3c', '#fff0b0', '#4a5a8a'] },
+    { at: 35, name: 'Midnight mail', c: ['#28305a', '#a8c0f0', '#f07848'] },
+    { at: 70, name: 'Old legend', c: ['#5a8a6a', '#f4f0d0', '#d8a020'] },
+  ],
+};
 /* A form needs a trait at a threshold plus one habit. Both halves are shown to the player from turn one. */
 const FORMS = {
   jugger: { name: 'Juggernaut', need: { armor: 10 }, perk: 'alarm', text: 'Hunters that bite you break their teeth: each one loses up to 25% of its numbers every turn it tries.' },
@@ -150,6 +179,7 @@ const GUIDE = [
   ['Chances', 'About one turn in three something nearby suits one action. The numbers on the buttons already include it. Chances favour what you have done least lately, and some lead to another, taken or not.'],
   ['Challenges', 'Each founder has one. Win it with that founder’s starting parts; paint and shape are up to you. Each brings a coat and something to wear, and every third one a new mutation for the deck.'],
   ['Things to wear', 'They change nothing but your looks. Two come at lineage levels 3 and 6, one for each challenge, one after 3 daily runs and one for reaching age 2 of deep time.'],
+  ['Bounties', 'Three a day, once you have won a stage II. Each names a stage and what to do there while you survive it, and some say what kind of animal you must be at the end. They are worth 1, 2 and 3 marks, and each mark brings 40 experience. Marks add up to new coats at 5, 15, 35 and 70. You can try as often as you like until midnight.'],
   ['Daily run', 'One animal, one place and one string of luck a day, the same for everybody. Your best score of the day counts: 10 a turn, 2 for each of you alive, 1 for each percent of the land, and 100 for surviving.'],
   ['Deep time', 'Stage III without an end. From turn 48 every 8 turns are an age: hunters and parasites take half as much again as in the age before, food is 15% scarcer, hunger bites harder, litters are 7% smaller, all hunters gain 1 in a trait, weather comes sooner, and something new moves in. How far can you get?'],
   ['Mutations', 'Some choices remake your body: at most 3 in a run. They cost no part or habit slot, and there is no way back.'],
@@ -165,5 +195,5 @@ const GUIDE = [
   ['Eaten thin', 'When fewer than half the plants are left, food runs short. Roam then finds fresh ground: as much food as Feed, and the plants at home recover. An empty larder halves your young but never stops them.'],
   ['Forms', 'Once your traits are high enough for your first Form, the ability it still needs is always among your next choices. The first card is the one that leads towards your nearest Form.'],
 ];
-globalThis.RULES = { TRIALS, FORMS, WAGERS, GUIDE, MUTS, FUSE, ALBUM, CHANCES };
+globalThis.RULES = { TRIALS, FORMS, WAGERS, GUIDE, MUTS, FUSE, ALBUM, BOUNTY, CHANCES };
 })();

@@ -368,6 +368,7 @@ function luck(S, took, ev) {
   if (C) { if (took) { next = C.then; ev.push({ type: C.bad ? 'bad' : 'good', chance: c.id, text: C.won }); }
     else if (c.left > 1) { S.chance = { ...c, left: c.left - 1 }; return; }
     else { next = C.after; const r = C.rival && S.sp.filter(s => s.kind === C.rival && s.pop > 1).sort((a, b) => b.pop - a.pop)[0]; if (r && C.gone) { r.pop *= 1.15; ev.push({ type: 'bad', chance: c.id, text: `<b>${r.name}</b> ${C.gone}: 15% more of them now.` }); } } }
+  if (S.known && !Object.keys(ACTIONS).every(a => S.known.includes(a))) return; // a first run still learning its actions
   if (S.turn < 2 || S.turn >= S.max || me(S).pop < 2 || (S.hunt && S.hunt.at === S.turn) || rnd(S) > (next ? .85 : KN.luck)) return;
   const fits = id => { const q = CHANCES[id]; return id !== c?.id && (!q.in || q.in === S.biome) && (!q.diet || q.diet.includes(S.diet)) && (!q.if || q.if(S)) && (q.phase === undefined || q.phase === S.turn % 4); };
   const pool = (next && fits(next) ? [next] : Object.keys(CHANCES).filter(id => !CHANCES[id].chain && fits(id))).map(id => [id, (CHANCES[id].in ? 2 : 1) * (.45 - Math.min(.4, Math.max(...CHANCES[id].act.map(a => S.ema[a])))) + (S.lately?.includes(id) ? 0 : .05)]);

@@ -1,6 +1,6 @@
 /* Darwin's Room: the ecosystem. Pure state in, state out; no DOM. State is plain JSON so it can be cloned and saved. */
 (() => {
-const { TRAITS, PARTS, PERKS, RARITY, ACTIONS, BIOMES, ORDER, WEATHER, TIERS, EVENTS, FOUNDERS } = DATA;
+const { TRAITS, PARTS, PERKS, RARITY, ACTIONS, BIOMES, ORDER, WEATHER, TIERS, EVENTS, FOUNDERS, WEARS } = DATA;
 const { FORMS, WAGERS, MUTS, FUSE, CHANCES, TRIALS } = RULES;
 const TK = Object.keys(TRAITS);
 const clamp = (x, a, b) => x < a ? a : x > b ? b : x;
@@ -389,13 +389,14 @@ function daily(key) {
   let h = 2166136261; for (const c of key) h = Math.imul(h ^ c.charCodeAt(0), 16777619); const g = { rng: h | 0 }; rnd(g);
   return { key, biome: pick(g, ORDER), founder: pick(g, FOUNDERS).name, tier: 1, seed: rnd(g) * 2 ** 31 | 0 };
 }
-/* What a finished run adds to the player's memory M: trials { id: 1 }, deep { biome: turns }, daily { key, best, runs }. Returns what is new. */
+/* What a finished run adds to the player's memory M: trials { id: 1 }, deep { biome: turns }, daily { key, best, runs }, dailies, wears { id: 1 }. Returns what is new. */
 function record(M, S) {
-  const had = wild(M), out = { trials: [], cards: [], deep: 0, daily: 0 };
+  const had = wild(M), out = { trials: [], cards: [], wears: [], deep: 0, daily: 0 }, wear = id => { if (WEARS[id] && !M.wears?.[id]) { (M.wears ||= {})[id] = 1; out.wears.push(id); } }, of = n => wear(Object.keys(WEARS).find(k => WEARS[k].of === n));
   for (const id in TRIALS) if (!M.trials?.[id] && trial(S, id)?.done) { (M.trials ||= {})[id] = 1; out.trials.push(id); }
   out.cards = wild(M).filter(k => !had.includes(k));
   if (S.deep && S.turn > ((M.deep ||= {})[S.biome] || 0)) out.deep = M.deep[S.biome] = S.turn;
-  if (S.daily) { if (M.daily?.key !== S.daily) M.daily = { key: S.daily, best: 0, runs: 0 }; M.daily.runs++; const n = score(S); if (n > M.daily.best) out.daily = M.daily.best = n; }
+  if (S.daily) { if (M.daily?.key !== S.daily) M.daily = { key: S.daily, best: 0, runs: 0 }; M.daily.runs++; const n = score(S); if (n > M.daily.best) out.daily = M.daily.best = n; M.dailies = (M.dailies || 0) + 1; }
+  for (const id in M.trials) of(TRIALS[id]?.of); if (M.dailies >= 3) of('daily'); if (S.deep && S.age >= 2) of('deep'); if (M.lv >= 3) wear('picnic'); if (M.lv >= 6) wear('plan'); // looks, never power
   return out;
 }
 function luck(S, took, ev) {

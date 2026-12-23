@@ -200,7 +200,7 @@ function step(S, action, dry) {
   S.streak = S.act === action ? Math.min(3, S.streak + 1) : 0; S.act = action;
   for (const k in S.ema) S.ema[k] += ((k === action ? 1 : 0) - S.ema[k]) * .25;
   const stale = 1 - tired(S, action); // the same thing again, or most of the time, works less well
-  const loss = new Map(), take = (s, n) => loss.set(s, (loss.get(s) || 0) + n);
+  const itch = {}, loss = new Map(), take = (s, n) => loss.set(s, (loss.get(s) || 0) + n);
   const noise = () => dry ? 1 : .88 + rnd(S) * .24;
   const grown = new Map();
   let carrion = 0; 
@@ -233,9 +233,11 @@ function step(S, action, dry) {
         if (form(S, 'jugger')) take(a, a.pop * .25 * Math.min(1, n * 3));
         if (form(S, 'venom')) take(a, n);
       } else if (a.kind !== 'herb' && a.kind !== 'bug' && b.kind !== 'plant') carrion += n * worth(b);
+      if (a.kind === 'para') itch[b.id] = (itch[b.id] || 0) + n;
       take(b, n);
     }
   }
+  for (const id in itch) if (itch[id] < .06 * S.sp.find(s => s.id === +id).pop) delete itch[id]; Object.defineProperty(R, 'itch', { value: itch }); // whom the parasites bit hard, { id: how many }: only for the screen, so it is not saved
   /* fairness: hunters and parasites together can never take more than 50% in a turn, or 65% when a pack hunt lands */
   { const most = Y.pop * KN.tick; if (R.parasites > most) { loss.set(Y, loss.get(Y) - R.parasites + most); R.parasites = most; } } // ticks weaken a herd, they do not wipe it out
   if (S.turn < 6) { const h = R.eatenBy.reduce((n, e) => n + e.n, 0), most = Y.pop * (action === 'hide' ? .2 : 1 / 3); if (h > most) { loss.set(Y, loss.get(Y) - h + most); for (const e of R.eatenBy) e.n *= most / h; } } // the first strikes teach, they do not end the run

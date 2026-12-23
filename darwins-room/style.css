@@ -1,4 +1,6 @@
-:root{color-scheme:dark;--ink:#f6f1dd;--dim:#b3c2b8;--bg:#0f2422;--lift:#1a3a35;--edge:#5fae7c;--gold:#ffd25e;--good:#8fe388;--bad:#ff8a7a;--rare:#6cc6ff;--epic:#ffb03a;--px:"Jersey 15","Courier New",monospace;--n:3px}
+/* until the pixel font arrives, or where it cannot: a stand-in of the same width, so nothing is ever cut off */
+@font-face{font-family:PxStandIn;src:local("Courier New Bold"),local("CourierNewPS-BoldMT"),local("Courier New"),local("Liberation Mono Bold"),local("LiberationMono-Bold"),local("Liberation Mono");size-adjust:74%}
+:root{color-scheme:dark;--ink:#f6f1dd;--dim:#b3c2b8;--bg:#0f2422;--lift:#1a3a35;--edge:#5fae7c;--gold:#ffd25e;--good:#8fe388;--bad:#ff8a7a;--rare:#6cc6ff;--epic:#ffb03a;--px:"Jersey 15",PxStandIn,"Arial Narrow",sans-serif;--n:3px}
 [data-biome=city]{--bg:#1c1838;--lift:#322a58;--edge:#f070b0;--dim:#c0b4dc}
 [data-biome=desert]{--bg:#2b1720;--lift:#47272d;--edge:#e88a52;--dim:#d8b8aa}
 [data-biome=beach]{--bg:#0c2538;--lift:#153d56;--edge:#4fc0d0;--dim:#a8c6d2}
@@ -64,7 +66,7 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid
 .ban b{display:block;font:400 38px/1 var(--px);color:var(--gold)}.ban span{display:block;font-size:15px;line-height:1.3;margin-top:3px}
 .ban.dire{border-color:var(--bad)}.ban.dire b{color:var(--bad)}.ban.evo{animation-duration:1.7s;background:none;border:0;text-shadow:0 2px 0 #140c30,2px 0 0 #140c30,-2px 0 0 #140c30,0 -2px 0 #140c30}
 @keyframes ban{0%{clip-path:inset(50% 0)}9%,88%{clip-path:inset(0)}100%{clip-path:inset(50% 0)}}
-@keyframes up{0%{transform:translate(-50%,10%) scale(1.5)}14%{transform:translate(-50%,-60%)}72%{opacity:1}100%{transform:translate(-50%,-170%);opacity:0}}
+@keyframes up{0%{transform:translate(-50%,-40%) scale(1.3)}14%{transform:translate(-50%,-60%)}72%{opacity:1}100%{transform:translate(-50%,-110%);opacity:0}}
 .tools{position:absolute;right:8px;bottom:8px;display:flex;gap:6px}
 [data-screen=stages] .tools{top:calc(8px + env(safe-area-inset-top));left:8px;right:auto;bottom:auto}
 .tools button{height:44px;min-width:44px;padding:0 12px;background:#140f30c4;font-size:20px}
@@ -205,3 +207,19 @@ input[type=text]{flex:1;width:100%;height:46px;background:#0006;border:0;border-
 @media(max-aspect-ratio:1/1) and (max-height:720px){.card.up .toward{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}[data-q=level] #panel>h2{display:none}.card.up .tr{gap:0 8px;font-size:13px}#fit span{display:block;color:var(--gold)}}
 .act strong+b+b{margin-right:4px}.act{column-gap:5px}@media(max-width:400px){.act{grid-template-columns:34px minmax(0,1fr) auto;padding-inline:8px 7px}.act .px-i{width:34px!important;height:auto!important}}
 @media(max-width:370px){.act{grid-template-columns:26px minmax(0,1fr) auto}.act .px-i{width:26px!important}.act strong{font-size:21px}}
+
+/* a mutation: stranger than an upgrade, not as grand as a Form */
+.card.up.mut{background:linear-gradient(100deg,#3a2460,#1f4a58);color:#f6f1ff;box-shadow:inset 0 0 0 3px #b48cf0}.card.up.mut h3 em{color:#8af0d0}.card.up.mut>i{background:radial-gradient(#7affd044,#0000 70%),#1c1038}.card.up.mut.on{background:linear-gradient(100deg,#5a3890,#2a6a78)}.card.up.mut.fuse{background:linear-gradient(100deg,#5a2440,#5a3a1c);box-shadow:inset 0 0 0 3px #ff9a70}.card.up.mut.fuse h3 em{color:#ffd070}
+.card.up.mut>i canvas{animation:warp 1.6s steps(5) infinite alternate}@keyframes warp{from{transform:scale(1.4) skewX(-3deg)}to{transform:scale(1.52) skewX(3deg)}}.soft .card.up.mut>i canvas{animation:none}@media(prefers-reduced-motion:reduce){.card.up.mut>i canvas{animation:none}}
+.ban.odd b{color:#d8b4ff;font-size:min(48px,12vw)}.ban.odd span{color:#8af0d0}
+
+/* the end of a run: the march, and what turned it */
+.march{flex:none;margin:-4px -14px 0;position:relative}.march canvas{display:block;width:100%;image-rendering:pixelated}.march>div{position:relative;height:21px;margin-top:3px;font-size:13px;color:var(--dim)}.march span{position:absolute;transform:translateX(-50%);white-space:nowrap}.march span:last-child{color:var(--gold)}
+.pts{display:grid;gap:3px;flex:none}.pts>div{display:grid;grid-template-columns:34px minmax(0,1fr);gap:8px;align-items:center;font-size:15px;line-height:1.25}.pts .num{font-size:20px;line-height:24px;text-align:center;color:var(--gold);background:var(--lift)}
+.next{display:grid;grid-template-columns:62px minmax(0,1fr);gap:11px;align-items:center;flex:none;font-size:15px;line-height:1.3;text-align:left}.next>i{display:grid;place-items:center;height:52px;background:color-mix(in srgb,var(--edge) 40%,var(--bg));overflow:hidden}.next canvas{width:58px;height:48px;object-fit:contain;image-rendering:pixelated;filter:brightness(0) opacity(.75)}.next .bar{margin:4px 0 3px}
+.fnd{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;flex:none}.fnd .card{padding:7px 6px 8px;text-align:center;font-size:13px;line-height:1.2}.fnd .card>i{display:grid;place-items:center;height:62px}.fnd canvas{width:100%;height:60px;object-fit:contain;image-rendering:pixelated}.fnd h3{display:block;font-size:20px;margin-top:2px}.fnd .lock{background:#0003;color:var(--dim)}.fnd .lock>i{background:color-mix(in srgb,var(--edge) 34%,var(--bg))}.fnd .lock canvas{filter:brightness(0) opacity(.72)}
+[data-screen=founders] #stage{flex-basis:34dvh}[data-screen=founders] #hero h1{font-size:clamp(54px,18vw,84px)}
+@media(max-aspect-ratio:1/1){[data-screen=end] #stage{flex-basis:32dvh!important}}
+@media(max-aspect-ratio:1/1) and (max-height:720px){[data-screen=founders] #stage{flex-basis:24dvh}[data-screen=founders] #hero h1{font-size:44px}.fnd .card>i,.fnd canvas{height:46px}[data-screen=end] #stage{flex-basis:27dvh!important}[data-screen=end] #hero h2{font-size:40px!important}[data-screen=end] #hero p{font-size:24px}}
+[data-screen=end] .unl{flex:none}
+[data-screen=end] #panel>.row.end{box-shadow:0 40px 0 var(--bg)}

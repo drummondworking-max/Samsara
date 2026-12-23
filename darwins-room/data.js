@@ -103,7 +103,7 @@ const PARTS = {
     whip:  P('Whip tail', 5, 1, { speed: 1, armor: 1, immune: 2 }, 'Fly-swatter', { immune: 2 }, 'Keeps the biters off'),
     paddle:P('Paddle tail', 8, 1, { gut: 1, cold: 1, armor: 1 }, 'Broader paddle', { gut: 1, cold: 1 }, 'Slaps the ground when it has a point'),
     club:  P('Club tail', 11, 3, { armor: 3, bite: 1 }, 'Heavier club', { armor: 2 }, 'Ask it to stop. Once'),
-    fan:   P('Display fan', 23, 3, { fert: 4, speed: 1, stealth: -1 }, 'Showier fan', { fert: 2 }, 'Irresistible, to everyone'),
+    fan:   P('Display fan', 23, 3, { fert: 5, speed: 1, stealth: -1 }, 'Showier fan', { fert: 2 }, 'Irresistible, to everyone'),
     train: P('Peacock train', 0, 2, { fert: 4, armor: 1, stealth: -2 }, 'A hundred eyes', { fert: 2 }, 'All those eyes, and none of them blink', { from: 'Pavobear' }),
     sting: P('Scorpion tail', 0, 3, { bite: 2, toxin: 4 }, 'Fuller sting', { toxin: 1, bite: 1 }, 'The conversation ends here', { from: 'Scorvulture' }),
     shell: P('Spiral shell', 0, 3, { armor: 5, cold: 2, speed: -2 }, 'One more whorl', { armor: 2 }, 'Home, carried', { from: 'Ramshell' }),

@@ -289,13 +289,13 @@ function stats(t = statTab, id) {
   sheet.querySelectorAll('[data-st]').forEach(b => b.onclick = () => { AUDIO.play('tap'); stats(b.dataset.st); }); const top = sheet.firstElementChild; top.scrollTop = 0; if (id) { const o = sheet.querySelector('details[open]'); if (o) top.scrollTop = o.offsetTop - 80; }
 }
 /* two fingers, the wheel or + and - bring the world nearer or push it away, one whole pixel size at a time */
-const near = z => { const k = scene.k; scene.zoom = clamp(z, .45, 1.35); scene.resize(); if (scene.k !== k) M.zoom = scene.zoom; return scene.k !== k; };
+const near = (z, live) => { const g = scene.goal; scene.zoom = clamp(z, .45, 1.35); if (live) { scene.hold2 = 1; scene.kv = clamp(scene.k0 * z, scene.lo, scene.hi); } scene.resize(); if (scene.goal !== g || live) M.zoom = scene.goal / scene.k0; return scene.goal !== g; };
 { const at = new Map(); let p = null, was = 0, wheel = 0; const gap = () => { const [a, b] = [...at.values()]; return Math.max(24, Math.hypot(a[0] - b[0], a[1] - b[1])); }, ok = () => screen === 'run' && !scene.hero;
-  stage.addEventListener('pointerdown', e => { if (!ok()) return; at.set(e.pointerId, [e.clientX, e.clientY]); if (at.size === 2) p = { l: gap(), z: scene.k / scene.k0 }; });
-  addEventListener('pointermove', e => { if (!at.has(e.pointerId)) return; at.set(e.pointerId, [e.clientX, e.clientY]); if (!p || at.size !== 2 || !ok()) return; was = performance.now(); near(p.z * gap() / p.l); });
-  const off = e => { if (!at.delete(e.pointerId) || !p) return; was = performance.now(); if (at.size < 2) { p = null; if (!ok()) return; scene.zoom = scene.k / scene.k0; M.zoom = scene.zoom; save(); } }; addEventListener('pointerup', off); addEventListener('pointercancel', off);
+  stage.addEventListener('pointerdown', e => { if (!ok()) return; at.set(e.pointerId, [e.clientX, e.clientY]); if (at.size === 2) p = { l: gap(), z: scene.kv / scene.k0 }; });
+  addEventListener('pointermove', e => { if (!at.has(e.pointerId)) return; at.set(e.pointerId, [e.clientX, e.clientY]); if (!p || at.size !== 2 || !ok()) return; was = performance.now(); near(p.z * gap() / p.l, 1); });
+  const off = e => { if (!at.delete(e.pointerId) || !p) return; was = performance.now(); if (at.size < 2) { p = null; scene.hold2 = 0; if (!ok()) return; scene.zoom = M.zoom = scene.goal / scene.k0; save(); } }; addEventListener('pointerup', off); addEventListener('pointercancel', off);
   stage.addEventListener('click', e => { if (performance.now() - was < 350) e.stopImmediatePropagation(); }, true);
-  const step = d => { if (near((scene.k + d) / scene.k0)) save(); };
+  const step = d => { if (near((scene.goal + d) / scene.k0)) save(); };
   stage.addEventListener('wheel', e => { if (!ok()) return; e.preventDefault(); wheel += e.deltaY; if (Math.abs(wheel) > 60) { step(wheel < 0 ? 1 : -1); wheel = 0; } }, { passive: false });
   addEventListener('keydown', e => { if (ok() && !/INPUT/.test(e.target.tagName) && /^[-+=]$/.test(e.key)) step(e.key === '-' ? -1 : 1); });
   stage.addEventListener('gesturestart', e => e.preventDefault()); }

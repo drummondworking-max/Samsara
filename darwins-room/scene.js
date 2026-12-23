@@ -780,6 +780,12 @@ class Scene {
   tick(dt) { const t0 = performance.now(); this.beatN = (this.beatN | 0) + 1; this.glide(dt); if (this.zoomWas && !this.hero) { this.zoom = this.zoomWas; this.zoomWas = 0; this.resize(); } this.update(dt); this.draw(); this.pace(performance.now() - t0, dt); }
   /* a small picture of this biome at another hour, in other weather, with nobody in it */
   /* another place, built a slice at a time with nobody in it */
+  /* a stage in a few strokes, at once, until the real view is painted: its sky, its far hills and its ground */
+  sketch(b, tod, tier) {
+    const w = 56, h = 36, c = canvas(w, h), g = c.getContext('2d'), P = SKY[b][Math.round(tod) % 4].map((q, i) => tier ? ART.toHex(mixc(hex(q), hex(AGED[b][tier - 1][i]), .6)) : q), night = tod >= 3, D = GROUND[b], dim = q => ART.toHex(mixc(hex(q), hex(P[4]), night ? .72 : tier ? .45 : .2)), hz = 17;
+    for (let y = 0; y < h; y += 2) for (let x = 0; x < w; x += 2) { const u = y / hz * 2 + ((x + y) / 2 % 2) * .22, hill = hz - 3 - Math.round((sin(x * .16 + b.length) * 2.4 + sin(x * .37 + tier) * 1.4)); g.fillStyle = y >= hz ? dim((x * 7 + y * 13) % 11 < 2 ? D.d : ((x + y) / 2 % 2 && y > hz + 8) || y > hz + 13 ? D.b : D.a) : y >= hill ? dim(D.b) : P[clamp(u | 0, 0, 2)]; g.fillRect(x, y, 2, 2); }
+    return c;
+  }
   *tour(b, tier) { const W = this.W; this.S = null; this.W = 0; this.setup(b, { tier, turn: 0, sp: [], none: 1 }); this.W = W; const B = Object.create(this), g = B.scenes(); while (!g.next().done) yield; for (const k of Object.keys(B)) this[k] = B[k]; this.S = null; yield; }
   postcard(tod, wx, w, h, top = .16, tier = 0) { const k = ['tier', 'devil', 'star', 'tod', 'S', 'wx', 'wxS', 'wxK', 'air', 'marks', 'bits', 'flash', 'mood'], o = k.map(q => this[q]); Object.assign(this, { tier, devil: null, star: null, tod, S: null, wx, wxS: wx, wxK: wx ? 1 : 0, air: [], marks: [], bits: [], flash: 0, mood: 0 }); if (wx) for (let i = 0; i < 40; i++) this.ambient(.05); this.bolt = null; this.draw(); const c = canvas(w, h), g = c.getContext('2d'), s = Math.min(this.W / w, this.H / h); g.imageSmoothingEnabled = false; g.drawImage(this.cv, (this.W - w * s) / 2, clamp(this.H * top, 0, this.H - h * s), w * s, h * s, 0, 0, w, h); k.forEach((q, i) => { this[q] = o[i]; }); return c; }
   /* which animal or plant is under this point? (css px) */

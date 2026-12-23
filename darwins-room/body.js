@@ -231,16 +231,16 @@ function rank(G) {
   const sh = G.show || {}, pk = G.perks || {}, L = [...MARKED.map(k => [k, (sh[k] || 0) * ({ eyes: .75, body: .7, legs: .7 }[k] || 1)]), ...Object.keys(pk).map(k => ['perk:' + k, has({ perks: { [k]: pk[k] } }, k) * 1.1])].filter(q => q[1] >= .5 && !(q[0] !== last && full.has(q[0].slice(5)))).sort((a, b) => b[1] - a[1]).map(q => q[0]);
   const news = L.includes(last), muted = wild.slice(0, Math.max(0, most - big - news)), hero = big ? 'form' : muted.length ? 'mut' : 'part', keep = [], room = Math.max(+news, most - big - muted.length); if (news) keep.push(last); for (const k of L) if (keep.length < room && !keep.includes(k)) keep.push(k);
   const dom = hero === 'part' ? L[0] && keep.includes(L[0]) ? L[0] : keep[0] : ''; for (const m of muted) if (slot(m) && !keep.includes(slot(m))) keep.push(slot(m));
-  return { dom, hero, star: hero === 'mut' ? muted[0] : '', keep, muts: muts.filter(m => FUSED[m] || PLAIN.includes(m) || muted.includes(m)), dim: wild.filter(m => !muted.includes(m)), voice: [last, dom].find(k => k?.startsWith('perk:'))?.slice(5) || (hero === 'part' ? '' : '-') };
+  return { dom, hero, big, star: hero === 'mut' ? muted[0] : '', keep, muts: muts.filter(m => FUSED[m] || PLAIN.includes(m) || muted.includes(m)), dim: wild.filter(m => !muted.includes(m)), voice: [last, dom].find(k => k?.startsWith('perk:'))?.slice(5) || (hero === 'part' ? '' : '-') };
 }
 function grown(G) {
   if (G.last && !G.news) G = { ...G, last: '' };
   const R = rank(G); if (G.mut?.length) G = mutate(G, R);
   if (!G.traits && !G.perks && !Object.keys(G.show || {}).length) return G;
   const loud = (G.mut?.length || 0) + formList(G).length, raw = G.show || {}, all = G.perks || {}, show = {}, perks = {};
-  for (const k in raw) show[k] = (R.dom === k ? raw[k] : G.last === k ? Math.min(raw[k], loud > 1 ? 2.9 : 99) : R.keep.includes(k) ? Math.min(raw[k], SMALL(G) ? 1.4 : 1.9) : Math.min(raw[k], .99)) + (G.last === k ? 1 : 0);
+  for (const k in raw) show[k] = (R.dom === k ? raw[k] : G.last === k ? Math.min(raw[k], loud > 1 ? 2.9 : 99) : R.keep.includes(k) ? Math.min(raw[k], SMALL(G) ? 1.4 : 1.9) : Math.min(raw[k], k === 'arms' ? 1.2 : .99)) + (G.last === k ? 1 : 0);
   for (const k in all) if (R.keep.includes('perk:' + k)) perks[k] = (G.last === 'perk:' + k ? Math.min(3, has(G, k)) + .7 : R.dom === 'perk:' + k ? Math.min(3, has(G, k) + .4) : 1.2) + (R.dom === 'perk:' + k || G.last === 'perk:' + k ? Math.min(.6, (all[k].n || 1) * .12) : 0);
-  const hush = quietly(G, R, all); for (const k of hush) perks[k] = 1; R.hush = hush; if (perks.litters) G = { ...G, many: all.litters.n || 1 };
+  const hush = quietly(G, R, all); for (const k of hush) perks[k] = { chew: 2.4, thrift: 1.9, herd: 2.4, ambush: 2 }[k] || 1; /* plain shapes in plain colours need the size */ R.hush = hush; if (perks.litters) G = { ...G, many: all.litters.n || 1 };
   const quiet = k => FOLD[k].filter(p => all[p] && !perks[p]).length;
   G = { ...G, show, perks, raw, rank: R };
   const soft = v => v <= 4 ? v : 4 + (v - 4) * .5, L0 = soft((raw.body || 0) + (G.last === 'body' ? 1 : 0)), t0 = G.traits && born(G.parts), g = {}; let L = L0;
@@ -249,7 +249,7 @@ function grown(G) {
   let leg = G.body.leg + one('speed', 1) + Math.min(4, u('speed') * .6) + (has(G, 'wander') + quiet('legs')) * .9, c = G.c;
   n.forEach((q, i) => { q[2] *= 1 + size * (i === 4 ? .5 : 1) + (i === 1 ? one('gut', .34) + u('gut') * .035 + has(G, 'chew') * .11 : 0) + (i < 2 ? one('fert', i ? .08 : .42) + u('fert') * .025 + quiet('hips') * .05 : i === 2 ? quiet('chest') * .07 + one('armor', .2) + u('armor') * .015 : 0) - (i === 1 && !solid ? Math.min(.2, u('speed') * .025) : 0); });
   if (!solid) { if (g.size > 2) n[2][1] -= g.size * .25; n[1][1] += one('gut', 2.4); n[0][1] -= one('fert', 1.6); if (has(G, 'chew')) n[1][1] += .6 + has(G, 'chew') * .5; n[4][2] *= 1 + quiet('head') * .04 + (has(G, 'kin') ? .05 + has(G, 'kin') * .04 : 0); }
-  const fluff = u('cold') >= 1.5 && (!loud && R.keep.length < 2 || G.last === 'cold') ? Math.min(1.6, .8 + u('cold') * .1) : 0, dewlap = u('heat') >= 1.5 && (!loud && R.keep.length < 2 || G.last === 'heat') ? Math.min(1.5, .8 + u('heat') * .1) : 0;
+  const bare = !formList(G).length && !SEATS.neck.some(k => perks[k]), fluff = u('cold') >= 1.5 && (bare || G.last === 'cold') ? Math.min(1.6, .8 + u('cold') * .1) : 0, dewlap = u('heat') >= 1.5 && (!loud && R.keep.length < 2 || G.last === 'heat') ? Math.min(1.5, .8 + u('heat') * .1) : 0;
   if (L) { const wide = { puff: .1, hunch: .05, titan: .06, apple: .06, octo: .04, ape: .04 }[b] || .015; n.forEach((q, i) => { q[2] *= 1 + wide * l * (i === 4 && !solid ? .3 : 1); });
     if (b === 'lope') { leg += 1.5 * l; n[3][1] -= .8 * l; n[4][1] -= 1.5 * l; n[4][0] += .5 * l; } if (b === 'slink') n.forEach(q => { q[0] *= 1 + .07 * l; }); if (b === 'hunch' || b === 'ape' || b === 'titan') { n[2][2] *= 1 + .05 * l; n[2][1] -= .8 * l; }
     if (b === 'strut') { n[3][1] -= 1.2 * l; n[4][1] -= 2.3 * l; n[4][0] += .4 * l; leg += .6 * l; } if (b === 'octo') { n[0][2] *= 1 + .06 * l; n[0][1] -= l; } }
@@ -544,7 +544,7 @@ function creature(G, pose = { a: 'idle', p: 0 }, scale = 1, opt = {}) {
   }
   if (lv('eyes')) B.n[4][2] *= apple || disc ? 1 : 1 + .035 * Math.min(4, lv('eyes'));
   /* only the loudest habit brings colours of its own; the others borrow from the coat */
-  const kin5 = [base, belly, acc, deep, light0], lum = q => q[0] * .3 + q[1] * .59 + q[2] * .11, tint = G.tint = (id, q) => !G.rank || G.rank.voice === id ? q : kin5.reduce((m, k) => Math.abs(lum(k) - lum(q)) < Math.abs(lum(m) - lum(q)) ? k : m);
+  const kin5 = [base, belly, acc, deep, light0], lum = q => q[0] * .3 + q[1] * .59 + q[2] * .11, tint = G.tint = (id, q) => !G.rank || G.rank.voice === id || /seeds|groom|nursery/.test(id) && !G.rank.big /* a guest on the back keeps its own colours */ ? q : kin5.reduce((m, k) => Math.abs(lum(k) - lum(q)) < Math.abs(lum(m) - lum(q)) ? k : m);
   const extra = [], use = (...c) => void extra.push(...c.map(C)), env = { p, sides, ground, base, belly, acc, deep, light0, solid: apple || disc || octo, dir, apple, disc, hx, hy, hr, root, P, trim };
   if (G.perks) for (const [k, ...q] of [['night', mixc(base, [20, 18, 62], .62)], ['herd', [255, 250, 236]], ['wander', [255, 244, 214]], ['ambush', [70, 84, 44]], ['bloodt', [178, 30, 46]], ['scav', [236, 96, 92]], ['warn', [255, 206, 48], [38, 28, 46]], ['burrow', DIRT]]) if (has(G, k)) use(...q.map(c => tint(k, c)));
   const barb = k => !G.rank || G.rank.star === 'hooks' || G.last === 'mut:hooks' ? [HORN, k] : [light0, k * .8]; let m0, m1; const cut = [], tag = s => cut.push([s, f.p.length, f.q.length]); tag(1);

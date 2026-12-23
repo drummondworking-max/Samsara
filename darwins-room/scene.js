@@ -290,6 +290,8 @@ class Scene {
   }
   /* is this place, in css px, already written on? floating words, name tags, a headline */
   written(b, not) { const hit = q => q && b[0] < q[2] && b[2] > q[0] && b[1] < q[3] && b[3] > q[1]; return this.fl.some(f => f !== not && hit(f.b)) || (this.notes || []).some(hit); }
+  /* how much of an animal is off the stage or behind somebody nearer */
+  hidden(a) { const L = a.last; if (!L) return 1e9; const x0 = L.x, x1 = L.x + L.s.w, y0 = L.y, y1 = L.y + L.s.h; let c = Math.max(0, -x0) + Math.max(0, x1 - this.W); c *= y1 - y0; for (const b of this.agents) if (b !== a && b.last && !b.gone && b.d >= a.d) c += Math.max(0, Math.min(x1, b.last.x + b.last.s.w) - Math.max(x0, b.last.x)) * Math.max(0, Math.min(y1, b.last.y + b.last.s.h) - Math.max(y0, b.last.y)); return c; }
   /* finds room for a few words above whom they are about; false when there is none, and they wait or stay unsaid */
   place({ a, text, cls }) {
     const k = this.css, W = this.W * k, big = cls === 'loss' || cls === 'born', size = cls === 'loss' ? 38 : cls === 'born' ? 30 : 24, w = (this.wide?.(text, size) ?? size * .5 * text.length) * .5 + 6, up = size * 1.14, dn = size * .64, L = a.last, x0 = L ? (L.x + L.s.w / 2) * k : a.x * W, y0 = (L ? L.y * k : this.pos(a)[1] * k - 50) - dn, F = this.faces(); let best = null, bs = 1e9; /* what matters most stays right above whom it happened to */

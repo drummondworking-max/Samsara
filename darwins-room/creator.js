@@ -51,7 +51,7 @@ function surprise(m, seed = Math.random() * 1e9) {
 }
 /* names built from what the animal wears; never one that is taken */
 const WORD = { ears: { antler: 'Tine Brack', ram: 'Curl Whorn', tall: 'Lop Hark', fan: 'Flap Vane', feeler: 'Twitch', cap: 'Spore', petal: 'Bloom', fluff: 'Puff Drift', hood: 'Husk' }, tail: { shell: 'Whorl Snail', club: 'Thud Mace', brush: 'Swish', whip: 'Lash', fan: 'Flaunt', train: 'Plume', sting: 'Barb' }, arms: { wing: 'Glide Flit', moth: 'Luna Dusk', scythe: 'Reap', pincer: 'Nip', spade: 'Dig Delve', claw: 'Hook' }, skin: { fur: 'Fuzz Shag', scale: 'Skink Slate', feather: 'Down', plate: 'Slab', cactus: 'Prick', jelly: 'Wobble', star: 'Astro', slick: 'Ooze', berry: 'Jam', coral: 'Reef', cone: 'Pine', hide: 'Dun' }, mouth: { saber: 'Sabre', tusk: 'Tusk', fang: 'Fang', beak: 'Peck', trunk: 'Toot', sieve: 'Sip' }, legs: { crab: 'Scuttle', tent: 'Squid', stilt: 'Stilt', spring: 'Boing', hoof: 'Clop' }, eyes: { comp: 'Gleam', third: 'Omen', human: 'Stare', wide: 'Moon' } };
-const TAILWORD = { puff: 'ling kin puff bun', lope: 'elope ick ard let', slink: 'inx ide ster el', hunch: 'ock odon back grum', strut: 'ow ander ick ibis', titan: 'odon asaur ath olith', apple: 'apple pip core', octo: 'opus ula ode' };
+const TAILWORD = { puff: 'ling kin puff bun', lope: 'elope ick ard let', slink: 'inx ide ster el', hunch: 'ock odon back grum', strut: 'ow ander ick ibis', titan: 'odon asaur ath olith', apple: 'apple pip core', octo: 'opus ula ode', ape: 'ong ibble ock' };
 let taken; const names = () => { if (taken) return taken; taken = new Set(); const walk = (o, d) => { if (o && typeof o === 'object' && d < 6) for (const k in o) if (k === 'name' && typeof o[k] === 'string') taken.add(o[k].toLowerCase()); else walk(o[k], d + 1); }; walk([DATA.CHIMERAS, DATA.BIOMES, DATA.EVENTS, FOUNDERS, PARTS], 0); return taken; };
 function christen(D, not = '', R = Math.random) {
   const first = []; for (const s in WORD) { const w = WORD[s][D.parts[s]]; if (w) for (const k of w.split(' ')) { first.push(k); if ((PARTS[s][D.parts[s]].cost || 0) > 1) first.push(k, k); } } if (!first.length) first.push('Nub', 'Dun', 'Pip');
@@ -63,9 +63,11 @@ const thumbs = new Map();
 function thumb(slot, id, D, o = {}) {
   const swap = slot && !o.before && D.parts[slot] !== id, parts = swap ? { ...D.parts, [slot]: id } : D.parts, at = { ...D.at }; if (swap) delete at[slot];
   const show = { ...o.show }; if (slot && !o.before && o.up) show[slot] = (show[slot] || 0) + o.up;
-  const G = { body: swap && slot === 'body' ? PLANS[id] : { ...D.body, us: PLANS[parts.body].us }, parts, at, c: D.c, pat: D.pat, show, form: o.form, armor: o.armor, toxin: o.toxin }, k = slot + JSON.stringify(G); if (thumbs.has(k)) return copy(thumbs.get(k));
+  const G = { body: swap && slot === 'body' ? PLANS[id] : { ...D.body, us: PLANS[parts.body].us }, parts, at, c: D.c, pat: D.pat, show, perks: o.perks, traits: o.traits, form: o.form, armor: o.armor, toxin: o.toxin }, k = slot + JSON.stringify(G); if (thumbs.has(k)) return copy(thumbs.get(k));
   const c = creature(G, { a: slot === 'arms' && /wing|moth/.test(parts.arms) ? 'air' : 'idle', p: .15 }, slot === 'body' ? .9 : 1.05, { dir: 1 }).lit(); if (thumbs.size > 240) thumbs.clear(); thumbs.set(k, c); return copy(c);
 }
+/* a finished picture of any genome, kept for next time */
+function shot(G, scale = 1.05, dir = 1) { const k = scale + '.' + dir + JSON.stringify(G); if (!thumbs.has(k)) { if (thumbs.size > 240) thumbs.clear(); thumbs.set(k, creature(G, { a: 'idle', p: .15 }, scale, { dir }).lit()); } return copy(thumbs.get(k)); }
 const copy = c => { const o = canvas(c.width, c.height); o.getContext('2d').drawImage(c, 0, 0); return o; };
 
 let D, tab, sel, dir, meta, done, view, act = null, drag = null, gaze = null, past = [], last = '', t = 0, on = false;
@@ -229,5 +231,5 @@ function panel() {
 let chan = 0, acc = 0;
 function tick(dt) { if (!on) return; t += dt; acc += dt; if (act) { act.t += dt; if (act.t >= act.d) act = null; draw(); return; } if (gaze && t - gaze.at > 2.4) gaze = null; if (acc > .14 && !drag && !pinch) { acc = 0; if (tab !== 'body' || gaze || t % 4 > 3.7 || t % 4 < .3) draw(); } }
 function turn() { dir = (dir + 1) % 8; fit(); draw(); }
-globalThis.CREATOR = { traitsOf, open, close, tick, turn, surprise, christen, draw: () => { if (on) { fit(); draw(); } }, fresh, genome, shapeTraits, thumb, traitsHTML: diff, get design() { return D; }, get view() { return view; } };
+globalThis.CREATOR = { traitsOf, open, close, tick, turn, surprise, christen, draw: () => { if (on) { fit(); draw(); } }, fresh, genome, shapeTraits, thumb, shot, traitsHTML: diff, get design() { return D; }, get view() { return view; } };
 })();

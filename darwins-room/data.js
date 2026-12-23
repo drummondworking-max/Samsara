@@ -122,6 +122,7 @@ const FOUNDERS = [
   { name: 'Skerrit', diet: 'omni', line: 'A low, scaled opportunist', parts: { body: 'slink', mouth: 'mixed', eyes: 'bead', ears: 'nub', legs: 'paw', arms: 'fore', skin: 'scale', tail: 'stub' }, hue: 1, pat: 'back' },
   { name: 'Vesk', diet: 'carn', line: 'A small hunter with a large opinion of itself', parts: { body: 'lope', mouth: 'fang', eyes: 'bead', ears: 'nub', legs: 'paw', arms: 'fore', skin: 'hide', tail: 'stub' }, hue: 2, pat: 'mask' },
   /* unlock: the level they are offered from */
+  { name: 'Pockets', diet: 'omni', unlock: 4, line: 'A masked rummager with clean hands and no conscience', parts: { body: 'puff', mouth: 'mixed', eyes: 'wide', ears: 'nub', legs: 'paw', arms: 'fore', skin: 'fur', tail: 'brush' }, hue: 10, pat: 'bandit', at: { tail: { s: 1.3 }, ears: { s: 1.2 } } },
   { name: 'Bibbet', diet: 'omni', unlock: 8, line: 'A big-eared climber that lives on what falls and what does not', parts: { body: 'puff', mouth: 'mixed', eyes: 'wide', ears: 'fan', legs: 'paw', arms: 'claw', skin: 'hide', tail: 'brush' }, hue: 15, pat: 'belt', at: { tail: { s: 1.5 }, ears: { s: 1.15 } } },
   { name: 'Dolmer', diet: 'omni', unlock: 13, line: 'A plated digger. Buries its dinner, then itself', parts: { body: 'hunch', mouth: 'mixed', eyes: 'bead', ears: 'nub', legs: 'paw', arms: 'spade', skin: 'plate', tail: 'stub' }, hue: 12, at: { arms: { s: 1.3 } } },
   { name: 'Flittern', diet: 'carn', unlock: 16, line: 'A small night flier, mostly ears and nerve', parts: { body: 'strut', mouth: 'fang', eyes: 'wide', ears: 'tall', legs: 'paw', arms: 'wing', skin: 'fur', tail: 'stub' }, hue: 6, at: { ears: { s: 1.4 }, arms: { s: 1.1 } } },
@@ -211,10 +212,10 @@ const M = {
   corncobra: S('Corncobra', 'carn', 5, { size: 5, speed: 5, sense: 4, bite: 5, toxin: 3, heat: 4, stealth: 2 }, g('cobra', 'fang', 'hunter', 'hood', 'none', 'none', 'cob', 'whip', ['#ffd83c', '#fff4b0', '#c06a1c'], 0, { ears: { s: 1.15 } }), { mix: 'Corn × cobra' }),
   coralligator: S('Coralligator', 'carn', 3, { size: 9, speed: 3, sense: 4, bite: 8, armor: 6, heat: 3 }, g('croc', 'jaws', 'hunter', 'none', 'paw', 'none', 'coral', 'whip', ['#2c8a86', '#d8f0b8', '#1c5a6a'], 0, { tail: { s: 1.7 } }), { mix: 'Coral × alligator', apex: 1 }),
   strawbeary: S('Strawbeary', 'omni', 7, { size: 5, speed: 4, sense: 5, bite: 5, armor: 2, stealth: 1, cold: 4 }, g('hunch', 'mixed', 'bead', 'nub', 'paw', 'claw', 'berry', 'stub', ['#e23c50', '#ffd8c8', '#ffe27a']), { mix: 'Strawberry × bear' }),
-  pineapigeon: S('Pineapigeon', 'herb', 12, { size: 3, speed: 3, armor: 6, sense: 2, gut: 2, bite: 2, fert: 2 }, g('strut', 'beak', 'bead', 'crest', 'paw', 'wing', 'cone', 'fan', ['#e0a038', '#ffe890', '#4a9a48']), { mix: 'Pineapple × pigeon' }),
-  coconoon: S('Coconoon', 'omni', 7, { size: 4, speed: 3, sense: 4, bite: 3, armor: 6, detox: 2 }, g('puff', 'mixed', 'wide', 'nub', 'paw', 'claw', 'fur', 'brush', ['#7a5438', '#fff4e0', '#3a2420'], 'mask'), { mix: 'Coconut × raccoon' }),
-  bananape: S('Bananape', 'omni', 6, { size: 6, speed: 4, sense: 4, bite: 5, gut: 3, armor: 2 }, g('hunch', 'mixed', 'bead', 'nub', 'paw', 'claw', 'hide', 'none', ['#f0c830', '#fff0b0', '#6a4a20'], 0, { arms: { s: 1.5 } }), { mix: 'Banana × ape' }),
-  taxigator: S('Taxigator', 'carn', 3, { size: 9, speed: 5, sense: 4, bite: 8, armor: 6 }, g('croc', 'jaws', 'hunter', 'none', 'paw', 'none', 'plate', 'whip', ['#f0b820', '#fff0c0', '#2a2438'], 'stripe', { tail: { s: 1.5 } }), { mix: 'Taxi × alligator', apex: 1 }),
+  pineapigeon: S('Pineapigeon', 'herb', 12, { size: 3, speed: 3, armor: 6, sense: 2, gut: 2, bite: 2, fert: 2 }, g('dove', 'beak', 'bead', 'none', 'web', 'wing', 'scale', 'fan', ['#f2c23c', '#fff0a0', '#b0702a'], 0, { tail: { s: .72 }, arms: { s: .7 }, mouth: { s: .72 } }, { feat: 'pine' }), { mix: 'Pineapple × pigeon' }),
+  coconoon: S('Coconoon', 'omni', 7, { size: 4, speed: 3, sense: 4, bite: 3, armor: 6, detox: 2 }, g('puff', 'mixed', 'bead', 'nub', 'paw', 'fore', 'hide', 'brush', ['#8a5c3a', '#fff6e6', '#38221e'], 'bandit', { tail: { s: 1.3 }, ears: { s: 1.2 } }, { feat: 'husk' }), { mix: 'Coconut × raccoon' }),
+  bananape: S('Bananape', 'omni', 6, { size: 6, speed: 4, sense: 4, bite: 5, gut: 3, armor: 2 }, g('ape', 'mixed', 'bead', 'nub', 'paw', 'none', 'hide', 'none', ['#7a4c30', '#f0c898', '#3c2420'], 0, { mouth: { s: .72 } }, { feat: 'peel' }), { mix: 'Banana × ape' }),
+  taxigator: S('Taxigator', 'carn', 3, { size: 9, speed: 5, sense: 4, bite: 8, armor: 6 }, g('croc', 'jaws', 'hunter', 'none', 'paw', 'none', 'hide', 'whip', ['#f6bc28', '#fff2cc', '#2a2438'], 0, { tail: { s: 1.5 } }, { feat: 'cab' }), { mix: 'Taxi × alligator', apex: 1 }),
 };
 /* Uninvited. Invasives have no natural enemies here. Aliens study you and copy what works. */
 const EVENTS = {
@@ -254,17 +255,17 @@ const BIOMES = {
       S('Kerbthistle', 'plant', 85, { armor: 2, toxin: 1, fert: 4 }, { plant: 'flower', c: ['#5a8a4a', '#a8c860', '#f070b8'] }),
       S('Brimming bin', 'plant', 80, { armor: 3, size: 2, fert: 2 }, { plant: 'bush', c: ['#3a6a70', '#6aa8a0', '#ffb84a'] }),
       S('Lampcap', 'plant', 60, { toxin: 3, fert: 2 }, { plant: 'shroom', c: ['#e8a030', '#f0e0c0', '#ffe880'] }),
-      S('Lamp moth', 'bug', 50, { speed: 3, fert: 3 }, { bug: 'moth', kin: 'moth', c: ['#c8b0e8', '#fff0ff', '#6a4a8a'] }, { helps: 1 }),
-      S('Drain roach', 'bug', 45, { armor: 4, speed: 1, fert: 3 }, { bug: 'beetle', kin: 'weevil', c: ['#8a4a30', '#d89058', '#3a1a18'] }),
-      S('Statuedove', 'herb', 20, { size: 2, speed: 5, sense: 3, fert: 3, gut: 2, bite: 1 }, g('strut', 'beak', 'bead', 'nub', 'paw', 'wing', 'feather', 'fan', ['#8088a8', '#c8d0e0', '#58b090'])),
+      S('Lamp moth', 'bug', 50, { speed: 3, fert: 3 }, { bug: 'moth', kin: 'lamp', c: ['#b89ae0', '#fff0ff', '#6a4a8a'] }, { helps: 1 }),
+      S('Drain roach', 'bug', 45, { armor: 4, speed: 1, fert: 3 }, { bug: 'beetle', kin: 'roach', c: ['#a0522c', '#d89058', '#3a1a18'] }),
+      S('Statuedove', 'herb', 20, { size: 2, speed: 5, sense: 3, fert: 3, gut: 2, bite: 1 }, g('dove', 'beak', 'bead', 'none', 'web', 'wing', 'hide', 'fan', ['#8a94b4', '#ccd4e4', '#4a5274'], 0, { tail: { s: .72 }, arms: { s: .78 }, mouth: { s: .72 } }, { feat: 'dove' })),
       M.pineapigeon,
-      S('Signal fox', 'carn', 8, { size: 3, speed: 4, sense: 4, bite: 3, stealth: 3 }, g('slink', 'fang', 'hunter', 'tall', 'paw', 'fore', 'fur', 'brush', ['#d85a38', '#ffe8d0', '#3a2a40'])),
-      S('Mattress bug', 'para', 21, { bite: 3, stealth: 2, fert: 3 }, { bug: 'gnat', kin: 'tick', c: ['#a04a5a', '#f0a0a0', '#4a1a28'] }),
+      S('Signal fox', 'carn', 8, { size: 3, speed: 4, sense: 4, bite: 3, stealth: 3 }, g('slink', 'fang', 'hunter', 'tall', 'paw', 'fore', 'fur', 'signal', ['#e8743a', '#fff0dc', '#2e2844'], 'socks', { tail: { s: 1.25 }, ears: { s: 1.15 } }, { leg: 6 })),
+      S('Mattress bug', 'para', 21, { bite: 3, stealth: 2, fert: 3 }, { bug: 'gnat', kin: 'mattress', c: ['#c86a5a', '#fff0e8', '#4a1a28'] }),
     ],
     arrive: [
-      [0.2, S('Bin bandit', 'omni', 8, { size: 3, speed: 3, sense: 4, bite: 3, detox: 4, stealth: 3, gut: 1 }, g('puff', 'mixed', 'wide', 'nub', 'paw', 'claw', 'fur', 'brush', ['#7a7a90', '#e8e8f0', '#2a2638'], 'mask')), M.coconoon],
-      [0.4, S('The Commuter', 'omni', 6, { size: 5, speed: 4, sense: 6, bite: 4, stealth: 4, detox: 2 }, g('strut', 'mixed', 'bead', 'nub', 'paw', 'claw', 'fur', 'brush', ['#c8a070', '#f0e0c0', '#4a3a48'], 'mask')), M.bananape],
-      [0.58, S('Underpass king', 'carn', 3, { size: 9, speed: 3, sense: 5, bite: 7, armor: 4 }, g('titan', 'saber', 'hunter', 'nub', 'paw', 'claw', 'fur', 'none', ['#4a4468', '#a890b0', '#f0a040']), { apex: 1 }), M.taxigator],
+      [0.2, S('Bin bandit', 'omni', 8, { size: 3, speed: 3, sense: 4, bite: 3, detox: 4, stealth: 3, gut: 1 }, g('puff', 'mixed', 'bead', 'nub', 'paw', 'fore', 'fur', 'brush', ['#8c8ca4', '#f0f0f4', '#2a2638'], 'bandit', { tail: { s: 1.3 }, ears: { s: 1.2 } }, { feat: 'coon' })), M.coconoon],
+      [0.4, S('The Commuter', 'omni', 6, { size: 5, speed: 4, sense: 6, bite: 4, stealth: 4, detox: 2 }, g('stack', 'mixed', 'bead', 'none', 'paw', 'none', 'hide', 'none', ['#8c8ca4', '#f0f0f4', '#2a2638'], 'bandit', 0, { feat: 'coat' })), M.bananape],
+      [0.58, S('Underpass king', 'carn', 3, { size: 9, speed: 3, sense: 5, bite: 7, armor: 4 }, g('ape', 'mixed', 'hunter', 'nub', 'paw', 'none', 'hide', 'none', ['#46426c', '#d0a890', '#262040'], 0, { mouth: { s: .74 }, ears: { s: .9 } }, { feat: 'crown' }), { apex: 1 }), M.taxigator],
     ],
   },
   desert: {

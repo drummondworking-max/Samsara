@@ -274,7 +274,7 @@ function settle() {
 }
 
 /* ---------- go ---------- */
-scene.onFloat = (x, y, t, c) => { if (screen !== 'run') return; const b = document.createElement('b'); b.className = c; b.textContent = t; b.style.left = x + 'px'; b.style.top = y + 'px'; const k = Math.min(rate, 3); b.style.animationDuration = 1.3 / k + 's'; $('#floats').append(b); setTimeout(() => b.remove(), 1500 / k); };
+scene.onFloat = (x, y, t, c) => { if (screen !== 'run') return; const b = document.createElement('b'); b.className = c; b.textContent = t; b.style.left = x + 'px'; b.style.top = y + 'px'; const k = Math.min(rate, 3); b.style.animationDuration = 1.05 / k + 's'; $('#floats').append(b); setTimeout(() => b.remove(), 1050 / k); return b; };
 scene.onSound = n => { if (n !== 'beat' || (screen === 'run' && sheet.hidden && scene.perilTo > .6)) AUDIO.play(n); }; scene.onBanner = id => screen === 'run' && banner(WEATHER[id].name, WEATHER[id].line);
 /* full rate while things happen, 30 a second while they wait, almost nothing under a sheet; the spare time draws ahead */
 let prev = 0, owed = 0; function loop(t) { const dt = Math.min(.05, (t - prev) / 1000 || 0); prev = t; if (!document.hidden) { scene.rate = rate; scene.busy = busy; owed += dt; const step = !sheet.hidden ? .2 : busy && screen === 'run' ? 0 : .031;

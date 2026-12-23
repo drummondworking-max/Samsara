@@ -408,9 +408,9 @@ class Scene {
   invite(G, size, dark, side = 1) {
     G.hid ||= ++Scene.n; const old = this.guest; if (old) { this.leaver = this.calm ? null : { ...old, tx: side > 0 ? -.35 : 1.35, st: 'go', v: 1.15 }; }
     const g = this.guest = { G, dark, sc: 1, x: this.calm ? .5 : side > 0 ? 1.3 : -.3, tx: .5, v: .8, st: this.calm ? 'idle' : 'go', t: 0, p: 0, wait: 2.4, fly: G.parts?.arms === 'wing' && !dark };
-    const s = creature(G, { a: 'idle', p: .15 }, bodyScale(size), { dir: 1 }), y = this.H * .9; g.sc = bodyScale(size) * clamp(Math.min((y - 78 / this.css) * .82 / (s.h * 2), this.W * .5 / (s.w * 2)), 1, 3.2);
+    const s = creature(G, { a: 'idle', p: .15 }, bodyScale(size), { dir: 1 }); g.fit = () => { g.H = this.H; g.sc = bodyScale(size) * clamp(Math.min((this.H * .9 - 78 / this.css) * .82 / (s.h * 2), this.W * .5 / (s.w * 2)), 1, 3.2); }; g.fit();
   }
-  parade(dt) { for (const g of [this.guest, this.leaver]) { if (!g) continue; g.t += dt; const d = g.tx - g.x;
+  parade(dt) { for (const g of [this.guest, this.leaver]) { if (!g) continue; if (g.H !== this.H) g.fit(); g.t += dt; const d = g.tx - g.x;
       if (g.st === 'go') { g.p = (g.p + dt * (g.v > 1 ? 2.2 : g.v > .3 ? 1.8 : 1.1)) % 1; g.dir = d > 0 ? 0 : 4; g.x += clamp(d, -g.v * dt, g.v * dt); if (Math.abs(d) < .004) { g.st = 'idle'; g.dir = d > 0 ? 1 : 3; g.wait = 2.6 + Math.random() * 2; if (g === this.leaver) { this.leaver = null; continue; } if (g.v > .3 && !g.dark) { g.one = 0; } } }
       else if (g.one !== undefined) { g.one += dt; if (g.one > .62) g.one = undefined; } else { g.p = (g.p + dt * .45) % 1; if (!this.calm && (g.wait -= dt) <= 0) { g.st = 'go'; g.v = .13; g.tx = g.x > .5 ? .36 + Math.random() * .06 : .58 + Math.random() * .06; } } } }
   /* the fitting room: one of yours steps up close and large, and wears a change before anyone commits to it. low: css px where it stands */
@@ -510,8 +510,8 @@ class Scene {
 
   update(dt) {
     if (this.clash && (this.clash.t += dt) > .24) this.clash = null; if (this.hold > 0) { this.hold -= dt; dt *= .06; } this.mood += (this.moodTo - this.mood) * Math.min(1, dt * 3); this.dark = (this.dark || 0) + ((this.darkTo || 0) - (this.dark || 0)) * Math.min(1, dt * 5); if (this.beam && (this.beam.t -= dt) <= 0) this.beam = null; for (const m of this.marks) m.t -= dt; this.marks = this.marks.filter(m => m.t > 0 && !m.a.dead); this.voice(dt);
-    /* fleas: now and then one of a lousy herd shakes itself, and dark specks hop off its back. One at a time */
-    if (this.itch?.size && !this.calm && !this.hero && (this.itchT = (this.itchT ?? 2) - dt) <= 0) { const l = this.agents.filter(a => this.itch.has(a.sp) && this.free(a)), a = l[Math.random() * l.length | 0]; this.itchT = a ? 6 + Math.random() * 5 : 1; if (a) { a.one = act('shake'); a.wait = Math.max(a.wait, 1.6);
+    /* fleas: now and then one of a lousy herd sits down to scratch, and dark specks hop off its back. One at a time */
+    if (this.itch?.size && !this.calm && !this.hero && (this.itchT = (this.itchT ?? 2) - dt) <= 0) { const l = this.agents.filter(a => this.itch.has(a.sp) && this.free(a)), a = l[Math.random() * l.length | 0]; this.itchT = a ? 6 + Math.random() * 5 : 1; if (a) { a.one = { ...act('scratch', 1.5), n: 12 }; a.dir = a.dir > 2 && a.dir < 6 ? 4 : 0; a.wait = Math.max(a.wait, 1.8);
       for (let i = 0; i < 9; i++) this.after(.1 + i * .08, () => { const L = a.last; if (L && !a.dead) this.bit(L.x + L.s.w * (.25 + Math.random() * .5), L.y + L.s.h * .3, (Math.random() - .5) * 90, -62 - Math.random() * 30, i % 3 ? '#1c0f24' : '#6a2030', L.y + L.s.h, .8, 0, 2); }); } }
     this.t += dt; for (let i = 0; i < this.jobs.length; i++) if (this.jobs[i].t <= this.t) { const j = this.jobs.splice(i--, 1)[0]; j.f(); }
     if (this.tod < this.todTo) this.tod = Math.min(this.todTo, this.tod + dt * Math.max(.5, (this.todTo - this.tod) * .8));

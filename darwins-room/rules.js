@@ -77,6 +77,12 @@ const FUSE = {
   dragon:   { name: 'Dragon', part: ['mouth', ['fang', 'mixed', 'tusk', 'saber', 'beak']], perk: 'pack', alt: 'bloodt', diet: 'carn omni', text: 'No shell or burrow protects your prey.', cost: 'Feed burns a fifth of the plants.' },
   unicorn:  { name: 'Unicorn', part: ['body', ['puff', 'lope', 'slink', 'hunch', 'strut', 'titan', 'ape']], perk: 'groom', text: 'With 12 or fewer alive, no pack hunts you.', cost: 'Above 12, hunters catch twice as many.' },
 };
+/* Every fusion once: how many different ones a lineage has been, and the coats that come of it */
+const ALBUM = [
+  { at: 4, name: 'Patchwork', c: ['#c86a4a', '#f0d890', '#4a8a9a'] },
+  { at: 9, name: 'Test tube', c: ['#3ac8a0', '#e0fff0', '#d048a0'] },
+  { at: 14, name: 'All of the above', c: ['#f4c840', '#fff4d8', '#7a3ad0'] },
+];
 /* A form needs a trait at a threshold plus one habit. Both halves are shown to the player from turn one. */
 const FORMS = {
   jugger: { name: 'Juggernaut', need: { armor: 10 }, perk: 'alarm', text: 'Hunters that bite you break their teeth: each one loses up to 25% of its numbers every turn it tries.' },
@@ -146,7 +152,7 @@ const GUIDE = [
   ['Daily run', 'One animal, one place and one string of luck a day, the same for everybody. Your best score of the day counts: 10 a turn, 2 for each of you alive, 1 for each percent of the land, and 100 for surviving.'],
   ['Deep time', 'Stage III without an end. From turn 48 every 8 turns are an age: hunters and parasites take half as much again as in the age before, food is 15% scarcer, hunger bites harder, litters are 7% smaller, all hunters gain 1 in a trait, weather comes sooner, and something new moves in. How far can you get?'],
   ['Mutations', 'Some choices remake your body: at most 3 in a run. They cost no part or habit slot, and there is no way back.'],
-  ['Fusions', 'Take one part twice and learn the right habit, and the two fuse into something new. The cards say when one is close. One fusion a run; if two are ready, you choose.'],
+  ['Fusions', 'Take one part twice and learn the right habit, and the two fuse into something new. The cards say when one is close. One fusion a run; if two are ready, you choose. Your lineage remembers each one it has been: 4, 9 and all 14 of them bring a coat.'],
   ['Hunting fusions', 'A Kraken reaches flyers too and gets 80% more out of its prey. A Dragon roasts its prey, which then feeds it 50% better, and finds sleepers as easily as the wakeful. Kraken and House snail neither fly nor climb.'],
   ['House snail', 'Behind the door you gather nothing and need a quarter less food. No hunter, parasite, weather or hunger takes anyone. The turn after, you have to come out.'],
   ['Medusa and the Walking tree', 'The hunter that takes most of you, at least one, neither feeds nor strikes next turn. When a Medusa hides, hunters catch at least twice as many as of others in hiding, and packs find her. After dark a Walking tree passes for a tree: hunters catch 15% fewer.'],
@@ -158,5 +164,5 @@ const GUIDE = [
   ['Eaten thin', 'When fewer than half the plants are left, food runs short. Roam then finds fresh ground: as much food as Feed, and the plants at home recover. An empty larder halves your young but never stops them.'],
   ['Forms', 'Once your traits are high enough for your first Form, the ability it still needs is always among your next choices. The first card is the one that leads towards your nearest Form.'],
 ];
-globalThis.RULES = { TRIALS, FORMS, WAGERS, GUIDE, MUTS, FUSE, CHANCES };
+globalThis.RULES = { TRIALS, FORMS, WAGERS, GUIDE, MUTS, FUSE, ALBUM, CHANCES };
 })();

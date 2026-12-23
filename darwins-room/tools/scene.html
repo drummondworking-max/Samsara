@@ -1,4 +1,4 @@
 <!doctype html><meta charset=utf-8><body style="margin:0;background:#000"><canvas id=v style="width:390px;height:480px;image-rendering:pixelated;display:block"></canvas>
-<script src=../data.js></script><script src=../rules.js></script><script src=../sim.js></script><script src=../art.js></script><script src=../body.js></script><script src=../scene.js></script><script>
+<script src=../data.js></script><script src=../rules.js></script><script src=../sim.js></script><script src=../art.js></script><script src=../body.js></script><script src=../city.js></script><script src=../scene.js></script><script>
 function go(b,tod,wx,turns=0){const F=DATA.FOUNDERS[0];const S=SIM.newRun({biome:b,tier:0,parts:F.parts,name:'x',seed:5});S.body=ART.PLANS.puff;S.coat=DATA.COATS[0].c;window.s=window.s||new SCENE.Scene(v);s.resize();s.setup(b,S);s.tod=s.todTo=tod;s.wx=wx;s.wxS=wx;s.wxK=wx?1:0;for(let i=0;i<60;i++)s.update(.05);s.draw()}
 </script>

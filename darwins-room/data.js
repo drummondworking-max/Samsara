@@ -251,9 +251,9 @@ const BIOMES = {
     temp: [0, 2, 2, 0], wet: .9,
     weather: ['rain', 'smog', 'fair', 'blackout'],
     start: [
-      S('Kerbthistle', 'plant', 85, { armor: 2, toxin: 1, fert: 4 }, { plant: 'flower', c: ['#5a8a4a', '#a8c860', '#f070b8'] }),
-      S('Brimming bin', 'plant', 80, { armor: 3, size: 2, fert: 2 }, { plant: 'bush', c: ['#3a6a70', '#6aa8a0', '#ffb84a'] }),
-      S('Lampcap', 'plant', 60, { toxin: 3, fert: 2 }, { plant: 'shroom', c: ['#e8a030', '#f0e0c0', '#ffe880'] }),
+      S('Kerbthistle', 'plant', 85, { armor: 2, toxin: 1, fert: 4 }, { plant: 'kerb', c: ['#5a8a4a', '#a8c860', '#f070b8'] }),
+      S('Brimming bin', 'plant', 80, { armor: 3, size: 2, fert: 2 }, { plant: 'bin', c: ['#3a7a80', '#7ac0b4', '#ffb84a'] }),
+      S('Lampcap', 'plant', 60, { toxin: 3, fert: 2 }, { plant: 'lampcap', c: ['#e87838', '#ffd090', '#ffe880'] }),
       S('Lamp moth', 'bug', 50, { speed: 3, fert: 3 }, { bug: 'moth', kin: 'moth', c: ['#c8b0e8', '#fff0ff', '#6a4a8a'] }, { helps: 1 }),
       S('Drain roach', 'bug', 45, { armor: 4, speed: 1, fert: 3 }, { bug: 'beetle', kin: 'weevil', c: ['#8a4a30', '#d89058', '#3a1a18'] }),
       S('Statuedove', 'herb', 20, { size: 2, speed: 5, sense: 3, fert: 3, gut: 2, bite: 1 }, g('strut', 'beak', 'bead', 'nub', 'paw', 'wing', 'feather', 'fan', ['#8088a8', '#c8d0e0', '#58b090'])),

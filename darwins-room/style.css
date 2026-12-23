@@ -20,7 +20,7 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid
 #handles,#floats{position:absolute;inset:0;pointer-events:none}
 #panel{position:relative;flex:1;min-height:0;overflow-y:auto;padding:12px 14px calc(12px + env(safe-area-inset-bottom));border-top:4px solid var(--edge);display:flex;flex-direction:column;gap:9px;scrollbar-width:none}
 [data-screen=title] #stage{flex:1 1 60dvh}[data-screen=title] #panel{flex:0 0 auto}
-[data-screen=stages] #stage{flex-basis:36dvh}[data-screen=end] #stage{flex-basis:42dvh}
+[data-screen=stages] #stage{flex-basis:53dvh}@media(min-height:800px){[data-screen=stages] #stage{flex-basis:58dvh}}@media(max-height:700px){[data-screen=stages] #stage{flex-basis:50dvh}}[data-screen=end] #stage{flex-basis:42dvh}
 #wipe{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated;z-index:8;pointer-events:none}
 .px-i{image-rendering:pixelated;display:block;flex:none}.mid{text-align:center}
 [data-screen=create] #stage{flex-basis:44dvh}
@@ -126,12 +126,16 @@ input[type=text]{flex:1;width:100%;height:46px;background:#0006;border:0;border-
 .bars div{display:grid;grid-template-columns:66px minmax(0,1fr) 20px;gap:6px;align-items:center}.bars .bar{display:block;height:8px}.bars .num{text-align:right;font-size:20px}
 
 /* stage list */
-.biomes{display:flex;gap:clamp(3px,1vw,6px);flex:none}.biomes .b{flex:1 1 auto;padding:6px 3px;font-size:min(20px,4.7vw);white-space:nowrap}@media(min-aspect-ratio:1/1){.biomes .b{font-size:17px}}.biomes .on{background:var(--edge);color:#10161c}
+#map{position:absolute;left:0;top:0;image-rendering:pixelated}#places{position:absolute;inset:0}
+.pl{position:absolute;width:74px;height:84px;margin:-60px 0 0 -37px;display:flex;align-items:flex-end;justify-content:center;white-space:nowrap}.pl span{padding:1px 7px 2px;font-size:19px;line-height:1.1;background:#1a1230d9;color:#fff8e8;clip-path:polygon(0 3px,3px 3px,3px 0,calc(100% - 3px) 0,calc(100% - 3px) 3px,100% 3px,100% calc(100% - 3px),calc(100% - 3px) calc(100% - 3px),calc(100% - 3px) 100%,3px 100%,3px calc(100% - 3px),0 calc(100% - 3px))}
+.pl.shut span{color:#c4bcdc;background:#3a3460d9}.pl.on span{background:var(--gold);color:#2a1c10}.pl.new:not(.on) span{color:var(--gold)}.pl:focus-visible{outline-offset:0}
+.folk{display:flex;gap:2px;flex:none;height:46px;align-items:flex-end;justify-content:space-between}.folk i{flex:1 1 0;height:46px;display:flex;align-items:flex-end;justify-content:center;border-bottom:3px solid var(--good)}.folk .carn{border-color:var(--bad)}.folk .omni{border-color:var(--gold)}.folk canvas{max-width:100%;max-height:43px;image-rendering:pixelated;object-fit:contain}
+.folk.dark i{border-color:#fff2}.folk.dark canvas{filter:brightness(0) drop-shadow(0 0 1px #fff8)}
+.tiers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;flex:none}.tiers .card.post{min-height:88px;padding:7px 9px 9px;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;text-align:left;font-size:15px}.tiers .post h3{font-size:34px;line-height:.9}.tiers .post::before{background:linear-gradient(#0a0c1e60,#0a0c1e10 40%,#0a0c1ea0)}
 /* stage cards are little windows onto the place */
 .card.post{position:relative;padding:12px 13px 13px;min-height:78px;overflow:hidden;box-shadow:none;text-shadow:0 1px 0 #0a0818,0 0 5px #0a0818,0 0 9px #0a0818}.post canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;image-rendering:pixelated;z-index:-2}.card.post{z-index:0;isolation:isolate}
 .post::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#0a0c1ed0 0 40%,#0a0c1e80 72%,#0a0c1e30);box-shadow:inset 0 0 0 3px color-mix(in srgb,var(--edge) 80%,transparent)}.post:disabled canvas{filter:grayscale(.85) brightness(.55)}.post:disabled{cursor:default}.post:disabled h3,.post:disabled>span{opacity:.75}.post h3{font-size:26px}
 @media(min-height:800px){.card.post{min-height:92px}}
-.biomes .shut:not(.on){opacity:.55}
 .prize{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;flex:none;text-align:center;font-size:14px;color:var(--dim)}.prize i{display:block;width:42px;height:42px;margin:0 auto 4px;background:#0006;clip-path:polygon(50% 0,60% 10%,60% 20%,80% 20%,80% 40%,90% 40%,100% 50%,90% 60%,80% 60%,80% 80%,60% 80%,60% 90%,50% 100%,40% 90%,40% 80%,20% 80%,20% 60%,10% 60%,0 50%,10% 40%,20% 40%,20% 20%,40% 20%,40% 10%)}.prize .on{color:var(--gold)}.prize .on i{background:linear-gradient(135deg,#fff6c8 0 34%,var(--gold) 34% 64%,#c9822c 64%);animation:medal .5s steps(7) calc(.5s + var(--i)*.22s) both}
 @keyframes medal{from{transform:translateY(-34px) scale(1.7);opacity:0}}
 .medals{display:inline-flex;gap:5px}.medals i{width:15px;height:15px;background:#0009;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}.medals i.on{background:var(--gold)}
@@ -239,3 +243,4 @@ input[type=text]{flex:1;width:100%;height:46px;background:#0006;border:0;border-
 /* a chance: its line and its button share one soft light */
 .line.luck{color:#ffeab0}.act.luck:not(.on){box-shadow:inset 0 0 0 3px #ffe8a088;animation:luck 1.6s steps(5) infinite alternate}@keyframes luck{to{box-shadow:inset 0 0 0 3px #ffe8a0}}.acts[inert] .luck,.soft .act.luck{animation:none!important}
 @media(prefers-reduced-motion:reduce){.act.luck{animation:none!important}}
+[data-screen=stages] .note{display:block}

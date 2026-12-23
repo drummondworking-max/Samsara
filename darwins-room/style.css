@@ -62,7 +62,7 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid
 .chip .bar{margin-top:4px}
 #floats>b{position:absolute;font:400 30px/1 var(--px);transform:translate(-50%,-50%);text-shadow:0 2px 0 #140c30,2px 0 0 #140c30,-2px 0 0 #140c30,0 -2px 0 #140c30;animation:up 1.3s steps(16) forwards;white-space:nowrap}
 #floats .born{color:#a8f59a}#floats .loss{color:#ff7a70;font-size:38px}#floats .food{color:#ffe07a;font-size:24px}#floats .calm{color:#fff;font-size:24px}
-.ban{position:absolute;z-index:1;left:0;right:0;top:calc(92px + env(safe-area-inset-top));padding:6px 14px 9px;text-align:center;background:#140f30d0;border-block:3px solid var(--gold);animation:ban 2.6s steps(24) both}
+.ban{position:absolute;z-index:1;left:0;right:0;top:calc(66px + env(safe-area-inset-top));padding:6px 14px 9px;text-align:center;background:#140f30d0;border-block:3px solid var(--gold);animation:ban 2.6s steps(24) both}
 .ban b{display:block;font:400 38px/1 var(--px);color:var(--gold)}.ban span{display:block;font-size:15px;line-height:1.3;margin-top:3px}
 .ban.dire{border-color:var(--bad)}.ban.dire b{color:var(--bad)}.ban.evo{animation-duration:1.7s;background:none;border:0;text-shadow:0 2px 0 #140c30,2px 0 0 #140c30,-2px 0 0 #140c30,0 -2px 0 #140c30}
 @keyframes ban{0%{clip-path:inset(50% 0)}9%,88%{clip-path:inset(0)}100%{clip-path:inset(50% 0)}}
@@ -201,7 +201,7 @@ input[type=text]{flex:1;width:100%;height:46px;background:#0006;border:0;border-
 .pickrow{display:flex;gap:6px}.pickrow .b{flex:0 1 auto;padding-inline:clamp(8px,2.6vw,14px);white-space:nowrap}.pickrow .gold{flex:1 1 auto;background:var(--gold);color:#2a1c10;box-shadow:inset 0 -4px 0 #0003}.pickrow .gold:disabled{background:var(--lift);color:var(--dim)}
 .card.up.on{box-shadow:inset 0 0 0 4px var(--gold)!important;background:color-mix(in srgb,var(--gold) 16%,var(--lift))}.card.up.form.on{background:#fff0b8}
 @media(max-aspect-ratio:1/1){[data-q=level] #hud{visibility:hidden}}
-@media(min-aspect-ratio:1/1){#fit{top:104px;font-size:30px}}
+@media(min-aspect-ratio:1/1){#fit{top:74px;font-size:30px}}
 @media(prefers-reduced-motion:reduce){#fit b{animation:none}}
 .card.up>i[data-fit] canvas{transform:scale(1.45)}
 @media(max-aspect-ratio:1/1) and (max-height:720px){.card.up .toward{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}[data-q=level] #panel>h2{display:none}.card.up .tr{gap:0 8px;font-size:13px}#fit span{display:block;color:var(--gold)}}
@@ -223,3 +223,12 @@ input[type=text]{flex:1;width:100%;height:46px;background:#0006;border:0;border-
 @media(max-aspect-ratio:1/1) and (max-height:720px){[data-screen=founders] #stage{flex-basis:24dvh}[data-screen=founders] #hero h1{font-size:44px}.fnd .card>i,.fnd canvas{height:46px}[data-screen=end] #stage{flex-basis:27dvh!important}[data-screen=end] #hero h2{font-size:40px!important}[data-screen=end] #hero p{font-size:24px}}
 [data-screen=end] .unl{flex:none}
 [data-screen=end] #panel>.row.end{box-shadow:0 40px 0 var(--bg)}
+
+/* one thin strip: the same four things, each with its own picture, and the land behind them left to be seen */
+.stats{gap:4px}.stats .chip{display:flex;align-items:center;gap:4px;height:30px;padding:0 7px 0 5px;flex:0 1 auto}.stats .chip b{font-size:25px;line-height:28px}.stats .chip .px-i{flex:none;margin:0}.stats .chip.food{flex:1 1 90px;max-width:148px}.stats .chip.land{flex:1 1 70px}.stats .pips{flex:1;min-width:26px;gap:2px;height:auto}.stats .pips i{height:9px}.stats .meter{flex:1;min-width:30px;height:28px}.stats .chip[class*=" w"] b{font-size:22px}
+.track{height:23px}#hud{padding-top:calc(6px + env(safe-area-inset-top))}
+.stats .chip.fresh{animation:come .5s steps(5) 3 alternate}.act.fresh{box-shadow:inset 0 0 0 3px var(--gold);animation:come .45s steps(5) 3 alternate}@keyframes come{from{background:var(--gold)}}.acts .act:nth-child(3):last-child{grid-column:span 2}
+.pickrow.plain>:not(#ev){display:none}.pickrow.plain #ev{flex:1}
+.fnd.first .card>i{height:104px}.fnd.first canvas{height:100px}.fnd.first span{display:block;font-size:14px;line-height:1.3}.fnd.first h3{font-size:24px}
+@media(max-aspect-ratio:1/1){[data-screen=founders]:has(.first) #stage{flex-basis:56dvh}}
+@media(prefers-reduced-motion:reduce){.fresh{animation:none!important}}.soft .fresh{animation:none!important}

@@ -4,7 +4,7 @@
 const { Paint, canvas, hex, mixc, clamp, hash, fbm, rng } = ART, { sin, cos, abs, round, floor, hypot, min, max, PI } = Math, TAU = PI * 2, INK = '#1a1230';
 const $ = q => document.querySelector(q), ORDER = DATA.ORDER;
 /* where each place stands (its feet), and the bend of the road that leads to it */
-const AT = { forest: [.215, .60], city: [.49, .82], desert: [.785, .67], beach: [.77, .38], mountain: [.39, .40] }, BEND = { city: [.27, .84], desert: [.74, .86], beach: [.70, .52], mountain: [.60, .34] };
+const AT = { forest: [.215, .60], city: [.49, .82], desert: [.785, .67], beach: [.77, .38], mountain: [.39, .40] }, BEND = { city: [.27, .84], desert: [.52, .665], beach: [.70, .52], mountain: [.60, .34] };
 const H4 = l => l.map(hex), LAND = { meadow: H4(['#3f8a50', '#5aa852', '#7cc05c', '#a8d870']), forest: H4(['#255c40', '#337a46', '#4a964c', '#74b858']), city: H4(['#565272', '#6c6886', '#858198', '#a29eb0']), desert: H4(['#c07c4c', '#dc9c58', '#eebc74', '#fadc9c']), beach: H4(['#d0a676', '#e8c48c', '#f4daa2', '#fff0c8']), mountain: H4(['#8a9cc6', '#b2c2e0', '#dce6f6', '#ffffff']) };
 const CLIFF = { meadow: '#7a5a48', forest: '#5c4840', city: '#4a4460', desert: '#9a5444', beach: '#c09468', mountain: '#66709a' }, SEA = H4(['#1f5a92', '#2a78ac', '#3c9cc0', '#74d0d0']);
 const FLAG = ['#7ad06a', '#ffd25e', '#ff5a5a'];
@@ -36,7 +36,7 @@ const puff = (p, x, y, r) => p.blob(x, y, r, r * .72, [[120, 116, 176], [176, 17
 
 /* ---------- painting the island ---------- */
 const X = u => u * W, Y = v => v * H, site = b => [X(AT[b][0]), Y(AT[b][1])];
-function road(b) { const i = ORDER.indexOf(b), [a, c] = [site(ORDER[i - 1]), site(b)], m = [X(BEND[b][0]), Y(BEND[b][1])], l = [], n = 40, q = 9; for (let k = 0; k <= n; k++) { const u = k / n, v = 1 - u; l.push([v * v * a[0] + 2 * u * v * m[0] + u * u * c[0], v * v * (a[1] + q) + 2 * u * v * m[1] + u * u * (c[1] + q)]); } return l; }
+function road(b) { const [a, c] = [site(DATA.BIOMES[b].after), site(b)], m = [X(BEND[b][0]), Y(BEND[b][1])], l = [], n = 40, q = 9; for (let k = 0; k <= n; k++) { const u = k / n, v = 1 - u; l.push([v * v * a[0] + 2 * u * v * m[0] + u * u * c[0], v * v * (a[1] + q) + 2 * u * v * m[1] + u * u * (c[1] + q)]); } return l; }
 const height = (x, y) => { let v = -9; for (const b of ORDER) { const [a, c] = site(b); v = max(v, 1 - hypot((x - a) / (W * .185), (y - c + 2) / (H * .135))); } v = max(v, 1.1 - hypot((x - W * .5) / (W * .36), (y - H * .58) / (H * .25))); return v + (fbm(x * .045 + 3, y * .06 + 8) - .5) * .7 + (hash(x >> 1, y >> 1) - .5) * .03; };
 function kind(x, y) { let best = 'meadow', m = .175 + (fbm(x * .08, y * .1 + 40) - .5) * .13; for (const b of ORDER) { const [a, c] = site(b), d = hypot((x - a) / W, (y - c + 3) / H * .86) * (b === 'mountain' ? .92 : 1); if (d < m) { m = d; best = b; } } return best; }
 function paint() {
@@ -92,7 +92,9 @@ function draw() {
 const mix2 = c => ART.toHex(mixc(hex(c), [30, 14, 80], .3));
 
 /* ---------- the way there ---------- */
-function way(a, b) { const i = ORDER.indexOf(a), j = ORDER.indexOf(b), l = []; if (i < j) for (let k = i + 1; k <= j; k++) l.push(...roads[ORDER[k]]); else for (let k = i; k > j; k--) l.push(...roads[ORDER[k]].slice().reverse()); return l; }
+const line = b => { const l = [b]; while (DATA.BIOMES[l[0]].after) l.unshift(DATA.BIOMES[l[0]].after); return l; };
+/* back along the roads to where the two ways part, then on */
+function way(a, b) { const p = line(a), q = line(b), l = []; let k = 0; while (p[k] && p[k] === q[k]) k++; for (let i = p.length - 1; i >= k; i--) l.push(...roads[p[i]].slice().reverse()); for (let i = k; i < q.length; i++) l.push(...roads[q[i]]); return l; }
 const foot = b => { const [x, y] = site(b); return [x, y + 9]; };
 function walk(b, then) {
   if (!on) return; done = then; const from = cur; cur = b; if (O.calm || from === b) { [me.x, me.y] = foot(b); me.go = null; me.dir = 1; draw(); done = null; then && then(); return; }

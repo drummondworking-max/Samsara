@@ -27,6 +27,10 @@ const MUTS = {
   longneck:{ name: 'Long neck', text: 'You reach every treetop and see far. So does everyone looking at you.', t: { sense: 2, stealth: -2 }, reach: 2, if: (t, a, d) => d !== 'carn' && !a.climb && !a.fly && t.size < 7 },
   pouch:   { name: 'Pouch', text: 'Hide raises as many young as Breed does. A full pouch is slow.', t: { speed: -1, fert: 2 }, if: t => t.speed >= 2 },
   glow:    { name: 'Glowing skin', text: 'Irresistible: 20% more young. Everything can see you.', t: { stealth: -3 }, young: 1.2, if: t => t.stealth >= 2 },
+  /* wild cards: they join the deck of a player who has won 3, 6 and 9 challenges. Other ways to live, not better ones */
+  lantern: { name: 'A light of your own', wild: 3, text: 'Curious prey swims up to be eaten. Hunters are curious too.', swap: ['ears', 'lure'], t: { stealth: -1 }, if: (t, a, d) => d !== 'herb' && t.stealth >= 2 },
+  finery:  { name: 'Overdressed', wild: 6, text: 'A train of feathers. Many young, and no hope of running.', swap: ['tail', 'train'], t: { speed: -2 }, if: t => t.speed >= 3 && t.fert < 7 },
+  crust:   { name: 'Grown over', wild: 9, text: 'Coral covers you. Hard to bite, and too stiff to court.', swap: ['skin', 'coral'], t: { fert: -3 }, if: t => t.armor < 4 && t.fert >= 3 },
   stubbed: { name: 'Tail to spare', text: 'The next pack strike takes only your tail. You run 1 slower.', t: { speed: -1 }, if: (t, a, d, p) => p.tail !== 'stub' },
 };
 /* Chances: something nearby that suits one action, for this turn or the next. One at a time, S.chance = { id, left }, and ids match props.js.
@@ -97,6 +101,21 @@ const WAGERS = [
   { id: 'sow', name: 'Sow, do not eat', text: 'Bury the best seeds instead of eating them.', good: 'In 5 turns the plants double', bad: 'It costs 1 food from each of you now', herb: 1 },
   { id: 'orphans', name: 'Foundlings', text: 'Young of a hunter, left behind. They play with yours.', good: '+5 population now', bad: 'In 6 turns 3 of them leave, and their kind gains +2 Senses', hunter: 1 },
 ];
+/* Challenges: one per founder, won by surviving a run your own way. of: the founder. tier: the least stage (0 is I). in: the only biome that counts.
+   most: v(S) may never go above it. least: v(S) has to reach it. SIM.trial(S, id) reads them; c is the coat it brings. */
+const TRIALS = {
+  tufflet:  { of: 'Tufflet', name: 'Nothing to hide', text: 'Survive stage II without ever using Hide.', tier: 1, most: 0, v: S => S.did.hide, unit: 'hidden', coat: { name: 'Brave face', c: ['#f4e6d0', '#ffffff', '#e0503c'] } },
+  skerrit:  { of: 'Skerrit', name: 'Table manners', text: 'Survive stage II without ever using Feed.', tier: 1, most: 0, v: S => S.did.feed, unit: 'fed', coat: { name: 'Thin air', c: ['#c8e4e0', '#f4fff8', '#4a8a94'] } },
+  vesk:     { of: 'Vesk', name: 'Lone hunter', text: 'Survive stage II and use Breed 3 times at most.', tier: 1, most: 3, v: S => S.did.breed, unit: 'bred', coat: { name: 'Lone hunter', c: ['#3a3448', '#c8b8a8', '#d8483c'] } },
+  pockets:  { of: 'Pockets', name: 'Yes to everything', text: 'Survive stage II and say yes to 5 wagers.', tier: 1, least: 5, v: S => S.did.deal, unit: 'wagers', coat: { name: 'Card table', c: ['#2f6a4c', '#e8e0c0', '#8a2440'] } },
+  bibbet:   { of: 'Bibbet', name: 'One good tree', text: 'Survive Desert III without ever using Roam.', tier: 2, in: 'desert', most: 0, v: S => S.did.roam, unit: 'roamed', coat: { name: 'Mirage', c: ['#e8b070', '#fff0d0', '#58a8c8'] } },
+  grumbo:   { of: 'Grumbo', name: 'Not quite myself', text: 'Survive stage II with 3 mutations or fusions.', tier: 1, least: 3, v: S => (S.mut || []).length, unit: 'changes', coat: { name: 'Patchwork', c: ['#a06ac8', '#f0d060', '#3a7a5a'] } },
+  nettock:  { of: 'Nettock', name: 'Stand still', text: 'Survive stage II and break 2 packs by standing your ground with Feed.', tier: 1, least: 2, v: S => S.did.stood, unit: 'packs', coat: { name: 'Rose hip', c: ['#a82c3c', '#f8c8b0', '#3a5a34'] } },
+  waddock:  { of: 'Waddock', name: 'The long walk', text: 'Survive Mountain II and Roam on 16 turns.', tier: 1, in: 'mountain', least: 16, v: S => S.did.roam, unit: 'roamed', coat: { name: 'Snow blind', c: ['#e8f0ff', '#ffffff', '#f0a040'] } },
+  dolmer:   { of: 'Dolmer', name: 'A full cellar', text: 'Survive stage II with 25 food buried at the end.', tier: 1, least: 25, v: S => Math.floor(S.cache), unit: 'buried', coat: { name: 'Truffle', c: ['#4a3830', '#c8a880', '#e8d8b8'] } },
+  flittern: { of: 'Flittern', name: 'Night shift', text: 'Survive stage II. At dawn and by day, only Hide or Breed.', tier: 1, most: 0, v: S => S.did.sun, unit: 'daylight trips', coat: { name: 'Blackout', c: ['#1c1838', '#6a5ab0', '#ffe070'] } },
+  wicklet:  { of: 'Wicklet', name: 'A small flame', text: 'Survive stage II and never be more than 18.', tier: 1, most: 18, v: S => Math.round(S.peakPop), unit: 'at most', coat: { name: 'Candlelight', c: ['#5a2c50', '#ffd890', '#ff8a3c'] } },
+};
 /* Every rule that is not written on a card, for the help screen. */
 const GUIDE = [
   ['Pack hunts', 'One hunter gathers, then strikes the turn after next. Each action answers with another trait. Hide: your Stealth against their Senses, and diggers hide best. Roam: Speed against Speed, and flyers and climbers get away from hunters that cannot follow. Feed: you stand your ground, with the best of Armour, Toxin and Bite against their Bite. Breed: only numbers and Fertility help.'],
@@ -113,6 +132,10 @@ const GUIDE = [
   ['Variety pays', 'The same action works 15% less well for each turn in a row, down to 45% less. An action that fills more than a third of your recent turns wears out further, a little less so on stage I. Hide feeds less, Breed raises fewer, Feed gathers less, Roam teaches less.'],
   ['Down to a handful', 'The first time 6 or fewer are left, the survivors change: an Epic upgrade, once a run. Below 5, too few find a mate and young come at 40% the rate.'],
   ['Chances', 'About one turn in three something nearby suits one action. The numbers on the buttons already include it. Chances favour what you have done least lately, and some lead to another, taken or not.'],
+  ['Challenges', 'Each founder has one. Win it with that founder’s starting parts; paint and shape are up to you. Each brings a coat and something to wear, and every third one a new mutation for the deck.'],
+  ['Things to wear', 'They change nothing but your looks. Two come at lineage levels 3 and 6, one for each challenge, one after 3 daily runs and one for reaching age 2 of deep time.'],
+  ['Daily run', 'One animal, one place and one string of luck a day, the same for everybody. Your best score of the day counts: 10 a turn, 2 for each of you alive, 1 for each percent of the land, and 100 for surviving.'],
+  ['Deep time', 'Stage III without an end. From turn 48 every 8 turns are an age: hunters and parasites take half as much again as in the age before, food is 15% scarcer, hunger bites harder, litters are 7% smaller, all hunters gain 1 in a trait, weather comes sooner, and something new moves in. How far can you get?'],
   ['Mutations', 'Some choices remake your body: at most 3 in a run. They cost no part or habit slot, and there is no way back.'],
   ['Fusions', 'Take one part twice and learn the right habit, and the two fuse into something new. The cards say when one is close.'],
   ['The City', 'Bins fill up at every dawn and hardly regrow in between. Street lamps burn all night, so Hide is 2 Stealth weaker then, except in a blackout. Raccoons steal 15% of your stored food each dusk and night. Buried food is safe from them.'],
@@ -122,5 +145,5 @@ const GUIDE = [
   ['Eaten thin', 'When fewer than half the plants are left, food runs short. Roam then finds fresh ground: as much food as Feed, and the plants at home recover. An empty larder halves your young but never stops them.'],
   ['Forms', 'Once your traits are high enough for your first Form, the ability it still needs is always among your next choices. The first card is the one that leads towards your nearest Form.'],
 ];
-globalThis.RULES = { FORMS, WAGERS, GUIDE, MUTS, FUSE, CHANCES };
+globalThis.RULES = { TRIALS, FORMS, WAGERS, GUIDE, MUTS, FUSE, CHANCES };
 })();

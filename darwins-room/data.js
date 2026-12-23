@@ -257,6 +257,8 @@ const EVENTS = {
   visitor: { warn: 'A light in the sky is getting larger', text: 'It hunts by night. Every few turns it studies you and copies your best trait.', sp: S('The Visitor', 'carn', 2, { size: 7, speed: 5, sense: 7, bite: 5, armor: 4, fert: 2 }, g('disc', 'none', 'third', 'none', 'tent', 'none', 'star', 'none', ['#2a1060', '#ff50e0', '#3cffd0'], 0, 0, { feat: 'planet', ink: '#3cffd0' }), { mix: 'Not from here', alien: 1, when: 'night' }) },
   glimmer: { warn: 'The stars are fewer than last night', text: 'They graze on everything and taste of static. They copy whatever makes you strong.', sp: S('Glimmerling', 'herb', 10, { size: 2, speed: 5, toxin: 6, fert: 5, gut: 4, bite: 4, stealth: 2 }, g('apple', 'none', 'third', 'none', 'none', 'none', 'glass', 'none', ['#fff4ff', '#a08cff', '#ff4ad0'], 0, 0, { feat: 'gem', ink: '#ff4ad0' }), { mix: 'Not from here', alien: 1 }) },
 };
+/* Deep time sends these too, one after another */
+for (const k of ['pavobear', 'scorvulture', 'kraquila', 'mantoth', 'coralligator', 'taxigator']) Object.defineProperty(EVENTS, k, { value: { deep: 1, warn: 'Something very large has changed direction', text: 'It has come a long way, and it did not stop to eat.', sp: M[k] } }); // not listed with the usual events
 const BIOMES = {
   forest: {
     name: 'Forest', line: 'Tall trees shelter climbers', trees: .67,

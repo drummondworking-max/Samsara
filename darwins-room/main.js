@@ -213,11 +213,13 @@ function stakes() {
 
 /* ---------- the text box ---------- */
 const by = id => S.sp.find(s => s.id === id), line = (ic, html, cls = '') => `<div class="line ${cls}">${ic}<span>${html}</span></div>`, art = id => `<i data-sp="${id}"></i>`, sym = k => `<i class="ic">${ico(k, 2)}</i>`;
+/* a change made because of you, in words: what it grew and what that means */
+const told = (s, m, verb) => { const a = s && m.vs === 0 && SIM.answer(S, s, m.trait); return a ? `<b>${s.name}</b> ${verb} ${a[0]} <span class="bad">because of you:</span> ${verb === 'grew' ? '' : `${m.left > 1 ? 'in 2 turns' : 'next turn'} `}${a[1]}` : ''; };
 const why = (s, vs) => vs === 0 ? ` <span class="bad">because of you</span>` : vs === 'climate' ? ' against the climate' : vs != null && by(vs) ? ` against ${by(vs).name}` : '';
 function past(R) {
   const o = []; if (!R) return o; const ate = R.ate.slice().sort((a, b) => b.food - a.food)[0];
   for (const e of R.events) {
-    if (e.type === 'mut') { if (e.vs === 0 || o.length < 2) o.push(line(art(e.id), e.copy ? `<b>${e.name}</b> copied your <b>${TRAITS[e.trait][0]}</b>. <span class="bad">${sgn(e.amt)}</span>` : `<b>${e.name}</b> evolved: ${TRAITS[e.trait][0]} ${sgn(e.amt)}${why(by(e.id), e.vs)}`)); }
+    if (e.type === 'mut') { if (e.vs === 0 || o.length < 2) o.push(line(art(e.id), e.copy ? `<b>${e.name}</b> copied your <b>${TRAITS[e.trait][0]}</b>. <span class="bad">${sgn(e.amt)}</span>` : told(by(e.id), e, 'grew') || `<b>${e.name}</b> evolved: ${TRAITS[e.trait][0]} ${sgn(e.amt)}${why(by(e.id), e.vs)}`)); }
     else if (e.type === 'extinct') o.push(line(art(e.id), `<b>${e.name}</b> died out${e.by ? '. You ate the last of them' : ''}.`)); else if (e.type === 'repelled') o.push(line(art(e.id), `<b class="good">${e.name} is gone for good.</b>`));
     else if (e.type === 'omen') o.push(line(sym('alert'), `<b class="bad">${e.text}.</b> Three turns.`)); else if (e.type === 'weather') o.push(line(sym(WICO[e.id]), `<b>${WEATHER[e.id].name}</b> has begun. ${WEATHER[e.id].line}.`)); else if (!e.hunt) o.push(line(sym(e.type === 'good' ? 'good' : 'bad'), e.text));
   }
@@ -233,7 +235,7 @@ function coming(F) {
   const P = S.hunt && S.hunt.at - S.turn;
   const th = Object.entries(T).filter(e => e[1] > .4 && !(P === 0 && +e[0] === S.hunt.id)).sort((a, b) => b[1] - a[1]).slice(0, 2); for (const [id, n] of th) o.push(line(art(id), `<b>${by(+id).name}</b> hunts you: <b class="bad">could take ${Math.max(1, Math.round(n))}</b>`));
   if (ex > 0) o.push(line(sym(env.temp < 0 ? 'cold' : 'sun'), `Deadly ${env.temp < 0 ? 'cold' : 'heat'} now. <b>${env.temp < 0 ? 'Cold' : 'Heat'} ${Math.ceil(ex)}</b> more would make you safe.`));
-  for (const s of S.sp.filter(s => s.plan && s.pop > 0 && (s.plan.vs === 0 || SIM.eats(S, s, SIM.me(S)) || SIM.eats(S, SIM.me(S), s))).sort((a, b) => (b.plan.vs === 0) - (a.plan.vs === 0)).slice(0, 3)) o.push(line(art(s.id), `<b>${s.name}</b>: ${TRAITS[s.plan.trait][0]} ${sgn(s.plan.amt)}${why(s, s.plan.vs)}, ${s.plan.left > 1 ? 'in 2 turns' : 'next turn'}`));
+  for (const s of S.sp.filter(s => s.plan && s.pop > 0 && (s.plan.vs === 0 || SIM.eats(S, s, SIM.me(S)) || SIM.eats(S, SIM.me(S), s))).sort((a, b) => (b.plan.vs === 0) - (a.plan.vs === 0)).slice(0, 3)) o.push(line(art(s.id), told(s, s.plan, 'is growing') || `<b>${s.name}</b>: ${TRAITS[s.plan.trait][0]} ${sgn(s.plan.amt)}${why(s, s.plan.vs)}, ${s.plan.left > 1 ? 'in 2 turns' : 'next turn'}`));
   if (S.act && S.streak > 0 && (M.runs || 0) < 4 && SIM.worn(S, S.act) > .22) o.unshift(line(sym('alert'), `<b>${ACTIONS[S.act].name}</b> is worn: it works less well each turn you repeat it. Do something else and it recovers.`));
   if (S.scars && !S.turn) o.unshift(line(sym('good'), `You have lost here before, and learned: hunters and parasites take <b class="good">${S.scars * 12}% less</b>.`));
   /* until a stage II is won: the two things a beginner loses it by */

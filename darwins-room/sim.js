@@ -557,6 +557,14 @@ function planFor(S, s) {
   return { trait: best.trait, amt: inn + (best.amt || 0), drop: s.muts.length % 2 ? drop : null, vs: best.vs === null ? null : best.vs === 'climate' ? 'climate' : +best.vs, left: 2 };
 }
 const EVO = { bug: .13, para: .16, plant: .1, herb: .13, omni: .14, carn: .17 };
+/* what a change in s means for you, in two short pieces: [what it grew, what follows], or null when it is not about you */
+function answer(S, s, k) {
+  const Y = me(S), y = Y.t, hunts = eats(S, s, Y), tick = s.kind === 'para';
+  if (s.kind === 'plant') return { armor: ['thorns', 'it feeds you less'], toxin: ['bitter leaves', 'only a strong Gut digests them'] }[k] || null;
+  if (hunts) return { speed: ['longer legs', 'your Speed saves fewer'], bite: tick ? ['sharper mouthparts', 'it drains more of you'] : ['longer teeth', y.armor >= 4 ? 'your armour protects less' : 'it kills more of you'], sense: ['keener ears', 'hiding saves fewer'], detox: ['a stronger stomach', 'your Toxin puts it off less'], stealth: tick ? ['smaller', 'it is harder to find and shake off'] : ['softer paws', 'you notice it later'], size: ['larger', 'it is harder to fight off'], armor: ['a thicker hide', 'fighting back hurts it less'], immune: ['tougher', 'it is ill less often'], cold: ['a winter coat', 'cold no longer keeps it away'], heat: ['a summer coat', 'heat no longer keeps it away'] }[k] || null;
+  if (eats(S, Y, s)) return { speed: ['longer legs', 'you catch fewer'], armor: ['a thicker shell', 'your Bite opens fewer'], stealth: ['better camouflage', 'you find fewer'], toxin: ['poisonous', 'only a strong Gut digests it'], sense: ['keener ears', 'you surprise fewer'], size: ['larger', 'you bring down fewer'], bite: ['a nasty bite', 'you catch fewer'] }[k] || null;
+  return null;
+}
 function evolve(S, ev) {
   const T = TIERS[S.tier];
   for (const s of S.sp) {
@@ -698,5 +706,5 @@ function forecast(S, action) { return step(clone(S), action, true); }
 /* Hunting pressure on you right now, for intent display. */
 function threats(S, action) { return forecast(S, action || 'feed').eatenBy.filter(e => e.n > .08).sort((a, b) => b.n - a.n); }
 
-globalThis.SIM = { breaks, bounties, bountyFor, bountyText, bounty, coatsOf, lesson, banned, fused, fusions, trial, wild, score, daily, record, worn, value, gauge, has, mutOk, fuseState, nearFuse, awake, abil, access, opens, tax, slots, LIMIT, SHELL, strike, newRun, step, offers, take, skip, invaders, invade, accept, forecast, threats, grazed, attention, dominion, need, foodCap, heads, me, edge, envOf, exposure, formState, formOk, offerTraits, eats, clone, rnd, TK, buildTraits };
+globalThis.SIM = { answer, breaks, bounties, bountyFor, bountyText, bounty, coatsOf, lesson, banned, fused, fusions, trial, wild, score, daily, record, worn, value, gauge, has, mutOk, fuseState, nearFuse, awake, abil, access, opens, tax, slots, LIMIT, SHELL, strike, newRun, step, offers, take, skip, invaders, invade, accept, forecast, threats, grazed, attention, dominion, need, foodCap, heads, me, edge, envOf, exposure, formState, formOk, offerTraits, eats, clone, rnd, TK, buildTraits };
 })();

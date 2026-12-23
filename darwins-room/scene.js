@@ -230,7 +230,7 @@ class Scene {
   deep() { return (this.H - this.hz) * (this.biome === 'beach' ? .62 : .76); }
   girth(a, w) { a.hw = !a.hw ? w : a.hw + (w - a.hw) * .04; }
   yOf(d) { const g = this.H - this.hz; return this.hz + g * (this.biome === 'beach' ? .3 : .16) + g * (this.biome === 'beach' ? .62 : .76) * d; }
-  look(S, s) { return s.kind === 'you' ? ART.now(S) : wildLook(s, S.coat); }
+  look(S, s) { return s.kind === 'you' ? ART.now(S) : wildLook(s, S.coat, S.tier); }
   ver(S, s) { return s.kind === 'you' ? (S.picks || 0) + 'f' + (S.forms?.length || 0) + (ART.fresh?.(S) ? 'n' : '') + 't' + Math.round(Object.values(s.t).reduce((n, v, i) => n + v * (i + 7) * 3, 0)) : s.muts.length; }
   /* a few large actors stand for the whole population; the HUD carries the real number */
   /* A few large actors stand in for the whole web: up to three of yours and at most four others, chosen by how much they
@@ -238,8 +238,8 @@ class Scene {
   cast(S) {
     if (S.show0) return new Map(S.sp.map(s => [s.id, 1])); // title screen: one of each
     const m = new Map(), up = S.sp.filter(s => s.kind !== 'plant' && s.kind !== 'you' && s.pop > .5 && SIM.awake(s, S.turn)), put = (l, n) => l.slice(0, n).forEach(s => m.set(s.id, 1));
-    const rank = s => (s.alien || s.invasive ? 9 : 0) + (s.mix ? 3 : 0) + s.pop / s.base + ((S.turn >> 1) + s.id) % 3;
-    /* the smaller the ground, the fewer stand on it */ const land = (this.H - this.hz) * this.css * this.W * this.css, small = land < 88e3, wide = land > 26e4, vast = up.some(s => s.kind === 'carn' && s.t.size > 6), most = (small ? 2 : wide && this.biome !== 'beach' ? 4 : 3) - (vast && !small ? 1 : 0), by = k => up.filter(s => k.includes(s.kind)).sort((a, b) => rank(b) - rank(a)); put(by(['carn']), Math.max(1, most - 2)); put(by(['herb', 'omni']), 1); if (m.size < most) put(by(['bug', 'para']), 1);
+    const rank = s => (s.alien || s.invasive ? 9 : 0) + (s.born ? 3 : 0) + (s.mix ? 1 : 0) + s.pop / s.base + ((S.turn >> 1) + s.id) % 3;
+    /* the smaller the ground, the fewer stand on it */ const land = (this.H - this.hz) * this.css * this.W * this.css, small = land < 88e3, wide = land > 26e4, vast = up.some(s => s.kind === 'carn' && s.t.size > 6), most = (small ? 2 : wide && this.biome !== 'beach' ? 4 : 3) - (vast && !small ? 1 : 0), by = k => up.filter(s => k.includes(s.kind)).sort((a, b) => rank(b) - rank(a)); put(by(['carn']), Math.max(1, most - 2)); put(by(['herb', 'omni']), 1); if (m.size < most && (S.turn >> 1) % 3) { const o = by(['omni']).find(s => !m.has(s.id)); if (o) m.set(o.id, 1); } if (m.size < most) put(by(['bug', 'para']), 1);
     const nap = m.size < most && S.sp.filter(s => /herb|omni|carn/.test(s.kind) && s.pop > 1 && !m.has(s.id) && !SIM.awake(s, S.turn)).sort((a, b) => b.pop - a.pop)[0]; if (nap) m.set(nap.id, 1); // one sleeper stays in sight
     const you = S.sp[0]; m.set(you.id, you.pop < .5 ? 0 : you.pop < 8 ? 1 : you.pop < 18 || !wide ? 2 : 3); return m;
   }

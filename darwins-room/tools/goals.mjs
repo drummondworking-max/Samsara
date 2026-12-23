@@ -9,7 +9,7 @@ const WAY = {
   bibbet: { act: S => best(S, a => a !== 'roam') },
   grumbo: { pick: (S, os) => os.find(o => o.type === 'mut') || BOTS.good.pick(S, os) },
   nettock: { act: S => S.hunt?.at === S.turn && (S.did.ran || SIM.forecast(S, 'feed').hunt.n < S.sp[0].pop * .35) ? 'feed' : BOTS.good.act(S), pick: (S, os) => os.filter(o => o.type !== 'form').map(o => [o, (SIM.offerTraits(S, o).armor || 0) + (SIM.offerTraits(S, o).toxin || 0)]).sort((a, b) => b[1] - a[1]).filter(o => o[1])[0]?.[0] || BOTS.good.pick(S, os) },
-  dolmer: { act: S => best(S, () => 1, (a, r) => S.did.dug < 4 ? r.dug ? 7 : Math.min(30, r.cache) * .15 : 0) },
+  dolmer: { act: S => best(S, a => a !== 'breed' || S.turn % 4 > 1) },
   flittern: { act: S => best(S, a => S.turn % 4 > 1 || a === 'hide' || a === 'breed') },
   wicklet: { act: S => best(S, () => 1, (a, r) => r.to > 16.5 ? -(r.to - 16.5) * 5 : 0) },
 };

@@ -535,6 +535,7 @@ class Scene {
     A.clearRect(0, 0, W, H); N.clearRect(0, 0, W, H); G.fillStyle = '#000'; G.fillRect(0, 0, W, H);
     const cam = this.calm ? 0 : sin(t * .11) * 9, L = this.light(); this.quota = 1; { const q = ((this.tod % 4) + 4) % 4, out = this.wxS === 'blackout' ? this.wxK : 0; let k = this.biome !== 'city' ? 0 : q < 1 ? 1 - q * 3 : clamp((q - 1.55) * 2.2, 0, 1); if (this.city) this.city.dead = out; if (out > .05) k *= out > .75 || hash(t * 11 | 0, 5) < out && !this.calm ? 0 : 1; this.lamp = clamp(k, 0, 1); }
     
+    ART.rim = 0; /* moonlight on dark coats: off until it keeps a coat's own colour */
     this.dusk = L.dusk; if (this.biome === 'desert') LANDS.comet(this, G);
     for (const [k, l] of this.layers) { if (k === 1 && this.biome === 'beach') { A.fillStyle = KEY; A.fillRect(0, hz - 6, W, 12); N.fillStyle = 'rgb(128,90,60)'; N.fillRect(0, hz - 6, W, 12); } const x = Math.round(-20 - cam * k); A.drawImage(l.a, x, 0); N.drawImage(l.n, x, 0); if (l.m && L.night > .02) G.drawImage(l.m, x, 0); if (l.g) this.lights2(l, x, A, N, G, cam); if (l.life) l.life(this, A, N, G, x); }
     const list = [], cx = x => Math.round(x * W - cam), lights = [];

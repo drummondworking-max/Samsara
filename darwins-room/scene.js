@@ -90,7 +90,7 @@ class Scene {
   constructor(cv) {
     this.cv = cv; const gl = this.gl = cv.getContext('webgl', { antialias: false, alpha: false, preserveDrawingBuffer: true });
     this.layers = []; this.t = 0; this.tod = 0; this.todTo = 0; this.agents = []; this.plants = []; this.bits = []; this.marks = []; this.fl = []; this.fq = []; this.shown = []; this.mood = this.moodTo = this.hold = 0; this.bolt = null; this.zap = 5; this.cache = new Map(); this.shake = 0; this.jobs = []; this.flash = 0; this.wx = null; this.wxK = 0; this.W = 0; this.tier = 0; this.looks = new Map(); this.held = new Set(); this.said = new Set(); this.pile = 0; this.perilTo = this.peril = this.beat = this.finTo = this.fin = 0; this.lit = -9; this.eyes = 0;
-    this.onFloat = () => {}; this.onSound = () => {}; this.onVoice = () => {}; this.onEnter = () => {}; this.calm = this.soft = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    this.onFloat = () => {}; this.onSound = () => {}; this.onVoice = () => {}; this.onEnter = () => {}; this.onCry = () => {}; this.calm = this.soft = matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (gl) this.initGL(); cv.addEventListener('webglcontextlost', e => e.preventDefault()); cv.addEventListener('webglcontextrestored', () => this.initGL());
   }
   initGL() {
@@ -332,7 +332,7 @@ class Scene {
     const a = this.agents.find(b => b.sp === id && !b.gone && !b.dead), s = this.S.sp.find(q => q.id === id); if (!a || this.hero) return 0; const side = a.x > .5 ? 1 : -1, quiet = this.soft || this.calm, x = .5 + side * .06, d = (this.H - this.hz) * this.k < 220 ? .88 : .48;
     for (const b of this.agents) if (b !== a && !b.gone && !b.dead && !b.perch && !b.nap && b.d > 0) { b.show = b.one = null; if (Math.abs(b.x - x) < .26 && Math.abs(b.d - d) < .3 || b.d > d && Math.abs(b.x - x) < .2) { const q = b.x < x ? -1 : 1; this.go(b, x + q * (.3 + Math.random() * .08), clamp(b.d, .2, .8), .4, 'idle'); } else { b.st = 'idle'; } b.wait = 4; }
     this.star2 = { a, t: 3.6 }; this.cue = 6; this.darkTo = .56; this.moodTo = .8; Object.assign(a, { x: side > 0 ? 1.14 : -.14, d, nap: 0, one: null, show: null }); for (let i = 0; i < 3; i++) this.after(.15 + i * .34, () => { this.onSound('step'); if (!quiet) this.shake = 2.5; });
-    this.go(a, x, d, .62, 'idle', () => { a.busy = 0; a.wait = 4; a.dir = 1; a.one = act('call', 1.6); this.onSound('growl'); this.after(.25, () => { this.onVoice(id, 'alarm'); if (!quiet) this.shake = 5; const l = this.agents.filter(b => b !== a && b.d > 0); for (const b of l) if (/idle|eat/.test(b.st)) b.dir = b.x < a.x ? 0 : 4; this.jump(l, 9); }); this.after(1.7, () => { this.darkTo = 0; this.moodTo = this.eyes === 2 ? .45 : 0; }); });
+    this.go(a, x, d, .62, 'idle', () => { a.busy = 0; a.wait = 4; a.dir = 1; a.one = act('call', 1.6); this.onCry(s); this.after(.25, () => { if (!quiet) this.shake = 5; const l = this.agents.filter(b => b !== a && b.d > 0); for (const b of l) if (/idle|eat/.test(b.st)) b.dir = b.x < a.x ? 0 : 4; this.jump(l, 9); }); this.after(1.7, () => { this.darkTo = 0; this.moodTo = this.eyes === 2 ? .45 : 0; }); });
     this.after(3.4, () => { this.darkTo = 0; }); this.onEnter(s); return 2.9;
   }
   /* ---------- small scenes ----------

@@ -196,7 +196,7 @@ const PLANS = {
   titan: { n: [[-13, 1, 7.5], [-4, -1.5, 10], [6, -3.5, 11], [14, -6, 7], [20, -7, 6.6]], leg: 8 },
 };
 const AT = { eyes: { u: 4, v: -.42, s: 1 }, ears: { u: 3.85, v: -1, s: 1 }, mouth: { u: 4, v: .35, s: 1 }, legs: { u: .35, u2: 2.15, v: .5, s: 1 }, arms: { u: 2.5, v: .45, s: 1 }, tail: { u: 0, v: -.3, s: 1 }, skin: { u: 1.5, v: -1, s: 1 } };
-const PATS = ['none', 'stripe', 'spot', 'mask', 'back', 'patch', 'belt', 'socks'];
+const PATS = ['none', 'stripe', 'spot', 'mask', 'back', 'patch', 'belt', 'socks', 'bandit'];
 
 function spine(B, u) { const i = Math.min(3, Math.floor(clamp(u, 0, 4))), t = clamp(u, 0, 4) - i, a = B.n[i], b = B.n[i + 1]; return [mix(a[0], b[0], t), mix(a[1], b[1], t), mix(a[2], b[2], t)]; }
 /* point on the body surface: u along the spine, v −1 top … 1 bottom, side −1…1; returns [x, y, z, r, outward normal] */
@@ -220,26 +220,20 @@ function skinFn(G, back) {
       if (G.pat === 'spot' && v < .34) { const q = x + z * .35, cx = Math.floor(q / 5), cy = Math.floor(y / 4.6), ox = hash(cx, cy) * 1.6 + 1.6, oy = hash(cy, cx) * 1.4 + 1.5; if (hyp(q - cx * 5 - ox, y - cy * 4.6 - oy) < 1.6) c = acc; }
       if (G.pat === 'back' && v < -.1 && gx < mix(B.n[2][0], B.n[3][0], .7) && gx > B.n[0][0] - 2) c = acc;
       if (G.pat === 'mask' && gx > B.n[P0 === 'octo' ? 2 : 3][0] + 1 && (v < .1 || P0 === 'titan' || P0 === 'octo')) c = P0 === 'octo' ? belly : acc;
+      if (G.pat === 'bandit' && gx > B.n[3][0] + 1) { const [X, Y, R] = B.n[4], h = (gy - Y) / R; if (h > -.62 && h < .3) c = acc; else if (h <= -.62 && h > -.92 && gx > X - R * .2 || h >= .3) c = belly; }
+      if (P0 === 'ape' && gx > B.n[4][0] + B.n[4][2] * .12 && Math.abs(gy - B.n[4][1]) < B.n[4][2] * .78) c = belly;
       if (G.pat === 'belt') { const m = mix(B.n[1][0], B.n[2][0], .55), h = (B.n[3][0] - B.n[0][0]) * .15; if (Math.abs(gx - m) < h) c = acc; }
       if (G.pat === 'patch') for (const [u, w, r] of [[0, -.5, .95], [2.1, .1, .85], [4, -.75, .8]]) { const [a, b, q] = spine(B, u); if (hyp(gx - a, gy - b - w * q, u > 3 ? z * .6 : 0) < q * r) c = acc; }
       if (G.cuts && v > -.62 && v < .2) { const m = mix(B.n[1][0], B.n[2][0], .4), d = gx - m + v * br * .45, w = Math.max(3.6, br * .62); if (Math.abs(d) < w * 1.5 && Math.abs(d / w - Math.round(d / w)) < .24) c = G.cuts; }
       if (vivid && sin(x * .55 - y * .55) > .5) c = vivid;
     }
     if (p.k === 'limb' && G.pat === 'socks') c = acc;
-    if (G.perks && near) { const H = G.perks, u = (gx - B.n[0][0]) / (B.n[3][0] - B.n[0][0] || 1);
-      if (H.chew && v0 > -.05 && u < .85) c = belly;
-      if (H.herd && u < .2) c = [255, 250, 236];
-      if (H.wander && v0 < .3 && u > .16 && u < .86) { const q = (x + Math.abs(y + 1) * .9) % 8; if ((q + 8) % 8 < 2.7) c = mixc(belly, [255, 255, 255], .35); }
-      if (H.ambush && v0 < .34) { const q = x + z * .35, cx = Math.floor(q / 6.6), cy = Math.floor(y / 5.6); if (hyp((q - cx * 6.6 - 3.3) * .8, y - cy * 5.6 - 2.8) < 2.3 && (cx + cy) % 2) c = [70, 84, 44]; }
-      if (H.bloodt) { if (u > .5 && v0 > -.1) c = [178, 30, 46]; else if (v0 < .1 && u > .2 && Math.abs((x + y * .5) % 4.4) < 1.1 && u < .55) c = mixc(belly, [255, 255, 255], .4); }
-      if (H.scav && !/apple|disc|octo/.test(P0) && gx > B.n[4][0] - B.n[4][2] * .8) c = [236, 96, 92];
-      if (H.warn && gx < B.n[3][0] + 1) { const q = ((x + Math.abs(z) * .2) % 7.6 + 7.6) % 7.6; c = q < 3.8 ? [255, 206, 48] : [38, 28, 46]; } }
     /* bold marks on flat colour: a few big shapes per animal, never texture */
     const q = x + z * .3, cell = (w2, h2) => { const row = Math.floor(y / h2), X = q / w2 + (row & 1) * .5, cx = Math.floor(X); return [X - cx - .5, y / h2 - row - .5, cx, row]; };
-    if (sk === 'hide' && near && !G.pat && c === base && v0 < -.5 && v0 > -.86) c = light;
+    if (sk === 'hide' && near && lv >= 1 && v0 < -.62 + Math.min(lv, 4) * .09 && c === base) c = mixc(base, [16, 8, 40], .3); else if (sk === 'hide' && near && !G.pat && c === base && v0 < -.5 && v0 > -.86) c = light;
     if (sk === 'cob' && near && v0 < .5) { const [u, w] = cell(6.4, 4.8); c = Math.abs(u) < .37 && Math.abs(w) < .35 ? base : acc; }
     if (sk === 'fur' && near && !G.pat && !G.mix && c === base && v0 < -.12 + sin((x + z) * 1.9) * .22) c = base[2] > base[0] ? [base[0] * .8, base[1] * .82, base[2] * .92] : [base[0] * .95, base[1] * .82, base[2] * .8];
-    if (sk === 'scale' && G.parts.feat !== 'kettle') { const [u, w] = cell(5.4, 4.6); if (near && v0 < .3 && Math.abs(u) + Math.abs(w) < .36) c = acc; }
+    if (sk === 'scale' && G.parts.feat !== 'kettle') { const [u, w] = cell(5.4, 4.6); if (near && v0 < .3 && Math.abs(u) + Math.abs(w) < .36 + Math.min(lv, 4) * .05) c = acc; }
     else if (sk === 'plate' && near) { if (v0 < .3) c = mixc(base, [40, 24, 50], .35); }
     else if (sk === 'apple' && near) { if (y > 5 + sin(Math.atan2(z, x) * 5) * 1) c = mixc(base, belly, .5); else c = base; }
     else if (sk === 'cactus') { c = near && Math.abs(Math.atan2(z, -y + 6)) % .9 < .28 ? mixc(base, belly, .6) : base; }
@@ -247,6 +241,14 @@ function skinFn(G, back) {
     else if (sk === 'jelly') { if (near && v0 < -.25) c = belly; }
     else if (sk === 'star') { if (near || p.k === 'limb') c = near && v0 > .26 ? mixc(base, belly, .4) : mixc(base, [34, 24, 110], .6); }
     else if (sk === 'slick') { const [u, w] = P0 === 'titan' ? cell(12, 9.5) : cell(Math.max(7, wide * 1.15), Math.max(5.4, wide * .95)); const d = near ? hyp(u * 1.1, w) : 1; if (near && v0 > .26) c = toxic(8 + lv * 2); else if (d < .24 + lv * .02) c = toxic(8 + lv * 2); else if (d < .46 || p.k === 'limb') c = [38, 26, 50]; }
+    if (G.perks && near) { const H = G.perks, V = k => H[k] && clamp(H[k].v || H[k].n || +H[k], 1, 3), u = (gx - B.n[0][0]) / (B.n[3][0] - B.n[0][0] || 1);
+      if (H.chew && v0 > .14 - V('chew') * .2 && u < .85) c = belly;
+      if (H.herd && u < .1 + V('herd') * .12) c = [255, 250, 236];
+      if (H.wander && v0 < .3 && u > .16 && u < .86) { const q = (x + Math.abs(y + 1) * .9) % 10; if ((q + 10) % 10 < 2.8 + V('wander') * 1) c = [255, 244, 214]; }
+      if (H.ambush && v0 < .34) { const q = x + z * .35, cx = Math.floor(q / 6.6), cy = Math.floor(y / 5.6); if (Math.hypot((q - cx * 6.6 - 3.3) * .8, y - cy * 5.6 - 2.8) < 1.7 + V('ambush') * .6 && (cx + cy) % 2) c = [70, 84, 44]; }
+      if (H.bloodt) { if (u > .6 - V('bloodt') * .16 && v0 > -.25) c = [178, 30, 46]; else if (v0 < .1 && u > .2 && Math.abs((x + y * .5) % 4.4) < 1.1 && u < .55) c = mixc(belly, [255, 255, 255], .4); }
+      if (H.scav && !/apple|disc|octo/.test(P0) && gx > B.n[4][0] - B.n[4][2] * .8) c = [236, 96, 92];
+      if (H.warn && gx < B.n[3][0] + 1) { const q = ((x + Math.abs(z) * .2) % 7.6 + 7.6) % 7.6; c = q < 4.6 - V('warn') * .9 ? [255, 206, 48] : [38, 28, 46]; } }
     if (near && warn) { const v = v0; if (v < .34 && (/apple|disc|octo/.test(P0) || gx < B.n[3][0])) { const q = x + z * .35, W = P0 === 'apple' ? 6 : clamp(wide * .95, 6.4, 8.6), cy = Math.floor(y / W + .5), u = q / W + (cy & 1) * .5, d = hyp(u - Math.floor(u) - .5, y / W + .5 - cy - .5), r = .13 + warn * .05; if (d < (P0 === 'apple' ? r * .7 : r)) c = warnC; else if (warn > 3 && d < r + .13) c = [44, 22, 58]; } }
     return c;
   };

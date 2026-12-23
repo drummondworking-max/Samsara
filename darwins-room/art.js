@@ -217,7 +217,7 @@ function surf(B, u, v, side = 1, k = .9, w = 0) { const [x, y, r] = spine(B, u),
 
 function skinFn(G, back) {
   const [base, belly, acc] = G.c.map(C), sk = G.parts.skin, lv = G.show?.skin || 0, B = G.body, P0 = G.parts.body, tox = G.toxin || 0;
-  const warn = Math.max(0, G.grow?.toxin || 0), warnC = [214, 255, 74], vivid = tox > 5 && sk !== 'star' ? toxic(tox) : null, light = mixc(base, [255, 250, 220], .2);
+  const vivid = tox > 5 && sk !== 'star' ? toxic(tox) : null, light = mixc(base, [255, 250, 220], .2);
   /* asked for a colour at a point on the model, so patterns turn with the animal */
   const [ox, oy] = G.off || [0, 0], wide = Math.max(...B.n.map(n => n[2])), seg = B.n.slice(1).map((b, i) => { const a = B.n[i], dx = b[0] - a[0], dy = b[1] - a[1]; return [a[0], a[1], a[2], dx, dy, b[2] - a[2], dx * dx + dy * dy || .01]; });
   return (x, y, z, p) => {
@@ -266,7 +266,6 @@ function skinFn(G, back) {
       if (H.warn && gx < B.n[3][0] + 1) { const q = ((x + Math.abs(z) * .2) % 7.6 + 7.6) % 7.6; c = q < 4.6 - V('warn') * .9 ? T('warn', [255, 206, 48]) : T('warn', [38, 28, 46]); } }
     if (p.k === 'limb' && G.perks?.wander) c = G.tint('wander', [255, 244, 214]);
     if (p.k === 'limb' && G.perks?.warn && (G.perks.warn.v || G.perks.warn.n || +G.perks.warn) >= 2) c = G.tint('warn', [38, 28, 46]);
-    if (near && warn) { const v = v0; if (v < .34 && (/apple|disc|octo/.test(P0) || gx < B.n[3][0])) { const q = x + z * .35, W = P0 === 'apple' ? 6 : clamp(wide * .95, 6.4, 8.6), cy = Math.floor(y / W + .5), u = q / W + (cy & 1) * .5, d = hyp(u - Math.floor(u) - .5, y / W + .5 - cy - .5), r = .13 + warn * .05; if (d < (P0 === 'apple' ? r * .7 : r)) c = warnC; else if (warn > 3 && d < r + .13) c = [44, 22, 58]; } }
     return c;
   };
 }
@@ -345,16 +344,16 @@ let born; const bornWith = (kind, c) => { if (!born) { born = {}; for (const B o
 function plant(kind, c, t = {}, seed = 1, scale = 1, depth = .1, { state = 'full', base } = {}) {
   const f = new Forge(), r = rng(seed * 7919 + 13), [a, b, x] = c.map(C);
   if (PIX[kind]) {
-    const was = base || bornWith(kind, c) || t, all = state === 'evolved' ? 4 : 0, up = k => clamp((t[k] || 0) - (was[k] || 0) + all, 0, 6), th = up('armor'), tox = up('toxin'), low = 'tuft rock log bone shell crystal pile litter hydrant crumb'.includes(kind), T = tox && clamp(.04 + tox * .13, 0, .74), rich = (c, q) => { const m = (c[0] + c[1] + c[2]) / 3; return c.map(v => clamp(m + (v - m) * q, 0, 255)); }, A = tox ? rich(mixc(a, [118, 40, 190], T), 1.1 + Math.min(tox, 4) * .1) : a;
-    const p = new Paint(r), k = scale * 1.14, H = 1 + (t.size || 0) * .05, R = ramp(A, tox ? mixc(b, [226, 130, 236], T) : b), X = c[2] && (tox > 1 ? mixc(x, [186, 255, 60], .45 + T * .6) : x);
+    const was = base || bornWith(kind, c) || t, all = state === 'evolved' ? 4 : 0, up = k => clamp((t[k] || 0) - (was[k] || 0) + all, 0, 6), th = up('armor'), tox = up('toxin'), low = 'tuft rock log bone shell crystal pile litter hydrant crumb'.includes(kind), T = tox && clamp(.2 + tox * .11, 0, .74), rich = (c, q) => { const m = (c[0] + c[1] + c[2]) / 3; return c.map(v => clamp(m + (v - m) * q, 0, 255)); }, A = tox ? rich(mixc(a, [118, 40, 190], T), 1.1 + Math.min(tox, 4) * .1) : a;
+    const p = new Paint(r), k = scale * 1.14, H = 1 + (t.size || 0) * .05, R = ramp(A, tox ? mixc(b, [226, 130, 236], T) : b), X = c[2] && (tox > 1 ? mixc(x, [186, 255, 60], .8) : x);
     PIX[kind](p, k, H, R, low ? X : /bush|cactus/.test(kind) ? ramp(X, [255, 246, 214]) : X, r, low ? b : tox ? mixc(b, [200, 160, 230], T * .6) : b, kind === 'pile' || kind === 'crumb' ? t : up('fert') > 1 ? 2 : 0, state);
     if (!low) {
       if (state === 'grazed' && kind !== 'bin') p.bite(R);
       const e = []; let mx = 0, my = 0; p.c.forEach((q, i) => { const Y = i / p.w | 0; if (q && Y < p.Y - 1 && (!p.c[i - 1] || !p.c[i + 1] || !p.c[i - p.w])) { e.push([i % p.w, Y]); mx += i % p.w; my += Y; } }); mx /= e.length || 1; my = my / (e.length || 1) + 3; e.sort((u, v) => Math.atan2(u[1] - my, u[0] - mx) - Math.atan2(v[1] - my, v[0] - mx));
-      /* thorns stand evenly around the rim, longer with every step */
-      const n = th ? Math.min(12, 3 + th * 2) : 0, len = 1 + Math.min(3, th * .7), bone = [255, 240, 206]; const spots = Array.from({ length: n }, (_, i) => e[(i + .5) / n * e.length | 0]); for (const q of spots) if (q) { const dx = q[0] - mx, dy = q[1] - my, d = hyp(dx, dy) || 1, X = q[0] - p.X, Y = q[1] - p.Y, h = Math.abs(dx) > Math.abs(dy); p.set(X, Y, bone).set(X + (h ? 0 : 1), Y + (h ? 1 : 0), mixc(bone, [120, 70, 90], .45)); for (let j = 1; j <= len; j++) p.set(X + dx / d * j, Y + dy / d * j, bone); }
+      /* a few great thorns around the rim, broad at the root, longer with every step */
+      const n = th ? Math.min(7, 3 + (th * .7 | 0)) : 0, len = 2 + Math.min(4, th * .7 | 0), bone = [255, 240, 206], shade = mixc(bone, [120, 60, 90], .5), spots = Array.from({ length: n }, (_, i) => e[(i + .5) / n * e.length | 0]); for (const q of spots) if (q) { const dx = q[0] - mx, dy = q[1] - my, d = hyp(dx, dy) || 1, X = q[0] - p.X, Y = q[1] - p.Y, h = Math.abs(dx) > Math.abs(dy), W = th > 1 ? 1 : 0; for (let j = 0; j <= len; j++) { const x = X + dx / d * j, y = Y + dy / d * j; if (j < len * .6) for (let k = 1; k <= W + (j < 1 && th > 3); k++) p.set(x + (h ? 0 : k), y + (h ? k : 0), shade); p.set(x, y, bone); } }
       /* poison sweats out in fat glowing drops */
-      if (tox > 1) { const ins = []; p.c.forEach((q, i) => { if (q && p.c[i + 1] && p.c[i + p.w] && p.c[i + p.w + 1] && p.c[i - p.w] && p.c[i + 2 * p.w]) ins.push(i); }); for (let i = 0; i < Math.min(5, tox); i++) { const j = ins[(i * .618 + .2) % 1 * ins.length | 0]; if (j) p.rect(j % p.w - p.X, (j / p.w | 0) - p.Y, 2, 2, (u, v) => u + v ? [170, 240, 60] : [236, 255, 160]).gl[j] = 1; } }
+      if (tox) { const ins = []; p.c.forEach((q, i) => { if (q && p.c[i + 1] && p.c[i + p.w] && p.c[i + p.w + 1] && p.c[i - p.w] && p.c[i + 2 * p.w]) ins.push(i); }); for (let i = 0; i < Math.min(5, tox + 1); i++) { const j = ins[(i * .618 + .2) % 1 * ins.length | 0]; if (j) p.rect(j % p.w - p.X, (j / p.w | 0) - p.Y, 2, 2, (u, v) => u + v ? [170, 240, 60] : [236, 255, 160]).gl[j] = 1; } }
     }
     return p.done(depth, low ? kind === 'tuft' ? 0 : .45 : .9, A);
   }

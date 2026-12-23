@@ -29,30 +29,30 @@ const MUTS = {
   glow:    { name: 'Glowing skin', text: 'Irresistible: 20% more young. Everything can see you.', t: { stealth: -3 }, young: 1.2, if: t => t.stealth >= 2 },
   stubbed: { name: 'Tail to spare', text: 'The next pack strike takes only your tail. You run 1 slower.', t: { speed: -1 }, if: (t, a, d, p) => p.tail !== 'stub' },
 };
-/* Chances: something nearby that suits one action, for this turn or the next. One at a time, S.chance = { id, left }.
+/* Chances: something nearby that suits one action, for this turn or the next. One at a time, S.chance = { id, left }, and ids match props.js.
    act: the actions it answers to. Taking it: food per head, join new members (share of the herd), young hunt ticks multiply births and losses, xp evolution points, lose share of the herd, plants multiply plants.
    other: what every action that does not take it gets. won and gone: what the text box says. rival: who profits when it is left alone. then / after: what follows a chance taken / left. in biomes, if: when it can turn up. */
 const CHANCES = {
   carcass: { name: 'A fresh carcass', act: ['feed'], text: '<b>Feed:</b> +1.2 food each, but hunters come 60% harder.', food: 1.2, hunt: 1.6, diet: 'carn omni', left: 2, won: 'You had the carcass to yourselves, mostly.', gone: 'finished the carcass you left', rival: 'carn', after: 'sated' },
   sated:   { name: 'Hunters sleeping it off', act: ['roam'], text: '<b>Roam:</b> hunters catch 70% fewer, +3 evolution.', hunt: .3, xp: 3, chain: 1, left: 1, won: 'You walked right past them.' },
-  fruit:   { name: 'Ripe fruit is falling', act: ['feed'], text: '<b>Feed:</b> +1 food each. Left alone, a rival fattens on it.', food: 1, diet: 'herb omni', left: 2, won: 'You were first under the tree.', gone: 'ate the fruit you left', rival: 'herb', after: 'nest' },
-  season:  { name: 'Mating season', act: ['breed'], text: '<b>Breed:</b> 40% more young.', young: 1.4, left: 2, won: 'A season to remember.', if: S => S.sp[0].pop < 30 },
+  windfall:{ name: 'Ripe fruit is falling', act: ['feed'], text: '<b>Feed:</b> +1 food each. Left alone, a rival fattens on it.', food: 1, diet: 'herb omni', left: 2, won: 'You were first under the tree.', gone: 'ate the fruit you left', rival: 'herb', after: 'nest' },
+  courtship:{ name: 'Mating season', act: ['breed'], text: '<b>Breed:</b> 40% more young.', young: 1.4, left: 2, won: 'A season to remember.', if: S => S.sp[0].pop < 30 },
   nest:    { name: 'An unguarded nest', act: ['roam'], text: '<b>Roam:</b> +0.8 food each, +3 evolution. Someone will be angry.', food: .8, xp: 3, left: 1, won: 'You emptied the nest.', then: 'angry' },
   angry:   { name: 'Robbed parents, searching', act: ['hide'], text: '<b>Hide</b> and they find nobody. Otherwise hunters come 60% harder.', hunt: .3, other: { hunt: 1.6 }, chain: 1, left: 1, won: 'They searched until dark and gave up.' },
-  strays:  { name: 'Strays of your kind', act: ['roam'], text: '<b>Roam</b> with them: your herd grows by 15%.', join: .15, left: 2, won: 'The strays stayed.', if: S => S.sp[0].pop < 26 },
+  herd:    { name: 'Strays of your kind', act: ['roam'], text: '<b>Roam</b> with them: your herd grows by 15%.', join: .15, left: 2, won: 'The strays stayed.', if: S => S.sp[0].pop < 26 },
   scent:   { name: 'A strange scent', act: ['roam'], text: '<b>Roam</b> after it: +5 evolution.', xp: 5, left: 1, won: 'It led somewhere new.' },
   prowl:   { name: 'Something large, close by', act: ['hide'], text: '<b>Hide</b> and it passes. Otherwise hunters come 80% harder.', hunt: .4, other: { hunt: 1.8 }, left: 1, won: 'It passed.' },
   den:     { name: 'A dry old den', act: ['hide'], text: '<b>Hide:</b> 60% more young and half the parasites.', young: 1.6, ticks: .5, left: 2, won: 'You slept well. Mostly slept.', gone: 'moved into the den you left', rival: 'omni' },
   flood:   { name: 'The dens are flooded', act: ['hide'], text: '<b>Hide</b> costs you 15% now. Mud keeps ticks off everywhere else: half as many.', lose: .15, other: { ticks: .5 }, left: 2, bad: 1, won: 'It was as wet as it looked.' },
   mast:    { name: 'Acorns everywhere', act: ['feed', 'roam'], text: '<b>Feed or Roam:</b> +0.7 food each.', food: .7, in: 'forest', diet: 'herb omni', left: 1, won: 'Cheeks full.' },
   fog:     { name: 'Fog between the trees', act: ['roam', 'breed'], text: '<b>Roam or Breed:</b> hunters catch half as many.', hunt: .5, in: 'forest', left: 1, won: 'Nobody saw a thing.' },
-  market:  { name: 'The market is closing', act: ['roam'], text: '<b>Roam:</b> +1.4 food each, if you hurry.', food: 1.4, in: 'city', left: 1, won: 'You cleared the stalls.', gone: 'cleared the stalls', rival: 'omni', phase: 2 },
+  crate:   { name: 'The market is closing', act: ['roam'], text: '<b>Roam:</b> +1.4 food each, if you hurry.', food: 1.4, in: 'city', left: 1, won: 'You cleared the stalls.', gone: 'cleared the stalls', rival: 'omni', phase: 2 },
   bins:    { name: 'Bins put out early', act: ['feed'], text: '<b>Feed:</b> +1.2 food each, under a street lamp: hunters 50% harder.', food: 1.2, hunt: 1.5, in: 'city', left: 1, won: 'Three courses and a pizza box.' },
-  rain:    { name: 'Rain in the distance', act: ['roam'], text: '<b>Roam</b> to it: +1 food each, and your plants grow by a fifth.', food: 1, plants: 1.2, in: 'desert', left: 2, won: 'You drank until you sloshed.' },
+  oasis:   { name: 'Rain in the distance', act: ['roam'], text: '<b>Roam</b> to it: +1 food each, and your plants grow by a fifth.', food: 1, plants: 1.2, in: 'desert', left: 2, won: 'You drank until you sloshed.' },
   shade:   { name: 'One good patch of shade', act: ['hide', 'breed'], text: '<b>Hide or Breed:</b> 30% more young.', young: 1.3, in: 'desert', left: 1, won: 'Worth lying down for.', gone: 'took the shade', rival: 'herb' },
-  tide:    { name: 'Low tide', act: ['roam'], text: '<b>Roam:</b> +1 food each, +2 evolution, before it turns.', food: 1, xp: 2, in: 'beach', left: 1, won: 'You cleaned out the rock pools.', after: 'wrack' },
+  tidepool:{ name: 'Low tide', act: ['roam'], text: '<b>Roam:</b> +1 food each, +2 evolution, before it turns.', food: 1, xp: 2, in: 'beach', left: 1, won: 'You cleaned out the rock pools.', after: 'wrack' },
   wrack:   { name: 'Seaweed on the tide line', act: ['breed', 'hide'], text: '<b>Breed or Hide</b> in it: 30% more young.', young: 1.3, in: 'beach', left: 1, won: 'Damp, salty, warm.' },
-  thaw:    { name: 'A sudden thaw', act: ['breed'], text: '<b>Breed:</b> 30% more young. The melt also feeds you: +0.5 food each.', young: 1.3, food: .5, in: 'mountain', left: 1, won: 'Born into sunshine.', after: 'slush' },
+  meltpool:{ name: 'A sudden thaw', act: ['breed'], text: '<b>Breed:</b> 30% more young. The melt also feeds you: +0.5 food each.', young: 1.3, food: .5, in: 'mountain', left: 1, won: 'Born into sunshine.', after: 'slush' },
   slush:   { name: 'Bare ground under the snow', act: ['feed', 'roam'], text: '<b>Feed or Roam:</b> +0.8 food each.', food: .8, in: 'mountain', left: 1, won: 'Last year\'s grass, this year\'s dinner.' },
 };
 /* Fusions: a part developed twice and one habit become something new. Shown on the way, offered as soon as both halves are there. */

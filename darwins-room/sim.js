@@ -518,10 +518,11 @@ function offers(S, q) {
     return o;
   }, deal = () => { let o; while (!o && pool.length) o = draw(); if (o) out.push(o); };
   while (out.length < (odd ? 2 : 3) && pool.length) deal();
-  if (odd) out.push({ ...odd, ...(MUTS[odd.id].swap ? { slot: MUTS[odd.id].swap[0], to: MUTS[odd.id].swap[1] } : {}) });
+  const morph = id => ({ type: 'mut', id, rar: 1, ...(MUTS[id].swap ? { slot: MUTS[id].swap[0], to: MUTS[id].swap[1] } : {}) }); if (odd) out.push(morph(odd.id));
   /* no card may dwarf the other two: the weakest is drawn again, then the strongest comes down a rarity */
-  if (!due && !q.quick && !out.some(o => o.type === 'form' || FUSE[o.id])) for (let i = 0; i < 7 && out.length === 3; i++) { const v = out.map(o => [o, gauge(S, o)]).sort((a, b) => b[1] - a[1]); if (v[0][1] - v[1][1] < KN.run) break;
-    if (i < 5 && pool.length) { const w = v[2][0].type === 'mut' ? v[1][0] : v[2][0]; if (w.type === 'part') haveP--; out.splice(out.indexOf(w), 1); deal(); } else if (v[0][0].rar > (q.rar || 0) && !(PERKS[v[0][0].id]?.min && v[0][0].type === 'perk') && v[0][0].type !== 'mut') v[0][0].rar--; else break; }
+  if (!q.quick && !out.some(o => o.type === 'form' || FUSE[o.id])) for (let i = 0; i < 7 && out.length === 3; i++) { const v = out.map(o => [o, gauge(S, o)]).sort((a, b) => b[1] - a[1]); if (v[0][1] - v[1][1] < KN.run) break;
+    if (v[0][0].type === 'mut') { can.splice(can.indexOf(v[0][0].id), 1); if (!can.length) break; out[out.indexOf(v[0][0])] = morph(pick(S, can)); }
+    else if (i < 5 && pool.length) { const w = v[2][0].type === 'mut' || (due && v[2][0].id === FORMS[due].perk) ? v[1][0] : v[2][0]; if (w.type === 'part') haveP--; out.splice(out.indexOf(w), 1); deal(); } else if (v[0][0].rar > (q.rar || 0) && !(PERKS[v[0][0].id]?.min && v[0][0].type === 'perk') && v[0][0].type !== 'mut') v[0][0].rar--; else break; }
   { const fit = o => o.type === 'form' || FUSE[o.id] ? 99 : o.type === 'mut' ? -1 : lead.reduce((n, f, i) => n + (o.type === 'perk' ? (FORMS[f].perk === o.id && !S.perks[o.id] ? 3 : 0) : Object.entries(offerTraits(S, o)).reduce((m, [k, v]) => m + (FORMS[f].need[k] > t[k] ? v : 0), 0)) / (i + 1), 0) + o.rar; out.sort((a, b) => fit(b) - fit(a)); } // the card that leads somewhere comes first
   return out;
 }

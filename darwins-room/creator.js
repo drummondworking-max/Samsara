@@ -15,7 +15,7 @@ function shapeTraits(D) {
   for (const s of ['mouth', 'eyes', 'ears', 'legs', 'arms', 'tail']) { const k = D.at?.[s]?.s ?? 1, main = Object.entries(PARTS[s][D.parts[s]].t).sort((a, b) => b[1] - a[1])[0]?.[0]; if (!main) continue; if (k > 1.22) { add(main, 1); up++; } if (k < .8) { add(main, -1); up--; } }
   return { t, up };
 }
-const fresh = f => ({ name: f.name, parts: { ...f.parts }, body: clone(PLANS[f.parts.body]), at: {}, c: [...COATS[f.hue].c], pat: f.pat || 'none' });
+const fresh = f => ({ name: f.name, parts: { ...f.parts }, body: clone(PLANS[f.parts.body]), at: clone(f.at || {}), c: [...COATS[f.hue].c], pat: f.pat || 'none' });
 const genome = D => ({ body: { ...D.body, us: PLANS[D.parts.body].us }, parts: D.parts, at: D.at, c: D.c, pat: D.pat });
 
 /* ---------- Surprise me ----------
@@ -219,7 +219,7 @@ function panel() {
   const live = (id, f) => { const r = $('#' + id); if (r) { r.oninput = () => { act = null; f(+r.value); draw(); }; r.onchange = () => { commit(); fit(); draw(); panel(); }; } };
   live('rad', v => D.body.n[sel][2] = v); live('leg', v => D.body.leg = v); live('psz', v => D.at[tab] = { ...D.at[tab], s: v });
   $('#nm').oninput = e => { D.name = e.target.value; last = JSON.stringify(D); }; $('#dub').onclick = () => { D.name = $('#nm').value = christen(D, D.name); last = JSON.stringify(D); AUDIO.play('tap'); }; $('#go').onclick = () => { D.name = D.name.trim() || 'Nameless'; AUDIO.play('tap'); done(D); };
-  $('#again').onclick = () => { const i = (FOUNDERS.findIndex(f => f.parts.body === D.parts.body && f.parts.mouth === D.parts.mouth) + 1) % FOUNDERS.length; become(fresh(FOUNDERS[i])); sel = 2; commit(); fit(); play('hop'); panel(); };
+  $('#again').onclick = () => { const L = FOUNDERS.filter(f => !(f.unlock > meta.lv)), i = (L.findIndex(f => f.parts.body === D.parts.body && f.parts.mouth === D.parts.mouth) + 1) % L.length; become(fresh(L[i])); sel = 2; commit(); fit(); play('hop'); panel(); };
   el.onclick = e => { const b = e.target.closest('button'); if (!b || !on) return; const q = b.dataset;
     if (q.tab) { tab = q.tab; fitTab(); el.scrollTop = 0; el.querySelector('.parts')?.scrollTo(0, 0); }
     else if (q.id) { if (!owned(tab, q.id) || b.getAttribute('aria-disabled')) return refuse(); if (D.parts[tab] === q.id) return play(tab === 'mouth' ? 'bite' : 'hop'); if (tab === 'body') D.body = clone(PLANS[q.id]); D.parts[tab] = q.id; if (tab !== 'body') delete D.at[tab]; play(tab === 'mouth' ? 'bite' : 'hop'); AUDIO.play(tab === 'mouth' ? 'munch' : 'tap'); }

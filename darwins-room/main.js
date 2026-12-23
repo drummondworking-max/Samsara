@@ -18,7 +18,7 @@ const copy = c => { const o = document.createElement('canvas'); o.width = c.widt
 const fill = root => { root.querySelectorAll('[data-sp]').forEach(i => { const s = S.sp.find(q => q.id === +i.dataset.sp); if (s) i.replaceWith(s.kind === 'you' ? copy(ART.creature(scene.look(S, s), { a: 'idle', p: .15 }, 1.2, { dir: 1 }).lit()) : pic(s)); }); };
 const traitLine = (t, inv) => Object.entries(t).filter(([, v]) => v).map(([k, v]) => `<span>${TRAITS[k][0]} <b class="${v < 0 !== !!inv ? 'neg' : ''}">${sgn(v)}</b></span>`).join('');
 const must = f => curtain ? setTimeout(must, 60, f) : swap(f);
-const show = (name, html) => { $('#floats').innerHTML = ''; $('#fit')?.remove(); scene.hero = null; screen = name; app.dataset.screen = name; tags = []; panel.innerHTML = html; panel.scrollTop = 0; $('#hero').innerHTML = ''; hud.hidden = name !== 'run'; tools.innerHTML = ''; if (name !== 'create') CREATOR.close(); size(); };
+const show = (name, html) => { $('#floats').innerHTML = ''; $('#fit')?.remove(); scene.hero = null; screen = name; if (name !== 'run') scene.zoom = M.zoom || 1; app.dataset.screen = name; tags = []; panel.innerHTML = html; panel.scrollTop = 0; $('#hero').innerHTML = ''; hud.hidden = name !== 'run'; tools.innerHTML = ''; if (name !== 'create') CREATOR.close(); size(); };
 const size = () => { scene.resize(); CREATOR.draw(); };
 const biome = b => { app.dataset.biome = $('#sheet').dataset.biome = b; AUDIO.biome(b); };
 /* twelve-pixel icons, one letter per colour */
@@ -204,7 +204,7 @@ function act(a) {
   const dur = scene.play(R, S), feed = panel.querySelector('.feed'), L = past(R), at = dur - .8; feed.innerHTML = line(art(0), `<span class="dim">${esc(S.name)} ${{ feed: 'is feeding', breed: 'is raising young', hide: 'is lying low', roam: 'is on the move' }[a]}.</span>`, 'new'); fill(feed); feed.scrollTop = 0; L.forEach((h, i) => scene.after(at + i * .17, () => { if (!i) feed.innerHTML = ''; feed.insertAdjacentHTML('beforeend', h.replace('class="line ', 'class="line new ')); fill(feed); feed.scrollTop = 1e4; }));
   if (R.events.some(e => e.type === 'omen')) scene.after(dur - .8, () => AUDIO.play('omen')); scene.after(dur - .8, head); scene.after(Math.max(dur, at + .5 + L.length * .17), () => { rate = 1; if (screen === 'run') next(); });
 }
-function next() { scene.hero = null; $('#fit')?.remove(); save(); stakes(); if (S.over) return finish(); const q = S.queue[0]; if (!q) { decide(); return roster(); } app.dataset.q = q.q; busy = false; head(); ({ level, arrive, wager, event })[q.q](q); roster(); lift(); scene.spread(); }
+function next() { scene.hero = null; $('#fit')?.remove(); save(); stakes(); if (S.over) return finish(); const q = S.queue[0]; if (!q) { if (!M.zoom) scene.roomy(); decide(); return roster(); } app.dataset.q = q.q; busy = false; head(); ({ level, arrive, wager, event })[q.q](q); roster(); lift(); scene.spread(); }
 /* the last moment of a run plays out before the results. What it earned is saved first */
 const prize = m => `<div class="prize">${['Survive', 'Hold 40%', 'Take a Form'].map((n, i) => `<div class="${m & 1 << i ? 'on' : ''}" style="--i:${i}"><i></i><span>${n}</span></div>`).join('')}</div>`;
 function finish() { result = settle(); save(); head(); busy = true; const won = S.over === 'won'; app.dataset.q = 'form'; stage.style.setProperty('--lift', '0px'); panel.innerHTML = `<div class="box form ${won ? 'on' : ''}"><h2>${won ? 'A new day' : `The last ${esc(S.name)}`}</h2>${won ? prize(result.m) : `<p>Turn ${S.turn} of ${S.max}</p>`}</div>`; scene.after(won ? 1.3 : .8, () => banner(won ? `${SIM.heads(S)} made it` : 'Extinct', '', won ? 'grand' : 'dire')); const me = S; scene.after(scene.finale(won), () => { if (S === me && screen === 'run') must(end); }); }
@@ -288,6 +288,17 @@ function stats(t = statTab, id) {
   open(`<div class="tabs st">${Object.entries(T).map(([k, n]) => `<button data-st="${k}" class="${k === t ? 'on' : ''}" aria-pressed="${k === t}">${n}</button>`).join('')}</div>${t === 'mine' ? mineHTML() : t === 'others' ? others(id) : biomeHTML()}`, fill);
   sheet.querySelectorAll('[data-st]').forEach(b => b.onclick = () => { AUDIO.play('tap'); stats(b.dataset.st); }); const top = sheet.firstElementChild; top.scrollTop = 0; if (id) { const o = sheet.querySelector('details[open]'); if (o) top.scrollTop = o.offsetTop - 80; }
 }
+/* two fingers, the wheel or + and - bring the world nearer or push it away, one whole pixel size at a time */
+const near = z => { const k = scene.k; scene.zoom = clamp(z, .45, 1.35); scene.resize(); if (scene.k !== k) M.zoom = scene.zoom; return scene.k !== k; };
+{ const at = new Map(); let p = null, was = 0, wheel = 0; const gap = () => { const [a, b] = [...at.values()]; return Math.max(24, Math.hypot(a[0] - b[0], a[1] - b[1])); }, ok = () => screen === 'run' && !scene.hero;
+  stage.addEventListener('pointerdown', e => { if (!ok()) return; at.set(e.pointerId, [e.clientX, e.clientY]); if (at.size === 2) p = { l: gap(), z: scene.k / scene.k0 }; });
+  addEventListener('pointermove', e => { if (!at.has(e.pointerId)) return; at.set(e.pointerId, [e.clientX, e.clientY]); if (!p || at.size !== 2 || !ok()) return; was = performance.now(); near(p.z * gap() / p.l); });
+  const off = e => { if (!at.delete(e.pointerId) || !p) return; was = performance.now(); if (at.size < 2) { p = null; if (!ok()) return; scene.zoom = scene.k / scene.k0; M.zoom = scene.zoom; save(); } }; addEventListener('pointerup', off); addEventListener('pointercancel', off);
+  stage.addEventListener('click', e => { if (performance.now() - was < 350) e.stopImmediatePropagation(); }, true);
+  const step = d => { if (near((scene.k + d) / scene.k0)) save(); };
+  stage.addEventListener('wheel', e => { if (!ok()) return; e.preventDefault(); wheel += e.deltaY; if (Math.abs(wheel) > 60) { step(wheel < 0 ? 1 : -1); wheel = 0; } }, { passive: false });
+  addEventListener('keydown', e => { if (ok() && !/INPUT/.test(e.target.tagName) && /^[-+=]$/.test(e.key)) step(e.key === '-' ? -1 : 1); });
+  stage.addEventListener('gesturestart', e => e.preventDefault()); }
 stage.addEventListener('click', e => { if (screen !== 'run' || e.target.closest('button')) return; if (busy) { rate = 5; return; } const r = scene.cv.getBoundingClientRect(), id = scene.hit(e.clientX - r.left, e.clientY - r.top); if (id === 0) stats('mine'); else if (id) stats('others', id); });
 
 /* ---------- the end ---------- */
@@ -335,7 +346,7 @@ scene.onSound = n => { if (n !== 'beat' || (screen === 'run' && sheet.hidden && 
 let prev = 0, owed = 0; function loop(t) { const dt = Math.min(.05, (t - prev) / 1000 || 0); prev = t; if (!document.hidden) { scene.rate = rate; scene.busy = busy; owed += dt; const step = !sheet.hidden ? .2 : busy && screen === 'run' ? 0 : .031;
     if (owed >= step) { const d = Math.min(owed, .2); owed = 0; if (screen === 'title' && !scene.calm) scene.tod = scene.todTo = scene.tod + d * .05; for (let i = 1; i < rate; i++) scene.update(d); scene.tick(d); follow(); } else if (!busy && screen === 'run') scene.warm();
     if (!busy) rate = 1; CREATOR.tick(dt); AUDIO.music(dt); AUDIO.night(scene.night || 0); AUDIO.weather(scene.wx); } requestAnimationFrame(loop); }
-let started = false; function start(d) { if (started) return; started = true; let o = null; try { o = JSON.parse(localStorage.getItem(KEY)); } catch { /* start clean */ } load(d && d.M ? d : o); AUDIO.on = M.sound; gentle(); if (d?.M && S) resume(); else title(); new ResizeObserver(size).observe(stage); requestAnimationFrame(loop); }
+let started = false; function start(d) { if (started) return; started = true; let o = null; try { o = JSON.parse(localStorage.getItem(KEY)); } catch { /* start clean */ } load(d && d.M ? d : o); scene.zoom = M.zoom || 1; AUDIO.on = M.sound; gentle(); if (d?.M && S) resume(); else title(); new ResizeObserver(size).observe(stage); requestAnimationFrame(loop); }
 const hot = window.claude?.hot; hot?.snapshot?.(pack); hot?.ready ? hot.ready(start) : start(hot?.data ?? {});
 globalThis.GAME = { get S() { return S; }, get M() { return M; }, scene, get busy() { return busy; }, get screen() { return screen; }, get curtain() { return !$('#wipe').hidden; } };
 })();

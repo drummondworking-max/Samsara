@@ -102,7 +102,7 @@ class Scene {
   /* pick a whole-number pixel size so art pixels stay square */
   resize() {
     const r = this.cv.getBoundingClientRect(), dpr = Math.min(4, devicePixelRatio || 1), dw = Math.round(r.width * dpr), dh = Math.round(r.height * dpr); if (!dw || !dh) return;
-    const k = Math.max(1, Math.round(Math.max(dh / 270, Math.min(dw / 196, dh / 190)))), W = Math.ceil(dw / k), H = Math.ceil(dh / k);
+    const k0 = Math.max(1, Math.round(Math.max(dh / 270, Math.min(dw / 196, dh / 190)))), k = clamp(Math.round(k0 * (this.zoom || 1)), Math.max(1, Math.ceil(k0 * .45)), Math.max(k0 + 1, Math.round(k0 * 1.35))); this.k = k; this.k0 = k0; const W = Math.ceil(dw / k), H = Math.ceil(dh / k);
     this.css = k / dpr; this.cv.width = W; this.cv.height = H; this.cv.style.setProperty('--px', this.css + 'px');
     if (W === this.W && H === this.H) return; this.W = W; this.H = H; this.hz = Math.round(H * .42); this.v = H / 300;
     const mk = () => { const c = canvas(W, H), g = c.getContext('2d', { willReadFrequently: true }); g.imageSmoothingEnabled = false; return [c, g]; };
@@ -336,7 +336,9 @@ class Scene {
   leap(a) { a.dir = 1; a.one = act('hop', .48); }
   evolve(col) { for (const a of this.herd()) { a.st = 'idle'; a.wait = 2; this.leap(a); const [x, y] = this.pos(a); for (let i = 0; i < 26; i++) { const q = i / 26 * TAU, up = i % 2; this.bit(x + cos(q) * (up ? 24 : 6), y + sin(q) * 6 - (up ? 0 : 14), up ? 0 : cos(q) * 60, up ? -46 - Math.random() * 40 : sin(q) * 46 - 20, i % 5 ? col : '#ffffff', y + 8, up ? .8 : .6, 1); } } this.blaze(.12); }
   /* the fitting room: one of yours steps up close and large, and wears a change before anyone commits to it. low: css px where it stands */
-  model(G, list, low) { const old = this.hero, a = old?.a || this.herd().sort((p, q) => Math.abs(p.x - .5) - Math.abs(q.x - .5))[0], y = low / this.css - 13, top = 44 / this.css; const h = this.hero = { a, y, cur: G, list: [G, ...list], t: old ? 1 : 0, k: old?.k }; if (!h.k) { h.k = 1.9; const s = this.big(h, G, 0); h.k = clamp(1.9 * Math.min((y - top) * .8 / (s.h * 2), this.W * .56 / (s.w * 2)), 1.05, 2.5); }
+  /* a big animal gets a wider view (it is drawn up to 1.7 times this size in front), until the player picks their own */
+  roomy() { const S = this.S; if (!S || !this.W || this.hero) return; const s = creature(this.look(S, S.sp[0]), { a: 'idle', p: 0 }, bodyScale(S.sp[0].t.size), { dir: 1 }), f = this.k / this.k0, z = clamp(Math.min(this.H * f * .15 / s.h, this.W * f * .17 / s.w), .5, 1); if (Math.round(this.k0 * z) !== this.k) { this.zoom = z; this.resize(); } }
+  model(G, list, low) { if (this.k > this.k0) { this.zoomWas = this.zoom; this.zoom = 1; this.resize(); } const old = this.hero, a = old?.a || this.herd().sort((p, q) => Math.abs(p.x - .5) - Math.abs(q.x - .5))[0], y = low / this.css - 13, top = 44 / this.css; const h = this.hero = { a, y, cur: G, list: [G, ...list], t: old ? 1 : 0, k: old?.k }; if (!h.k) { h.k = 1.9; const s = this.big(h, G, 0); h.k = clamp(1.9 * Math.min((y - top) * .8 / (s.h * 2), this.W * .56 / (s.w * 2)), 1.05, 2.5); }
     if (!old) for (const b of this.agents) if (!b.gone && !b.dead && !b.perch && !b.nap && b !== a) { const s = b.x < .5 ? -1 : 1; b.busy = 0; this.go(b, .5 + s * .38, clamp((y - 10 - this.yOf(0)) / this.deep() * (.2 + Math.random() * .7), 0, .8), .5, 'idle', () => { b.dir = s < 0 ? 0 : 4; b.wait = 6; }); } }
   big(h, G, f) { G.hid ||= ++Scene.n; return this.spr(`h${G.hid}.${h.k.toFixed(2)}.${f}`, () => creature(G, { a: 'idle', p: f / 6 }, bodyScale(this.S.sp[0].t.size) * h.k, { dir: 1 })); }
   /* what is new on b, compared with a, when both stand on the same spot: how much of the animal, where, and its outline */
@@ -354,7 +356,7 @@ class Scene {
   /* a small change gets a close-up: the camera steps in on the new part, its outline beats twice, and it steps back */
   closeUp(h, G) {
     const f = (g, k) => { const o = h.k; h.k = k; const q = this.big(h, g, 0); h.k = o; return q; }, one = this.delta(f(h.list[0], h.k), f(G, h.k)); if (!one.n || one.share > .3) return null;
-    const k = h.k * clamp(1.15 + (.3 - one.share) * 3, 1.2, 1.9), b = f(G, k); return { s: b, d: this.delta(f(h.list[0], k), b), k };
+    const k = h.k * clamp(1.15 + (.3 - one.share) * 2, 1.15, 1.5), b = f(G, k); return { s: b, d: this.delta(f(h.list[0], k), b), k };
   }
   tryOn(G, rar) { const h = this.hero; if (!h || (h.next || h.cur) === G) return; h.next = G; h.m = 0; h.shot = null; h.pop = 0; h.rar = rar || 0; }
   /* everyone changes at once: a flicker between what they were and what they are, then the reveal */
@@ -606,11 +608,11 @@ class Scene {
     const pos = new Float32Array(36), col = new Float32Array(36); lights.slice(0, 12).forEach((l, i) => { pos.set([l[0], l[1], l[2]], i * 3); const p = l[4] * (.15 + .95 * Math.max(L.night, this.lamp || 0)); col.set(v3(l[3]).map(v => v * p), i * 3); }); gl.uniform3fv(u['uL[0]'], pos); gl.uniform3fv(u['uLC[0]'], col);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
-  tick(dt) { this.update(dt); this.draw(); }
+  tick(dt) { if (this.zoomWas && !this.hero) { this.zoom = this.zoomWas; this.zoomWas = 0; this.resize(); } this.update(dt); this.draw(); }
   /* a small picture of this biome at another hour, in other weather, with nobody in it */
   postcard(tod, wx, w, h, top = .16, tier = 0) { const k = ['tier', 'devil', 'star', 'tod', 'S', 'wx', 'wxS', 'wxK', 'air', 'marks', 'bits', 'flash', 'mood'], o = k.map(q => this[q]); Object.assign(this, { tier, devil: null, star: null, tod, S: null, wx, wxS: wx, wxK: wx ? 1 : 0, air: [], marks: [], bits: [], flash: 0, mood: 0 }); if (wx) for (let i = 0; i < 40; i++) this.ambient(.05); this.bolt = null; this.draw(); const c = canvas(w, h), g = c.getContext('2d'), s = Math.min(this.W / w, this.H / h); g.imageSmoothingEnabled = false; g.drawImage(this.cv, (this.W - w * s) / 2, clamp(this.H * top, 0, this.H - h * s), w * s, h * s, 0, 0, w, h); k.forEach((q, i) => { this[q] = o[i]; }); return c; }
   /* which animal or plant is under this point? (css px) */
-  hit(x, y) { x /= this.css; y /= this.css; let b = null, m = 20; for (const a of [...this.agents, ...this.plants]) { if (a.dead) continue; const [px, py] = this.pos(a), d = Math.hypot(px - x, (py - (a.fly ? 16 : 7)) - y) + (a.i !== undefined ? 5 : 0); if (d < m) { m = d; b = a.sp; } } return b; }
+  hit(x, y) { x /= this.css; y /= this.css; let b = null, m = Math.max(20, 38 / this.css); for (const a of [...this.agents, ...this.plants]) { if (a.dead) continue; const [px, py] = this.pos(a), d = Math.hypot(px - x, (py - (a.fly ? 16 : 7)) - y) + (a.i !== undefined ? 5 : 0); if (d < m) { m = d; b = a.sp; } } return b; }
 }
 globalThis.SCENE = { Scene, SKY };
 })();

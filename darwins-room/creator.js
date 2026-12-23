@@ -95,11 +95,15 @@ const rig = () => creature(genome(D), { a: 'idle', p: 0 }, 1, { dir: ART.heading
 /* model units to stage pixels, and back */
 const onStage = q => [view.x + (flipped() ? -q[0] : q[0]) * view.k, view.y + q[1] * view.k], offStage = (X, Y) => [(X - view.x) / view.k * (flipped() ? -1 : 1), (Y - view.y) / view.k];
 
+/* the camera: two fingers or the wheel move it nearer, farther or across; the animal itself keeps its size */
+const cam = { z: 1, x: 0, y: 0 };
+function zoomTo(z, X, Y, q = offStage(X, Y)) { cam.z = clamp(z, .3, 3); fit(); if (view.zoom > view.full) { const p = onStage(q); cam.x += X - p[0]; cam.y += Y - p[1]; fit(); } }
 /* stand the animal on the path at the largest whole-pixel zoom that shows all of it */
 function fit() {
   const st = $('#stage').getBoundingClientRect(), s = bake({ a: 'idle', p: 0 }), floor = Math.round(Math.min(st.height * .75, st.height - 66)), low = s.geo.ground * TILE / 2 * Math.cos(TILT), up = s.oy + low, base = Math.floor(Math.min(st.width / 52, st.height / 46) * 2 / TILE);
-  const zoom = clamp(Math.floor(Math.min((st.width - 12) / (s.w - 4), (floor - 6) / up)), 2, Math.max(3, base)), ox = flipped() ? s.w - s.ox : s.ox;
-  view = { zoom, k: TILE / 2 * zoom, x: Math.round(st.width / 2 - (s.w / 2 - ox) * zoom), y: Math.round(floor - low * zoom), low, w: st.width, h: st.height };
+  const full = clamp(Math.floor(Math.min((st.width * .82) / (s.w - 4), (floor - 6) * .86 / up)), 2, Math.max(3, base)), zoom = clamp(Math.round(full * cam.z), 1, Math.max(full + 1, Math.round(full * 3))), ox = flipped() ? s.w - s.ox : s.ox;
+  if (zoom <= full) cam.x = cam.y = 0; const rx = s.w * zoom / 2, ry = up * zoom / 2; cam.x = clamp(cam.x, -rx, rx); cam.y = clamp(cam.y, -ry, ry * 2);
+  view = { zoom, full, k: TILE / 2 * zoom, x: Math.round(st.width / 2 - (s.w / 2 - ox) * zoom + cam.x), y: Math.round(floor - low * zoom + cam.y), low, w: st.width, h: st.height };
 }
 function draw() {
   const pose = act ? { a: act.a, p: Math.min(1, act.t / act.d) } : { a: drag ? 'idle' : tab === 'legs' ? 'walk' : tab === 'arms' && /wing|moth/.test(D.parts.arms) ? 'air' : 'idle', p: tab === 'body' || drag ? 0 : Math.floor(t * 6) % 6 / 6, blink: t % 4 > 3.85 && tab !== 'eyes' };
@@ -174,10 +178,10 @@ function pull(X, Y) {
   else if (key[0] === 'n') bend(+key[1], from, x, y);
   else { D.at = clone(d0.at); D.body.leg = d0.body.leg; place(key, x, y); }
 }
-function end() { const m = drag?.moved || pinch; drag = pinch = null; if (m) { commit(); fit(); play('hop', .4); panel(); } draw(); }
+function end() { if (pinch) { cam.z = view.zoom / view.full; pinch = drag = null; return draw(); } const m = drag?.moved; drag = pinch = null; if (m) { commit(); fit(); play('hop', .4); panel(); } draw(); }
 function down(e) {
   if (!on || e.button || e.target.closest('#tools')) return; e.preventDefault(); if (document.activeElement?.blur) document.activeElement.blur(); const [X, Y] = spot(e); $('#stage').setPointerCapture?.(e.pointerId); touch.set(e.pointerId, [X, Y]); watch(e);
-  if (touch.size === 2) { const [a, b] = [...touch.values()]; if (drag?.d0) become(clone(drag.d0)); if (tab !== tab0) { tab = tab0; panel(); } drag = null; act = null; pinch = { l: Math.max(20, Math.hypot(a[0] - b[0], a[1] - b[1])), d0: clone(D) }; return; } if (touch.size > 2) return; tab0 = tab;
+  if (touch.size === 2) { const [a, b] = [...touch.values()]; if (drag?.d0) become(clone(drag.d0)); if (tab !== tab0) { tab = tab0; panel(); } drag = null; act = null; pinch = { l: Math.max(20, Math.hypot(a[0] - b[0], a[1] - b[1])), z: view.zoom / view.full, q: offStage((a[0] + b[0]) / 2, (a[1] + b[1]) / 2) }; return; } if (touch.size > 2) return; tab0 = tab;
   /* a square under the finger wins, then the part under it, then empty air, which turns the animal */
   let key = null, best = 27; for (const p of pins) if (p.kind !== 'frame') { const d = Math.hypot(p.x - X, p.y - Y) + (p.kind === 'size' ? 3 : 0); if (d < best) { best = d; key = p.key; } }
   /* the squares can cover a part: a touch well off the square, or one near its rim that never moves, means the part */
@@ -190,13 +194,13 @@ function down(e) {
 }
 function moved(e) {
   if (!on) return; watch(e); if (!touch.has(e.pointerId)) return; const p = spot(e); touch.set(e.pointerId, p);
-  if (pinch && touch.size === 2) { const [a, b] = [...touch.values()]; swell(Math.hypot(a[0] - b[0], a[1] - b[1]) / pinch.l, pinch.d0); return draw(); } if (!drag) return;
+  if (pinch && touch.size === 2) { const [a, b] = [...touch.values()]; zoomTo(pinch.z * Math.hypot(a[0] - b[0], a[1] - b[1]) / pinch.l, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, pinch.q); return draw(); } if (!drag) return;
   if (drag.key === 'turn') { const n = Math.round((p[0] - drag.X) / 44), d = ((drag.dir - n) % 8 + 8) % 8; if (d !== dir) { dir = d; fit(); draw(); } return; }
   if (!drag.moved && Math.hypot(p[0] - drag.X, p[1] - drag.Y) < 5) return; pull(...p); draw();
 }
 function up(e) { if (!touch.delete(e.pointerId) || !on) return; if (pinch || drag) { if (drag?.key === 'turn') drag = null; else if (drag?.other && !drag.moved) { tab = drag.other; AUDIO.play('tap'); drag = null; fitTab(); panel(); } end(); } }
 { const st = $('#stage'); st.addEventListener('pointerdown', down); addEventListener('pointermove', moved); addEventListener('pointerup', up); addEventListener('pointercancel', up);
-  st.addEventListener('wheel', e => { if (!on) return; e.preventDefault(); act = null; swell(e.deltaY < 0 ? 1.05 : 1 / 1.05, clone(D)); draw(); clearTimeout(wheel); wheel = setTimeout(() => { if (!on) return; commit(); fit(); draw(); panel(); }, 260); }, { passive: false });
+  st.addEventListener('wheel', e => { if (!on) return; e.preventDefault(); wheel += e.deltaY; if (Math.abs(wheel) < 60) return; zoomTo((view.zoom + (wheel < 0 ? 1 : -1)) / view.full, ...spot(e)); wheel = 0; draw(); }, { passive: false });
   /* arrow keys move the focused square by one big pixel */
   $('#handles').addEventListener('keydown', e => { const m = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key], key = e.target.dataset?.key; if (!m || !key) return; e.preventDefault(); const p = pins.find(q => q.key === key); if (key[0] === 'n') sel = +key[1]; begin(key, p.x, p.y); pull(p.x + m[0] * view.zoom, p.y + m[1] * view.zoom); drag = null; commit(); fit(); draw(); panel(); $(`#handles [data-key=${key}]`)?.focus(); }); }
 /* if the part is round the far side, turn until it shows */
@@ -208,7 +212,7 @@ function panel() {
   const slot = tab === 'paint' ? null : tab, slider = (id, name, v, a, b, st) => `<label class="sl"><span>${name}</span><input type="range" id="${id}" min="${a}" max="${b}" step="${st}" value="${v}"></label>`;
   let mid = '';
   if (slot) mid = `<div class="parts">${Object.entries(PARTS[slot]).sort((a, b) => owned(slot, b[0]) - owned(slot, a[0]) || a[1].lv - b[1].lv).map(([id, p]) => { const own = owned(slot, id), bad = own && D.parts[slot] !== id && (clash(D.parts, slot, id) || (spent({ ...D.parts, [slot]: id }) > budget(meta.lv) ? `${spent({ ...D.parts, [slot]: id }) - budget(meta.lv)} over budget` : '')), ok = own && !bad; return `<button class="card ${D.parts[slot] === id ? 'on' : ''} ${own ? '' : 'lock'}" ${bad ? 'style="opacity:.62"' : ''} data-id="${id}" ${ok ? '' : 'aria-disabled="true"'}><i data-th="${id}"></i><h3>${own || !p.from ? p.name : '???'}</h3>${bad ? `<div class="bad">${bad}</div>` : ''}${own ? `<div class="tr">${diff(p.t)}</div>${p.diet ? `<div class="gold">${DIETS[p.diet].name}</div>` : ''}<div class="dim">${p.note}. <b>Costs ${p.cost}</b></div>` : `<div class="dim">${p.from ? `Survive a run alongside ${p.from === 'The Visitor' ? 'something not from here' : 'a ' + p.from}` : 'Lineage level ' + p.lv}</div>`}</button>`; }).join('')}</div>`;
-  if (tab === 'body') mid = `<p class="s dim">Pull the animal about, tap any part of it, or drag beside it to turn. Bulk is strength and hunger, length is speed.</p>${slider('rad', ['Rump', 'Belly', 'Chest', 'Neck', 'Head'][sel] + ' width', D.body.n[sel][2], ...RAD, .1)}${D.body.leg ? slider('leg', 'Leg length', D.body.leg, 2, 20, .2) : ''}` + mid;
+  if (tab === 'body') mid = `<p class="s dim">Pull the animal about, tap any part of it, or drag beside it to turn. Bulk is strength and hunger, length is speed. Two fingers zoom.</p>${slider('all', 'Size', 1, .5, 2, .02)}${slider('rad', ['Rump', 'Belly', 'Chest', 'Neck', 'Head'][sel] + ' width', D.body.n[sel][2], ...RAD, .1)}${D.body.leg ? slider('leg', 'Leg length', D.body.leg, 2, 20, .2) : ''}` + mid;
   else if (tab === 'paint') { const ch = ['Coat', 'Belly', 'Marks']; mid = `<div class="sws">${COATS.map((c, i) => `<button class="sw" data-coat="${i}" aria-label="${c.name}" style="--c:linear-gradient(135deg,${c.c[0]} 50%,${c.c[1]} 50% 76%,${c.c[2]} 76%)"></button>`).join('')}</div><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;flex:none">${PATS.map(p => `<button class="b" data-pat="${p}" style="padding:4px 0;font-size:17px;${D.pat === p ? 'box-shadow:inset 0 0 0 4px var(--gold)' : ''}">${{ none: 'Plain', stripe: 'Stripes', spot: 'Spots', mask: 'Mask', back: 'Saddle', patch: 'Patches', belt: 'Belt', socks: 'Socks' }[p]}</button>`).join('')}</div><div class="row">${ch.map((c, i) => `<button class="b" data-ch="${i}" ${i === chan ? 'style="box-shadow:inset 0 0 0 4px var(--gold)"' : ''}>${c}</button>`).join('')}</div><div class="sws">${PAL.map(c => `<button class="sw ${D.c[chan] === c ? 'on' : ''}" data-col="${c}" aria-label="Colour ${c}" style="--c:${c}"></button>`).join('')}</div>`; }
   else if (tab !== 'skin' && AT[tab]) mid += slider('psz', 'Part size', D.at[tab]?.s ?? 1, .6, 1.9, .05);
   const diet = PARTS.mouth[D.parts.mouth].diet;
@@ -219,7 +223,7 @@ function panel() {
     <button class="b main" id="go">Choose a biome</button>`;
   el.querySelector('.tabs').scrollLeft = tk; const P = el.querySelector('.parts'); if (P) { P.scrollLeft = keep; P.querySelectorAll('[data-th]').forEach(i => i.replaceWith(thumb(slot, i.dataset.th, D))); }
   const live = (id, f) => { const r = $('#' + id); if (r) { r.oninput = () => { act = null; f(+r.value); draw(); }; r.onchange = () => { commit(); fit(); draw(); panel(); }; } };
-  live('rad', v => D.body.n[sel][2] = v); live('leg', v => D.body.leg = v); live('psz', v => D.at[tab] = { ...D.at[tab], s: v });
+  { const d0 = clone(D); live('all', v => swell(v, d0)); } live('rad', v => D.body.n[sel][2] = v); live('leg', v => D.body.leg = v); live('psz', v => D.at[tab] = { ...D.at[tab], s: v });
   $('#nm').oninput = e => { D.name = e.target.value; last = JSON.stringify(D); }; $('#dub').onclick = () => { D.name = $('#nm').value = christen(D, D.name); last = JSON.stringify(D); AUDIO.play('tap'); }; $('#go').onclick = () => { D.name = D.name.trim() || 'Nameless'; AUDIO.play('tap'); done(D); };
   $('#again').onclick = () => { const L = FOUNDERS.filter(f => !(f.unlock > meta.lv)), i = ((at = at !== undefined && L[at] ? at : L.findIndex(f => Object.keys(f.parts).every(k => f.parts[k] === D.parts[k])), at) + 1) % L.length; at = i; become(fresh(L[i])); sel = 2; commit(); fit(); play('hop'); panel(); };
   el.onclick = e => { const b = e.target.closest('button'); if (!b || !on) return; const q = b.dataset;

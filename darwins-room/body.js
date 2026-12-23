@@ -152,7 +152,7 @@ function feel(mood, B, E) {
 /* things held, thrown and shed. Returns the colours they need besides the coat's own */
 const E1 = { eye: 1 }, ITEM = { nut: [[244, 184, 100], [150, 92, 56]], meat: [[214, 62, 66], [255, 244, 224]], berry: [[222, 44, 92], [84, 168, 72]], leaf: [[104, 190, 80], [52, 122, 62]] };
 const disc0 = P => P.body === 'disc';
-function props(f, E, pose, G, { B, P, p, root, sides, hx, hy, hr, ground, big, acc }, head) { /* head: things that move with it; otherwise the body's */
+function props(f, E, pose, G, { B, P, p, root, sides, hx, hy, hr, ground, big, acc, dir }, head) { /* head: things that move with it; otherwise the body's */
   const out = [], use = (...c) => { out.push(...c.map(C)); }, item = head && (pose.item || E.item), k = hump(p), [mx, my] = P.mouth === 'none' ? [hx + hr * .8, hy + hr * .4] : root('mouth'), far = { jaws: 10, trunk: 9.5, trumpet: 4, sieve: 5, beak: 3.6, tusk: 3.4, saber: 3.6, star: 5, tongue: 5 }[P.mouth] ?? 3, l = mx + far * big('mouth') * clamp(hr / 4.6, .75, 1.5);
   if (item && ITEM[item]) { const [a, b] = ITEM[item], s = clamp(hr / 5, .9, 1.35), x = l + s, y = my + 1.6 * s; use(a, b, INK);
     const rim = (a, b) => f.rod([a[0] - 1.1, a[1], (a[2] || 0) - .6, a[3] + .3], [b[0] - 1.1, b[1], (b[2] || 0) - .6, b[3] + .3], INK, { eye: 1, flat: .3 }), put = (a, b, c, o) => { rim(a, b); f.rod(a, b, c, o); };
@@ -178,7 +178,7 @@ function props(f, E, pose, G, { B, P, p, root, sides, hx, hy, hr, ground, big, a
   if (fx === 'glow' || E.fx === 'shimmer') for (let i = 0; i < 4; i++) { const q = (p + i / 4) * TAU, r = 6 + B.n[2][2]; bit(B.n[2][0] + cos(q) * r * 1.2, B.n[2][1] - 3 + sin(q * 2) * 4, sin(q) * r, 1.2, i % 2 ? acc : WHITE, { glow: 1 }); }
   if (head) return out;
   const flank = Math.max(1, B.n[2][0] - B.n[1][0]);
-  if (!head && (E.mood === 'itchy' || E.fx === 'itch')) { const c = [236, 66, 78], n = 3; use(c, INK); for (let i = 0; i < n; i++) { const u = [.1, 1.35, 2.6][i], [x, y] = P.body === 'apple' || disc0(P) ? [B.n[2][0] + (u - 1.4) * B.n[2][2] * .7, B.n[2][1] - B.n[2][2] * (1 - Math.abs(u - 1.4) * .2)] : surf(B, u, -1), h = Math.abs(sin((p + i * .22) * Math.PI)); f.mark([x + (i - 1) * h * 2, y - 1 - h * (E.fx === 'itch' ? 11 : 8), 0], [0, 0, 1], ['.KK.', 'KRRK', 'KRRK', '.KK.'], { min: -2, tol: 99, free: 1, ink: { R: c } }); } } /* fleas: red dots that never sit still */
+  if (!head && (E.mood === 'itchy' || E.fx === 'itch')) { const c = [236, 66, 78], n = E.fx === 'itch' ? 3 : 2; use(c, INK); for (let i = 0; i < n; i++) { const u = n > 2 ? [.1, 1.35, 2.6][i] : [.7, 2.1][i], [x, y] = P.body === 'apple' || disc0(P) ? [B.n[2][0] + (u - 1.4) * B.n[2][2] * .7, B.n[2][1] - B.n[2][2] * (1 - Math.abs(u - 1.4) * .2)] : surf(B, u, -1), h = Math.abs(sin((p + i * .38) * Math.PI)); f.mark([x + (i - 1) * h * 2, (dir === 2 ? hy - hr * .9 : y) - 3 - h * 9, (i - (n - 1) / 2) * B.n[2][2] * 1.1], [0, 0, 1], ['RRR', 'RRR', 'KKK'], { min: -2, tol: 99, free: 1, ink: { R: c } }); } } /* fleas: red dots that never sit still */
   if (E.mood === 'hungry') for (const sd of sides) for (const d of [-3.4, 0, 3.4]) { const u = 1.5 + d / flank, a = surf(B, u, -.4, sd, 1), b = surf(B, u + .1, .2, sd, 1); f.line(a, b, mixc(C(G.c[0]), [16, 8, 40], .5), { on: 1, tol: 1.6 }); }
   if (E.mood === 'thriving') { for (const sd of sides) { const u = 1.1, a = surf(B, u, -.66, sd, 1), b = surf(B, u + 3.4 / flank, -.72, sd, 1), c = surf(B, u + 5.6 / flank, -.72, sd, 1); f.line(a, b, WHITE, { on: 1, tol: 2.4 }).line(c, c, WHITE, { on: 1, tol: 2.4 }); }
     const s = 1 + .5 * Math.abs(sin(p * TAU)), x = B.n[0][0] - 1, y = top - 5; use([255, 244, 170]); f.line([x, y - 2.6 * s, 0], [x, y + 2.6 * s, 0], [255, 244, 170], { tol: 99, glow: 1 }).line([x - 2.6 * s, y, 0], [x + 2.6 * s, y, 0], [255, 244, 170], { tol: 99, glow: 1 }); }
@@ -651,7 +651,7 @@ function creature(G, pose = { a: 'idle', p: 0 }, scale = 1, opt = {}) {
   if (yg > .7 && !apple && !disc && !lone) f.rod([hx - hr * .1, hy - hr * .8, 0, 1.3], [hx + .6, hy - hr - 1.9, 0, 1], light0).rod([hx - hr * .1, hy - hr * .8, 0, 1.3], [hx - 2.4, hy - hr - 1.2, 0, .9], light0);
   if (!back || lv('ears') >= 4) LAST.head(f, G, { ...env, use, lv, scale });
   if (E.earR) f.tip([h0, h1], [m0, m1], E.earR, hx - hr * .3, hy - hr * .7);
-  const ctx = { B, P, p, root, sides, hx, hy, hr, ground, big, acc }, plus = extra.concat(props(f, E, pose, G, ctx, 1));
+  const ctx = { B, P, p, root, sides, hx, hy, hr, ground, big, acc, dir }, plus = extra.concat(props(f, E, pose, G, ctx, 1));
   if (E.hp && !disc) f.tip([h0, h1], [f.p.length, f.q.length], E.hp, hx, hy);
   if (fz?.face && fz !== FUSED.owl) fz.face(f, { ...fe, s: clamp(hr / 4.6, .8, 1.4) });
   if (look) f.spin(h0, h1, look, hx - hr * .2);

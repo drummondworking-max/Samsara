@@ -208,11 +208,14 @@ const born = parts => { const t = {}; for (const s in parts) for (const [k, v] o
    What was picked in the last few turns (G.news) always has a place, so a card never changes nothing. */
 const MARKED = ['mouth', 'ears', 'arms', 'skin', 'tail', 'eyes', 'body', 'legs'], FOLD = { hips: ['litters', 'nursery', 'herd', 'chew', 'store', 'thrift', 'seeds'], chest: ['pack', 'bloodt', 'gorge', 'alarm'], head: ['kin', 'queen', 'night', 'scav', 'web'], legs: ['wander', 'burrow'] };
 const PLAIN = ['giant', 'dwarf'], SHOUT = { twohead: 9, sixlegs: 8, longneck: 8, wings: 7, sail: 7, nocturnal: 5, sting: 5, pouch: 5, spades: 4, hooks: 4, springs: 4, shed: 4, glow: 3, grinders: 3, stubbed: 2 }; /* a change of size is no feature */
+/* a small body has room for one idea and one helper, no more */
+const SMALL = G => (G.traits?.size ?? 9) <= 3;
 function rank(G) {
+  const most = SMALL(G) ? 2 : 3;
   const forms = formList(G), muts = (G.mut || []).map(mutOf), fuse = muts.filter(m => FUSED[m]).pop(), last = G.last || '', own = last.startsWith('mut:') ? mutOf(last.slice(4)) : '', full = new Set([...forms.slice(-1), ...(fuse ? [fuse] : [])].flatMap(k => SEAT[ZONE[k]] || []));
-  const wild = muts.filter(m => !FUSED[m] && !PLAIN.includes(m)).sort((a, b) => (b === own) * 99 - (a === own) * 99 + (SHOUT[b] || 0) - (SHOUT[a] || 0)), big = forms.length || fuse ? 1 : 0, slot = m => SWAP[m]?.[0];
+  const wild = muts.filter(m => !FUSED[m] && !PLAIN.includes(m) && !(m === 'twohead' && fuse === 'owl' && m !== own)).sort((a, b) => (b === own) * 99 - (a === own) * 99 + (SHOUT[b] || 0) - (SHOUT[a] || 0)), big = forms.length || fuse ? 1 : 0, slot = m => SWAP[m]?.[0];
   const sh = G.show || {}, pk = G.perks || {}, L = [...MARKED.map(k => [k, (sh[k] || 0) * ({ eyes: .75, body: .7, legs: .7 }[k] || 1)]), ...Object.keys(pk).map(k => ['perk:' + k, has({ perks: { [k]: pk[k] } }, k) * 1.1])].filter(q => q[1] >= .5 && !(q[0] !== last && full.has(q[0].slice(5)))).sort((a, b) => b[1] - a[1]).map(q => q[0]);
-  const news = L.includes(last), muted = wild.slice(0, Math.max(0, 3 - big - news)), hero = big ? 'form' : muted.length ? 'mut' : 'part', keep = [], room = Math.max(+news, 3 - big - muted.length); if (news) keep.push(last); for (const k of L) if (keep.length < room && !keep.includes(k)) keep.push(k);
+  const news = L.includes(last), muted = wild.slice(0, Math.max(0, most - big - news)), hero = big ? 'form' : muted.length ? 'mut' : 'part', keep = [], room = Math.max(+news, most - big - muted.length); if (news) keep.push(last); for (const k of L) if (keep.length < room && !keep.includes(k)) keep.push(k);
   const dom = hero === 'part' ? L[0] && keep.includes(L[0]) ? L[0] : keep[0] : ''; for (const m of muted) if (slot(m) && !keep.includes(slot(m))) keep.push(slot(m));
   return { dom, hero, star: hero === 'mut' ? muted[0] : '', keep, muts: muts.filter(m => FUSED[m] || PLAIN.includes(m) || muted.includes(m)), dim: wild.filter(m => !muted.includes(m)), voice: [last, dom].find(k => k?.startsWith('perk:'))?.slice(5) || (hero === 'part' ? '' : '-') };
 }
@@ -221,7 +224,7 @@ function grown(G) {
   const R = rank(G); if (G.mut?.length) G = mutate(G, R);
   if (!G.traits && !G.perks && !Object.keys(G.show || {}).length) return G;
   const loud = (G.mut?.length || 0) + formList(G).length, raw = G.show || {}, all = G.perks || {}, show = {}, perks = {};
-  for (const k in raw) show[k] = (R.dom === k ? raw[k] : G.last === k ? Math.min(raw[k], loud > 1 ? 2.9 : 99) : R.keep.includes(k) ? Math.min(raw[k], 1.9) : Math.min(raw[k], .99)) + (G.last === k ? 1 : 0);
+  for (const k in raw) show[k] = (R.dom === k ? raw[k] : G.last === k ? Math.min(raw[k], loud > 1 ? 2.9 : 99) : R.keep.includes(k) ? Math.min(raw[k], SMALL(G) ? 1.4 : 1.9) : Math.min(raw[k], .99)) + (G.last === k ? 1 : 0);
   for (const k in all) if (R.keep.includes('perk:' + k)) perks[k] = (G.last === 'perk:' + k ? Math.min(3, has(G, k)) + .7 : R.dom === 'perk:' + k ? Math.min(3, has(G, k) + .4) : 1.2) + (R.dom === 'perk:' + k || G.last === 'perk:' + k ? Math.min(.6, (all[k].n || 1) * .12) : 0);
   const quiet = k => FOLD[k].filter(p => all[p] && !perks[p]).length;
   G = { ...G, show, perks, raw, rank: R };
@@ -244,7 +247,7 @@ function grown(G) {
   if (G.parts.skin === 'berry') c = [mixc(C(c[0]), [224, 46, 72], .74), mixc(C(c[1]), [255, 214, 196], .6), mixc(C(c[2]), [96, 20, 60], .5)];
   if (G.last === 'skin') c = c.map((q, i) => mixc(C(q), i === 1 ? WHITE : [30, 22, 52], .13));
   if (all.decoy) { const k = .24 + has({ perks: all }, 'decoy') * .08; c = c.map((q, i) => mixc(C(q), i === 1 ? [246, 236, 208] : i ? [74, 62, 70] : [164, 146, 116], k)); }
-  const pat = perks.warn || perks.ambush || perks.wander || R.keep.length + formList(G).length + (G.mut?.length || 0) > 1 && !solid ? (/mask|bandit|socks/.test(G.pat) ? G.pat : 0) : G.pat;
+  const pat = SMALL(G) && loud || perks.warn || perks.ambush || perks.wander || R.keep.length + formList(G).length + (G.mut?.length || 0) > 1 && !solid ? (/mask|bandit|socks/.test(G.pat) ? G.pat : 0) : G.pat;
   return { ...G, body: { ...G.body, n, leg }, at, c, pat, fluff, dewlap, grow: G.grow || {}, armor: (G.armor ?? G.traits?.armor ?? 0) - u('armor'), toxin: (G.toxin ?? G.traits?.toxin ?? 0) - u('toxin') };
 }
 /* a mutation rebuilds the animal: the ids are those of RULES.MUTS. A swap is a part freshly grown, pink at the joint. An id nobody knows raises a sail */

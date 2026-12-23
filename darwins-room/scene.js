@@ -54,7 +54,7 @@ void main(){vec2 p=floor(vec2(gl_FragCoord.x,uR.y-gl_FragCoord.y));p.x+=uShake;
  else{vec3 n=vec3(nn.xy*2.-1.004,0.);n.z=sqrt(max(0.,1.-dot(n.xy,n.xy)));dep=nn.b;
   float b=bay(p);float l=max(0.,dot(n,uDir));float cs=p.y>uHz?smoothstep(.42,.58,fb(vec2(p.x*.012+uT*.03,p.y*.03)))*.3:0.;l*=1.-cs;
   bool spr=dep<.17;float who=step(dep,.13);l=spr?.72:floor(l*5.+b*.75+.1)/5.;vec3 amb=uAmb*(.78-.3*n.y);
-  vec3 li=amb*(1.+.3*uNight)+uSun*l*(1.08-.34*uNight-uStorm*.35);
+  vec3 li=amb*(1.+.3*uNight)+uSun*l*(1.08-.34*uNight-uStorm*.35*(1.-who));
   float rim=pow(1.-n.z,2.)*max(0.,n.x*uDir.x+.35-n.y*.5);li+=uSun*rim*.4*(1.-uNight*.4);
   for(int i=0;i<12;i++){if(float(i)>=uLn)break;{vec2 d=uL[i].xy-p;float r=length(d)/uL[i].z;if(r<1.){float f=(1.-r)*(1.-r);f=floor(f*6.+b)/6.;li+=uLC[i]*f*(.6+.6*max(0.,dot(n,normalize(vec3(d,uL[i].z*.35)))));}}}
   li=mix(li,vec3(max(li.r,max(li.g,li.b)))*vec3(1.,.97,1.04),who*(.6+.2*uNight));li*=1.+who*uNight*.22;li*=mix(1.,min(1.,1.15/max(li.r,max(li.g,li.b))),who*uNight);c=a.rgb*li;liv=who;own=a.rgb*clamp(dot(li,vec3(.3,.5,.2)),.82-.12*uNight,1.12);if(!spr)c*=mix(vec3(1.),vec3(.68,.7,1.2),uCool);
@@ -66,7 +66,7 @@ void main(){vec2 p=floor(vec2(gl_FragCoord.x,uR.y-gl_FragCoord.y));p.x+=uShake;
  c*=1.-uDark*.86;own*=1.-uDark*.86;vec3 g=texture2D(uG,uv).rgb;vec2 bo=vec2(2.,-2.);vec3 bl=(texture2D(uB,uv+bo.xx/uR).rgb+texture2D(uB,uv+bo.xy/uR).rgb+texture2D(uB,uv+bo.yx/uR).rgb+texture2D(uB,uv+bo.yy/uR).rgb)*3.2;
  float gk=.3+.7*uNight;float gl2=.35+.65*max(max(uNight,uDark),uLamp);c=max(c,g*gl2)+min(bl*.05*gk,vec3(.2));own=max(own,g*gl2);
  c=mix(c,uTint.rgb*(.4+dot(c,vec3(.33))),uTint.a);
- vec2 vq=uv-.5;c*=1.-dot(vq,vq)*(.42+uGrim*.34+uMood*1.5);c=mix(c,vec3(dot(c,vec3(.33)))*vec3(1.1,.72,.8),uMood*.42);float lm=dot(c,vec3(.3,.55,.15));c=mix(vec3(lm),c,1.14);float ed=smoothstep(.2,.56,dot(vq,vq)*1.15);c=mix(c,vec3(dot(c,vec3(.33)))*vec3(1.05,.8,.84),uPeril*.3);c=mix(c,vec3(.62,.03,.12),ed*uPeril*.85);/* the mood is for the land: whatever lives keeps its own colours, the more so the thicker the air */c=mix(c,own,liv*(1.-uMood)*clamp(.3+.14*uGrim+.3*uPeril+uTint.a*1.4+uStorm*.2,0.,.86)*(1.-ed*.5));c+=vec3(.34,.2,.03)*uFin*exp(-abs(p.y-uHz)/(uR.y*.17));c+=uFlash*(1.-c*.6);
+ vec2 vq=uv-.5;c*=1.-dot(vq,vq)*(.42+uGrim*.34+uMood*1.5);c=mix(c,vec3(dot(c,vec3(.33)))*vec3(1.1,.72,.8),uMood*.42);float lm=dot(c,vec3(.3,.55,.15));c=mix(vec3(lm),c,1.14);float ed=smoothstep(.2,.56,dot(vq,vq)*1.15);c=mix(c,vec3(dot(c,vec3(.33)))*vec3(1.05,.8,.84),uPeril*.3);c=mix(c,vec3(.62,.03,.12),ed*uPeril*.85);/* the mood is for the land: whatever lives keeps its own colours, the more so the thicker the air */c=mix(c,own,liv*(1.-uMood)*clamp(.3+.14*uGrim+.5*uPeril+uTint.a*1.4+uStorm*.3,0.,.9)*(1.-ed*.2));c+=vec3(.34,.2,.03)*uFin*exp(-abs(p.y-uHz)/(uR.y*.17));c+=uFlash*(1.-c*.6);
  c=floor(c*30.+bay(p)*.9)/30.;gl_FragColor=vec4(c,1.);}`;
 
 /* plants ring a clearing, so what the animals do in the middle is never hidden */

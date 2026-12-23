@@ -13,7 +13,7 @@ const TRAITS = {
   heat:   ['Heat', 'Tolerates hot turns'],
   cold:   ['Cold', 'Tolerates cold turns'],
   immune: ['Immunity', 'Resists parasites'],
-  fert:   ['Fertility', '6% more young each turn. Young also depend on food in store: a full larder more than doubles a hungry one'],
+  fert:   ['Fertility', '8% more young each turn. Young also depend on food in store: a full larder more than doubles a hungry one'],
 };
 
 /* ---- Parts. t = traits, up = what one upgrade level adds, cost = upkeep, lv = lineage level that unlocks it ---- */

@@ -4,13 +4,14 @@
 const FORMS = {
   jugger: { name: 'Juggernaut', need: { armor: 10 }, perk: 'alarm', text: 'Hunters that bite you break their teeth: each one loses up to 25% of its numbers every turn it tries.' },
   swarm:  { name: 'Living Tide', need: { fert: 9 }, perk: 'litters', text: 'Young cost no food at all.' },
-  ghost:  { name: 'Unseen', need: { stealth: 10 }, perk: 'ambush', text: 'Hide feeds you as well as Feed does, and no pack hunt finds you there.' },
+  ghost:  { name: 'Unseen', need: { stealth: 10 }, perk: 'ambush', text: 'Hide feeds you better than Roam does, no pack hunt finds you there, and the turn after hiding hunters catch 60% fewer of you.' },
   venom:  { name: 'Death Blossom', need: { toxin: 8 }, perk: 'warn', text: 'Whatever eats one of you dies of it.' },
   apex:   { name: 'Apex', need: { bite: 11 }, perk: 'pack', text: 'You can hunt prey of any size, and kills count double as food. No hunter dares gather a pack against you.' },
   garden: { name: 'Gardener', need: { gut: 9 }, perk: 'seeds', text: 'Plants can never be grazed below 40%, and feed you 60% better.' },
   court:  { name: 'Night Court', need: { sense: 10 }, perk: 'night', text: 'Nothing can hunt you at night.' },
   weather:{ name: 'Stormborn', need: { heat: 5, cold: 5 }, perk: 'burrow', text: 'Heat and cold cannot kill you. In dangerous weather, twice as many are born.' },
   wind:   { name: 'Windrunner', need: { speed: 11 }, perk: 'wander', text: 'Roam feeds you as well as Feed does, and halves hunting losses.' },
+  canopy: { name: 'Treetop Kin', need: { speed: 7, sense: 4 }, can: 'climb', perk: 'alarm', text: 'For climbers. While you are Size 4 or less, hunters that cannot fly catch far fewer of you, and treetops feed you half as well again.' },
   symb:   { name: 'Symbiont', need: { immune: 7 }, perk: 'groom', text: 'Parasites leave you alone and drain your hunters instead.' },
 };
 /* Opt-in risk. good/bad are the whole truth: no hidden outcomes. */
@@ -27,15 +28,18 @@ const WAGERS = [
 ];
 /* Every rule that is not written on a card, for the help screen. */
 const GUIDE = [
-  ['Pack hunts', 'One hunter gathers, then strikes the turn after next. Undefended, a strike can take up to two thirds of you. Hide on that turn and it takes 12% at most. If it takes 13% or less, however you managed it, it goes home hungry: you gain 5 evolution and it loses a tenth of its numbers.'],
+  ['Pack hunts', 'One hunter gathers, then strikes the turn after next. Each action answers with another trait. Hide: your Stealth against their Senses, and diggers hide best. Roam: Speed against Speed, and flyers and climbers get away from hunters that cannot follow. Feed: you stand your ground, with the best of Armour, Toxin and Bite against their Bite. Breed: only numbers and Fertility help.'],
+  ['Beating a pack', 'If a strike takes 13% of you or less, you beat it. Hidden or outrun, you gain 5 evolution. Stood against, a third of the pack dies. Small packs do less to a big herd, and each point of Senses saves 4%.'],
+  ['Cracking is loud', 'If you can crack shells and shelled prey is about, hunters come 40% harder whenever you Feed.'],
   ['One good defence', 'Speed, Stealth, Armour and Toxin each keep hunters off. The best of them counts in full, the rest for far less, and none is ever perfect. Hunters answer by growing the trait that beats your best one.'],
   ['Hunters follow the herd', 'Above 14 alive, every one of you feeds more hunters. They also press harder as the run goes on, and most of all by the end.'],
   ['Full larders', 'Young need food, and well-fed parents have more of them, up to 3 turns of food each. Each evolution adds 3% more young.'],
-  ['Shelled', 'From Armour 5, hunters with less Bite than your Armour catch a third fewer of you, and their size stops helping them.'],
-  ['Unseen', 'From Stealth 7, Hide raises young like a den, and the biome pays 30% less attention to you.'],
+  ['Shelled', 'From Armour 5, hunters with less Bite than your Armour catch about half as many of you, and their size stops helping them.'],
+  ['Unseen', 'From Stealth 7, Hide raises young like a den, and the biome pays 30% less attention to you. The turn after hiding, hunters catch 30% fewer of you whatever you do.'],
   ['Flying', 'Ground hunters catch 40% fewer of you, but you need 16% more food and raise 8% fewer young.'],
   ['Hard-won', 'Every evolution makes you harder to catch: hunters and parasites take about 5% less for each one. On stage I they also take 55% less from the start.'],
   ['Down to a handful', 'The first time 6 or fewer are left, the survivors change: an Epic upgrade, once a run. Below 5, too few find a mate and young come at 40% the rate.'],
+  ['Forms', 'Once your traits are high enough for your first Form, the ability it still needs is always among your next choices.'],
 ];
 globalThis.RULES = { FORMS, WAGERS, GUIDE };
 })();

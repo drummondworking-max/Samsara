@@ -13,14 +13,14 @@ const TRAITS = {
   heat:   ['Heat', 'Tolerates hot turns'],
   cold:   ['Cold', 'Tolerates cold turns'],
   immune: ['Immunity', 'Resists parasites'],
-  fert:   ['Fertility', '6% more young each turn. Young also depend on food in store: a full larder more than doubles a hungry one'],
+  fert:   ['Fertility', '9% more young each turn. Young also depend on food in store: a full larder more than doubles a hungry one'],
 };
 
 /* ---- Parts. t = traits, up = what one upgrade level adds, cost = upkeep, lv = lineage level that unlocks it ---- */
 const P = (name, lv, cost, t, upName, up, note, extra) => ({ name, lv, cost, t, upName, up, note, ...extra });
 const PARTS = {
   body: {
-    puff:  P('Puffball', 1, 2, { size: 2, fert: 3, stealth: 1, cold: 1 }, 'Rounder still', { fert: 1, cold: 1 }, 'Small, warm, breeds fast'),
+    puff:  P('Puffball', 1, 2, { size: 2, fert: 4, stealth: 2, cold: 1 }, 'Rounder still', { fert: 1, cold: 1 }, 'Small, warm, breeds fast'),
     lope:  P('Loper', 1, 3, { size: 3, speed: 3, sense: 1, fert: 1 }, 'Longer stride', { speed: 2 }, 'Lean runner'),
     slink: P('Slinker', 1, 2, { size: 2, stealth: 5, speed: 1, heat: 1, fert: 1 }, 'Lower profile', { stealth: 2 }, 'Long, low, hard to spot'),
     hunch: P('Bruiser', 6, 5, { size: 5, armor: 1, bite: 2 }, 'Heavier shoulders', { size: 1, armor: 1, bite: 1 }, 'Front-heavy and stubborn'),
@@ -320,7 +320,7 @@ const BIOMES = {
   },
   mountain: {
     name: 'Mountain', after: 'beach', line: 'Thin air, little food, long nights',
-    temp: [-3, -1, -2, -5], wet: .72,
+    temp: [-3, -1, -2, -5], wet: .82,
     weather: ['blizzard', 'frost', 'bloom', 'gale'],
     start: [
       S('Snowcress', 'plant', 85, { fert: 3, armor: 1 }, { plant: 'flower', c: ['#5a9a80', '#b0e0c0', '#b8a0f8'] }),

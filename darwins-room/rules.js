@@ -69,12 +69,12 @@ const FUSE = {
   stampede: { name: 'Stampede', part: ['legs', ['hoof', 'spring', 'paw', 'crab']], perk: 'herd', text: 'With 15 or more alive, Roam tramples: hunters catch half as many.' },
   /* these ask for another way to play: each has its price in the same breath */
   kraken:   { name: 'Kraken', part: ['legs', ['paw', 'web', 'tent', 'stilt', 'crab']], perk: 'gorge', diet: 'carn omni', text: 'Nothing you hunt outruns you, not even birds.', cost: 'You cannot run either: your Speed counts as 1.' },
-  phoenix:  { name: 'Phoenix', part: ['skin', ['feather', 'fur', 'star', 'berry']], perk: 'nursery', text: 'Die out once, and eight rise from the ashes.', cost: 'Until then, a quarter fewer eggs hatch.' },
+  phoenix:  { name: 'Phoenix', part: ['skin', ['feather', 'fur', 'star', 'berry']], perk: 'nursery', text: 'Die out once, and eight rise from the ashes.', cost: 'Until it burns, 40% fewer young unless you just fed.' },
   snail:    { name: 'House snail', part: ['tail', ['stub', 'whip', 'club', 'shell', 'paddle']], perk: 'burrow', text: 'Hide shuts the door: nobody is lost.', cost: 'No young. Never twice running. No Roam.' },
   medusa:   { name: 'Medusa', part: ['eyes', ['bead', 'wide', 'hunter', 'comp', 'human', 'third']], perk: 'ambush', text: 'Whoever catches most of you is stone next turn.', cost: 'Hide lures hunters in.' },
-  treant:   { name: 'Walking tree', part: ['skin', ['hide', 'cactus', 'cone', 'quill', 'plate', 'coral', 'scale']], perk: 'seeds', text: 'By dawn and day you need no food.', cost: 'After dark, only Hide or Breed.' },
-  pharaoh:  { name: 'Pharaoh', part: ['ears', ['nub', 'tall', 'fan', 'ram', 'hood', 'antler']], perk: 'thrift', text: 'Everyone you lose leaves 2 food behind.', cost: 'Breed costs three times the food.' },
-  dragon:   { name: 'Dragon', part: ['mouth', ['fang', 'mixed', 'tusk', 'saber', 'beak']], perk: 'pack', alt: 'bloodt', diet: 'carn omni', text: 'No shell or burrow protects your prey.', cost: 'Feed burns a fifth of the plants.' },
+  treant:   { name: 'Walking tree', part: ['skin', ['hide', 'cactus', 'cone', 'quill', 'plate', 'coral', 'scale']], perk: 'seeds', alt: 'chew', text: 'By dawn and day you need no food.', cost: 'After dark, only Hide or Breed.' },
+  pharaoh:  { name: 'Pharaoh', part: ['ears', ['nub', 'tall', 'fan', 'ram', 'hood', 'antler']], perk: 'thrift', text: 'Everyone you lose leaves 4 food behind.', cost: 'Breed costs five times the food.' },
+  dragon:   { name: 'Dragon', part: ['mouth', ['fang', 'mixed', 'tusk', 'saber', 'beak']], perk: 'pack', alt: 'bloodt', diet: 'carn omni', text: 'No shell or burrow protects your prey.', cost: 'After a Feed, hunters catch twice as many.' },
   unicorn:  { name: 'Unicorn', part: ['body', ['puff', 'lope', 'slink', 'hunch', 'strut', 'titan', 'ape']], perk: 'groom', text: 'With 12 or fewer alive, no pack hunts you.', cost: 'Above 12, hunters catch twice as many.' },
 };
 /* Every fusion once: how many different ones a lineage has been, and the coats that come of it */
@@ -83,6 +83,35 @@ const ALBUM = [
   { at: 9, name: 'Test tube', c: ['#3ac8a0', '#e0fff0', '#d048a0'] },
   { at: 14, name: 'All of the above', c: ['#f4c840', '#fff4d8', '#7a3ad0'] },
 ];
+/* Bounties: three a day, each a stage with one condition; the harder ones also say what kind of animal. SIM.bounties(M, day) draws them, SIM.bounty(S) reads one.
+   how: most/least as in TRIALS, end: only the last turn counts. who: test(S), and diet if the parts alone decide it. */
+const BOUNTY = {
+  how: {
+    still: { text: 'Roam 4 times at most', most: 4, v: S => S.did.roam, unit: 'roamed' },
+    lean:  { text: 'Feed 5 times at most', most: 5, v: S => S.did.feed, unit: 'fed' },
+    few:   { text: 'Breed 8 times at most', most: 8, v: S => S.did.breed, unit: 'bred' },
+    open:  { text: 'Hide 3 times at most', most: 3, v: S => S.did.hide, unit: 'hidden' },
+    small: { text: 'Never be more than 20', most: 20, v: S => Math.round(S.peakPop), unit: 'at most' },
+    crowd: { text: 'End with 20 or more', least: 20, end: 1, v: S => Math.round(S.sp[0].pop), unit: 'alive' },
+    fuse:  { text: 'Become a fusion', least: 1, v: S => S.mut.filter(m => FUSE[m]).length, unit: 'fused' },
+    deals: { text: 'Say yes to 5 wagers', least: 5, v: S => S.did.deal, unit: 'wagers' },
+  },
+  who: {
+    herb:  { name: 'a herbivore', diet: 'herb', test: S => S.diet === 'herb' },
+    carn:  { name: 'a carnivore', diet: 'carn', test: S => S.diet === 'carn' },
+    fly:   { name: 'a flyer', test: (S, a) => a.fly },
+    climb: { name: 'a climber', test: (S, a) => a.climb },
+    dig:   { name: 'a digger', test: (S, a) => a.dig },
+    hoard: { name: 'a hoarder', test: (S, a) => a.hoard },
+  },
+  /* the coats that come of it, by marks collected */
+  coats: [
+    { at: 5, name: 'Wanted poster', c: ['#e8d8b0', '#fff8e0', '#8a3a2a'] },
+    { at: 15, name: 'Brass badge', c: ['#c89a3c', '#fff0b0', '#4a5a8a'] },
+    { at: 35, name: 'Midnight mail', c: ['#28305a', '#a8c0f0', '#f07848'] },
+    { at: 70, name: 'Old legend', c: ['#5a8a6a', '#f4f0d0', '#d8a020'] },
+  ],
+};
 /* A form needs a trait at a threshold plus one habit. Both halves are shown to the player from turn one. */
 const FORMS = {
   jugger: { name: 'Juggernaut', need: { armor: 10 }, perk: 'alarm', text: 'Hunters that bite you break their teeth: each one loses up to 25% of its numbers every turn it tries.' },
@@ -133,7 +162,8 @@ const TRIALS = {
 };
 /* Every rule that is not written on a card, for the help screen. */
 const GUIDE = [
-  ['Pack hunts', 'One hunter gathers, then strikes the turn after next. Each action answers with another trait. Hide: your Stealth against their Senses, and diggers hide best. Roam: Speed against Speed, and flyers and climbers get away from hunters that cannot follow. Feed: you stand your ground, with the best of Armour, Toxin and Bite against their Bite. Breed: only numbers and Fertility help.'],
+  ['Pack hunts', 'One hunter gathers, then strikes the turn after next. Hide sets your Stealth against its Senses, and diggers hide best. Roam sets Speed against Speed; flyers and climbers escape those that cannot follow.'],
+  ['Standing up to a pack', 'Feed stands its ground: the best of your Armour, Toxin and Bite against their Bite. Breed relies on numbers and Fertility alone.'],
   ['Beating a pack', 'If a strike takes 13% of you or less, you beat it. Hidden or outrun, you gain 5 evolution. Stood against, a third of the pack dies. Small packs do less to a big herd, and each point of Senses saves 4%.'],
   ['Cracking is loud', 'If you can crack shells and shelled prey is about, hunters come half again as hard whenever you Feed. The reward: shelled prey feeds you 60% better than it feeds anyone else.'],
   ['One good defence', 'Speed, Stealth, Armour and Toxin each keep hunters off. The best of them counts in full, the rest for far less, and none is ever perfect. Hunters answer by growing the trait that beats your best one.'],
@@ -142,28 +172,35 @@ const GUIDE = [
   ['Shelled', 'From Armour 5, hunters with less Bite than your Armour catch 30% fewer of you, and their size stops helping them.'],
   ['Unseen', 'From Stealth 7, Hide raises young like a den, and the biome pays 45% less attention to you. The turn after hiding, hunters catch 70% fewer of you whatever you do.'],
   ['Flying', 'You get away from pack hunts on the ground, and those hunters catch 10% fewer of you, but you need 30% more food and raise 8% fewer young.'],
-  ['Hard-won', 'Every evolution makes you harder to catch: hunters and parasites take about 5% less for each one. On stages II and III they start gently, but by turn 12 they take almost twice as many on II and a third more on III as on stage I, and on III there are more of them.'],
-  ['Learned the hard way', 'Each time you lose a stage, the next ones to try it know its hunters and parasites better: they take 12% less of you, up to five times. Winning there starts the count again. It does not work in deep time or the daily run.'],
+  ['Hard-won', 'Each evolution makes hunters and parasites take about 5% less of you. II and III start gently, but by turn 12 they take almost twice as many on II as on I, and a third more on III, which has more of them.'],
+  ['Learned the hard way', 'Each time you lose a stage, hunters and parasites take 12% less of the next ones to try it, up to five times. A win there starts the count again. Not in deep time or the daily run.'],
   ['First turns', 'In the first six turns hunters take at most a third of your herd in one turn, and at most a fifth if you hide.'],
-  ['Variety pays', 'The second turn in a row an action works 15% less well, the third 30%, from the fourth 45%. An action that fills more than two in five of your last ten turns or so wears out further. That builds up over the first 12 turns, is milder on stage I, and waits until you know all four actions. Hide feeds less, Breed raises fewer, Feed gathers less, Roam teaches less.'],
+  ['Variety pays', 'An action works 15% less well the second turn in a row, 30% the third, 45% from the fourth. Hide then feeds less, Breed raises fewer, Feed gathers less, Roam teaches less.'],
+  ['Worn out', 'An action that fills over two in five of your last ten turns or so wears further. This builds up over 12 turns, is milder on stage I, and waits until you know all four actions.'],
   ['Down to a handful', 'The first time 6 or fewer are left, the survivors change: an Epic upgrade, once a run. Below 5, too few find a mate and young come at 40% the rate.'],
-  ['Chances', 'About one turn in three something nearby suits one action. The numbers on the buttons already include it. Chances favour what you have done least lately, and some lead to another, taken or not.'],
+  ['Chances', 'On one turn in three, and three in five late in II and III, something nearby suits one action. The buttons count it in. It favours what you did least lately, and may lead to another.'],
   ['Challenges', 'Each founder has one. Win it with that founder’s starting parts; paint and shape are up to you. Each brings a coat and something to wear, and every third one a new mutation for the deck.'],
   ['Things to wear', 'They change nothing but your looks. Two come at lineage levels 3 and 6, one for each challenge, one after 3 daily runs and one for reaching age 2 of deep time.'],
+  ['Bounties', 'Three a day, once you have won a stage II. Survive the stage and do what it asks; some ask for a kind of animal, which counts at the end. Try as often as you like until midnight.'],
+  ['Marks', 'Bounties pay 1, 2 or 3 marks, and each mark brings 40 experience. New coats come at 5, 15, 35 and 70 marks.'],
   ['Daily run', 'One animal, one place and one string of luck a day, the same for everybody. Your best score of the day counts: 10 a turn, 2 for each of you alive, 1 for each percent of the land, and 100 for surviving.'],
-  ['Deep time', 'Stage III without an end. From turn 48 every 8 turns are an age: hunters and parasites take half as much again as in the age before, food is 15% scarcer, hunger bites harder, litters are 7% smaller, all hunters gain 1 in a trait, weather comes sooner, and something new moves in. How far can you get?'],
+  ['Deep time', 'Stage III without an end. From turn 48, every 8 turns are an age. In each, hunters and parasites take half as much again, all hunters gain 1 in a trait, and something new moves in.'],
+  ['Every age is harder', 'With each age of deep time food is 15% scarcer, litters are 7% smaller, hunger bites harder and weather comes sooner.'],
   ['Mutations', 'Some choices remake your body: at most 3 in a run. They cost no part or habit slot, and there is no way back.'],
-  ['Fusions', 'Take one part twice and learn the right habit, and the two fuse into something new. The cards say when one is close. One fusion a run; if two are ready, you choose. Your lineage remembers each one it has been: 4, 9 and all 14 of them bring a coat.'],
-  ['Hunting fusions', 'A Kraken reaches flyers too and gets 80% more out of its prey. A Dragon roasts its prey, which then feeds it 50% better, and finds sleepers as easily as the wakeful. Kraken and House snail neither fly nor climb.'],
+  ['Fusions', 'Take one part twice and learn the right habit, and the two fuse. The cards say when one is close. One fusion a run; if two are ready, you choose. Your 4th, 9th and 14th different one bring a coat.'],
+  ['Kraken', 'It reaches flyers too and gets 80% more out of its prey. Kraken and House snail neither fly nor climb.'],
+  ['Dragon', 'Its Feed burns a fifth of the plants, and for one turn the smoke brings hunters. Roasted prey feeds it twice as well, and it finds sleepers as easily as the wakeful.'],
   ['House snail', 'Behind the door you gather nothing and need a quarter less food. No hunter, parasite, weather or hunger takes anyone. The turn after, you have to come out.'],
-  ['Medusa and the Walking tree', 'The hunter that takes most of you, at least one, neither feeds nor strikes next turn. When a Medusa hides, hunters catch at least twice as many as of others in hiding, and packs find her. After dark a Walking tree passes for a tree: hunters catch 15% fewer.'],
-  ['Phoenix, Pharaoh, Unicorn', 'Until it has burned, a Phoenix raises 25% fewer young. It rises once a run, deep time and last turn included, and no pack gathers for 5 turns. What a Pharaoh’s dead leave behind counts for every kind of death.'],
-  ['The City', 'Bins fill up at every dawn and hardly regrow in between. Street lamps burn all night, so Hide is 2 Stealth weaker then, except in a blackout. Raccoons steal 15% of your stored food each dusk and night. Buried food is safe from them.'],
+  ['Medusa', 'The hunter that takes most of you, at least one, neither feeds nor strikes next turn. When a Medusa hides, hunters catch at least twice as many as of others in hiding, and packs find her.'],
+  ['Walking tree', 'After dark it passes for a tree: hunters catch 15% fewer.'],
+  ['Phoenix', 'Until it burns, it raises 40% fewer young on every turn that does not follow a Feed. It rises once a run, deep time and last turn included, and no pack gathers for 5 turns.'],
+  ['Pharaoh', 'What the dead leave behind counts for every kind of death.'],
+  ['The City', 'Bins fill at dawn and hardly regrow in between. Street lamps make Hide 2 Stealth weaker all night, except in a blackout. Raccoons steal 15% of stored food each dusk and night, but never buried food.'],
   ['Sculpted bodies', 'Shape is not free. Extra bulk, oversized parts and speed from a slim body or long legs each add about 3% to the food you need, per point.'],
   ['Ticks need a crowd', 'Parasites take their full share from 14 of you or more, and down to half from smaller herds. They never take more than three in ten in a turn.'],
   ['Tall and low', 'Hunters catch climbers a third less often in the Forest and a fifth less in the City, but half again as often in the Desert, where nothing grows tall.'],
   ['Eaten thin', 'When fewer than half the plants are left, food runs short. Roam then finds fresh ground: as much food as Feed, and the plants at home recover. An empty larder halves your young but never stops them.'],
   ['Forms', 'Once your traits are high enough for your first Form, the ability it still needs is always among your next choices. The first card is the one that leads towards your nearest Form.'],
 ];
-globalThis.RULES = { TRIALS, FORMS, WAGERS, GUIDE, MUTS, FUSE, ALBUM, CHANCES };
+globalThis.RULES = { TRIALS, FORMS, WAGERS, GUIDE, MUTS, FUSE, ALBUM, BOUNTY, CHANCES };
 })();

@@ -209,7 +209,8 @@ class Scene {
   lurk(s, shut, col) {
     const W = s.w, H = s.h, a = canvas(W, H), g = canvas(W, H), A = a.getContext('2d'), G = g.getContext('2d'), P = s.a.getContext('2d').getImageData(0, 0, W, H).data, B = shut.a.getContext('2d').getImageData(0, 0, W, H).data, on = (x, y) => x >= 0 && y >= 0 && x < W && y < H && P[(y * W + x) * 4 + 3] > 0;
     G.drawImage(s.s, 0, 0); G.globalCompositeOperation = 'source-in'; G.fillStyle = '#000'; G.fillRect(0, 0, W, H); G.globalCompositeOperation = 'source-over';
-    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { if (!on(x, y)) continue; const i = (y * W + x) * 4, rim = !on(x - 1, y) || !on(x + 1, y) || !on(x, y - 1), eye = shut.w === W && shut.h === H && Math.abs(P[i] - B[i]) + Math.abs(P[i + 1] - B[i + 1]) + Math.abs(P[i + 2] - B[i + 2]) > 40; A.fillStyle = eye ? col : rim ? '#8a6ad0' : '#1c1038'; A.fillRect(x, y, 1, 1); if (eye || rim) { G.fillStyle = eye ? col : '#3c2a70'; G.fillRect(x, y, 1, 1); } }
+    const lid = (x, y) => { const i = (y * W + x) * 4; return on(x, y) && shut.w === W && shut.h === H && Math.abs(P[i] - B[i]) + Math.abs(P[i + 1] - B[i + 1]) + Math.abs(P[i + 2] - B[i + 2]) > 40; };
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { if (!on(x, y)) continue; const rim = !on(x - 1, y) || !on(x + 1, y) || !on(x, y - 1), u = s.up || (s.u || 1), eye = lid(x, y) && lid(x + u, y) + lid(x - u, y) + lid(x, y + u) + lid(x, y - u) > 1; A.fillStyle = eye ? col : rim ? '#8a6ad0' : '#1c1038'; A.fillRect(x, y, 1, 1); if (eye || rim) { G.fillStyle = eye ? col : '#3c2a70'; G.fillRect(x, y, 1, 1); } }
     return { ...s, a, g, flip: null };
   }
   mirror(s) { const f = c => { if (!c) return c; const o = canvas(s.w, s.h), g = o.getContext('2d'); g.translate(s.w, 0); g.scale(-1, 1); g.drawImage(c, 0, 0); return o; }; return { ...s, a: f(s.a), n: f(s.n), s: f(s.s), g: f(s.g), ox: s.w - s.ox }; }
@@ -401,6 +402,15 @@ class Scene {
   /* a change takes hold: light gathers from the ground, then bursts */
   leap(a) { a.dir = 1; a.one = act('hop', .48); }
   evolve(col) { for (const a of this.herd()) { a.st = 'idle'; a.wait = 2; this.leap(a); const [x, y] = this.pos(a); for (let i = 0; i < 26; i++) { const q = i / 26 * TAU, up = i % 2; this.bit(x + cos(q) * (up ? 24 : 6), y + sin(q) * 6 - (up ? 0 : 14), up ? 0 : cos(q) * 60, up ? -46 - Math.random() * 40 : sin(q) * 46 - 20, i % 5 ? col : '#ffffff', y + 8, up ? .8 : .6, 1); } } this.blaze(.12); }
+  /* the founders' stage: one walks in, large, does as it likes, and walks off when another is called. Those still to come are a shape with eyes */
+  invite(G, size, dark, side = 1) {
+    G.hid ||= ++Scene.n; const old = this.guest; if (old) { this.leaver = this.calm ? null : { ...old, tx: side > 0 ? -.35 : 1.35, st: 'go', v: 1.15 }; }
+    const g = this.guest = { G, dark, sc: 1, x: this.calm ? .5 : side > 0 ? 1.3 : -.3, tx: .5, v: .8, st: this.calm ? 'idle' : 'go', t: 0, p: 0, wait: 2.4, fly: G.parts?.arms === 'wing' && !dark };
+    const s = creature(G, { a: 'idle', p: .15 }, bodyScale(size), { dir: 1 }), y = this.H * .9; g.sc = bodyScale(size) * clamp(Math.min((y - 78 / this.css) * .82 / (s.h * 2), this.W * .5 / (s.w * 2)), 1, 3.2);
+  }
+  parade(dt) { for (const g of [this.guest, this.leaver]) { if (!g) continue; g.t += dt; const d = g.tx - g.x;
+      if (g.st === 'go') { g.p = (g.p + dt * (g.v > 1 ? 2.2 : g.v > .3 ? 1.8 : 1.1)) % 1; g.dir = d > 0 ? 0 : 4; g.x += clamp(d, -g.v * dt, g.v * dt); if (Math.abs(d) < .004) { g.st = 'idle'; g.dir = d > 0 ? 1 : 3; g.wait = 2.6 + Math.random() * 2; if (g === this.leaver) { this.leaver = null; continue; } if (g.v > .3 && !g.dark) { g.one = 0; } } }
+      else if (g.one !== undefined) { g.one += dt; if (g.one > .62) g.one = undefined; } else { g.p = (g.p + dt * .45) % 1; if (!this.calm && (g.wait -= dt) <= 0) { g.st = 'go'; g.v = .13; g.tx = g.x > .5 ? .36 + Math.random() * .06 : .58 + Math.random() * .06; } } } }
   /* the fitting room: one of yours steps up close and large, and wears a change before anyone commits to it. low: css px where it stands */
   /* a big animal gets a wider view (it is drawn up to 1.7 times this size in front), until the player picks their own */
   roomy() { const S = this.S; if (!S || !this.W || this.hero) return; const s = creature(this.look(S, S.sp[0]), { a: 'idle', p: 0 }, bodyScale(S.sp[0].t.size), { dir: 1 }), f = this.k / this.k0, z = clamp(Math.min(this.H * f * .15 / s.h, this.W * f * .17 / s.w), .5, 1); if (Math.round(this.k0 * z) !== this.goal) { this.zoom = z; this.resize(); } }
@@ -544,7 +554,7 @@ class Scene {
     for (const a of this.agents) { a.face ??= a.dir; if (a.want !== a.dir) { a.want = a.dir; a.sure = 0; } a.sure += dt; a.since = (a.since || 0) + dt; const q = (a.dir - a.face + 8) % 8, fast = a.st === 'chase' || a.st === 'flee'; if (q && a.sure > (fast ? .03 : .09) && a.since > (fast ? .035 : .07)) { a.face = (a.face + (q < 4 || q === 4 && a.face < 4 ? 1 : 7)) % 8; a.since = 0; } }
     this.agents = this.agents.filter(a => !(a.gone && a.dead));
     for (const b of this.bits) { if (b.to && (b.age += dt) > .32) { const [ex, ey] = this.pos(b.to), dx = ex + (b.to.dir === 4 || b.to.dir === 3 || b.to.dir === 5 ? -14 : b.to.dir % 4 === 2 ? 0 : 14) - b.x, dy = ey - 14 - b.y, l = Math.hypot(dx, dy) || 1, k = 90 + (b.age - .32) * 520; b.g = 0; b.vx = dx / l * k; b.vy = dy / l * k; b.floor = 1e4; if (l < 7) b.life = 0; } b.vy += b.g * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt; if (b.y > b.floor) { b.y = b.floor; b.vy *= -.25; b.vx *= .5; if (Math.abs(b.vy) < 8) { b.vy = 0; b.vx = 0; b.g = 0; } } } this.bits = this.bits.filter(b => b.life > 0);
-    this.ambient(dt);
+    if (this.guest) this.parade(dt); this.ambient(dt);
   }
   ambient(dt) {
     const { W, H, hz } = this, w = this.wxK > .1 ? this.wxS : null, A = this.air ||= [], night = this.night || 0, want = this.calm ? 10 : this.biome === 'forest' && night > .5 ? 26 : 34, add = (o) => A.length < 190 * vast && A.push({ x: Math.random() * W, y: -2, vx: 0, vy: 0, life: 6, c: '#fff', ...o });
@@ -648,6 +658,9 @@ class Scene {
     if (this.trek && S && !this.hero) { const h = this.trek, id = 'herd' + h.i, n = ART.prop.n(id), sp = ART.prop(id, Math.floor(t / ART.prop.t(id) * n) % n, this.biome, 'full'); list.push({ y: hz + 5, x: Math.round(h.x), s: sp.face(h.v < 0), noShadow: 1 }); }
     if (this.star2 && !this.star2.a.gone) { const a = this.star2.a, y = this.yOf(a.d); lights.push([cx(a.x), y - 14, 84, '#ffb088', 1 + (L.night < .12 && this.biome !== 'city' ? 6 : .5) * (this.dark || 0)]); }
     if (this.lot && S && !this.hero) { const o = this.lot, P = ART.prop, n = P.n(o.id), f = this.calm ? 0 : Math.floor(t / P.t(o.id) * n) % n, s = P(o.id, f, this.biome, o.st), y = this.yOf(o.d), x = cx(o.x); if (o.k >= 1 || (o.k * 8 | 0) % 2) list.push({ y, x, s: s.face(false), noShadow: o.far, sway: 0 }); if (!o.far && o.st === 'full' && !o.end) lights.push([x, y - 12, 34 + (this.calm ? 0 : sin(t * 2.4) * 3), '#ffe8a0', .32]); }
+    for (const g of [this.leaver, this.guest]) { if (!g) continue; const n = 8, hop = g.one !== undefined, pose = g.st === 'go' ? g.fly ? 'air' : 'walk' : hop ? 'hop' : 'idle', P = POSES[pose], m = P.loop ? P.n : P.n, f = hop ? Math.min(m - 1, g.one / .62 * m | 0) : Math.floor(g.p * m) % m, [hd, fl] = heading(g.dir ?? 1), mk = blink => creature(g.G, { a: pose, p: P.loop ? f / m : f / (m - 1), blink }, g.sc, { dir: hd });
+      const sp = g.last = this.ease(`g${g.G.hid}.${g.dark ? 'd' : ''}${g.sc.toFixed(2)}.${pose}${f}.${hd}`, g.last, () => { const s = mk(false), a = s.face(false); if (!g.dark) return s; const l = { ...this.lurk(a, mk(true).face(false), '#ffd25e'), foot: s.ground }, w = this.mirror(l); return { ground: s.ground, face: q => q ? w : l }; });
+      list.push({ y: H * .9, x: Math.round(g.x * W), s: { ...sp.face(fl), foot: sp.ground }, up: g.fly && g.st === 'go' ? 16 + sin(g.t * 5) * 3 : 0 }); }
     if (this.grave) list.push({ y: this.yOf(.5), x: cx(.5), s: this.spr('grave', () => plant('bone', ['#c8b8a0', '#fff4e0', 0], {}, 3, 1.7, .1)).face(false), noShadow: 1 });
     if (S && this.pile > .6) { const sp = this.nuts(clamp(Math.ceil(this.pile / 6), 1, 6)); list.push({ y: this.yOf(PILE[1]), x: cx(PILE[0]), s: sp.face(false), over: 1 }); }
     if (this.wxS === 'fire' && this.wxK > .2) for (const q of [.2, .5, .8]) lights.push([q * W, hz + 12, 70, '#ff7a30', .6 * this.wxK]);

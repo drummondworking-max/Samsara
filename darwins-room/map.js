@@ -85,10 +85,14 @@ function draw() {
   if (open('mountain')) for (let i = 0; i < 16; i++) { const u = (T * (.1 + (i % 3) * .03) + hash(i, 4)) % 1, x = mx + (hash(i, 9) - .5) * W * .34 + sin(T + i) * 3, y = my - 44 + u * 54; dot('#ffffff', x, y, i % 4 ? 1 : 2, i % 4 ? 1 : 2); }
   if (open('beach')) for (let i = 0; i < 3; i++) { const q = T * .5 + i * 2.1, x = bx + 8 * S + cos(q) * (14 + i * 4), y = by - 30 + sin(q) * 5 - i * 3, k = floor(T * 5 + i) % 2; dot('#ffffff', x - 2, y - k, 2); dot('#ffffff', x + 1, y - k, 2); dot('#c8d0e8', x, y, 1); }
   for (const b of ORDER) { const F = O.places[b].flags, [x, y] = site(b); const all = F.every(m => m === 7); F.forEach((m, i) => { if (!m || all && i !== 1) return; /* a land with nothing left to win flies one gold banner */ const X0 = x + [-31, -25, 27][i] * S, Y0 = y + [7, 11, 8][i], w = i > 1 ? 1 : 1; dot(INK, X0 - 1, Y0 - 17, 3, 18); dot('#f4e4c8', X0, Y0 - 16, 1, 16); for (let j = 0; j < 10; j++) { const v = round(sin(T * 4 - j * .7 + i) * (j / 9) * 1.4); dot(INK, X0 + w + j, Y0 - 17 + v, 1, 8); dot(j > 6 ? mix2(FLAG[i]) : FLAG[i], X0 + w + j, Y0 - 16 + v, 1, 6); } if (all) { dot(INK, X0 - 2, Y0 - 21, 5, 5); dot('#fff0a0', X0 - 1, Y0 - 20, 3, 3); } if (m === 7) { dot('#fff8e8', X0 + 4, Y0 - 14, 3, 1); dot('#fff8e8', X0 + 5, Y0 - 15, 1, 3); } }); }
+  for (const b of ORDER) (O.places[b].bills || []).forEach((k, i) => { const [x, y] = site(b), up = k === 1 && !O.calm ? round(abs(sin(T * 1.6 + x)) * 2) : 0; g.drawImage(bills[k - 1] ||= poster(k === 2), round(x + (b === 'beach' ? -26 : 12) * S + i * 12), round(y - 9 - up)); });
   if (day) { g.globalCompositeOperation = 'multiply'; const c = mixc([255, 255, 255], [96, 92, 186], day * .85); g.fillStyle = `rgb(${c.map(round)})`; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'source-over'; g.globalAlpha = day; if (open('city')) for (const [x, y] of lights) dot('#ffe08a', x, y, 2, 2); if (open('beach')) { const q = T * .8, X0 = bx + 8 * S, Y0 = by - 33; g.globalAlpha = day * .3; g.fillStyle = '#fff2b0'; const a = cos(q); g.beginPath(); g.moveTo(X0, Y0); g.lineTo(X0 + a * 80, Y0 - 9 + sin(q) * 12); g.lineTo(X0 + a * 80, Y0 + 9 + sin(q) * 12); g.fill(); g.globalAlpha = day; dot('#ffffff', X0 - 2, Y0, 5, 3); } if (open('forest')) for (let i = 0; i < 7; i++) { const [x, y] = site('forest'); if ((T + i * 1.3) % 3 < 1.6) dot('#d8ff8a', x + sin(T * .4 + i * 2) * 24, y - 6 + cos(T * .5 + i) * 13); } g.globalAlpha = 1; }
   walker();
   for (const b in clouds) { const c = clouds[b], [x, y] = site(b); if (c.k < 1) g.globalAlpha = c.k; for (const p of c.p) { const o = (1 - c.k) * 34; g.drawImage(p.c, round(x + p.x + cos(p.a) * o + sin(T * .35 + p.q) * 1.6 - p.ox), round(y + p.y + sin(p.a) * o * .5 - p.oy + 10)); } g.globalAlpha = 1; }
 }
+/* a wanted poster on a nail, eleven by thirteen; stamped and faded once it is paid */
+const BILL = ['....###....', '...#nnn#...', '.####n####.', '#ppppnpppp#', '#prrrrrrrp#', '#ppppppppp#', '#ppiiiiipp#', '#pppiiippp#', '#ppiiiiipp#', '#ppppppppp#', '#prrprrprp#', '#ppppppppp#', '.#########.'];
+function poster(paid) { const c = ART.canvas(11, 13), q = c.getContext('2d'), C = { '#': '#1a1230', n: '#ff5a4a', p: paid ? '#a8a098' : '#f8e8c0', r: paid ? '#8a8480' : '#c04a3a', i: paid ? '#7c7678' : '#6a4a3a' }; BILL.forEach((l, y) => [...l].forEach((k, x) => { if (C[k]) { q.fillStyle = C[k]; q.fillRect(x, y, 1, 1); } })); if (paid) for (let i = 0; i < 9; i++) { const [x, y] = i < 3 ? [2 + i, 7 + i] : [2 + i, 11 - i]; q.fillStyle = '#1a1230'; q.fillRect(x, y - 1, 1, 4); } if (paid) for (let i = 0; i < 8; i++) { const [x, y] = i < 3 ? [2 + i, 7 + i] : [2 + i, 11 - i]; q.fillStyle = '#8af070'; q.fillRect(x, y, 1, 2); } return c; }
 const mix2 = c => ART.toHex(mixc(hex(c), [30, 14, 80], .3));
 
 /* ---------- the way there ---------- */
@@ -117,5 +121,6 @@ function open(o) {
 }
 const mark = b => document.querySelectorAll('.pl').forEach(e => { e.classList.toggle('on', e.dataset.b === b); e.setAttribute('aria-pressed', e.dataset.b === b); });
 function close() { if (!on) return; on = false; base = null; $('#map').hidden = true; $('#places').hidden = true; $('#places').innerHTML = ''; frames.clear(); }
-globalThis.MAP = { open, close, tick, walk, size, mark, get on() { return on; }, get at() { return cur; }, get walking() { return !!me?.go; } };
+const bills = [];
+globalThis.MAP = { poster, open, close, tick, walk, size, mark, get on() { return on; }, get at() { return cur; }, get walking() { return !!me?.go; } };
 })();

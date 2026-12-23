@@ -124,7 +124,7 @@ input[type=text]{flex:1;width:100%;height:46px;background:#0006;border:0;border-
 .bars div{display:grid;grid-template-columns:66px minmax(0,1fr) 20px;gap:6px;align-items:center}.bars .bar{display:block;height:8px}.bars .num{text-align:right;font-size:20px}
 
 /* stage list */
-.biomes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;flex:none}.biomes .b{padding:6px 2px;font-size:20px}.biomes .on{background:var(--edge);color:#10161c}
+.biomes{display:flex;gap:clamp(3px,1vw,6px);flex:none}.biomes .b{flex:1 1 auto;padding:6px 3px;font-size:min(20px,4.7vw);white-space:nowrap}@media(min-aspect-ratio:1/1){.biomes .b{font-size:17px}}.biomes .on{background:var(--edge);color:#10161c}
 /* stage cards are little windows onto the place */
 .card.post{position:relative;padding:12px 13px 13px;min-height:78px;overflow:hidden;box-shadow:none;text-shadow:0 1px 0 #0a0818,0 0 5px #0a0818,0 0 9px #0a0818}.post canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;image-rendering:pixelated;z-index:-2}.card.post{z-index:0;isolation:isolate}
 .post::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#0a0c1ed0 0 40%,#0a0c1e80 72%,#0a0c1e30);box-shadow:inset 0 0 0 3px color-mix(in srgb,var(--edge) 80%,transparent)}.post:disabled canvas{filter:grayscale(.85) brightness(.55)}.post:disabled{cursor:default}.post:disabled h3,.post:disabled>span{opacity:.75}.post h3{font-size:26px}

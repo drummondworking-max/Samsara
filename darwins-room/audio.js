@@ -28,6 +28,7 @@ const FX = {
   hurt: () => { hiss(0, .12, 2400, 300, .5); tone(190, 0, .24, 'sawtooth', .08, .35); tone(82, .02, .3, 'square', .06, .5); }, kill: () => { hiss(0, .1, 2800, 500, .42); tone(300, 0, .12, 'square', .05, .5); tone(587, .12, .14, 'square', .035); },
   fade: () => { tone(330, 0, .5, 'triangle', .07, .5); hiss(.05, .5, 900, 300, .04); }, born: () => { tone(659, 0, .1, 'square', .035); tone(880, .09, .1, 'square', .035); tone(1175, .18, .2, 'square', .035); },
   mutate: () => [0, 1, 2, 3, 4].forEach(i => tone(300 + i * 90 + (i & 1) * 140, i * .05, .12, 'triangle', .045)), step: () => { tone(62, 0, .26, 'sine', .4, .6); hiss(0, .1, 260, 90, .4, 'lowpass'); },
+  train: () => { hiss(0, 5.5, 150, 210, .1, 'lowpass'); for (let i = 0; i < 9; i++) for (const q of [0, .11]) hiss(.7 + i * .46 + q, .05, 420, 180, .05 * Math.sin((i + 1) / 10 * Math.PI), 'lowpass'); },
   thunder: () => { hiss(0, 1.7, 420, 60, .9, 'lowpass'); hiss(.22, 1.2, 240, 50, .6, 'lowpass'); }, level: () => run([392, 494, 587, 784], .08, .18, 'square', .045), take: () => { run([523, 659, 784, 1046], .06, .22, 'square', .045); hiss(.05, .5, 3000, 8000, .03, 'highpass'); },
   form: () => { run([262, 392, 523, 659, 784, 1046], .09, .4, 'square', .045); tone(131, 0, .9, 'triangle', .1); }, omen: () => { tone(98, 0, 1.1, 'sawtooth', .05); tone(196, 0, .5, 'triangle', .09); tone(185, .3, .8, 'triangle', .09); },
   fall: () => { tone(1500, 0, 1, 'sine', .06, .07); hiss(0, 1, 4000, 500, .07); hiss(1, .9, 700, 50, .4, 'lowpass'); tone(58, 1, .9, 'sawtooth', .1, .5); }, win: () => { run([392, 494, 587, 784, 988], .13, .5, 'square', .05); run([196, 247, 294, 392], .13, .8, 'triangle', .07); }, lose: () => run([330, 262, 220, 165], .24, .6, 'triangle', .09),
@@ -40,8 +41,10 @@ function music(dt) {
   if ((wait -= dt) > 0) return; wait += S.t * (night > .5 ? 1.35 : 1) / (1 + push * .3); if (wait < 0) wait = .1; const root = 2 ** (S.b[bar % 4] / 12), b = beat % 8, soft = night > .5 ? .7 : 1;
   if (b === 0) tone(S.r / 2 * root, 0, S.t * 7, 'triangle', .07 * soft, 0, bus); if (b % 2 === 0 && Math.random() < .55) tone(note([0, 2, 4, 2][b >> 1], S) * root, 0, S.t * 3, 'sine', .03 * soft, 0, bus);
   if (Math.random() < (bar % 4 === 3 ? .12 : b % 4 === 0 ? .6 : .26)) { at = Math.max(0, Math.min(9, at + [-2, -1, -1, 1, 1, 2][Math.random() * 6 | 0])); tone(note(at, S) * (night > .5 ? 1 : 2), 0, S.t * 4, night > .5 ? 'sine' : 'triangle', .036 * soft, 0, bus); }
+  /* the city after dark: brushes on the off beat, a lazy electric chord, now and then a horn far away */
+  if (place === 'city') { if (b % 2 === 1) hiss(S.t * .16, .05, 6000, 4200, .012 + night * .012, 'highpass'); if (night > .3 && b === 4) hiss(S.t * .08, .14, 2600, 900, .03); if (b === 0 && bar % 2 === 0) for (const i of [0, 2, 4, 6]) tone(note(i, S) * root, i * .02, S.t * 6, 'triangle', .012 + night * .01, 0, bus); if (Math.random() < .012 && !wx) { const f = 300 + Math.random() * 90; tone(f, 0, .3, 'triangle', .008); tone(f * 1.26, 0, .3, 'triangle', .008); } }
   if (push && b % 2 === 0) { tone(b % 4 ? 82 : 65, 0, .14, 'triangle', .05 + push * .07, .6); if (push > .5) hiss(S.t, .04, 4000, 2500, .03 * push); } /* the last turns get a pulse */
-  if (night > .5 && place !== 'mountain' && Math.random() < .13) for (let i = 0; i < 3; i++) tone(3400 + Math.random() * 60, i * .055, .035, 'sine', .008); /* crickets */
+  if (night > .5 && !/mountain|city/.test(place) && Math.random() < .13) for (let i = 0; i < 3; i++) tone(3400 + Math.random() * 60, i * .055, .035, 'sine', .008); /* crickets */
   if (night < .3 && place === 'forest' && !wx && Math.random() < .05) { const f = 1700 + Math.random() * 900; tone(f, 0, .09, 'sine', .018, 1.3); tone(f * 1.2, .12, .12, 'sine', .016, .8); } /* a bird */
   if (++beat % 8 === 0) bar++;
 }

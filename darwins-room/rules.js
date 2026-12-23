@@ -70,12 +70,12 @@ const FUSE = {
   /* these ask for another way to play: each has its price in the same breath */
   kraken:   { name: 'Kraken', part: ['legs', ['paw', 'web', 'tent', 'stilt', 'crab']], perk: 'gorge', diet: 'carn omni', text: 'Nothing you hunt outruns you, not even birds.', cost: 'You cannot run either: your Speed counts as 1.' },
   phoenix:  { name: 'Phoenix', part: ['skin', ['feather', 'fur', 'star', 'berry']], perk: 'nursery', text: 'Die out once, and eight rise from the ashes.', cost: 'Until then, a quarter fewer eggs hatch.' },
-  snail:    { name: 'House snail', part: ['tail', ['stub', 'whip', 'club', 'shell', 'paddle']], perk: 'burrow', text: 'Hide shuts the door: nobody is lost.', cost: 'No young in there, never twice running. You never Roam.' },
+  snail:    { name: 'House snail', part: ['tail', ['stub', 'whip', 'club', 'shell', 'paddle']], perk: 'burrow', text: 'Hide shuts the door: nobody is lost.', cost: 'No young. Never twice running. No Roam.' },
   medusa:   { name: 'Medusa', part: ['eyes', ['bead', 'wide', 'hunter', 'comp', 'human', 'third']], perk: 'ambush', text: 'Whoever catches most of you is stone next turn.', cost: 'Hide lures hunters in.' },
   treant:   { name: 'Walking tree', part: ['skin', ['hide', 'cactus', 'cone', 'quill', 'plate', 'coral', 'scale']], perk: 'seeds', text: 'By dawn and day you need no food.', cost: 'After dark, only Hide or Breed.' },
   pharaoh:  { name: 'Pharaoh', part: ['ears', ['nub', 'tall', 'fan', 'ram', 'hood', 'antler']], perk: 'thrift', text: 'Everyone you lose leaves 2 food behind.', cost: 'Breed costs three times the food.' },
-  dragon:   { name: 'Dragon', part: ['mouth', ['fang', 'mixed', 'tusk', 'saber', 'beak']], perk: 'pack', alt: 'bloodt', diet: 'carn omni', text: 'No shell or burrow protects your prey.', cost: 'Feed burns a tenth of the plants.' },
-  unicorn:  { name: 'Unicorn', part: ['body', ['puff', 'lope', 'slink', 'hunch', 'strut', 'titan', 'ape']], perk: 'groom', text: 'With 12 or fewer alive, no pack hunts you.', cost: 'Above 12, hunters catch half as many again.' },
+  dragon:   { name: 'Dragon', part: ['mouth', ['fang', 'mixed', 'tusk', 'saber', 'beak']], perk: 'pack', alt: 'bloodt', diet: 'carn omni', text: 'No shell or burrow protects your prey.', cost: 'Feed burns a fifth of the plants.' },
+  unicorn:  { name: 'Unicorn', part: ['body', ['puff', 'lope', 'slink', 'hunch', 'strut', 'titan', 'ape']], perk: 'groom', text: 'With 12 or fewer alive, hunters catch half as many, packs none.', cost: 'Above 12, hunters catch twice as many.' },
 };
 /* A form needs a trait at a threshold plus one habit. Both halves are shown to the player from turn one. */
 const FORMS = {
@@ -147,10 +147,10 @@ const GUIDE = [
   ['Deep time', 'Stage III without an end. From turn 48 every 8 turns are an age: hunters and parasites take half as much again as in the age before, food is 15% scarcer, hunger bites harder, litters are 7% smaller, all hunters gain 1 in a trait, weather comes sooner, and something new moves in. How far can you get?'],
   ['Mutations', 'Some choices remake your body: at most 3 in a run. They cost no part or habit slot, and there is no way back.'],
   ['Fusions', 'Take one part twice and learn the right habit, and the two fuse into something new. The cards say when one is close. One fusion a run; if two are ready, you choose.'],
-  ['Hunting fusions', 'A Kraken reaches flyers too and gets 80% more out of its prey. A Dragon roasts its prey, which then feeds it 25% better, and finds sleepers as easily as the wakeful. Kraken and House snail neither fly nor climb.'],
+  ['Hunting fusions', 'A Kraken reaches flyers too and gets 80% more out of its prey. A Dragon roasts its prey, which then feeds it 50% better, and finds sleepers as easily as the wakeful. Kraken and House snail neither fly nor climb.'],
   ['House snail', 'Behind the door you gather nothing and need a quarter less food. No hunter, parasite, weather or hunger takes anyone. The turn after, you have to come out.'],
   ['Medusa and the Walking tree', 'The hunter that takes most of you, at least one, neither feeds nor strikes next turn. When a Medusa hides, hunters catch at least twice as many as of others in hiding, and packs find her. After dark a Walking tree passes for a tree: hunters catch 15% fewer.'],
-  ['Phoenix, Pharaoh, Unicorn', 'Until it has burned, a Phoenix raises 25% fewer young. It rises once a run, deep time and last turn included, and no pack gathers for 5 turns. What a Pharaoh’s dead leave behind counts for every kind of death. Above 12, hunters catch half as many again.'],
+  ['Phoenix, Pharaoh, Unicorn', 'Until it has burned, a Phoenix raises 25% fewer young. It rises once a run, deep time and last turn included, and no pack gathers for 5 turns. What a Pharaoh’s dead leave behind counts for every kind of death.'],
   ['The City', 'Bins fill up at every dawn and hardly regrow in between. Street lamps burn all night, so Hide is 2 Stealth weaker then, except in a blackout. Raccoons steal 15% of your stored food each dusk and night. Buried food is safe from them.'],
   ['Sculpted bodies', 'Shape is not free. Extra bulk, oversized parts and speed from a slim body or long legs each add about 3% to the food you need, per point.'],
   ['Ticks need a crowd', 'Parasites take their full share from 14 of you or more, and down to half from smaller herds. They never take more than three in ten in a turn.'],

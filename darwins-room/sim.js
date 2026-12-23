@@ -34,7 +34,7 @@ function abil(S, s) {
     crack: t.bite >= 6 ? 1 : t.bite >= 4 && (L.arms === 'pincer' || L.mouth === 'beak') ? 1 : t.bite >= 5 ? .6 : 0 };
 }
 const LIGHT = 4; // heaviest animal the thin branches will hold
-const KN = { few: 12, horn: 1.5, ash: .75, price: 3, bark: .85, gaze: 1.5, roast: 1.25, arms: 1.8, shut: .75, tomb: 2, graze: 1, itch: .12, ageT: 1.5, ageF: .85, ageH: .5, ageB: .93, top: 1.6, tree: .47, twig: .57, shell: .7, lice: .65, past: .6, eat: .007, pack: .6, steep: .5, loud: 1.5, cover: .3, air: .9, up: 2, veil: .25, veilF: .85, lvc: .05, bin: 3, sculpt: .03, crowd: .5, first: 1, learn: 12, pk0: .65, pk1: .65, run: .25, tire: 3.5, tire0: 2.5, rut: .4, ebb: .1, luck: .42, shy: 1, keen: 1.6, tick: .3, meat: 1.6, wing: 1.3, bin0: .05, odd: .5, vamp: 2, starve: .1, lean: .5, lard: .6, xp0: 4.8, xpr: 2.8, mate: .4, toll0: 1.45, toll1: 2.7, toll2: 1.95, calm: .75, jaw: .2, fert: .09, den: 2, feed: 1.65, breed: .7, hide: .55, roam: .68, para: .7, gap: .7, room: 50, roomL: 3, draw: .025, birth: .118, brd: 1.75, idle: .7, brink: 2, need: 1.7, rare: .4, rmax: 1, rmin: .3, lvb: .03, cap: .65, cap0: .5, r0: .05, r1: 5, tox: 4.3, ptox: .25, follow: .07, evo: 1.4, floor: .08, rest: .4, catch: 10, ...globalThis.KN };
+const KN = { few: 12, horn: 2, ash: .75, price: 3, bark: .85, gaze: 1.5, roast: 1.5, arms: 1.8, shut: .75, tomb: 2, graze: 1, itch: .12, ageT: 1.5, ageF: .85, ageH: .5, ageB: .93, top: 1.6, tree: .47, twig: .57, shell: .7, lice: .65, past: .6, eat: .007, pack: .6, steep: .5, loud: 1.5, cover: .3, air: .9, up: 2, veil: .25, veilF: .85, lvc: .05, bin: 3, sculpt: .03, crowd: .5, first: 1, learn: 12, pk0: .65, pk1: .65, run: .25, tire: 3.5, tire0: 2.5, rut: .4, ebb: .1, luck: .42, shy: 1, keen: 1.6, tick: .3, meat: 1.6, wing: 1.3, bin0: .05, odd: .5, vamp: 2, starve: .1, lean: .5, lard: .6, xp0: 4.8, xpr: 2.8, mate: .4, toll0: 1.45, toll1: 2.7, toll2: 1.95, calm: .75, jaw: .2, fert: .09, den: 2, feed: 1.65, breed: .7, hide: .55, roam: .68, para: .7, gap: .7, room: 50, roomL: 3, draw: .025, birth: .118, brd: 1.75, idle: .7, brink: 2, need: 1.7, rare: .4, rmax: 1, rmin: .3, lvb: .03, cap: .65, cap0: .5, r0: .05, r1: 5, tox: 4.3, ptox: .25, follow: .07, evo: 1.4, floor: .08, rest: .4, catch: 10, ...globalThis.KN };
 const SHELL = 5; // armour at which an animal counts as shelled
 /* 0..1: can a physically get at b? */
 function access(S, a, b, A = a.t, B = b.t) {
@@ -239,7 +239,7 @@ function step(S, action, dry) {
         const herd = Y.pop >= 15 ? Math.max(.4, 1 - .16 * pk(S, 'herd')) : 1;
         n *= herd * Math.max(.4, 1 - .09 * pk(S, 'alarm')) * (a.id === big ? 1 : KN.calm * (action === 'hide' ? has(S, 'medusa') ? KN.gaze : .7 : 1)) * cover * few * (cx.hunt || 1);
         if (form(S, 'wind') && action === 'roam') n *= .5;
-        if (has(S, 'unicorn') && Y.pop > KN.few) n *= KN.horn;
+        if (has(S, 'unicorn')) n *= Y.pop > KN.few ? KN.horn : .5;
         if (has(S, 'treant') && env.phase >= 2) n *= KN.bark;
         if (has(S, 'stampede') && action === 'roam' && Y.pop >= 15) n *= .5;
         if (S.truce?.id === a.id || (a.id === big && has(S, 'unicorn') && Y.pop <= KN.few)) n = 0;
@@ -310,7 +310,7 @@ function step(S, action, dry) {
   if (has(S, 'vampire') && env.phase >= 2) { const n = Math.min(kills * KN.vamp, Y.pop * .15); births += n; R.born += n / (ab.fly ? .92 : 1); }
   if (ab.hoard) { S.cache *= has(S, 'granary') ? 1.08 : .96; const spare = Math.max(0, S.food - foodCap(S)) + (action === 'feed' ? gained * .2 : 0), n = Math.min(spare, Math.max(0, Y.pop * (has(S, 'granary') ? 5 : 2.5) - S.cache)); if (n > 0) { S.cache += n; R.stash += n; } }
   if (has(S, 'pharaoh')) { R.tomb = KN.tomb * (R.eatenBy.reduce((n, e) => n + e.n, 0) + R.parasites + R.hunger + R.exposure); S.food += R.tomb; }
-  if (has(S, 'dragon') && action === 'feed') for (const s of S.sp) if (s.kind === 'plant') take(s, s.pop * .1);
+  if (has(S, 'dragon') && action === 'feed') for (const s of S.sp) if (s.kind === 'plant') take(s, s.pop * .2);
   S.food = Math.min(S.food, foodCap(S)); R.food = S.food; R.cache = S.cache;
 
   /* apply */
@@ -601,7 +601,7 @@ function take(S, o) {
       if (m.swap) { S.parts = { ...S.parts, [m.swap[0]]: m.swap[1] }; me(S).look[m.swap[0]] = m.swap[1]; if (S.show) delete S.show[m.swap[0]]; S.diet = PARTS.mouth[S.parts.mouth].diet; } } }
   else if (o.type === 'perk') { const p = S.perks[o.id] ||= { n: 0, v: 0 }; p.n++; p.v += RARITY[o.rar].m / (PERKS[o.id].min ? RARITY[PERKS[o.id].min].m : 1); }
   else { const tr = offerTraits(S, o), tx = tax(S, tr); add(S.bonus, tr); add(S.bonus, tx); if (o.type === 'part') { S.dev[o.slot] = (S.dev[o.slot] || 0) + 1; S.lvl[o.slot] = S.lvl[o.slot] || 0; S.show ||= {}; S.show[o.slot] = (S.show[o.slot] || 0) + 1 + o.rar * .5; } }
-  if (o.type === 'form' || o.type === 'mut') S.big = o.id; // the newest Form, mutation or Fusion leads the drawing
+  if (o.type === 'form' || (o.type === 'mut' && FUSE[o.id])) S.big = o.id; // the newest Form or fusion leads the drawing; a plain mutation leaves that as it is
   S.last = o.type === 'part' ? o.slot : o.type === 'perk' ? 'perk:' + o.id : o.type === 'mut' ? 'mut:' + o.id : S.last; // what the eye should go to
   sync(S);
 }

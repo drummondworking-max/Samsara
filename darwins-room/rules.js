@@ -42,7 +42,7 @@ const FUSE = {
 const FORMS = {
   jugger: { name: 'Juggernaut', need: { armor: 10 }, perk: 'alarm', text: 'Hunters that bite you break their teeth: each one loses up to 25% of its numbers every turn it tries.' },
   swarm:  { name: 'Living Tide', need: { fert: 9 }, perk: 'litters', text: 'Young cost no food at all.' },
-  ghost:  { name: 'Unseen', need: { stealth: 10 }, perk: 'ambush', text: 'Hide feeds you better than Roam does, no pack hunt finds you there, and the turn after hiding hunters catch 85% fewer of you.' },
+  ghost:  { name: 'Unseen', need: { stealth: 10 }, perk: 'ambush', text: 'Hide feeds you better than Roam does, no pack hunt finds you there, and the turn after hiding hunters catch 75% fewer of you.' },
   venom:  { name: 'Death Blossom', need: { toxin: 8 }, perk: 'warn', text: 'Whatever eats one of you dies of it.' },
   apex:   { name: 'Apex', need: { bite: 11 }, perk: 'pack', text: 'You can hunt prey of any size, and kills count double as food. No hunter dares gather a pack against you.' },
   garden: { name: 'Gardener', need: { gut: 9 }, perk: 'seeds', text: 'Plants can never be grazed below 40%, and feed you 60% better.' },
@@ -88,7 +88,7 @@ const GUIDE = [
   ['Fusions', 'Take one part twice and learn the right habit, and the two fuse into something new. The cards say when one is close.'],
   ['The City', 'Bins fill up at every dawn and hardly regrow in between. Street lamps burn all night, so Hide is 2 Stealth weaker then, except in a blackout. Raccoons steal 15% of your stored food each dusk and night. Buried food is safe from them.'],
   ['Sculpted bodies', 'Shape is not free. Extra bulk, oversized parts and speed from a slim body or long legs each add about 3% to the food you need, per point.'],
-  ['Ticks need a crowd', 'Parasites take their full share from 14 of you or more, and down to half from smaller herds.'],
+  ['Ticks need a crowd', 'Parasites take their full share from 14 of you or more, and down to half from smaller herds. They never take more than three in ten in a turn.'],
   ['Tall and low', 'Hunters catch climbers a third less often in the Forest and a fifth less in the City, but half again as often in the Desert, where nothing grows tall.'],
   ['Eaten thin', 'When fewer than half the plants are left, food runs short. Roam then finds fresh ground: as much food as Feed, and the plants at home recover. An empty larder halves your young but never stops them.'],
   ['Forms', 'Once your traits are high enough for your first Form, the ability it still needs is always among your next choices. The first card is the one that leads towards your nearest Form.'],

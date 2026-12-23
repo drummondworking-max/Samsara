@@ -153,7 +153,7 @@ function head() {
 function stakes() {
   const n = SIM.heads(S), now = S.over ? 0 : n <= 6 ? 2 : S.food / upkeep() < 1 ? 1 : 0, left = S.max - S.turn; if (!S.over) { if (dire === 2 && now !== 2) { scene.relief(1); banner('Back from the brink', '', 'evo'); } else if (dire === 1 && !now) scene.relief(); }
   dire = now; const near = S.over || !S.hunt ? 0 : S.hunt.at === S.turn ? 2 : S.hunt.at === S.turn + 1 ? 1 : 0; scene.stalk(near, S.hunt?.id); if (near === 2 && struck !== S.turn) { struck = S.turn; banner('They strike', '', 'dire'); AUDIO.play('omen'); }
-  scene.perilTo = [0, .45, 1][now]; scene.finTo = S.over || left > 5 ? 0 : (6 - left) / 5; AUDIO.push(scene.finTo);
+  scene.perilTo = [0, .45, 1][now]; scene.finTo = S.over || left > 5 ? 0 : (6 - left) / 5; AUDIO.push(scene.finTo); AUDIO.pack(near);
 }
 
 /* ---------- the text box ---------- */
@@ -200,7 +200,7 @@ function decide() {
 }
 let counted = -1, lastly = -1;
 function act(a) {
-  if (busy) return; busy = true; tags.forEach(t => t.e.remove()); tags = []; rate = M.fast ? 2 : 1; AUDIO.play('tap'); const acts = panel.querySelector('.acts'); acts.inert = true; panel.querySelector(`[data-a=${a}]`).classList.add('on'); const f0 = S.food, R = SIM.step(S, a); R.net = S.food - f0; last = R; album(); note(R); save();
+  if (busy) return; busy = true; tags.forEach(t => t.e.remove()); tags = []; rate = M.fast ? 2 : 1; AUDIO.play(a); const acts = panel.querySelector('.acts'); acts.inert = true; panel.querySelector(`[data-a=${a}]`).classList.add('on'); const f0 = S.food, R = SIM.step(S, a); R.net = S.food - f0; last = R; album(); note(R); save();
   const dur = scene.play(R, S), feed = panel.querySelector('.feed'), L = past(R), at = dur - .8; feed.innerHTML = line(art(0), `<span class="dim">${esc(S.name)} ${{ feed: 'is feeding', breed: 'is raising young', hide: 'is lying low', roam: 'is on the move' }[a]}.</span>`, 'new'); fill(feed); feed.scrollTop = 0; L.forEach((h, i) => scene.after(at + i * .17, () => { if (!i) feed.innerHTML = ''; feed.insertAdjacentHTML('beforeend', h.replace('class="line ', 'class="line new ')); fill(feed); feed.scrollTop = 1e4; }));
   if (R.events.some(e => e.type === 'omen')) scene.after(dur - .8, () => AUDIO.play('omen')); scene.after(dur - .8, head); scene.after(Math.max(dur, at + .5 + L.length * .17), () => { rate = 1; if (screen === 'run') next(); });
 }
@@ -237,7 +237,7 @@ const need = f => Object.entries(FORMS[f].need).map(([k, v]) => `${TRAITS[k][0]}
 function danger(d) { const C = SIM.clone(S), id = C.id; SIM.invade(C, d); C.sp[0].t = SIM.me(S).t; if (d.when) C.turn += d.when === 'day' ? (5 - C.turn % 4) % 4 : (7 - C.turn % 4) % 4; const n = SIM.forecast(C, 'feed').eatenBy.find(e => e.id === id)?.n || 0; return n < .15 ? ['No threat to you now', 'good'] : n < .8 ? ['Could take 1 of you a turn', 'gold'] : [`Could take ${Math.round(n)} of you a turn`, 'bad']; }
 /* taking a change clears the table and gives the whole scene to it */
 function metamorph(o, n, words) { const grand = o.type === 'form', odd = o.type === 'mut', say = $('#fit'); if (say) say.remove(); scene.hero = null; scene.held.add(SIM.me(S).id); album(); SIM.take(S, o); if (grand || odd) ROOM.took(o.id); S.picks++; { const w = grand ? 9 : odd ? 8 : 1 + (o.rar || 0); A.steps.push({ t: S.turn, n, w, G: ART.now(S) }); if (w > 7) point(w, grand ? `Became ${n}` : `Changed for good: ${n}`); } app.dataset.q = 'form'; stage.style.setProperty('--lift', '0px'); head(); panel.innerHTML = `<div class="box form"><h2>${esc(S.name)} is changing</h2></div>`; AUDIO.play(grand ? 'omen' : odd ? 'mutate' : 'take');
-  const cb = () => { AUDIO.play(grand ? 'form' : 'level'); if (grand) banner(n, 'A new Form', 'evo grand'); if (odd) banner(n, MUTS[o.id] ? 'Mutation' : 'Fusion', 'evo odd'); panel.innerHTML = `<div class="box form on"><h2>${n}</h2><p>${grand ? FORMS[o.id].text : odd ? (MUTS[o.id] || FUSE[o.id]).text : words}</p></div>`; }, dur = grand ? scene.transform(S, cb) : scene.change(S, odd ? '#c8a0ff' : ['#ffe890', '#8ad8ff', '#ffc05a'][o.rar], cb, odd); scene.after(dur, () => { rate = 1; done(); }); }
+  const cb = () => { AUDIO.play(grand ? 'form' : 'level'); scene.after(.55, () => scene.onVoice(SIM.me(S).id, 'glad')); if (grand) banner(n, 'A new Form', 'evo grand'); if (odd) banner(n, MUTS[o.id] ? 'Mutation' : 'Fusion', 'evo odd'); panel.innerHTML = `<div class="box form on"><h2>${n}</h2><p>${grand ? FORMS[o.id].text : odd ? (MUTS[o.id] || FUSE[o.id]).text : words}</p></div>`; }, dur = grand ? scene.transform(S, cb) : scene.change(S, odd ? '#c8a0ff' : ['#ffe890', '#8ad8ff', '#ffc05a'][o.rar], cb, odd); scene.after(dur, () => { rate = 1; done(); }); }
 function arrive(q) {
   const L = SIM.invaders(S, q.n); if (!L.length) return done(); AUDIO.play('omen');
   panel.innerHTML = `<h2 style="font-size:27px">Someone is moving in</h2><p class="s dim">Choose who stays. Each one teaches you something.</p>${L.map((d, i) => { const [w, c] = danger(d); return `<button class="card pic" data-i="${i}"><i data-p="${i}"></i><div><h3>${d.name}</h3><div class="dim">${d.mix ? d.mix + '. ' : ''}${DIETS[d.kind].name}${d.when ? `, ${d.when === 'day' ? 'by day' : 'by night'}` : ''}</div><div class="${c}">${w}</div><div class="tr">You gain ${traitLine(d.gift)}</div></div></button>`; }).join('')}<div class="foot row end"><button class="b" id="stats" style="flex:0 0 auto">Stats</button></div>`; $('#stats').onclick = () => stats();
@@ -305,7 +305,7 @@ function march(cv, steps, lost) {
 }
 const show4 = () => { const l = album().steps, mid = l.slice(1, -1); const best = mid.slice().sort((a, b) => b.w - a.w || a.t - b.t).slice(0, 3); return [l[0], ...mid.filter(q => best.includes(q)), ...(l.length > 1 ? [l.at(-1)] : [])]; };
 function end() {
-  app.dataset.q = ''; busy = false; scene.finTo = scene.fin = 0; AUDIO.push(0);
+  app.dataset.q = ''; busy = false; scene.finTo = scene.fin = 0; AUDIO.push(0); AUDIO.pack(0);
   if (!result || result.S !== S) result = settle(); const { won, m, gain, news, claim } = result, k = view.biome + view.tier; AUDIO.play(won ? 'win' : 'lose'); save(); scene.wx = null;
   const D0 = Object.entries({ Hunters: S.deaths.hunted, Parasites: S.deaths.parasites, Weather: S.deaths.exposure, Hunger: S.deaths.hunger }).sort((a, b) => b[1] - a[1]), max = Math.max(1, D0[0][1]), top = Object.entries(S.by).sort((a, b) => b[1] - a[1])[0];
   const tip = { Hunters: `${top ? top[0] + ' did the most damage. ' : ''}Armour, Speed or Stealth above theirs shuts a hunter down, and Hide cuts its catch.`, Parasites: 'Immunity, or a turn of Roam, shakes them off.', Weather: `Fur helps with cold, scales with heat. Weather is announced three turns ahead.`, Hunger: 'Keep a turn of food in store before you Breed, and watch upkeep in the creator.' }[D0[0][0]];
@@ -330,7 +330,7 @@ function settle() {
 
 /* ---------- go ---------- */
 scene.onFloat = (x, y, t, c) => { if (screen !== 'run') return; const b = document.createElement('b'); b.className = c; b.textContent = t; b.style.left = x + 'px'; b.style.top = y + 'px'; const k = Math.min(rate, 3); b.style.animationDuration = 1.05 / k + 's'; $('#floats').append(b); setTimeout(() => b.remove(), 1050 / k); return b; };
-scene.onSound = n => { if (n !== 'beat' || (screen === 'run' && sheet.hidden && scene.perilTo > .6)) AUDIO.play(n); }; scene.onBanner = id => screen === 'run' && banner(WEATHER[id].name, WEATHER[id].line);
+scene.onSound = n => { if (n !== 'beat' || (screen === 'run' && sheet.hidden && scene.perilTo > .6)) AUDIO.play(n); }; scene.onVoice = (id, mood) => { const s = S && screen === 'run' && sheet.hidden && by(id); if (s) AUDIO.voice(s.alien ? 'odd' : s.look?.bug ? 'bug' : s.kind === 'you' ? S.diet : s.kind, s.t.size, mood); }; scene.onBanner = id => screen === 'run' && banner(WEATHER[id].name, WEATHER[id].line);
 /* full rate while things happen, 30 a second while they wait, almost nothing under a sheet; the spare time draws ahead */
 let prev = 0, owed = 0; function loop(t) { const dt = Math.min(.05, (t - prev) / 1000 || 0); prev = t; if (!document.hidden) { scene.rate = rate; scene.busy = busy; owed += dt; const step = !sheet.hidden ? .2 : busy && screen === 'run' ? 0 : .031;
     if (owed >= step) { const d = Math.min(owed, .2); owed = 0; if (screen === 'title' && !scene.calm) scene.tod = scene.todTo = scene.tod + d * .05; for (let i = 1; i < rate; i++) scene.update(d); scene.tick(d); follow(); } else if (!busy && screen === 'run') scene.warm();

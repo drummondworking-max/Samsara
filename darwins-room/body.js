@@ -315,7 +315,7 @@ const ROOMY = [58.8, 72], FITS = new WeakMap(), soften = v => v < .7 ? v : .7 + 
 function fit(G, young) {
   let F = FITS.get(G); if (!F) FITS.set(G, F = {}); if (F[young]) return F[young]; const k = bodyScale(G.fit) * 1.08; let w = 0, h = 0;
   for (const dir of [0, 1, 2]) { const b = creature(G, { a: 'idle', p: 0 }, 1, { dir, young, box: 1 }); w = Math.max(w, b[0]); h = Math.max(h, b[1]); }
-  const u = (w * k + 4) / ROOMY[0], t = (h * k + 4) / ROOMY[1], v = Math.max(u, t) ** .86 * Math.min(u, t) ** .14, q = Math.min(1, soften(v) / v * (1 + clamp((G.fit - 5) * .02, -.06, .07))); return F[young] = young ? Math.sqrt(q * fit(G, 0)) : q; /* the young of a giant stay well below it */
+  const u = (w * k + 4) / ROOMY[0], t = (h * k + 4) / ROOMY[1], v = Math.max(u, t) ** .86 * Math.min(u, t) ** .14, q = Math.min(1, soften(v) / v * (1 + clamp((G.fit - 5) * .02, -.06, .07))); return F[young] = young ? Math.sqrt(q * fit(G, 0)) * (1 - young * .14) : q; /* the young of a giant stay well below it */
 }
 function creature(G, pose = { a: 'idle', p: 0 }, scale = 1, opt = {}) {
   let room = 1; if (G.fit !== undefined && !opt.box && !opt.rig && !opt.pal && !opt.raw) scale *= room = fit(G, opt.young || 0);

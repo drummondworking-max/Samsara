@@ -909,8 +909,15 @@ const back2 = t => t <= 0 ? 0 : t >= 1 ? 1 : 1 + 2.9 * (t - 1) ** 3 + 1.9 * (t -
 const kindOf = (a, b) => (b.form?.length || 0) > (a.form?.length || 0) || (b.mut || []).some(m => FUSED[m] && !(a.mut || []).includes(m)) ? 'form' : (b.mut?.length || 0) > (a.mut?.length || 0) ? 'mut' : 'part', ends = ['x1', 'y1', 'z1', 'r1', 'x2', 'y2', 'z2', 'r2'];
 const lum3 = q => q[0] * .3 + q[1] * .59 + q[2] * .11;
 const near2 = (p, x, y, z) => { const dx = p.x2 - p.x1, dy = p.y2 - p.y1, dz = p.z2 - p.z1, t = clamp(((x - p.x1) * dx + (y - p.y1) * dy + (z - p.z1) * dz) / (dx * dx + dy * dy + dz * dz || 1), 0, 1), q = [p.x1 + dx * t, p.y1 + dy * t, p.z1 + dz * t]; return [Math.hypot(x - q[0], y - q[1], z - q[2]) - mix(p.r1, p.r2, t), q]; };
-function pair(G0, G1, o) { /* everything that does not depend on u */
-  const born = kindOf(G0, G1) === 'form', dir = o.dir ?? 1, z = o.z || 1, z0 = bodyScale(o.size0 ?? G0.fit ?? 0) * z, z1 = bodyScale(o.size1 ?? G1.fit ?? 0) * z, pose = { a: 'idle', p: 0 }, a = creature(G0, pose, z0, { dir, raws: 1 }), b = creature(G1, pose, z1, { dir, raws: 1 }), k = a.scale / b.scale, S0 = creature(G0, pose, z0, { dir }), S1 = creature(G1, pose, z1, { dir }), dy = b.ground - a.ground * k;
+/* the old and the new animal as they simply stand, each drawn when first asked for, so the work spreads over the calls.
+   The old one is the same for every offer: whoever asks for it a second time gets the new one drawn instead */
+const STOOD = new WeakMap();
+function stands(G0, G1, o) {
+  const dir = o.dir ?? 1, z = o.z || 1, z0 = bodyScale(o.size0 ?? G0.fit ?? 0) * z, z1 = bodyScale(o.size1 ?? G1.fit ?? 0) * z, pose = { a: 'idle', p: 0 }, k = [dir, z0].join(); let S1, M = STOOD.get(G0); if (!M) STOOD.set(G0, M = new Map());
+  return { dir, z0, z1, pose, had: M.has(k), get S0() { let s = M.get(k); if (!s) M.set(k, s = creature(G0, pose, z0, { dir })); return s; }, get S1() { return S1 ||= creature(G1, pose, z1, { dir }); } };
+}
+function pair(G0, G1, E) { /* everything that does not depend on u */
+  const born = kindOf(G0, G1) === 'form', { dir, z0, z1, pose, S0, S1 } = E, a = creature(G0, pose, z0, { dir, raws: 1 }), b = creature(G1, pose, z1, { dir, raws: 1 }), k = a.scale / b.scale, dy = b.ground - a.ground * k;
   for (const p of [...a.f.p, ...a.f.q]) { for (const e of ends) if (p[e] !== undefined) p[e] *= k; p.y1 += dy; p.y2 += dy; }
   const seg = (m, i) => { let s = 1; for (const [q, j] of m.cut) if (i >= j) s = q; return s; }, SL = [, 'body', 'legs', 'tail', 'skin', 'ears', 'mouth', 'eyes', 'arms'], used = new Set(), A = a.f.p, Z = b.f.p; A.forEach((p, i) => p.seg = seg(a, i)); Z.forEach((p, i) => p.seg = seg(b, i));
   const flesh = A.filter(p => p.seg === 1 || p.seg === 5), span = Math.max(8, ...Z.map(p => Math.abs(p.x2))), rows = [];
@@ -925,7 +932,7 @@ function pair(G0, G1, o) { /* everything that does not depend on u */
 }
 function morph(G0, G1, u, o = {}) {
   const kind = o.kind || kindOf(G0, G1), i = Math.round(clamp(u, 0, 1) * FRAMES), key = [i, kind, o.dir ?? 1, o.z || 1, o.size0, o.size1].join(); let M = MORPHS.get(G1); if (!M || M.from !== G0) MORPHS.set(G1, M = { from: G0, s: new Map(), L: new Map() }); let s = M.s.get(key); if (s) return s;
-  const lk = key.slice(key.indexOf(',')); let L = M.L.get(lk); if (!L) M.L.set(lk, L = pair(G0, G1, o)); s = i === 0 ? L.S0 : i === FRAMES ? L.S1 : between(L, i / FRAMES, kind); M.s.set(key, s); return s;
+  const lk = key.slice(key.indexOf(',')); let L = M.L.get(lk); if (!L) M.L.set(lk, L = stands(G0, G1, o)); if (!i && L.had) L.S1; s = i === 0 ? L.S0 : i === FRAMES ? L.S1 : between(L.pair ||= pair(G0, G1, L), i / FRAMES, kind); M.s.set(key, s); return s;
 }
 function between(L, u, kind) {
   const { a, b } = L, f = new Forge(), molt = MOLT[kind], form = kind === 'form', body = form ? ramp(u, .3, .55) : ramp(u, .15, .6), leave = form ? ramp(u, .3, .5) : ramp(u, .08, .42), grow = form ? clamp((u - .5) / .42, 0, 1) : clamp((u - .3) / .6, 0, 1), G = b.ground, extra = [], live = new Map();

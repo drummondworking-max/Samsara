@@ -21,7 +21,7 @@ const traitLine = (t, inv) => Object.entries(t).filter(([, v]) => v).map(([k, v]
 const must = f => curtain ? setTimeout(must, 60, f) : swap(f);
 const show = (name, html) => { $('#floats').innerHTML = ''; $('#fit')?.remove(); scene.hero = null; screen = name; app.dataset.screen = name; tags = []; panel.innerHTML = html; panel.scrollTop = 0; $('#hero').innerHTML = ''; hud.hidden = name !== 'run'; tools.innerHTML = ''; if (name !== 'create') CREATOR.close(); size(); };
 const size = () => { scene.resize(); CREATOR.draw(); };
-const biome = b => { app.dataset.biome = b; AUDIO.biome(b); };
+const biome = b => { app.dataset.biome = $('#sheet').dataset.biome = b; AUDIO.biome(b); };
 /* twelve-pixel icons, one letter per colour */
 const INK = { k: '#1a1230', w: '#fff8e8', y: '#ffd25e', o: '#ff9a3c', r: '#ff5a5a', p: '#ff8ab0', g: '#7ad06a', d: '#3a8a58', b: '#6cc6ff', n: '#3f6ad0', v: '#b08aff', t: '#c08a58', e: '#8a5a3c', s: '#a8b0c8' };
 const ICO = {

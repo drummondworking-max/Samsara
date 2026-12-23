@@ -64,13 +64,13 @@ addEventListener('keydown', e => { if (e.key === 'Escape') sheet.hidden = true; 
 const unlocked = (b, t) => t ? !!M.medals[b + (t - 1)] : !BIOMES[b].after || !!M.medals[BIOMES[b].after + 0];
 
 /* the very first run: one door, one lesson a turn, and nothing on screen before it matters */
-const novice = () => M.hints && !M.runs, lesson = F => {
-  if (!novice() || !S) return null; const K = S.known ||= ['feed', 'breed']; if (S.taught?.[0] === S.turn) return S.taught[1]; if (S.turn < 1) return null;
+const novice = () => M.hints && !M.runs, ALL = ['feed', 'breed', 'hide', 'roam', 'land', 'eye'], known = () => S.known ||= S.turn ? ALL.slice() : ALL.slice(0, 2), lesson = F => {
+  if (!novice() || !S) return null; const K = known(); if (S.taught?.[0] === S.turn) return S.taught[1]; if (S.turn < 1) return null;
   const P = S.hunt?.at - S.turn; if (P === 0) { if (!K.includes('hide')) K.push('hide'); return null; } if (P === 1) return null; // a strike speaks for itself
   const threat = F.feed.eatenBy.some(e => e.n > .4), T = !K.includes('hide') && (threat || S.turn > 2) ? ['hide', 'hide', '<b>Hide</b> keeps hunters off you.'] : !K.includes('roam') && S.turn > 1 ? ['roam', 'roam', '<b>Roam</b> to evolve twice as fast.'] : !K.includes('land') && S.turn > 3 ? ['land', 'land', 'The green isle is your <b>share of the land</b>.'] : !K.includes('eye') && S.turn > 5 ? ['eye', 'eye', 'Rivals <b>watch you</b> more as you grow.'] : null;
   if (!T) return null; K.push(T[0]); S.taught = [S.turn, T]; return T;
 };
-const knows = k => !novice() || !S || (S.known || ['feed', 'breed']).includes(k);
+const knows = k => !novice() || !S || known().includes(k);
 
 /* ---------- title ---------- */
 function title() {
@@ -310,9 +310,9 @@ function end() {
   const D0 = Object.entries({ Hunters: S.deaths.hunted, Parasites: S.deaths.parasites, Weather: S.deaths.exposure, Hunger: S.deaths.hunger }).sort((a, b) => b[1] - a[1]), max = Math.max(1, D0[0][1]), top = Object.entries(S.by).sort((a, b) => b[1] - a[1])[0];
   const tip = { Hunters: `${top ? top[0] + ' did the most damage. ' : ''}Armour, Speed or Stealth above theirs shuts a hunter down, and Hide cuts its catch.`, Parasites: 'Immunity, or a turn of Roam, shakes them off.', Weather: `Fur helps with cold, scales with heat. Weather is announced three turns ahead.`, Hunger: 'Keep a turn of food in store before you Breed, and watch upkeep in the creator.' }[D0[0][0]];
   const row = show4(), pts = album().log.slice().sort((a, b) => b.w - a.w).slice(0, 3).sort((a, b) => a.t - b.t);
-  show('end', `<div class="march"><canvas width="181" height="76" role="img" aria-label="${esc(S.name)}, from first ancestor to last descendant"></canvas><div>${row.map((q, i) => `<span>${i ? `Turn ${q.t}` : 'Ancestor'}</span>`).join('')}</div></div><p>${won ? `${SIM.heads(S)} alive after ${S.max} turns, holding ${Math.round(SIM.dominion(S) * 100)}% of the ${BIOMES[S.biome].name.toLowerCase()}.` : `Turn ${S.turn} of ${S.max}. At the peak there were ${Math.round(S.peakPop)}.`}</p>
-    ${pts.length ? `<div class="pts">${pts.map(q => `<div><b class="num">${q.t}</b><span>${esc(q.text)}</span></div>`).join('')}</div>` : ''}
+  show('end', `<div class="march"><canvas width="181" height="76" role="img" aria-label="${esc(S.name)}, from first ancestor to last descendant"></canvas><div>${row.map((q, i) => `<span>${i ? `Turn ${q.t}` : 'Ancestor'}</span>`).join('')}</div></div><p>${won ? `${SIM.heads(S)} alive, holding ${Math.round(SIM.dominion(S) * 100)}% of the ${BIOMES[S.biome].name.toLowerCase()}.` : `Turn ${S.turn} of ${S.max}. At the peak there were ${Math.round(S.peakPop)}.`}</p>
     ${claim.length && !result.took ? `<h3>Take one part to keep</h3><div class="unl">${claim.map((n, i) => `<button class="card" data-c="${i}"><i data-k="${i}"></i>${PARTS[n[0]][n[1]].name}<div class="dim">${PARTS[n[0]][n[1]].from}</div></button>`).join('')}</div>` : result.took ? `<p class="gold">${result.took} is yours in the creator.</p>` : ''}${news.length ? `<h3>New parts</h3><div class="unl">${news.map((n, i) => `<div class="card"><i data-n="${i}"></i>${PARTS[n[0]][n[1]].name}</div>`).join('')}</div>` : ''}
+    ${pts.length ? `<div class="pts">${pts.map(q => `<div><b class="num">${q.t}</b><span>${esc(q.text)}</span></div>`).join('')}</div>` : ''}
     ${won ? prize(m) : ''}<div class="s mid good">+${gain} experience</div>${teaser()}
     ${won ? '' : `<div class="tallies">${D0.map(([n, v]) => `<div class="tally"><span>${n}</span><div class="bar"><i style="width:${v / max * 100}%;--c:var(--bad)"></i></div><span class="num">${Math.round(v)}</span></div>`).join('')}</div>`}${won ? '' : `<p class="s"><b class="gold">What got you:</b> ${tip}</p>`}
     <div class="row end"><button class="b" id="stats" style="flex:0 0 auto">Stats</button><button class="b" id="ed">New species</button><button class="b main" id="ag">${won ? 'Next stage' : 'Try again'}</button></div>`);

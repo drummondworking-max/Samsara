@@ -617,12 +617,68 @@ function creature(G, pose = { a: 'idle', p: 0 }, scale = 1, opt = {}) {
   if (E.water) { f.water = (B.n[1][1] + B.n[1][2] * .3) * cos(TILT); f.wave = E.wave; }
   if (opt.who) cut.forEach(([s, i, j], k) => { for (const p of f.p.slice(i, cut[k + 1]?.[1])) p.s ??= s; for (const q of f.q.slice(j, cut[k + 1]?.[2])) q.s = s; });
   const yaw = opt.yaw ?? (apple && !dir ? .8 : YAW[dir]); /* crabs go sideways, so the face stays with us */
+  if (opt.raws) return { f, cut, ground, yaw, B, rise: RISE[dir] * (post ? .55 : 1), scale, skin: skinFn(G, back), P, hx, hy, hr };
   f.faced = dir < 3; f.turn(yaw, TILT, RISE[dir] * (post ? .55 : 1));
   if (opt.box) { let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (const q of f.p) { x0 = Math.min(x0, q.x1 - q.r1, q.x2 - q.r2); x1 = Math.max(x1, q.x1 + q.r1, q.x2 + q.r2); y0 = Math.min(y0, q.y1 - q.r1, q.y2 - q.r2); y1 = Math.max(y1, q.y1 + q.r1, q.y2 + q.r2); } return [x1 - x0, y1 - y0]; }
   /* the palette is chosen once per species, so it never flickers as the animal turns */
   const aura = reign && p > .1 && p < .95 ? [DREAD] : forms.length ? forms.flatMap(k => [FORM[k].ring, FORM[k].ring2].filter(Boolean)) : null, must = [...forms.slice(-1).flatMap(k => FORM[k].c), ...(fz ? fz.c : [])], tox = Math.max(0, (G.toxin || 0) - 5), pk = [...Object.values(P).filter(v => typeof v === 'string'), G.c, G.pat, forms, tox, !!G.armor, G.perks ? Object.keys(G.perks) : 0, G.grow ? 1 : 0, yg, G.rank?.keep, G.mut, !!G.fluff, !!G.dewlap, SLOTK.map(k => lv(k) >= 3 ? 2 : lv(k) >= 1 ? 1 : 0)].join(); if (!opt.pal && !PALS.has(pk)) { if (PALS.size > 300) PALS.clear(); PALS.set(pk, creature(G0, { a: 'idle', p: 0 }, 1.6, { dir: 1, pal: 1, young: yg }).pal); }
   const s = cel(f, { who: opt.who, plus, skin: skinFn(G, back), scale, depth: opt.depth ?? .08, edge: opt.edge || (P.ink && C(P.ink)), must: must.length ? [...G.c, ...must] : [], aura: opt.pal ? null : aura, colors: opt.colors || (must.length ? 8 + !!forms.length + must.length : G.mix || P.feat || P.tail === 'train' || P.arms === 'moth' || P.ears === 'ram' || G.rank ? 6 : G.grow || SLOTK.some(k => lv(k) >= 1) ? 8 : 6), pal: opt.pal ? null : PALS.get(pk) }); s.ground = E.water ? f.water * scale : ground * scale * cos(TILT); s.geo = { B, ground, yaw }; if (!opt.pal && !opt.raw && (G.rank || G.mut?.length || forms.length)) few(s, pk, G0, yg, !!(E.fx || E.item || E.lick || E.mood || G.cuts || pose.item)); return s;
 }
+
+/* ---------- metamorphosis ----------
+   ART.morph(G0, G1, u, { size0, size1, z, dir, kind }) → the sprite u (0..1) of the way from one body to the next. kind: 'part' | 'mut' (what grows is molten) | 'form' (through a cocoon); left out, it is worked out.
+   The two bodies are taken as lists of shapes. A shape both have moves across; one only the old body has sinks back in; one only the new body has pushes out of the nearest flesh, root first. So any change at all has its in-between */
+const FRAMES = 12, MOLT = { mut: [[255, 250, 200], [255, 176, 60]], part: null, form: [[255, 252, 220], [255, 214, 110]] }, MORPHS = new WeakMap();
+const mix = (a, b, t) => a + (b - a) * t, back2 = t => t <= 0 ? 0 : t >= 1 ? 1 : 1 + 2.9 * (t - 1) ** 3 + 1.9 * (t - 1) ** 2, ramp = (u, a, b) => { const t = clamp((u - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+const kindOf = (a, b) => (b.form?.length || 0) > (a.form?.length || 0) ? 'form' : (b.mut?.length || 0) > (a.mut?.length || 0) ? 'mut' : 'part', ends = ['x1', 'y1', 'z1', 'r1', 'x2', 'y2', 'z2', 'r2'];
+const near2 = (p, x, y, z) => { const dx = p.x2 - p.x1, dy = p.y2 - p.y1, dz = p.z2 - p.z1, t = clamp(((x - p.x1) * dx + (y - p.y1) * dy + (z - p.z1) * dz) / (dx * dx + dy * dy + dz * dz || 1), 0, 1), q = [p.x1 + dx * t, p.y1 + dy * t, p.z1 + dz * t]; return [Math.hypot(x - q[0], y - q[1], z - q[2]) - mix(p.r1, p.r2, t), q]; };
+function pair(G0, G1, o) { /* everything that does not depend on u */
+  const dir = o.dir ?? 1, z = o.z || 1, z0 = bodyScale(o.size0 ?? G0.fit ?? 0) * z, z1 = bodyScale(o.size1 ?? G1.fit ?? 0) * z, pose = { a: 'idle', p: 0 }, a = creature(G0, pose, z0, { dir, raws: 1 }), b = creature(G1, pose, z1, { dir, raws: 1 }), k = a.scale / b.scale, S0 = creature(G0, pose, z0, { dir }), S1 = creature(G1, pose, z1, { dir }), dy = b.ground - a.ground * k;
+  for (const p of [...a.f.p, ...a.f.q]) { for (const e of ends) if (p[e] !== undefined) p[e] *= k; p.y1 += dy; p.y2 += dy; }
+  const seg = (m, i) => { let s = 1; for (const [q, j] of m.cut) if (i >= j) s = q; return s; }, SL = [, 'body', 'legs', 'tail', 'skin', 'ears', 'mouth', 'eyes', 'arms'], used = new Set(), A = a.f.p, Z = b.f.p; A.forEach((p, i) => p.seg = seg(a, i)); Z.forEach((p, i) => p.seg = seg(b, i));
+  const flesh = A.filter(p => p.seg === 1 || p.seg === 5), span = Math.max(8, ...Z.map(p => Math.abs(p.x2))), rows = [];
+  for (let s = 1; s < 9; s++) { const P0 = A.filter(p => p.seg === s), P1 = Z.filter(p => p.seg === s), same = s === 1 || s === 5 || a.P[SL[s]] === b.P[SL[s]], even = same && P0.length === P1.length;
+    P1.forEach((n, i) => { let m = null; if (even) m = P0[i]; else if (same) { let best = s === 2 ? 20 : 7; for (const q of P0) if (!used.has(q)) { const d = (Math.hypot(q.x1 - n.x1, q.y1 - n.y1, q.z1 - n.z1) + Math.hypot(q.x2 - n.x2, q.y2 - n.y2, q.z2 - n.z2)) / 2 + Math.abs(q.r1 - n.r1) * 1.5 + (q.k !== n.k ? 3 : 0) + (q.c.reduce((e, v, j) => e + Math.abs(v - n.c[j]), 0)) / 60; if (d < best) { best = d; m = q; } } }
+      if (m) used.add(m); const x = (n.x1 + n.x2) / 2, y = (n.y1 + n.y2) / 2, zz = (n.z1 + n.z2) / 2; let o = [x, y, zz], d = 1e9; if (!m) for (const q of flesh) { const [e, at] = near2(q, x, y, zz); if (e < d) { d = e; o = at; } } rows.push({ n, m, o, d: m ? 0 : Math.max(0, d), far: x }); }); }
+  const news = rows.filter(q => !q.m), top = Math.max(1, ...news.map(q => q.d)), x0 = Math.min(...news.map(q => q.far)), x1 = Math.max(...news.map(q => q.far)), L = { a, b, k, dy, S0, S1, rows, gone: A.filter(p => !used.has(p)).map(p => { const x = (p.x1 + p.x2) / 2, y = (p.y1 + p.y2) / 2, w = (p.z1 + p.z2) / 2; let o = [x, y, w], d = 1e9; for (const q of flesh) if (q !== p) { const [e, at] = near2(q, x, y, w); if (e < d) { d = e; o = at; } } return { p, o }; }) };
+  for (const q of news) q.w = clamp(q.d / top * .7 + (x1 - x0 > 6 ? (x1 - q.far) / (x1 - x0) * .3 : 0), 0, 1); /* near the skin first, and from the head backwards */
+  /* a face or a freckle rides on the shape it sits on */
+  const ride = (m, P) => m.f.q.filter(q => !q.name).map(q => { let d = 1e9, i = 0; P.forEach((p, j) => { const [e] = near2(p, q.x1, q.y1, q.z1); if (e < d) { d = e; i = j; } }); return { q, p: P[i] }; }); L.q0 = ride(a, A); L.q1 = ride(b, Z); const heir = new Map(rows.filter(q => q.m).map(q => [q.m, q])), own = new Map(rows.map(q => [q.n, q])); L.heir = heir; L.own = own;
+  const pal = new Set(); for (const s of [S0, S1]) { const d = new Uint32Array(s.A.data.buffer); for (const v of d) if (v) pal.add((v & 255) << 16 | v & 0xff00 | v >> 16 & 255); } L.pal = [...pal]; L.ring = C(FORM[(G1.form || []).at(-1)]?.ring || '#ffd66e'); L.lo = Math.min(...Z.map(p => Math.min(p.y1 - p.r1, p.y2 - p.r2))); L.span = span; return L;
+}
+function morph(G0, G1, u, o = {}) {
+  const kind = o.kind || kindOf(G0, G1), i = Math.round(clamp(u, 0, 1) * FRAMES), key = [i, kind, o.dir ?? 1, o.z || 1, o.size0, o.size1].join(); let M = MORPHS.get(G1); if (!M || M.from !== G0) MORPHS.set(G1, M = { from: G0, s: new Map(), L: new Map() }); let s = M.s.get(key); if (s) return s;
+  const lk = key.slice(key.indexOf(',')); let L = M.L.get(lk); if (!L) M.L.set(lk, L = pair(G0, G1, o)); s = i === 0 ? L.S0 : i === FRAMES ? L.S1 : between(L, i / FRAMES, kind); M.s.set(key, s); return s;
+}
+function between(L, u, kind) {
+  const { a, b } = L, f = new Forge(), molt = MOLT[kind], form = kind === 'form', body = form ? ramp(u, .3, .55) : ramp(u, .15, .6), leave = form ? ramp(u, .3, .5) : ramp(u, .08, .42), grow = form ? clamp((u - .5) / .42, 0, 1) : clamp((u - .3) / .6, 0, 1), G = b.ground, extra = [], live = new Map();
+  const put = (p, v, x) => { const q = { ...p, ...v, ...x }; f.p.push(q); return q; }, lerp = (m, n, t) => Object.fromEntries(ends.map(e => [e, mix(m[e], n[e], t)]));
+  for (const row of L.rows) { const { n, m, o, w } = row; if (m) { live.set(n, put(n, lerp(m, n, back2(body)), { c: body < 1 && n.m !== 'skin' ? mixc(m.c, n.c, body) : n.c })); live.get(n).on = 1; continue; }
+    const t = clamp((grow - w * .55) / .45, 0, 1); if (t <= .02) continue; const e = back2(t), v = {}; for (const j of [1, 2]) { v['x' + j] = mix(o[0], n['x' + j], e); v['y' + j] = mix(o[1], n['y' + j], e); v['z' + j] = mix(o[2], n['z' + j], e); v['r' + j] = n['r' + j] * mix(.25, 1, e); } if (grow > .8 && n.seg === 8) for (const j of [1, 2]) v['y' + j] += sin(grow * 60) * Math.abs(n['z' + j]) * .09 * (1 - grow) * 5; /* wet wings are shaken dry */
+    const hot = molt && t < .8, x = hot ? { c: t < .4 ? molt[0] : molt[1], m: '', tip: null, glow: 1 } : t < .55 ? { c: mixc(n.c, WHITE, .3) } : {}; if (hot) extra.push(...molt); const q = put(n, v, x); q.on = t; live.set(n, q); }
+  for (const { p, o } of L.gone) { const e = 1 - (p.seg === 2 && !form ? ramp(u, .4, .72) : leave), v = {}; if (e < .03) continue; for (const j of [1, 2]) { v['x' + j] = mix(o[0], p['x' + j], e); v['y' + j] = mix(o[1], p['y' + j], e); v['z' + j] = mix(o[2], p['z' + j], e); v['r' + j] = p['r' + j] * mix(.5, 1, e); } const q = put(p, v); q.on = e; live.set(p, q); }
+  /* the face: the old one until the eyes squeeze shut, the new one when they open */
+  const late = u >= .5, shut = u > .12 && u < .72; for (const { q, p } of late ? L.q1 : L.q0) { const h = late ? live.get(p) : live.get(p) || live.get(L.heir.get(p)?.n); if (!h || h.on < .85) continue; const mx = (h.x1 + h.x2 - p.x1 - p.x2) / 2, my = (h.y1 + h.y2 - p.y1 - p.y2) / 2, mz = (h.z1 + h.z2 - p.z1 - p.z2) / 2, v = { ...q, x1: q.x1 + mx, x2: q.x2 + mx, y1: q.y1 + my, y2: q.y2 + my, z1: q.z1 + mz, z2: q.z2 + mz }; if (q.face) { v.tol = 9; if (shut) { v.map = ['K'.repeat(q.map[0].length)]; v.glow = 0; } } f.q.push(v); }
+  /* squash, hold, stretch, settle */
+  const P = f.p, all = [...P, ...f.q], X = (b.B.n[0][0] + b.B.n[2][0]) / 2, tw1 = (...k) => tw(u, ...k), sy = form ? tw1(1, .86, .74, .7, .7, .7, .8, 1.22, 1.08, .95, 1) : tw1(1, .86, .84, .9, 1.06, 1.17, 1.08, .94, 1.03, 1), sx = 1 / Math.sqrt(sy), quake = u > .12 && u < .5 ? sin(u * 90) * .7 : 0;
+  for (const p of all) for (const e of [1, 2]) { p['x' + e] = X + (p['x' + e] - X) * sx + quake; p['y' + e] = G - (G - p['y' + e]) * sy; p['z' + e] *= sx; }
+  if (form) cocoon(f, L, u, X, G, extra);
+  const front = mix(-L.span * 1.4, L.span * 1.6, ramp(u, .25, .7)), inv = (x, y, z) => [X + (x - quake - X) / sx, G - (G - y) / sy, z / sx]; f.undo = inv; f.faced = true; f.turn(b.yaw, TILT, b.rise);
+  const s = cel(f, { skin: (x, y, z, p) => x > front && u < .75 ? a.skin(x / L.k, (y - L.dy) / L.k, z / L.k, p) : b.skin(x, y, z, p), scale: b.scale, plus: extra, pal: L.pal }); s.ground = G * b.scale * cos(TILT); s.geo = { B: b.B, ground: G, yaw: b.yaw }; return s;
+}
+/* a Form happens out of sight: silk winds up from the ground, light finds the cracks, and the halves fall away */
+function cocoon(f, L, u, X, G, extra) {
+  const silk = [244, 232, 204], dark = [204, 178, 150], hot = [255, 250, 214], ring = L.ring, N = 7, H = clamp((G - L.lo) * .82, 17, 34), R = H * .44, wind = clamp(u / .32, 0, 1) * N, open = clamp((u - .58) / .36, 0, 1), k = Math.round(u * FRAMES), beat = [1, 1, 1, 1, .95, 1.03, .96, 1.08][k] || 1, tilt = [0, 0, 0, 0, 0, -.07, .1, -.05][k] || 0, sx = cos(L.b.yaw), sz = -sin(L.b.yaw), fx = sin(L.b.yaw), fz = cos(L.b.yaw); extra.push(silk, dark, hot, ring);
+  /* across the screen, up from the ground, toward us */
+  const at = (a, h, d, r) => { const x = a + h * tilt; return [X + x * sx + d * fx, G - h, x * sz + d * fz, r]; };
+  if (k > 3 && k < 8) f.p.length = f.q.length = 0; else if (k < 4) { const c = u / .3; for (const p of [...f.p, ...f.q]) for (const e of [1, 2]) { p['x' + e] = X + (p['x' + e] - X) * (1 - c * .45); p['z' + e] *= 1 - c * .45; } }
+  const wide = v => R * Math.sqrt(Math.max(.12, 1 - (v * 2 - .92) ** 2));
+  if (!open || k < 8) { for (let i = 0; i < Math.min(N, Math.ceil(wind)); i++) { const v = (i + .5) / N, h = v * H * beat, r = wide(v) * beat * Math.min(1, wind - i + .35); f.rod(at(-r * .2, h - 1, 0, r), at(r * .2, h + 1, 0, r), i % 2 ? silk : dark, { m: '' }); }
+    const z = [[.1, .98], [-.25, .8], [.2, .64], [-.2, .48], [.28, .34], [0, .16]], n = k - 4; for (let i = 0; i < Math.min(5, n * 2); i++) { const q = j => { const v = z[j][1], w = wide(v) * beat; return at(z[j][0] * w * 1.5, v * H * beat, w); }, A = q(i), Z = q(i + 1); for (const d of n > 2 ? [-1.3, 0, 1.3] : n > 1 ? [0, .9] : [0]) f.line([A[0] + d * sx, A[1], A[2] + d * sz], [Z[0] + d * sx, Z[1], Z[2] + d * sz], n > 2 && !d ? hot : ring, { tol: 99, glow: 1 }); } return; }
+  if (open < .95) for (const sd of [-1, 1]) for (let i = 0; i < N; i += 2) { const v = (i + .5) / N, w = wide(v), o = open * open; f.ball(at(sd * (w * .9 + open * (13 + v * 8)), Math.max(1.6, v * H * (1 - o) + sin(open * Math.PI) * 6 * v), -4 + i, Math.max(1.8, w * .42 * (1 - open * .45))), (i >> 1) % 2 ? silk : dark); }
+}
+/* what stays on the ground: the empty skin of the old body. For a Form, or for 'shed' */
+function husk(G, scale = 1.4, dir = 0) { const m = creature(G, { a: 'idle', p: 0, blink: 1 }, scale, { dir, raws: 1 }), f = new Forge(), c = [226, 210, 178], d = [184, 158, 132]; m.f.p.forEach((p, i) => { if (Math.max(p.r1, p.r2) < 1.3) return; const y = v => m.ground - Math.max(0, m.ground - v) * .42; f.p.push({ ...p, y1: y(p.y1), y2: y(p.y2), r1: p.r1 * .62, r2: p.r2 * .62, z1: p.z1 * 1.15, z2: p.z2 * 1.15, c: p.k === 'body' || i % 3 ? c : d, m: '', tip: null, glow: 0, lum: 0 }); }); f.turn(m.yaw, TILT, m.rise); const s = cel(f, { scale: m.scale, pal: [c, d, [142, 118, 108]].map(q => q[0] << 16 | q[1] << 8 | q[2]) }); s.ground = m.ground * m.scale * cos(TILT); return s; }
 
 /* ---------- insects ---------- */
 /* one idea per animal, drawn big. k swells from 0 to 1 and back while it shows its habit */
@@ -779,5 +835,5 @@ function changes(a, b) {
   if (!out.length && a.traits && b.traits) { const l = Object.keys(SAYT).filter(k => b.traits[k] > a.traits[k]).sort((x, y) => b.traits[y] - a.traits[y] - b.traits[x] + a.traits[x]).slice(0, 2).map(k => SAYT[k]); if (l.length) { const t = l.join(', '); out.push(t[0].toUpperCase() + t.slice(1)); } }
   return out.join('. ');
 }
-Object.assign(ART, { preview, now, after, changes, POSES, quirkOf, warm, creature, insect, wildLook, heading, YAW, TILT });
+Object.assign(ART, { preview, now, after, changes, POSES, quirkOf, warm, creature, morph, husk, insect, wildLook, heading, YAW, TILT });
 })();

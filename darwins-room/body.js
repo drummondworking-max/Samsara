@@ -446,9 +446,9 @@ function repaint(s, D, own, chin, keep, sign) {
     if (T) { let t = to.get(v); if (!t) { const q = lumen(v); to.set(v, t = T.reduce((a, b) => Math.abs(b[0] - q) < Math.abs(a[0] - q) ? b : a)[1]); } A[i] = t; } }
 }
 
-/* a look not won yet: ART.hint(genome with `wear`, scale, { dir, line, fill }) is a canvas, twice the art's size like .lit(), of a dark shape with a pale outline and the pattern sketched inside: ribs, stars, grid lines, checks, or the hat */
+/* a look not won yet: ART.hint(genome with `wear`, scale, { dir, line, fill }) is a canvas, twice the art's size like .lit(), of a dark shape with a pale outline and the pattern sketched inside: ribs, stars, grid lines, checks, or the hat. `fill` must be brighter than an outline (luminance 32) */
 const SKETCH = { fossil: q => q.deep > 1 && (q.x + (q.y >> 2) + 300) % 3 === 0, gold: q => q.deep > 1 && (q.x + q.y + 300) % 11 < 2, night: q => { const b = Math.floor(q.y / 5), a = (q.x + (b & 1) * 4 + 300) % 8 - 3, d = ((q.y % 5) + 5) % 5 - 2; return b & 1 ? Math.abs(a) + Math.abs(d) < 2 : !a && !d; }, picnic: q => (q.x + 300 >> 1) + (q.y + 300 >> 1) & 1, jersey: q => q.low && (q.y + 300) % 6 < 3, glass: q => (q.x + q.y + 804) % 8 === 0 || (q.x - q.y + 804) % 8 === 0 };
-function hint(G, scale = 1.6, { dir = 1, line = [168, 186, 196], fill = [30, 42, 56] } = {}) {
+function hint(G, scale = 1.6, { dir = 1, line = [255, 244, 214], fill = [30, 42, 56] } = {}) {
   const D = dressOf(G), s = creature(D?.hat ? G : { ...G, wear: '' }, { a: 'idle', p: 0 }, scale, { dir }), { w, h } = s, A = new Uint32Array(s.A.data.buffer), on = [...A].map(v => !!v), L = word(line), F = word(fill), M = word(mixc(line, fill, .3)), at = i => on[i] && !(on[i - 1] && on[i + 1] && on[i - w] && on[i + w]), n = s.geo.B.n[4];
   if (D && !D.hat) for (let i = 0; i < A.length; i++) if (on[i]) A[i] = at(i) ? word([0, 0, 0]) : F;
   if (D && !D.hat) repaint(s, { cast: [fill], paint: q => (SKETCH[G.wear] || D.paint)(q) ? line : 0 }, G.c[0], (n[1] + n[2] * .9) * cos(TILT) * scale / 2, [], []);

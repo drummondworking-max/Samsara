@@ -8,12 +8,13 @@ const v3 = h => hex(h).map(x => x / 255);
 /* sky + light, by phase: [zenith, middle, horizon, sun, ambient] */
 const SKY = {
   forest: [['#3d4f8f', '#d98aa0', '#ffd9a0', '#ffc890', '#7c78b0'], ['#2f7fd0', '#6fc0ea', '#d4f2e4', '#fff2cc', '#7f9cc0'], ['#3a2a6e', '#c8507a', '#ffae5c', '#ff9a58', '#76589a'], ['#080c2c', '#152554', '#2e5478', '#8fb4f0', '#3a4684']],
+  city: [['#4a4a90', '#e08898', '#ffd0a0', '#ffc090', '#8078b0'], ['#3a88c8', '#84c0e0', '#e8ecdc', '#fff0d0', '#8c98bc'], ['#38206c', '#d04880', '#ff9a58', '#ff9060', '#74549c'], ['#0c0a30', '#2a1c5c', '#7a3880', '#a0a0f0', '#463e88']],
   desert: [['#4a4a9a', '#f09090', '#ffe0a8', '#ffc48a', '#9078a8'], ['#1f74c8', '#68bce6', '#ffeec4', '#fff0c4', '#a898a8'], ['#4a1f66', '#e0506a', '#ffb648', '#ff8a4a', '#8a5088'], ['#0a0a30', '#2a1f5c', '#6a4078', '#a4b0f8', '#443e80']],
   beach: [['#4468b0', '#f0a0b4', '#ffe4b8', '#ffd0a0', '#8088bc'], ['#1486dc', '#58c8f0', '#d8fbf4', '#fff6d6', '#88a8cc'], ['#402a80', '#f0608a', '#ffc060', '#ffa060', '#805ca4'], ['#060e34', '#10326a', '#2a7090', '#98c4f8', '#344c8c']],
   mountain: [['#3a4c98', '#b48cc8', '#ffd0c0', '#ffc0a8', '#7c84c0'], ['#2464bc', '#74b0e8', '#e4f2ff', '#fff4e0', '#8ca4d4'], ['#30246c', '#a4508c', '#ff9c78', '#ff9470', '#6c5ca4'], ['#050a2a', '#142a5e', '#3a5c94', '#a8c8ff', '#3c4c90']],
 };
 const GROUND = {
-  forest: { a: '#5f9a48', b: '#3a7446', c: '#8a6a48', d: '#9cc460' }, desert: { a: '#eab46c', b: '#d08a50', c: '#b86a48', d: '#f8d898' },
+  forest: { a: '#5f9a48', b: '#3a7446', c: '#8a6a48', d: '#9cc460' }, city: { a: '#8a8698', b: '#646078', c: '#a86a58', d: '#b8b4c0' }, desert: { a: '#eab46c', b: '#d08a50', c: '#b86a48', d: '#f8d898' },
   beach: { a: '#f0d49c', b: '#dcb47c', c: '#b89070', d: '#fbeac0' }, mountain: { a: '#dfe8f6', b: '#aebede', c: '#6a7088', d: '#ffffff' },
 };
 
@@ -70,12 +71,12 @@ void main(){vec2 p=floor(vec2(gl_FragCoord.x,uR.y-gl_FragCoord.y));p.x+=uShake;
 /* plants ring a clearing, so what the animals do in the middle is never hidden */
 const RING = [[.1, .2], [.88, .22], [.36, -.02], [.64, 0], [.04, .66], [.95, .7], [.2, .02], [.8, .02], [.5, -.06]];
 /* where a climber can cling in each biome's big tree: x, ground depth, height */
-const PERCH = { forest: [.89, .36, 58], desert: [.93, .36, 50], beach: [.9, .54, 62], mountain: [.93, .36, 40] };
-const PILE = [.3, .34], NUT = { forest: ['#b87838', '#6a4428'], desert: ['#b04a40', '#f0c878'], beach: ['#a87048', '#5c3c30'], mountain: ['#a8683c', '#4e3834'] };
+const PERCH = { forest: [.89, .36, 58], city: [.89, .36, 58], desert: [.93, .36, 50], beach: [.9, .54, 62], mountain: [.93, .36, 40] };
+const PILE = [.3, .34], NUT = { forest: ['#b87838', '#6a4428'], city: ['#c89050', '#6a4a40'], desert: ['#b04a40', '#f0c878'], beach: ['#a87048', '#5c3c30'], mountain: ['#a8683c', '#4e3834'] };
 const GLYPH = { ask: ['#e8e0ff', '.##.', '#..#', '...#', '..#.', '....', '..#.'], alert: ['#ffe04a', '.##.', '.##.', '.##.', '.##.', '....', '....', '.##.'], heart: ['#ff7aa8', '.#.#.', '#####', '#####', '.###.', '..#..'], sleep: ['#a8c8ff', '####', '..#.', '.#..', '####'], leaf: ['#a8e070', '...##', '.####', '####.', '.##..', '#....'], skull: ['#f0ecff', '.###.', '#.#.#', '#####', '.#.#.'] };
-const GALE = { forest: ['#a8d468', '#e8c060', '#6aa850'], desert: ['#f0cc78', '#d89858', '#fff0c0'], beach: ['#ffffff', '#c8f0ff', '#dce08a'], mountain: ['#ffffff', '#d8e8ff', '#a8c0e8'] };
+const GALE = { forest: ['#a8d468', '#e8c060', '#6aa850'], city: ['#e8e0d0', '#c8b088', '#a0b0c8'], desert: ['#f0cc78', '#d89858', '#fff0c0'], beach: ['#ffffff', '#c8f0ff', '#dce08a'], mountain: ['#ffffff', '#d8e8ff', '#a8c0e8'] };
 /* what this biome's hoarders carry in the mouth, and what each diet brings a mate */
-const LOAD = { forest: 'nut', desert: 'berry', beach: 'nut', mountain: 'nut' }, GIFT = { carn: 'meat', omni: 'berry', herb: 'leaf' };
+const LOAD = { forest: 'nut', city: 'berry', desert: 'berry', beach: 'nut', mountain: 'nut' }, GIFT = { carn: 'meat', omni: 'berry', herb: 'leaf' };
 const act = (k, T = POSES[k].t) => ({ k, t: 0, T });
 class Scene {
   constructor(cv) {
@@ -121,7 +122,7 @@ class Scene {
     A.putImageData(iA, 0, 0); N.putImageData(iN, 0, 0);
   }
   build() {
-    const { W, H, hz, v: V } = this, b = this.biome, T3 = this.tier, age = (c, k = 1) => T3 && c ? ART.toHex(mixc(hex(c), hex({ forest: ['#c89038', '#d02c48'], desert: ['#8a6078', '#6a3850'], beach: ['#a89a48', '#a03a98'], mountain: ['#5a6a98', '#4a3a68'] }[b][T3 - 1]), [.45, .74][T3 - 1] * k)) : c, r = rng(b.length * 97 + 5); this.cache.clear(); this.sea = [hz, hz]; const L = this.layers = [];
+    const { W, H, hz, v: V } = this, b = this.biome, T3 = this.tier, age = (c, k = 1) => T3 && c ? ART.toHex(mixc(hex(c), hex({ forest: ['#c89038', '#d02c48'], city: ['#a88a50', '#a04a58'], desert: ['#8a6078', '#6a3850'], beach: ['#a89a48', '#a03a98'], mountain: ['#5a6a98', '#4a3a68'] }[b][T3 - 1]), [.45, .74][T3 - 1] * k)) : c, r = rng(b.length * 97 + 5); this.cache.clear(); this.sea = [hz, hz]; const L = this.layers = [];
     const row = (A, N, w, kind, cols, n, y, sc, depth, jit = 6) => { const S = [0, 1, 2].map(i => plant(kind, [age(cols[0], .3), age(cols[1]), kind === 'pine' && b === 'mountain' ? cols[2] : age(cols[2], .8)], {}, i + 3, sc * V, depth)); const xs = Array.from({ length: n }, (_, i) => (i + .5 + (r() - .5) * .8) * w / n).sort(() => r() - .5); for (const x of xs) this.stamp(A, N, S[r() * 3 | 0], x, y + r() * jit, r() > .5); };
     const k = W / 250;
     if (b === 'forest') {
@@ -143,20 +144,20 @@ class Scene {
     }
     L.push([1, this.layer((A, N, w) => this.ground(A, N, w))]);
     /* framing trees, near the lens */
-    const F = { forest: ['tree', ['#6a4a48', '#4f9a50', '#a8cc58'], 1.75], desert: ['saguaro', ['#5a4a40', '#4f9070', '#ff7a90'], 1.6], beach: ['palm', ['#a87a58', '#4ca458', '#c87840'], 1.95], mountain: ['pine', ['#5c4458', '#2f7068', '#f2f8ff'], 1.55] }[b];
+    const F = { forest: ['tree', ['#6a4a48', '#4f9a50', '#a8cc58'], 1.75], city: ['tree', ['#5a4a58', '#5a8a50', '#b0b858'], 1.5], desert: ['saguaro', ['#5a4a40', '#4f9070', '#ff7a90'], 1.6], beach: ['palm', ['#a87a58', '#4ca458', '#c87840'], 1.95], mountain: ['pine', ['#5c4458', '#2f7068', '#f2f8ff'], 1.55] }[b];
     const big = (...q) => { const s = plant(q[0], [q[1][0], age(q[1][1]), b === 'mountain' ? q[1][2] : age(q[1][2], .8)], {}, q[2], q[3] * V / 2, q[4]); s.up = 2; return s; }; // near things share the animals' big pixels
     const g = H - hz, near = b === 'beach' ? [.36, .52] : [.16, .34]; // rooted well inside the land, never in the surf
     this.frames = [{ x: .04, y: hz + g * near[0], s: big(F[0], F[1], 4, F[2], .16) }, { x: .99, y: hz + g * near[1], s: big(F[0], F[1], 9, F[2] * 1.06, .14) }];
     /* against the lens: see-through, so nothing behind is ever hidden */
-    const low = { forest: ['fern', ['#3f8a4a', '#90c860', 0]], desert: ['agave', ['#5a9a90', '#b0e0c8', '#e8b050']], beach: ['fern', ['#4a9a58', '#a8d870', 0]], mountain: ['pinelet', ['#2f6a68', '#68a890', '#f0f8ff']] }[b];
+    const low = { forest: ['fern', ['#3f8a4a', '#90c860', 0]], city: ['fern', ['#4a7a4a', '#90b060', 0]], desert: ['agave', ['#5a9a90', '#b0e0c8', '#e8b050']], beach: ['fern', ['#4a9a58', '#a8d870', 0]], mountain: ['pinelet', ['#2f6a68', '#68a890', '#f0f8ff']] }[b];
     this.fore = [{ x: -.1, y: H * 1.12, a: .5, s: big(F[0], F[1], 9, F[2] * (b === 'forest' ? 1.9 : 1.75), .5) }, { x: .99, y: H + 11, a: .55, s: plant(low[0], low[1], {}, 3, 1.7 * V, .5) }, { x: .8, y: H + 14, a: .5, s: plant(low[0], low[1], {}, 5, 1.25 * V, .5) }];
     /* small dressing */
-    const D = { forest: ['tuft', ['#4a8c42', '#a8d468', '#ffe080'], 'rock', ['#74728c', '#bcb8cc', '#6aa850'], 'log', ['#7a5648', '#c89868', '#6aa850']], desert: ['tuft', ['#b07c40', '#f0cc78', 0], 'rock', ['#b0685a', '#f0b488', 0], 'bone', ['#c8b8a0', '#fff4e0', 0]], beach: ['tuft', ['#8a9c4c', '#dce08a', 0], 'shell', ['#f08a70', '#ffe0c0', 0], 'rock', ['#74809a', '#c0ccd4', '#60a080']], mountain: ['tuft', ['#5c8280', '#c0dcc8', '#c0a8ff'], 'rock', ['#687090', '#b8c0dc', '#f4f8ff'], 'crystal', ['#78a8e8', '#e8f8ff', 0]] }[b];
+    const D = { forest: ['tuft', ['#4a8c42', '#a8d468', '#ffe080'], 'rock', ['#74728c', '#bcb8cc', '#6aa850'], 'log', ['#7a5648', '#c89868', '#6aa850']], city: ['tuft', ['#5a7a4a', '#a0b860', 0], 'rock', ['#706c84', '#b0acc0', 0], 'log', ['#7a5648', '#c89868', 0]], desert: ['tuft', ['#b07c40', '#f0cc78', 0], 'rock', ['#b0685a', '#f0b488', 0], 'bone', ['#c8b8a0', '#fff4e0', 0]], beach: ['tuft', ['#8a9c4c', '#dce08a', 0], 'shell', ['#f08a70', '#ffe0c0', 0], 'rock', ['#74809a', '#c0ccd4', '#60a080']], mountain: ['tuft', ['#5c8280', '#c0dcc8', '#c0a8ff'], 'rock', ['#687090', '#b8c0dc', '#f4f8ff'], 'crystal', ['#78a8e8', '#e8f8ff', 0]] }[b];
     this.decor = []; const n = Math.round(W * (H - hz) / 1500), hv = i => { let f = 0, o = 0; for (; i; i >>= 1) o += (i & 1) / 2 ** ++f; return o; }; /* evenly scattered: grass everywhere, the odd stone, one showpiece */
     for (let i = 0; i < n; i++) { const q = i === 4 ? 4 : i % 6 === 2 ? 2 : T3 && i % (T3 > 1 ? 3 : 6) === 1 ? 6 : 0, d = hv(i + 1), x = ((i * .618 + r() * .08) % 1), v = i % 4, z = (.55 + d * .4) * (q ? .74 : .82); this.decor.push({ x, d, s: this.spr(`dec${q}.${v}.${z.toFixed(1)}`, () => q === 6 ? plant('bone', ['#b8a890', '#f4e8d0', 0], {}, v + 1, +z.toFixed(1), .13) : plant(D[q], [D[q + 1][0], age(D[q + 1][1], q ? .2 : .8), D[q + 1][2]], {}, v + 1, +z.toFixed(1), .13)), f: r() > .5 }); }
   }
   ground(A, N, w) {
-    const { H, hz } = this, b = this.biome, G = GROUND[b], ill = hex({ forest: '#6a5a3c', desert: '#a8566a', beach: '#8a7088', mountain: '#6a6a9c' }[b]), old = c => mixc(hex(c), ill, this.tier * .17), ca = old(G.a), cb = old(G.b), cc = old(G.c), cd = old(G.d), iA = A.createImageData(w, H), iN = N.createImageData(w, H), shore = this.sea[1];
+    const { H, hz } = this, b = this.biome, G = GROUND[b], ill = hex({ forest: '#6a5a3c', city: '#5a4a5c', desert: '#a8566a', beach: '#8a7088', mountain: '#6a6a9c' }[b]), old = c => mixc(hex(c), ill, this.tier * .17), ca = old(G.a), cb = old(G.b), cc = old(G.c), cd = old(G.d), iA = A.createImageData(w, H), iN = N.createImageData(w, H), shore = this.sea[1];
     const y0 = b === 'beach' ? hz - 6 : hz + 4, rel = (u, v) => b === 'desert' || b === 'beach' ? sin(v * 2.2 + fbm(u * .06, v * .12) * 9) * (b === 'desert' ? 1 : .45) + fbm(u * .2, v * .3) * 1.4 : fbm(u * .22, v * .3) * 3.4 + vnoise(u * .8, v) * .9;
     for (let yy = y0 & ~1; yy < H; yy += 2) { const y = yy, d = (y - hz) / (H - hz), z = 26 / (Math.max(0, d) + .16), sc = .5 + d * .8;
       for (let x = 0; x < w; x += 2) { const put = (c, n) => { for (let q = 0; q < 4; q++) { const i = ((y + (q >> 1)) * w + x + (q & 1)) * 4; if (x + (q & 1) < w && y + (q >> 1) >= y0 && y + (q >> 1) < H) { iA.data.set(c, i); iN.data.set(n, i); } } }, u = (x - w / 2) / sc + 300, v = z * 2.2;
@@ -517,7 +518,7 @@ class Scene {
     { const g = this.b2.getContext('2d'), q = this.cb.getContext('2d'); g.drawImage(this.cg, 0, 0, this.b2.width, this.b2.height); q.drawImage(this.b2, 0, 0, this.cb.width, this.cb.height); }
     gl.viewport(0, 0, this.W, this.H); [this.ca, this.cn, this.cg, this.co, this.cb].forEach((c, i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, this.tex[i]); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); });
     gl.uniform2f(u.uR, this.W, this.H); gl.uniform1f(u.uT, this.calm ? 3 : this.t % 1000); gl.uniform1f(u.uHz, this.hz); gl.uniform1f(u.uNight, L.night);
-    const dim = { rain: 1, tide: 1, gale: .7, blizzard: 1, sand: .8, fire: .7, frost: .4 }[w] || 0, tint = { rain: [.62, .74, .95, .22], tide: [.5, .7, .9, .25], sand: [1.25, .85, .45, .45], fire: [1.3, .6, .35, .3], blizzard: [.95, 1.02, 1.2, .42], frost: [.8, .95, 1.2, .2], heat: [1.25, .95, .6, .2], drought: [1.2, .95, .65, .22], redtide: [1.2, .55, .65, .2], gale: [.7, .8, 1, .2], bloom: [1.15, .95, 1, .08] }[w] || [1, 1, 1, 0];
+    const dim = { rain: 1, tide: 1, gale: .7, blizzard: 1, sand: .8, fire: .7, frost: .4 }[w] || 0, tint = { rain: [.62, .74, .95, .22], tide: [.5, .7, .9, .25], sand: [1.25, .85, .45, .45], fire: [1.3, .6, .35, .3], smog: [1.05, 1, .7, .35], blackout: [.45, .5, .8, .5], blizzard: [.95, 1.02, 1.2, .42], frost: [.8, .95, 1.2, .2], heat: [1.25, .95, .6, .2], drought: [1.2, .95, .65, .22], redtide: [1.2, .55, .65, .2], gale: [.7, .8, 1, .2], bloom: [1.15, .95, 1, .08] }[w] || [1, 1, 1, 0];
     gl.uniform1f(u.uStorm, dim * k); gl.uniform4f(u.uTint, tint[0], tint[1], tint[2], tint[3] * k); gl.uniform1f(u.uFog, 1 + dim * k * .7); gl.uniform1f(u.uHeat, this.calm ? 0 : (w === 'heat' || w === 'drought' || w === 'fire' ? 1.6 * k : this.biome === 'desert' ? clamp(L.el * 1.5 - .35, 0, 1) * (1 - L.night) * 1.1 : 0));
     gl.uniform1f(u.uRay, L.night > .5 ? 0 : (.5 - L.el * .25) * (this.biome === 'forest' ? 1.7 : 1) * (1 - dim * k * .8)); gl.uniform1f(u.uPeril, this.peril * (this.soft ? .62 : .42 + .4 * (this.thump || 0))); gl.uniform1f(u.uFin, this.fin); gl.uniform1f(u.uShake, this.soft ? 0 : Math.round((Math.random() - .5) * this.shake * 2)); gl.uniform1f(u.uFlash, this.soft ? 0 : this.flash); gl.uniform1f(u.uMood, this.mood); gl.uniform1f(u.uDark, this.dark || 0); gl.uniform1f(u.uGrim, this.tier || 0); gl.uniform1f(u.uAur, this.biome === 'mountain' ? L.night * (1 - dim * k * .8) : 0); gl.uniform1f(u.uBio, this.biome === 'beach' ? L.night : 0); gl.uniform1f(u.uCool, this.biome === 'desert' ? L.dusk : 0); gl.uniform1f(u.uLn, Math.min(12, lights.length));
     L.P.forEach((c, i) => gl.uniform3f(u[['uZen', 'uMid', 'uHor', 'uSun', 'uAmb'][i]], ...c)); gl.uniform3f(u.uDir, ...L.dir); gl.uniform2f(u.uSP, ...L.sun); gl.uniform2f(u.uMP, ...L.moon); gl.uniform2f(u.uSea, ...this.sea);

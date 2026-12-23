@@ -51,7 +51,7 @@ const ICO = {
   even: '............|............|............|..ssssssss..|..ssssssss..|............|..ssssssss..|..ssssssss..|............|............|............',
 };
 const icos = new Map(), ico = (k, z = 3) => { if (!icos.has(k)) { const c = ART.canvas(14, 13), g = c.getContext('2d'), L = ICO[k].split('|'), dot = (d, f) => L.forEach((r, y) => [...r].forEach((q, x) => { if (q !== '.') { g.fillStyle = f || INK[q]; g.fillRect(x + 1 + d[0], y + 1 + d[1], 1, 1); } })); for (const d of [[1, 0], [-1, 0], [0, 1], [0, -1]]) dot(d, INK.k); dot([0, 0]); icos.set(k, c.toDataURL()); } return `<img class="px-i" alt="" src="${icos.get(k)}" style="width:${14 * z}px;height:${13 * z}px">`; };
-const WICO = { rain: 'rain', tide: 'tide', redtide: 'tide', frost: 'cold', blizzard: 'cold', gale: 'wind', bloom: 'bloom', fire: 'fire', heat: 'sun', drought: 'sun', sand: 'sand' };
+const WICO = { smog: 'wind', fair: 'bloom', blackout: 'sleep', rain: 'rain', tide: 'tide', redtide: 'tide', frost: 'cold', blizzard: 'cold', gale: 'wind', bloom: 'bloom', fire: 'fire', heat: 'sun', drought: 'sun', sand: 'sand' };
 /* one headline over the scene when something big happens */
 const banner = (t, sub = '', cls = '') => { document.querySelector('.ban')?.remove(); const b = document.createElement('div'); b.className = 'ban ' + cls; b.innerHTML = `<b>${t}</b>${sub ? `<span>${sub}</span>` : ''}`; $('#floats').append(b); setTimeout(() => b.remove(), 2600); };
 /* screens change behind a dithered curtain */
@@ -60,7 +60,7 @@ let curtain = false; function swap(f) { if (scene.calm) return f(); if (curtain)
 function open(html, fn) { sheet.innerHTML = `<div>${html}<div class="cl"><button class="b close" data-close>Close</button></div></div>`; sheet.hidden = false; fn && fn(sheet); sheet.querySelector('[data-close]').focus({ preventScroll: true }); }
 sheet.onclick = e => { if (e.target === sheet || e.target.closest('[data-close]')) sheet.hidden = true; };
 addEventListener('keydown', e => { if (e.key === 'Escape') sheet.hidden = true; });
-const unlocked = (b, t) => t ? !!M.medals[b + (t - 1)] : ORDER.indexOf(b) === 0 || !!M.medals[ORDER[ORDER.indexOf(b) - 1] + 0];
+const unlocked = (b, t) => t ? !!M.medals[b + (t - 1)] : !BIOMES[b].after || !!M.medals[BIOMES[b].after + 0];
 
 /* ---------- title ---------- */
 function title() {
@@ -86,7 +86,7 @@ function stages() {
   const T = CREATOR.traitsOf(D), clim = B => { const w = Math.max(...B.temp) - 2 - T.heat, c = -Math.min(...B.temp) - 2 - T.cold; return w > 0 || c > 0 ? `<p class="s bad"><b>${esc(D.name)} would ${w > 0 && c > 0 ? 'overheat by day and freeze by night' : w > 0 ? 'overheat' : 'freeze'} here.</b> ${[w > 0 ? `Needs ${w} more Heat` : '', c > 0 ? `${w > 0 ? '' : 'Needs '}${c} more Cold` : ''].filter(Boolean).join(' and ')}. Skin, ears and tail are the usual fixes.</p>` : `<p class="s good">${esc(D.name)} is comfortable here.</p>`; };
   /* the biome itself, with its own wildlife and your animal in it */
   const visit = b => { biome(b); const G = CREATOR.genome(D), T = SIM.newRun({ biome: b, tier: 0, parts: { ...D.parts }, coat: [...D.c], name: D.name, seed: 11, rerolls: 0, mod: CREATOR.shapeTraits(D).t, upAdj: 0, body: G.body }); Object.assign(T, { at: SIM.clone(D.at), pat: D.pat, picks: 0 }); T.sp[0].pop = 4; T.turn = 2; scene.setup(b, T); scene.tod = scene.todTo = 2.15; scene.wx = null; scene.wxK = 0; };
-  const hour = [[1, null], [2.1, null], [3, { forest: 'fire', desert: 'sand', beach: 'rain', mountain: 'blizzard' }]], card = (b, i) => { const k = b + i; if (!cards.has(k)) cards.set(k, scene.postcard(hour[i][0], hour[i][1]?.[b] || null, 180, 46, .2, i)); return copy(cards.get(k)); };
+  const hour = [[1, null], [2.1, null], [3, { forest: 'fire', city: 'rain', desert: 'sand', beach: 'rain', mountain: 'blizzard' }]], card = (b, i) => { const k = b + i; if (!cards.has(k)) cards.set(k, scene.postcard(hour[i][0], hour[i][1]?.[b] || null, 180, 46, .2, i)); return copy(cards.get(k)); };
   const draw = () => { const b = view.biome, B = BIOMES[b], open_ = unlocked(b, 0);
     panel.innerHTML = `<div class="biomes">${ORDER.map(k => `<button class="b ${k === b ? 'on' : ''} ${unlocked(k, 0) ? '' : 'shut'}" data-b="${k}">${BIOMES[k].name}</button>`).join('')}</div><p class="s">${B.line}.${open_ ? '' : ` <span class="gold">Win ${BIOMES[ORDER[ORDER.indexOf(b) - 1]].name} I to open it.</span>`}</p>${open_ ? clim(B) : ''}
       ${TIERS.map((T, i) => { const ok = unlocked(b, i), m = M.medals[b + i] || 0; return `<button class="card post" data-t="${i}" ${ok ? '' : 'disabled'}><i data-pc="${i}"></i><h3>${B.name} ${T.name}<span class="medals" aria-label="Medals">${[1, 2, 4].map(q => `<i class="${m & q ? 'on' : ''}"></i>`).join('')}</span></h3><span>${T.turns} turns. ${['Hunters learn slowly.', 'Faster learning, and something invades.', 'Relentless. Invaders, then visitors.'][i]}</span>${ok ? '' : `<div class="gold">Win ${i ? B.name + ' ' + TIERS[i - 1].name : 'the biome before it'} first</div>`}</button>`; }).join('')}

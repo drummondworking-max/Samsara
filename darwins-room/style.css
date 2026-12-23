@@ -1,4 +1,5 @@
 :root{color-scheme:dark;--ink:#f6f1dd;--dim:#b3c2b8;--bg:#0f2422;--lift:#1a3a35;--edge:#5fae7c;--gold:#ffd25e;--good:#8fe388;--bad:#ff8a7a;--rare:#6cc6ff;--epic:#ffb03a;--px:"Jersey 15","Courier New",monospace;--n:3px}
+[data-biome=city]{--bg:#1c1838;--lift:#322a58;--edge:#f070b0;--dim:#c0b4dc}
 [data-biome=desert]{--bg:#2b1720;--lift:#47272d;--edge:#e88a52;--dim:#d8b8aa}
 [data-biome=beach]{--bg:#0c2538;--lift:#153d56;--edge:#4fc0d0;--dim:#a8c6d2}
 [data-biome=mountain]{--bg:#161f3c;--lift:#28345e;--edge:#8fa8ea;--dim:#b4bedc}

@@ -3,7 +3,7 @@
 let ac, out, bus, noise, beds, on = true, beat = 0, bar = 0, wait = 0, night = 0, push = 0, place = 'forest', wx = null;
 /* each biome: a pentatonic scale, a root, four bass steps to walk through, a tempo, and the colour of its air */
 const SC = {
-  forest: { s: [0, 2, 4, 7, 9], r: 196, b: [0, -3, 5, -5], t: .3, air: [900, .5, .010] }, desert: { s: [0, 1, 5, 7, 8], r: 185, b: [0, 0, 1, -4], t: .36, air: [420, .7, .016] },
+  forest: { s: [0, 2, 4, 7, 9], r: 196, b: [0, -3, 5, -5], t: .3, air: [900, .5, .010] }, city: { s: [0, 3, 5, 7, 10], r: 185, b: [0, 3, -2, 5], t: .27, air: [520, .3, .014] }, desert: { s: [0, 1, 5, 7, 8], r: 185, b: [0, 0, 1, -4], t: .36, air: [420, .7, .016] },
   beach: { s: [0, 2, 4, 7, 11], r: 220, b: [0, 5, -3, -5], t: .32, air: [650, .4, .026] }, mountain: { s: [0, 2, 3, 7, 10], r: 174.6, b: [0, -4, 3, -2], t: .38, air: [560, 1.2, .018] },
 };
 const start = () => { if (ac || !on) return; const A = window.AudioContext || window.webkitAudioContext; if (!A) return; try { make(new A()); } catch { ac = null; } };

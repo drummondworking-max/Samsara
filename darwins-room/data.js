@@ -211,6 +211,10 @@ const M = {
   corncobra: S('Corncobra', 'carn', 5, { size: 5, speed: 5, sense: 4, bite: 5, toxin: 3, heat: 4, stealth: 2 }, g('cobra', 'fang', 'hunter', 'hood', 'none', 'none', 'cob', 'whip', ['#ffd83c', '#fff4b0', '#c06a1c'], 0, { ears: { s: 1.15 } }), { mix: 'Corn × cobra' }),
   coralligator: S('Coralligator', 'carn', 3, { size: 9, speed: 3, sense: 4, bite: 8, armor: 6, heat: 3 }, g('croc', 'jaws', 'hunter', 'none', 'paw', 'none', 'coral', 'whip', ['#2c8a86', '#d8f0b8', '#1c5a6a'], 0, { tail: { s: 1.7 } }), { mix: 'Coral × alligator', apex: 1 }),
   strawbeary: S('Strawbeary', 'omni', 7, { size: 5, speed: 4, sense: 5, bite: 5, armor: 2, stealth: 1, cold: 4 }, g('hunch', 'mixed', 'bead', 'nub', 'paw', 'claw', 'berry', 'stub', ['#e23c50', '#ffd8c8', '#ffe27a']), { mix: 'Strawberry × bear' }),
+  pineapigeon: S('Pineapigeon', 'herb', 12, { size: 3, speed: 3, armor: 6, sense: 2, gut: 2, bite: 2, fert: 2 }, g('strut', 'beak', 'bead', 'crest', 'paw', 'wing', 'cone', 'fan', ['#e0a038', '#ffe890', '#4a9a48']), { mix: 'Pineapple × pigeon' }),
+  coconoon: S('Coconoon', 'omni', 7, { size: 4, speed: 3, sense: 4, bite: 3, armor: 6, detox: 2 }, g('puff', 'mixed', 'wide', 'nub', 'paw', 'claw', 'fur', 'brush', ['#7a5438', '#fff4e0', '#3a2420'], 'mask'), { mix: 'Coconut × raccoon' }),
+  bananape: S('Bananape', 'omni', 6, { size: 6, speed: 4, sense: 4, bite: 5, gut: 3, armor: 2 }, g('hunch', 'mixed', 'bead', 'nub', 'paw', 'claw', 'hide', 'none', ['#f0c830', '#fff0b0', '#6a4a20'], 0, { arms: { s: 1.5 } }), { mix: 'Banana × ape' }),
+  taxigator: S('Taxigator', 'carn', 3, { size: 9, speed: 5, sense: 4, bite: 8, armor: 6 }, g('croc', 'jaws', 'hunter', 'none', 'paw', 'none', 'plate', 'whip', ['#f0b820', '#fff0c0', '#2a2438'], 'stripe', { tail: { s: 1.5 } }), { mix: 'Taxi × alligator', apex: 1 }),
 };
 /* Uninvited. Invasives have no natural enemies here. Aliens study you and copy what works. */
 const EVENTS = {
@@ -242,8 +246,29 @@ const BIOMES = {
       [0.6, S('Briar King', 'carn', 3, { size: 8, speed: 3, sense: 4, bite: 7, armor: 4 }, g('titan', 'saber', 'hunter', 'antler', 'paw', 'claw', 'fur', 'brush', ['#4a6a48', '#b8c878', '#7a3a2a'], 'stripe'), { apex: 1 }), M.pavobear],
     ],
   },
+  city: {
+    name: 'City', line: 'Warm bins, bright nights, no manners', after: 'forest',
+    temp: [0, 2, 2, 0], wet: .9,
+    weather: ['rain', 'smog', 'fair', 'blackout'],
+    start: [
+      S('Kerbthistle', 'plant', 85, { armor: 2, toxin: 1, fert: 4 }, { plant: 'flower', c: ['#5a8a4a', '#a8c860', '#f070b8'] }),
+      S('Brimming bin', 'plant', 80, { armor: 3, size: 2, fert: 2 }, { plant: 'bush', c: ['#3a6a70', '#6aa8a0', '#ffb84a'] }),
+      S('Lampcap', 'plant', 60, { toxin: 3, fert: 2 }, { plant: 'shroom', c: ['#e8a030', '#f0e0c0', '#ffe880'] }),
+      S('Lamp moth', 'bug', 50, { speed: 3, fert: 3 }, { bug: 'moth', kin: 'moth', c: ['#c8b0e8', '#fff0ff', '#6a4a8a'] }, { helps: 1 }),
+      S('Drain roach', 'bug', 45, { armor: 4, speed: 1, fert: 3 }, { bug: 'beetle', kin: 'weevil', c: ['#8a4a30', '#d89058', '#3a1a18'] }),
+      S('Statuedove', 'herb', 20, { size: 2, speed: 5, sense: 3, fert: 3, gut: 2, bite: 1 }, g('strut', 'beak', 'bead', 'nub', 'paw', 'wing', 'feather', 'fan', ['#8088a8', '#c8d0e0', '#58b090'])),
+      M.pineapigeon,
+      S('Signal fox', 'carn', 8, { size: 3, speed: 4, sense: 4, bite: 3, stealth: 3 }, g('slink', 'fang', 'hunter', 'tall', 'paw', 'fore', 'fur', 'brush', ['#d85a38', '#ffe8d0', '#3a2a40'])),
+      S('Mattress bug', 'para', 21, { bite: 3, stealth: 2, fert: 3 }, { bug: 'gnat', kin: 'tick', c: ['#a04a5a', '#f0a0a0', '#4a1a28'] }),
+    ],
+    arrive: [
+      [0.2, S('Bin bandit', 'omni', 8, { size: 3, speed: 3, sense: 4, bite: 3, detox: 4, stealth: 3, gut: 1 }, g('puff', 'mixed', 'wide', 'nub', 'paw', 'claw', 'fur', 'brush', ['#7a7a90', '#e8e8f0', '#2a2638'], 'mask')), M.coconoon],
+      [0.4, S('The Commuter', 'omni', 6, { size: 5, speed: 4, sense: 6, bite: 4, stealth: 4, detox: 2 }, g('strut', 'mixed', 'bead', 'nub', 'paw', 'claw', 'fur', 'brush', ['#c8a070', '#f0e0c0', '#4a3a48'], 'mask')), M.bananape],
+      [0.58, S('Underpass king', 'carn', 3, { size: 9, speed: 3, sense: 5, bite: 7, armor: 4 }, g('titan', 'saber', 'hunter', 'nub', 'paw', 'claw', 'fur', 'none', ['#4a4468', '#a890b0', '#f0a040']), { apex: 1 }), M.taxigator],
+    ],
+  },
   desert: {
-    name: 'Desert', line: 'Burning noons, freezing nights',
+    name: 'Desert', after: 'forest', line: 'Burning noons, freezing nights',
     temp: [1, 5, 3, -3], wet: .8,
     weather: ['heat', 'sand', 'bloom', 'drought'],
     start: [
@@ -264,7 +289,7 @@ const BIOMES = {
     ],
   },
   beach: {
-    name: 'Beach', line: 'Plenty, until the tide turns',
+    name: 'Beach', after: 'desert', line: 'Plenty, until the tide turns',
     temp: [0, 3, 1, -1], wet: 1.1,
     weather: ['tide', 'redtide', 'heat', 'gale'],
     start: [
@@ -285,7 +310,7 @@ const BIOMES = {
     ],
   },
   mountain: {
-    name: 'Mountain', line: 'Thin air, little food, long nights',
+    name: 'Mountain', after: 'beach', line: 'Thin air, little food, long nights',
     temp: [-3, -1, -2, -5], wet: .72,
     weather: ['blizzard', 'frost', 'bloom', 'gale'],
     start: [
@@ -306,7 +331,7 @@ const BIOMES = {
     ],
   },
 };
-const ORDER = ['forest', 'desert', 'beach', 'mountain'];
+const ORDER = ['forest', 'city', 'desert', 'beach', 'mountain'];
 
 const WEATHER = {
   rain:    { name: 'Long rain',   line: 'Plants surge, and so do parasites', temp: -1, grow: 1.6, para: 1.7 },
@@ -319,6 +344,9 @@ const WEATHER = {
   tide:    { name: 'King tide',   line: 'The shore floods',                  temp: -1, grow: .5, hurt: .035 },
   redtide: { name: 'Red tide',    line: 'Plants turn poisonous',             grow: .8, toxin: 4 },
   gale:    { name: 'Gale',        line: 'Wind chill, and scent is useless',  temp: -3, sense: -2, grow: .8 },
+  smog:    { name: 'Smog',        line: 'Everything edible turns bitter',    grow: .7, toxin: 3, sense: -2 },
+  fair:    { name: 'Street fair', line: 'Dropped food on every corner',      grow: 2.4 },
+  blackout:{ name: 'Blackout',    line: 'The lights go out. Nobody can see', temp: -2, sense: -3, grow: .8 },
   blizzard:{ name: 'Blizzard',    line: 'Killing cold, no visibility',       temp: -4, sense: -3, grow: .3 },
 };
 const PHASES = ['Dawn', 'Day', 'Dusk', 'Night'];
@@ -327,7 +355,7 @@ const TIERS = [
   { name: 'II',  turns: 40, evo: 1.3,  boost: 1, harsh: 1, press: 1, start: 14 },
   { name: 'III', turns: 48, evo: 1.6,  boost: 2, harsh: 2, press: 1.45, start: 14 },
 ];
-const WHEN = {'Gilt moth': 'night', 'Rotweevil': 'day', 'Bramblebuck': 'day', 'Duskfang': 'night', 'Snufflemaw': 'day', 'Gloamwing': 'night', 'Briar King': 'day', 'Ember locust': 'day', 'Glass scarab': 'night', 'Dune jerrit': 'night', 'Sandwhip': 'night', 'Kettle skink': 'day', 'Sunstalker': 'day', 'Mirage wyrm': 'day', 'Foamfly': 'day', 'Sandhopper': 'night', 'Pebbleback': 'day', 'Reef stoat': 'night', 'Gull warden': 'day', 'Brinejaw': 'night', 'Drowned queen': 'night', 'Frostmidge': 'day', 'Pikling': 'day', 'Whitefoot': 'night', 'Raven duke': 'day', 'Talus wolf': 'night', 'Avalanche': 'day', 'Toadstool': 'night', 'Crabapple': 'day', 'Lunawolf': 'night', 'Pavobear': 'day', 'Sunflowl': 'day', 'Scorvulture': 'day', 'Jellyhart': 'night', 'Lobstrich': 'day', 'Kraquila': 'day', 'Ramshell': 'day', 'Pinegolin': 'night', 'Mantoth': 'day'};
+const WHEN = {'Lamp moth': 'night', 'Drain roach': 'night', 'Statuedove': 'day', 'Pineapigeon': 'day', 'Signal fox': 'night', 'Bin bandit': 'night', 'Coconoon': 'night', 'The Commuter': 'day', 'Bananape': 'day', 'Taxigator': 'night', 'Gilt moth': 'night', 'Rotweevil': 'day', 'Bramblebuck': 'day', 'Duskfang': 'night', 'Snufflemaw': 'day', 'Gloamwing': 'night', 'Briar King': 'day', 'Ember locust': 'day', 'Glass scarab': 'night', 'Dune jerrit': 'night', 'Sandwhip': 'night', 'Kettle skink': 'day', 'Sunstalker': 'day', 'Mirage wyrm': 'day', 'Foamfly': 'day', 'Sandhopper': 'night', 'Pebbleback': 'day', 'Reef stoat': 'night', 'Gull warden': 'day', 'Brinejaw': 'night', 'Drowned queen': 'night', 'Frostmidge': 'day', 'Pikling': 'day', 'Whitefoot': 'night', 'Raven duke': 'day', 'Talus wolf': 'night', 'Avalanche': 'day', 'Toadstool': 'night', 'Crabapple': 'day', 'Lunawolf': 'night', 'Pavobear': 'day', 'Sunflowl': 'day', 'Scorvulture': 'day', 'Jellyhart': 'night', 'Lobstrich': 'day', 'Kraquila': 'day', 'Ramshell': 'day', 'Pinegolin': 'night', 'Mantoth': 'day'};
 for (const d of [...Object.values(M), ...ORDER.flatMap(b => [...BIOMES[b].start, ...BIOMES[b].arrive.flatMap(a => a.slice(1))])]) if (WHEN[d.name]) d.when = WHEN[d.name];
 globalThis.DATA = { clash, budget, spent, TRAITS, PARTS, SLOTS, FOUNDERS, COATS, DIETS, PERKS, RARITY, ACTIONS, BIOMES, ORDER, WEATHER, PHASES, TIERS, CHIMERAS: M, EVENTS };
 })();

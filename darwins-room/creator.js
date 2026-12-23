@@ -70,10 +70,10 @@ function thumb(slot, id, D, o = {}) {
 function shot(G, scale = 1.05, dir = 1) { const k = scale + '.' + dir + JSON.stringify(G); if (!thumbs.has(k)) { if (thumbs.size > 240) thumbs.clear(); thumbs.set(k, creature(G, { a: 'idle', p: .15 }, scale, { dir }).lit()); } return copy(thumbs.get(k)); }
 const copy = c => { const o = canvas(c.width, c.height); o.getContext('2d').drawImage(c, 0, 0); return o; };
 
-let D, tab, sel, dir, meta, done, view, act = null, drag = null, gaze = null, past = [], last = '', t = 0, on = false;
+let D, tab, sel, dir, meta, done, view, act = null, drag = null, gaze = null, past = [], last = '', t = 0, on = false, at;
 const owned = (slot, id) => { const p = PARTS[slot][id]; return p.from ? !!meta.claimed[slot + '.' + id] : p.lv <= meta.lv; };
 
-function open(m, design, cb) { meta = m; D = design || fresh(FOUNDERS[0]); tab = 'body'; sel = 2; dir = 0; done = cb; on = true; act = drag = gaze = null; past = []; last = JSON.stringify(D); touch.clear(); $('#bench').hidden = false; $('#stage').style.touchAction = 'none'; tools(); fit(); draw(); panel(); }
+function open(m, design, cb) { meta = m; D = design || fresh(FOUNDERS[0]); tab = 'body'; sel = 2; dir = 0; done = cb; on = true; at = undefined; act = drag = gaze = null; past = []; last = JSON.stringify(D); touch.clear(); $('#bench').hidden = false; $('#stage').style.touchAction = 'none'; tools(); fit(); draw(); panel(); }
 function close() { if (on) $('#stage').style.touchAction = ''; on = false; $('#bench').hidden = true; $('#handles').innerHTML = ''; }
 /* undo keeps whole designs */
 const commit = () => { const now = JSON.stringify(D); if (now !== last) { past.push(last); if (past.length > 40) past.shift(); last = now; } const u = $('#undo'); if (u) u.hidden = !past.length; };
@@ -221,7 +221,7 @@ function panel() {
   const live = (id, f) => { const r = $('#' + id); if (r) { r.oninput = () => { act = null; f(+r.value); draw(); }; r.onchange = () => { commit(); fit(); draw(); panel(); }; } };
   live('rad', v => D.body.n[sel][2] = v); live('leg', v => D.body.leg = v); live('psz', v => D.at[tab] = { ...D.at[tab], s: v });
   $('#nm').oninput = e => { D.name = e.target.value; last = JSON.stringify(D); }; $('#dub').onclick = () => { D.name = $('#nm').value = christen(D, D.name); last = JSON.stringify(D); AUDIO.play('tap'); }; $('#go').onclick = () => { D.name = D.name.trim() || 'Nameless'; AUDIO.play('tap'); done(D); };
-  $('#again').onclick = () => { const L = FOUNDERS.filter(f => !(f.unlock > meta.lv)), i = (L.findIndex(f => f.parts.body === D.parts.body && f.parts.mouth === D.parts.mouth) + 1) % L.length; become(fresh(L[i])); sel = 2; commit(); fit(); play('hop'); panel(); };
+  $('#again').onclick = () => { const L = FOUNDERS.filter(f => !(f.unlock > meta.lv)), i = ((at = at !== undefined && L[at] ? at : L.findIndex(f => Object.keys(f.parts).every(k => f.parts[k] === D.parts[k])), at) + 1) % L.length; at = i; become(fresh(L[i])); sel = 2; commit(); fit(); play('hop'); panel(); };
   el.onclick = e => { const b = e.target.closest('button'); if (!b || !on) return; const q = b.dataset;
     if (q.tab) { tab = q.tab; fitTab(); el.scrollTop = 0; el.querySelector('.parts')?.scrollTo(0, 0); }
     else if (q.id) { if (!owned(tab, q.id) || b.getAttribute('aria-disabled')) return refuse(); if (D.parts[tab] === q.id) return play(tab === 'mouth' ? 'bite' : 'hop'); if (tab === 'body') D.body = clone(PLANS[q.id]); D.parts[tab] = q.id; if (tab !== 'body') delete D.at[tab]; play(tab === 'mouth' ? 'bite' : 'hop'); AUDIO.play(tab === 'mouth' ? 'munch' : 'tap'); }

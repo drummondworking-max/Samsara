@@ -87,6 +87,7 @@ const GUIDE = [
   ['Mutations', 'Some choices remake your body: at most 3 in a run. They cost no part or habit slot, and there is no way back.'],
   ['Fusions', 'Take one part twice and learn the right habit, and the two fuse into something new. The cards say when one is close.'],
   ['The City', 'Bins fill up at every dawn and hardly regrow in between. Street lamps burn all night, so Hide is 2 Stealth weaker then, except in a blackout. Raccoons steal 15% of your stored food each dusk and night. Buried food is safe from them.'],
+  ['Tall and low', 'Hunters catch climbers a third less often in the Forest and a fifth less in the City, but half again as often in the Desert, where nothing grows tall.'],
   ['Eaten thin', 'When fewer than half the plants are left, food runs short. Roam then finds fresh ground: as much food as Feed, and the plants at home recover. An empty larder halves your young but never stops them.'],
   ['Forms', 'Once your traits are high enough for your first Form, the ability it still needs is always among your next choices. The first card is the one that leads towards your nearest Form.'],
 ];

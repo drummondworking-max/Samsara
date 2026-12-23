@@ -33,7 +33,7 @@ function abil(S, s) {
     crack: t.bite >= 6 ? 1 : t.bite >= 4 && (L.arms === 'pincer' || L.mouth === 'beak') ? 1 : t.bite >= 5 ? .6 : 0 };
 }
 const LIGHT = 4; // heaviest animal the thin branches will hold
-const KN = { top: 1.6, tree: .34, twig: .45, shell: .7, lice: .65, past: .6, eat: .007, pack: .6, steep: .5, loud: 2, cover: .3, air: .9, up: 2, veil: .15, veilF: 1, lvc: .05, bin: 2.4, bin0: .05, odd: .5, vamp: 2, starve: .1, lean: .5, lard: .6, xp0: 4.8, xpr: 2.8, mate: .4, toll0: 1.12, toll1: 1.75, toll2: 1.75, calm: .75, jaw: .2, fert: .09, den: 2, feed: 1.65, breed: .7, hide: .55, roam: .68, para: .7, gap: .7, room: 50, roomL: 3, draw: .025, birth: .118, brd: 1.75, idle: .7, brink: 2, need: 1.7, rare: .4, rmax: 1, rmin: .3, lvb: .03, cap: .65, cap0: .5, r0: .05, r1: 5, tox: 4.3, ptox: .25, follow: .07, evo: 1.4, floor: .08, rest: .4, catch: 10, ...globalThis.KN };
+const KN = { top: 1.6, tree: .34, twig: .45, shell: .7, lice: .65, past: .6, eat: .007, pack: .6, steep: .5, loud: 2, cover: .3, air: .9, up: 2, veil: .15, veilF: 1, lvc: .05, bin: 3, bin0: .05, odd: .5, vamp: 2, starve: .1, lean: .5, lard: .6, xp0: 4.8, xpr: 2.8, mate: .4, toll0: 1.12, toll1: 1.75, toll2: 1.75, calm: .75, jaw: .2, fert: .09, den: 2, feed: 1.65, breed: .7, hide: .55, roam: .68, para: .7, gap: .7, room: 50, roomL: 3, draw: .025, birth: .118, brd: 1.75, idle: .7, brink: 2, need: 1.7, rare: .4, rmax: 1, rmin: .3, lvb: .03, cap: .65, cap0: .5, r0: .05, r1: 5, tox: 4.3, ptox: .25, follow: .07, evo: 1.4, floor: .08, rest: .4, catch: 10, ...globalThis.KN };
 const SHELL = 5; // armour at which an animal counts as shelled
 /* 0..1: can a physically get at b? */
 function access(S, a, b, A = a.t, B = b.t) {
@@ -41,7 +41,7 @@ function access(S, a, b, A = a.t, B = b.t) {
   if (b.kind === 'plant') return b.t.size >= 3 && !(p.fly || p.climb || A.size >= 7 || (a.kind === 'you' && mul(S, 'reach') > 1)) ? .45 : b.t.size >= 3 && a.kind === 'you' && p.climb ? KN.top * (form(S, 'canopy') ? 1.5 : 1) : 1;
   if (a.kind === 'para') return b.kind === 'you' && B.size <= LIGHT && abil(S, b).climb ? KN.lice : 1; // ticks wait on the ground
   let k = 1; if (!(p.fly || p.leap) && abil(S, B === b.t ? b : { ...b, t: B }).fly) k *= b.kind === 'you' ? KN.air : .2; // you still have to land
-  else if (b.kind === 'you' && B.size <= LIGHT && abil(S, b).climb && !p.fly) k *= (p.climb && A.size <= LIGHT ? KN.twig : KN.tree) * (form(S, 'canopy') ? .4 : 1); // up a tree, on branches a heavier hunter cannot use
+  else if (b.kind === 'you' && B.size <= LIGHT && abil(S, b).climb && !p.fly) k *= (p.climb && A.size <= LIGHT ? KN.twig : KN.tree) * (BIOMES[S.biome].trees || 1) * (form(S, 'canopy') ? .4 : 1); // up a tree, on branches a heavier hunter cannot use
   if (B.armor >= SHELL) k *= b.kind === 'you' ? A.bite < B.armor ? KN.shell : 1 : Math.max(a.kind === 'you' ? .3 : .5, p.crack); return k; // your shell holds until a bite outgrows it
 }
 /* what an upgrade would open for you, and which hunters it would shut out */
@@ -70,7 +70,8 @@ function newRun({ biome, tier, parts, coat, name, seed, rerolls = 1, mod = {}, u
     ema: { feed: .25, breed: .25, hide: .25, roam: .25 }, weather: null, next: null, fallow: 0, contest: 0, arrivals: [], rerolls0: rerolls,
     deaths: { hunted: 0, exposure: 0, parasites: 0, hunger: 0, wager: 0 }, by: {}, peak: 0, peakPop: 0, born: 0, kills: 0, miles: [], adapted: 0, over: null, seen: [] };
   addSp(S, { name, kind: 'you', pop: T.start, t: blank(), look: { ...parts } });
-  for (const d of B.start) addSp(S, d, T.boost);
+  S.alt = []; { const g = { rng: seed * 31 + 7 | 0 }, used = new Set(); for (const d of B.alt || []) if (!used.has(d.kind) && rnd(g) < .5) { S.alt.push(d.name); used.add(d.kind); } } // one of each role at most is swapped, by its own dice
+  for (const d of B.start) addSp(S, B.alt?.find(a => a.for === d.name && S.alt.includes(a.name)) || d, T.boost);
   S.arrivals = B.arrive.map(a => Math.round(a[0] * T.turns));
   S.food = T.start * 1.6;
   sync(S);
@@ -517,7 +518,7 @@ function skip(S) { S.food = Math.min(foodCap(S), S.food + me(S).pop * .8); }
 
 /* Invaders: the native and one chimera, one enters. Each teaches you the thing it is best at. */
 function invaders(S, n) {
-  const here = new Set(S.sp.map(s => s.name)), [nat, ...mix] = BIOMES[S.biome].arrive[n].slice(1).filter(d => !here.has(d.name)), list = [nat, mix.length && pick({ rng: S.seed + n * 7919 | 0 }, mix)].filter(Boolean); // from the seed, so a reloaded save offers the same pair
+  const here = new Set(S.sp.map(s => s.name)), [nat, ...mix] = BIOMES[S.biome].arrive[n].slice(1).map(d => BIOMES[S.biome].alt?.find(a => a.for === d.name && S.alt?.includes(a.name)) || d).filter(d => !here.has(d.name)), list = [nat, mix.length && pick({ rng: S.seed + n * 7919 | 0 }, mix)].filter(Boolean); // from the seed, so a reloaded save offers the same pair
   let had; return list.map(d => { // two newcomers never bring the same gift
     d = clone(d); const best = had = Object.entries(d.t).filter(([k]) => k !== had && !['heat', 'cold', 'size', 'immune', 'gut', 'fert'].includes(k)).sort((a, b) => b[1] - a[1])[0][0];
     d.gift = { [best]: 2 }; if (n === 2) d.gift = { [best]: 3, [S.diet === 'herb' ? 'fert' : 'bite']: 1 };

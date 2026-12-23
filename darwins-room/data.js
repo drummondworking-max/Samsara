@@ -234,7 +234,7 @@ const EVENTS = {
 };
 const BIOMES = {
   forest: {
-    name: 'Forest', line: 'Mild, crowded, always listening',
+    name: 'Forest', line: 'Tall trees shelter climbers', trees: .67,
     temp: [-1, 1, 0, -2], wet: 1,
     weather: ['rain', 'frost', 'bloom', 'fire'],
     start: [
@@ -256,7 +256,7 @@ const BIOMES = {
     ],
   },
   city: {
-    name: 'City', line: 'Bins fill at dawn, lamps burn all night', bright: 1, after: 'forest',
+    name: 'City', line: 'Bins fill at dawn, lamps burn all night', bright: 1, trees: .8, after: 'forest',
     temp: [0, 2, 2, 0], wet: .9,
     weather: ['rain', 'smog', 'fair', 'blackout'],
     start: [
@@ -276,7 +276,7 @@ const BIOMES = {
       [0.58, S('Underpass king', 'carn', 3, { size: 9, speed: 3, sense: 5, bite: 7, armor: 4 }, g('ape', 'mixed', 'hunter', 'nub', 'paw', 'none', 'hide', 'none', ['#46426c', '#d0a890', '#262040'], 0, { mouth: { s: .74 }, ears: { s: .9 } }, { feat: 'crown' }), { apex: 1 }), M.taxigator],
     ],
   },
-  desert: {
+  desert: { trees: 1.5,
     name: 'Desert', after: 'forest', line: 'Burning noons, freezing nights',
     temp: [1, 5, 3, -3], wet: .8,
     weather: ['heat', 'sand', 'bloom', 'drought'],
@@ -365,6 +365,6 @@ const TIERS = [
   { name: 'III', turns: 48, evo: 1.6,  boost: 2, harsh: 2, press: 1.45, start: 14 },
 ];
 const WHEN = {'Lamp moth': 'night', 'Drain roach': 'night', 'Statuedove': 'day', 'Pineapigeon': 'day', 'Signal fox': 'night', 'Bin bandit': 'night', 'Coconoon': 'night', 'The Commuter': 'day', 'Bananape': 'day', 'Taxigator': 'night', 'Gilt moth': 'night', 'Rotweevil': 'day', 'Bramblebuck': 'day', 'Duskfang': 'night', 'Snufflemaw': 'day', 'Gloamwing': 'night', 'Briar King': 'day', 'Ember locust': 'day', 'Glass scarab': 'night', 'Dune jerrit': 'night', 'Sandwhip': 'night', 'Kettle skink': 'day', 'Sunstalker': 'day', 'Mirage wyrm': 'day', 'Foamfly': 'day', 'Sandhopper': 'night', 'Pebbleback': 'day', 'Reef stoat': 'night', 'Gull warden': 'day', 'Brinejaw': 'night', 'Drowned queen': 'night', 'Frostmidge': 'day', 'Pikling': 'day', 'Whitefoot': 'night', 'Raven duke': 'day', 'Talus wolf': 'night', 'Avalanche': 'day', 'Toadstool': 'night', 'Crabapple': 'day', 'Lunawolf': 'night', 'Pavobear': 'day', 'Sunflowl': 'day', 'Scorvulture': 'day', 'Jellyhart': 'night', 'Lobstrich': 'day', 'Kraquila': 'day', 'Ramshell': 'day', 'Pinegolin': 'night', 'Mantoth': 'day'};
-for (const d of [...Object.values(M), ...ORDER.flatMap(b => [...BIOMES[b].start, ...BIOMES[b].arrive.flatMap(a => a.slice(1))])]) if (WHEN[d.name]) d.when = WHEN[d.name];
+for (const d of [...Object.values(M), ...ORDER.flatMap(b => [...BIOMES[b].start, ...(BIOMES[b].alt || []), ...BIOMES[b].arrive.flatMap(a => a.slice(1))])]) if (WHEN[d.name]) d.when = WHEN[d.name];
 globalThis.DATA = { clash, budget, spent, TRAITS, PARTS, SLOTS, FOUNDERS, COATS, DIETS, PERKS, RARITY, ACTIONS, BIOMES, ORDER, WEATHER, PHASES, TIERS, CHIMERAS: M, EVENTS };
 })();

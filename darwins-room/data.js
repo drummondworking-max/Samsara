@@ -246,7 +246,7 @@ const M = {
   strawbeary: S('Strawbeary', 'omni', 7, { size: 5, speed: 4, sense: 5, bite: 5, armor: 2, stealth: 1, cold: 4 }, g('hunch', 'mixed', 'bead', 'nub', 'paw', 'claw', 'berry', 'stub', ['#e23c50', '#ffd8c8', '#ffe27a']), { mix: 'Strawberry × bear' }),
   pineapigeon: S('Pineapigeon', 'herb', 12, { size: 3, speed: 3, armor: 6, sense: 2, gut: 2, bite: 2, fert: 2 }, g('dove', 'beak', 'bead', 'none', 'web', 'wing', 'scale', 'fan', ['#f2c23c', '#fff0a0', '#b0702a'], 0, { tail: { s: .8 }, arms: { s: .95, v: 0 }, mouth: { s: .8 } }, { feat: 'pine' }), { mix: 'Pineapple × pigeon' }),
   coconoon: S('Coconoon', 'omni', 7, { size: 4, speed: 3, sense: 4, bite: 3, armor: 6, detox: 2 }, g('puff', 'mixed', 'bead', 'nub', 'paw', 'fore', 'hide', 'brush', ['#8a5c3a', '#fff6e6', '#38221e'], 'bandit', { tail: { s: 1.3 }, ears: { s: 1.2 } }, { feat: 'shell' }), { mix: 'Coconut × raccoon', raid: 1 }),
-  bananape: S('Bananape', 'omni', 6, { size: 6, speed: 4, sense: 4, bite: 5, gut: 3, armor: 2 }, g('ape', 'mixed', 'bead', 'nub', 'paw', 'none', 'hide', 'none', ['#7a4c30', '#f0c898', '#3c2420'], 0, { mouth: { s: .72 } }, { feat: 'peel' }), { mix: 'Banana × ape' }),
+  bananape: S('Bananape', 'omni', 6, { size: 6, speed: 4, sense: 4, bite: 5, gut: 3, armor: 2 }, g('ape', 'none', 'bead', 'none', 'paw', 'none', 'hide', 'none', ['#7a4c30', '#f0c898', '#3c2420'], 0, { eyes: { x: 2.2 } }, { feat: 'peel' }), { mix: 'Banana × ape' }),
   taxigator: S('Taxigator', 'carn', 3, { size: 9, speed: 5, sense: 4, bite: 8, armor: 6 }, g('croc', 'jaws', 'hunter', 'none', 'paw', 'none', 'hide', 'whip', ['#f6bc28', '#fff2cc', '#2a2438'], 0, { tail: { s: 1.5 } }, { feat: 'cab', big: 1.36 }), { mix: 'Taxi × alligator', apex: 1 }),
 };
 /* Uninvited. Invasives have no natural enemies here. Aliens study you and copy what works. */
@@ -269,11 +269,11 @@ const BIOMES = {
       S('Snapdragon', 'plant', 80, { armor: 2, size: 2, fert: 2 }, { plant: 'snap', c: ['#3f9a58', '#9fe070', '#f0487a'] }, { mix: 'Flower × dragon' }),
       S('Elderwick', 'plant', 55, { toxin: 4, fert: 1 }, { plant: 'shroom', c: ['#b7566f', '#f0d8c4', '#8ff0d8'] }),
       S('Gilt moth', 'bug', 50, { speed: 2, fert: 3, stealth: 1 }, { bug: 'moth', kin: 'moth', c: ['#f0c860', '#fff0b8', '#a0603a'] }, { helps: 1 }),
-      S('Rotweevil', 'bug', 40, { armor: 3, fert: 2 }, { bug: 'beetle', kin: 'weevil', c: ['#3c4f8a', '#7a9ad8', '#1c2448'] }),
-      S('Thistlehare', 'herb', 22, { size: 2, speed: 4, sense: 2, fert: 3, stealth: 1, gut: 1, bite: 1 }, g('puff', 'molar', 'wide', 'tall', 'spring', 'fore', 'fur', 'stub', ['#a08a70', '#f2e6d0', '#5c4634'], 0, 0, { feat: 'thistle' })),
+      S('Rotweevil', 'bug', 40, { armor: 3, fert: 2 }, { bug: 'beetle', kin: 'acorn', c: ['#cc8a44', '#f4cc84', '#6a3e30'] }, { mix: 'Acorn × weevil' }),
+      S('Thistlehare', 'herb', 22, { size: 2, speed: 4, sense: 2, fert: 3, stealth: 1, gut: 1, bite: 1 }, g('puff', 'molar', 'wide', 'tall', 'spring', 'fore', 'fur', 'stub', ['#b8a48c', '#fff4e0', '#6c5444'], 0, 0, { feat: 'thistle' }), { mix: 'Thistle × hare' }),
       M.toadstool,
       S('Bramblebuck', 'herb', 12, { size: 5, speed: 3, sense: 3, armor: 2, gut: 2, bite: 2 }, g('lope', 'molar', 'bead', 'antler', 'hoof', 'fore', 'fur', 'stub', ['#a8623a', '#efd2a4', '#5a3a24'], 'spot', { ears: { s: 1.15 } }, { feat: 'bramble' })),
-      S('Duskfang', 'carn', 10, { size: 4, speed: 3, sense: 3, bite: 3, stealth: 2 }, g('slink', 'fang', 'hunter', 'tall', 'paw', 'fore', 'fur', 'none', ['#56608c', '#d4d0e4', '#2a2c48'], 0, 0, { feat: 'dusk', leg: 5 })),
+      S('Duskfang', 'carn', 10, { size: 4, speed: 3, sense: 3, bite: 3, stealth: 2 }, g('slink', 'fang', 'hunter', 'tall', 'paw', 'fore', 'fur', 'none', ['#5a4478', '#f0dcd0', '#2e2248'], 0, 0, { feat: 'dusk', leg: 6 }), { mix: 'Maple leaf × fox' }),
       S('Needlegnat', 'para', 21, { bite: 2, speed: 2, fert: 3 }, { bug: 'gnat', kin: 'gnat', c: ['#8a3a4a', '#e87a7a', '#3a1420'] }),
     ],
     alt: [
@@ -283,7 +283,7 @@ const BIOMES = {
       { for: 'Mossbell', ...S('Lanternfruit', 'plant', 95, { armor: 1, toxin: 1, fert: 3 }, { plant: 'bush', c: ['#2f7a4c', '#5fb068', '#ff8f4a'] }) },
     ],
     arrive: [
-      [0.22, S('Snufflemaw', 'omni', 7, { size: 5, sense: 3, bite: 3, armor: 2, gut: 1, speed: 1 }, g('hunch', 'tusk', 'bead', 'nub', 'paw', 'claw', 'fur', 'stub', ['#6a5a50', '#c8ab88', '#3a2c2a'], 0, 0, { feat: 'snoot' })), M.crabapple],
+      [0.22, S('Snufflemaw', 'omni', 7, { size: 5, sense: 3, bite: 3, armor: 2, gut: 1, speed: 1 }, g('hunch', 'tusk', 'bead', 'nub', 'paw', 'claw', 'hide', 'none', ['#e49a8e', '#ffd2c2', '#8c4650'], 0, 0, { feat: 'snoot' }), { mix: 'Log × boar' }), M.crabapple],
       [0.42, S('Gloamwing', 'carn', 6, { size: 4, speed: 5, sense: 5, bite: 3, stealth: 3 }, g('strut', 'fang', 'wide', 'tall', 'paw', 'none', 'fur', 'none', ['#9a72ac', '#ecd4bc', '#5a3a78'], 0, { ears: { s: 1.3 } }, { feat: 'cape', leg: 5 })), M.lunawolf, M.dandelion],
       [0.6, S('Briar King', 'carn', 3, { size: 8, speed: 3, sense: 4, bite: 7, armor: 4 }, g('titan', 'saber', 'hunter', 'none', 'paw', 'claw', 'fur', 'brush', ['#5c3a52', '#e0b8a0', '#2c1a34'], 0, 0, { feat: 'briar' }), { mix: 'Bear × bramble', apex: 1 }), M.pavobear],
     ],
@@ -300,7 +300,7 @@ const BIOMES = {
       S('Drain roach', 'bug', 45, { armor: 4, speed: 1, fert: 3 }, { bug: 'beetle', kin: 'roach', c: ['#a0522c', '#d89058', '#3a1a18'] }),
       S('Statuedove', 'herb', 20, { size: 2, speed: 5, sense: 3, fert: 3, gut: 2, bite: 1 }, g('dove', 'beak', 'bead', 'none', 'web', 'wing', 'hide', 'fan', ['#8a94b4', '#ccd4e4', '#4a5274'], 0, { tail: { s: .72 }, arms: { s: .78 }, mouth: { s: .72 } }, { feat: 'dove' })),
       M.pineapigeon,
-      S('Signal fox', 'carn', 8, { size: 3, speed: 4, sense: 4, bite: 3, stealth: 3 }, g('slink', 'fang', 'hunter', 'tall', 'paw', 'fore', 'fur', 'signal', ['#5c5a78', '#f4eef4', '#2a2438'], 'socks', { tail: { s: 1.25 }, ears: { s: 1.15 } }, { leg: 6 })),
+      S('Signal fox', 'carn', 8, { size: 3, speed: 4, sense: 4, bite: 3, stealth: 3 }, g('slink', 'fang', 'hunter', 'tall', 'paw', 'fore', 'fur', 'signal', ['#e07a3c', '#fff2e2', '#3a2438'], 'socks', { tail: { s: 1.15 }, ears: { s: 1.15 } }, { leg: 6 }), { mix: 'Traffic light × fox' }),
       S('Mattress bug', 'para', 21, { bite: 3, stealth: 2, fert: 3 }, { bug: 'gnat', kin: 'mattress', c: ['#c86a5a', '#fff0e8', '#4a1a28'] }),
     ],
     alt: [
@@ -312,7 +312,7 @@ const BIOMES = {
     arrive: [
       [0.2, S('Bin bandit', 'omni', 8, { size: 3, speed: 3, sense: 4, bite: 3, detox: 4, stealth: 3, gut: 1 }, g('puff', 'mixed', 'bead', 'nub', 'paw', 'fore', 'fur', 'brush', ['#8c8ca4', '#f0f0f4', '#2a2638'], 'bandit', { tail: { s: 1.3 }, ears: { s: 1.2 } }, { feat: 'coon' }), { raid: 1 }), M.coconoon],
       [0.4, S('The Commuter', 'omni', 6, { size: 5, speed: 4, sense: 6, bite: 4, stealth: 4, detox: 2 }, g('stack', 'mixed', 'bead', 'none', 'paw', 'none', 'hide', 'none', ['#8c8ca4', '#f0f0f4', '#2a2638'], 'bandit', 0, { feat: 'coat' }), { raid: 1 }), M.bananape],
-      [0.58, S('Underpass king', 'carn', 3, { size: 9, speed: 3, sense: 5, bite: 7, armor: 4 }, g('ape', 'mixed', 'hunter', 'nub', 'paw', 'none', 'hide', 'none', ['#46426c', '#d0a890', '#262040'], 0, { mouth: { s: .74 }, ears: { s: .9 } }, { feat: 'crown' }), { apex: 1 }), M.taxigator],
+      [0.58, S('Underpass king', 'carn', 3, { size: 9, speed: 3, sense: 5, bite: 7, armor: 4 }, g('ape', 'none', 'hunter', 'none', 'paw', 'none', 'hide', 'none', ['#46426c', '#d0a890', '#262040'], 0, { eyes: { x: 2.2 } }, { feat: 'crown' }), { apex: 1 }), M.taxigator],
     ],
   },
   desert: { trees: 1.5,
@@ -327,7 +327,7 @@ const BIOMES = {
       S('Glass scarab', 'bug', 40, { armor: 5, fert: 2 }, { bug: 'beetle', kin: 'scarab', c: ['#3aa8a0', '#c0fff0', '#1a4a58'] }, { helps: 1 }),
       S('Dune jerrit', 'herb', 20, { size: 1, speed: 5, sense: 3, fert: 3, stealth: 2, heat: 3, gut: 1, bite: 2 }, g('puff', 'molar', 'wide', 'fan', 'spring', 'fore', 'fur', 'whip', ['#fbeed2', '#ffffff', '#9a4a5a'], 0, { ears: { s: 1.5 } }, { feat: 'pom' })),
       M.cactupine,
-      S('Sandwhip', 'carn', 7, { size: 3, speed: 4, sense: 3, bite: 3, stealth: 4, heat: 3 }, g('slink', 'fang', 'hunter', 'none', 'paw', 'none', 'hide', 'none', ['#c0483a', '#fbe0a0', '#7a2430'], 0, 0, { feat: 'fin' })),
+      S('Sandwhip', 'carn', 7, { size: 3, speed: 4, sense: 3, bite: 3, stealth: 4, heat: 3 }, g('slink', 'fang', 'hunter', 'none', 'paw', 'none', 'hide', 'none', ['#5f86a8', '#ffffff', '#34506e'], 0, 0, { feat: 'fin' }), { mix: 'Shark × lizard' }),
       S('Dust tick', 'para', 18, { bite: 3, stealth: 2, fert: 2 }, { bug: 'gnat', kin: 'tick', c: ['#a8483a', '#f0a070', '#4a1a18'] }),
     ],
     alt: [
@@ -337,7 +337,7 @@ const BIOMES = {
       { for: 'Ghost agave', ...S('Candlespine', 'plant', 80, { armor: 3, toxin: 1, fert: 2 }, { plant: 'cactus', c: ['#3f8a68', '#8ac890', '#ff6a8a'] }) },
     ],
     arrive: [
-      [0.2, S('Kettle skink', 'omni', 7, { size: 4, sense: 3, bite: 3, armor: 3, detox: 2, heat: 4, speed: 2 }, g('slink', 'mixed', 'bead', 'none', 'paw', 'fore', 'hide', 'whip', ['#55607c', '#f6c078', '#e8803a'], 0, 0, { feat: 'kettle' })), M.watermelephant],
+      [0.2, S('Kettle skink', 'omni', 7, { size: 4, sense: 3, bite: 3, armor: 3, detox: 2, heat: 4, speed: 2 }, g('slink', 'mixed', 'bead', 'none', 'paw', 'fore', 'hide', 'none', ['#4f9a88', '#d8f0b0', '#285a5c'], 0, 0, { feat: 'kettle' }), { mix: 'Kettle × skink' }), M.watermelephant],
       [0.4, S('Sunstalker', 'carn', 5, { size: 5, speed: 6, sense: 4, bite: 4, heat: 4 }, g('strut', 'beak', 'hunter', 'none', 'stilt', 'none', 'hide', 'none', ['#8a3046', '#ffe0a8', '#5a2038'], 0, 0, { feat: 'sun' })), M.sunflowl, M.corncobra],
       [0.58, S('Mirage wyrm', 'carn', 3, { size: 8, speed: 4, sense: 5, bite: 7, stealth: 3, heat: 5 }, g('slink', 'fang', 'hunter', 'none', 'paw', 'none', 'hide', 'whip', ['#a06ac0', '#ffd8b0', '#6a3a90'], 0, { tail: { s: 1.5 } }, { feat: 'oasis', big: 1.44 }), { apex: 1 }), M.scorvulture],
     ],
@@ -354,7 +354,7 @@ const BIOMES = {
       S('Sandhopper', 'bug', 45, { armor: 2, speed: 2, fert: 3 }, { bug: 'beetle', kin: 'hopper', c: ['#e8a090', '#ffe0d0', '#a04a5a'] }),
       S('Pebbleback', 'herb', 14, { size: 4, armor: 6, gut: 2, bite: 2, heat: 1, detox: 1 }, g('puff', 'beak', 'bead', 'none', 'web', 'fore', 'hide', 'stub', ['#4aa6a2', '#f0e8c0', '#2a5a70'], 0, 0, { feat: 'cairn' })),
       M.jellyhart,
-      S('Reef stoat', 'carn', 9, { size: 3, speed: 4, sense: 4, bite: 3, stealth: 3, detox: 1 }, g('slink', 'fang', 'bead', 'nub', 'paw', 'fore', 'fur', 'brush', ['#8a5444', '#ffe8c8', '#3a2030'], 0, 0, { feat: 'starfish' })),
+      S('Reef stoat', 'carn', 9, { size: 3, speed: 4, sense: 4, bite: 3, stealth: 3, detox: 1 }, g('slink', 'fang', 'bead', 'nub', 'paw', 'fore', 'fur', 'brush', ['#8a5444', '#ffe8c8', '#3a2030'], 0, 0, { feat: 'starfish', leg: 5 }), { mix: 'Starfish × stoat' }),
       S('Kelp louse', 'para', 23, { bite: 3, armor: 1, fert: 3 }, { bug: 'gnat', kin: 'louse', c: ['#6a5a30', '#c8c070', '#2a2410'] }),
     ],
     alt: [
@@ -365,7 +365,7 @@ const BIOMES = {
     ],
     arrive: [
       [0.2, S('Gull warden', 'omni', 7, { size: 4, speed: 5, sense: 5, bite: 3, detox: 2 }, g('dove', 'beak', 'hunter', 'none', 'web', 'wing', 'hide', 'none', ['#eef2f8', '#ffffff', '#8a98b4'], 0, { arms: { s: .85 } }, { feat: 'warden' })), M.lobstrich],
-      [0.4, S('Brinejaw', 'carn', 6, { size: 6, speed: 2, sense: 3, bite: 6, armor: 5, stealth: 3 }, g('slink', 'none', 'wide', 'none', 'web', 'none', 'hide', 'club', ['#5c5674', '#ffc890', '#8a6ab0'], 0, 0, { feat: 'clam' })), M.crabapple],
+      [0.4, S('Brinejaw', 'carn', 6, { size: 6, speed: 2, sense: 3, bite: 6, armor: 5, stealth: 3 }, g('slink', 'none', 'wide', 'none', 'web', 'none', 'hide', 'club', ['#5a7a8c', '#ffd8a8', '#8a6ab0'], 0, { eyes: { y: -7, x: -1 } }, { feat: 'clam' }), { mix: 'Giant clam × crocodile' }), M.crabapple],
       [0.58, S('Drowned queen', 'carn', 3, { size: 9, speed: 3, sense: 5, bite: 6, armor: 4, toxin: 2 }, g('titan', 'none', 'wide', 'none', 'web', 'none', 'hide', 'fan', ['#2a5a90', '#4a9ab8', '#ff7aa8'], 0, 0, { feat: 'queen', leg: 5 }), { mix: 'Anglerfish × queen', apex: 1 }), M.kraquila, M.coralligator],
     ],
   },
@@ -377,11 +377,11 @@ const BIOMES = {
       S('Snowcress', 'plant', 85, { fert: 3, armor: 1 }, { plant: 'flower', c: ['#5a9a80', '#b0e0c0', '#b8a0f8'] }),
       S('Ironlichen', 'plant', 75, { armor: 4, toxin: 2, fert: 1 }, { plant: 'lichen', c: ['#7a8090', '#b0b8c8', '#f0a840'] }),
       S('Tiger lily', 'plant', 75, { armor: 3, size: 3, fert: 1 }, { plant: 'tiger', c: ['#3a7a5a', '#90c888', '#ff8a2c'] }, { mix: 'Lily × tiger' }),
-      S('Frostmidge', 'bug', 45, { speed: 3, fert: 4, cold: 5 }, { bug: 'moth', kin: 'midge', c: ['#b8c8f8', '#ffffff', '#6878c0'] }, { helps: 1 }),
+      S('Frostmidge', 'bug', 45, { speed: 3, fert: 4, cold: 5 }, { bug: 'moth', kin: 'flake', c: ['#7c94e8', '#a8c4ff', '#4a5ab0'] }, { helps: 1, mix: 'Snowflake × midge' }),
       S('Stone beetle', 'bug', 40, { armor: 5, fert: 2, cold: 4 }, { bug: 'beetle', kin: 'boulder', c: ['#6a6a7a', '#b8b8c8', '#2a2a3a'] }),
-      S('Pikling', 'herb', 20, { size: 1, speed: 3, sense: 4, fert: 3, stealth: 2, cold: 4, gut: 2, bite: 2 }, g('puff', 'molar', 'bead', 'nub', 'paw', 'fore', 'fur', 'stub', ['#a08e96', '#fff8f0', '#6a5a68'], 0, 0, { feat: 'hay' })),
+      S('Pikling', 'herb', 20, { size: 1, speed: 3, sense: 4, fert: 3, stealth: 2, cold: 4, gut: 2, bite: 2 }, g('puff', 'molar', 'bead', 'nub', 'paw', 'fore', 'fur', 'stub', ['#a08e96', '#fff8f0', '#6a5a68'], 0, 0, { feat: 'hay' }), { mix: 'Haystack × pika' }),
       M.ramshell,
-      S('Whitefoot', 'carn', 7, { size: 4, speed: 4, sense: 4, bite: 4, stealth: 4, cold: 5 }, g('lope', 'fang', 'hunter', 'tall', 'paw', 'claw', 'fur', 'brush', ['#7f90c0', '#ffffff', '#3c4a80'], 0, 0, { feat: 'boots' })),
+      S('Whitefoot', 'carn', 7, { size: 4, speed: 4, sense: 4, bite: 4, stealth: 4, cold: 5 }, g('lope', 'fang', 'hunter', 'tall', 'paw', 'claw', 'fur', 'brush', ['#e4ecfa', '#ffffff', '#7c8cc0'], 0, 0, { feat: 'boots' }), { mix: 'Snow boots × arctic fox' }),
       S('Chill mite', 'para', 17, { bite: 3, stealth: 1, fert: 2, cold: 4 }, { bug: 'gnat', kin: 'mite', c: ['#5a88b8', '#c0f0ff', '#1a3048'] }),
     ],
     alt: [
@@ -392,7 +392,7 @@ const BIOMES = {
     ],
     arrive: [
       [0.2, S('Raven duke', 'omni', 7, { size: 3, speed: 5, sense: 6, bite: 3, detox: 3, cold: 5 }, g('dove', 'beak', 'hunter', 'none', 'paw', 'wing', 'hide', 'fan', ['#3a4060', '#6a78a0', '#262a44'], 0, { tail: { s: .7 }, arms: { s: .8 } }, { feat: 'duke' })), M.pinegolin],
-      [0.4, S('Talus wolf', 'carn', 6, { size: 5, speed: 5, sense: 5, bite: 5, cold: 5 }, g('hunch', 'fang', 'hunter', 'tall', 'paw', 'fore', 'fur', 'brush', ['#4c4a64', '#e8dcd0', '#2c2a40'], 0, 0, { feat: 'crag' })), M.strawbeary],
+      [0.4, S('Talus wolf', 'carn', 6, { size: 5, speed: 5, sense: 5, bite: 5, cold: 5 }, g('hunch', 'fang', 'hunter', 'tall', 'paw', 'fore', 'fur', 'brush', ['#4c4a64', '#e8dcd0', '#2c2a40'], 0, 0, { feat: 'crag' }), { mix: 'Geode × wolf' }), M.strawbeary],
       [0.56, S('Avalanche', 'carn', 3, { size: 9, speed: 3, sense: 4, bite: 7, armor: 6, cold: 6 }, g('titan', 'saber', 'hunter', 'none', 'paw', 'none', 'hide', 'none', ['#3e5488', '#9cc4e8', '#58e0ff'], 0, 0, { feat: 'drift' }), { mix: 'Bear × snowslide', apex: 1 }), M.mantoth],
     ],
   },

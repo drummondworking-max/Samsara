@@ -160,6 +160,24 @@ const COATS = [
   { name: 'Dinner jacket', lv: 12, c: ['#2f3c66', '#fff8ea', '#ffa638'] },
   { name: 'Deep water', lv: 19, c: ['#3a5f9e', '#dfe6ee', '#23306a'] },
 ];
+/* looks to be won: worn for show, no trait changes. of: the founder whose challenge suits it. Drawn by DRESS in body.js; a genome wears one as G.wear, a design as D.wear, and M.wears[id] opens it in the creator */
+const WEARS = {
+  party:  { name: 'Party hat', of: 'Tufflet', line: 'In a family this size it is always somebody\'s birthday.' },
+  cone:   { name: 'Traffic cone', of: 'Skerrit', line: 'Nobody overtakes.' },
+  crown:  { name: 'Paper crown', of: 'Vesk', line: 'Self-appointed. No objections survived.' },
+  jersey: { name: 'Striped jersey', of: 'Pockets', line: 'Caught once. Kept the jersey.' },
+  nest:   { name: 'Bird\'s nest', of: 'Bibbet', line: 'Holding it for a friend.' },
+  toque:  { name: 'Chef\'s hat', of: 'Grumbo', line: 'Lunch is served, and then argued with.' },
+  pot:    { name: 'Flowerpot', of: 'Nettock', line: 'Brought some of the hedge along.' },
+  topper: { name: 'Top hat', of: 'Waddock', line: 'Dressed for the wedding. Still not invited.' },
+  fossil: { name: 'Fossil', of: 'Dolmer', line: 'Buried itself and forgot where.' },
+  night:  { name: 'Night sky', of: 'Flittern', line: 'Wears the part of the day it likes.' },
+  shade:  { name: 'Lampshade', of: 'Wicklet', line: 'Switches itself off at ten.' },
+  glass:  { name: 'Stained glass', of: 'daily', line: 'One pane a day. Do not lean on it.' },
+  gold:   { name: 'Solid gold', of: 'deep', line: 'Too heavy to stop now.' },
+  plan:   { name: 'Blueprint', of: '', line: 'Still at the planning stage.' },
+  picnic: { name: 'Picnic cloth', of: '', line: 'Ants included.' },
+};
 const DIETS = {
   herb: { name: 'Herbivore', line: 'Eats plants. Steady food, and herds are safer.' },
   omni: { name: 'Omnivore', line: 'Eats nearly anything. One extra reroll each level.' },
@@ -404,5 +422,5 @@ const TIERS = [
 const WHEN = {'Lamp moth': 'night', 'Drain roach': 'night', 'Statuedove': 'day', 'Pineapigeon': 'day', 'Signal fox': 'night', 'Bin bandit': 'night', 'Coconoon': 'night', 'The Commuter': 'day', 'Bananape': 'day', 'Taxigator': 'night', 'Gilt moth': 'night', 'Rotweevil': 'day', 'Bramblebuck': 'day', 'Duskfang': 'night', 'Snufflemaw': 'day', 'Gloamwing': 'night', 'Briar King': 'day', 'Ember locust': 'day', 'Glass scarab': 'night', 'Dune jerrit': 'night', 'Sandwhip': 'night', 'Kettle skink': 'day', 'Sunstalker': 'day', 'Mirage wyrm': 'day', 'Foamfly': 'day', 'Sandhopper': 'night', 'Pebbleback': 'day', 'Reef stoat': 'night', 'Gull warden': 'day', 'Brinejaw': 'night', 'Drowned queen': 'night', 'Frostmidge': 'day', 'Pikling': 'day', 'Whitefoot': 'night', 'Raven duke': 'day', 'Talus wolf': 'night', 'Avalanche': 'day', 'Toadstool': 'night', 'Crabapple': 'day', 'Lunawolf': 'night', 'Pavobear': 'day', 'Sunflowl': 'day', 'Scorvulture': 'day', 'Jellyhart': 'night', 'Lobstrich': 'day', 'Kraquila': 'day', 'Ramshell': 'day', 'Pinegolin': 'night', 'Mantoth': 'day'};
 for (const b of ORDER) BIOMES[b].alt = (BIOMES[b].alt || []).map(a => a.sp ? { ...a.sp, for: a.for } : a); // stand-ins read like any other native, plus who they stand in for
 for (const d of [...Object.values(M), ...ORDER.flatMap(b => [...BIOMES[b].start, ...(BIOMES[b].alt || []), ...BIOMES[b].arrive.flatMap(a => a.slice(1))])]) if (WHEN[d.name]) d.when = WHEN[d.name];
-globalThis.DATA = { clash, budget, spent, TRAITS, PARTS, SLOTS, FOUNDERS, COATS, DIETS, PERKS, RARITY, ACTIONS, BIOMES, ORDER, WEATHER, PHASES, TIERS, CHIMERAS: M, EVENTS };
+globalThis.DATA = { clash, budget, spent, TRAITS, PARTS, SLOTS, FOUNDERS, COATS, WEARS, DIETS, PERKS, RARITY, ACTIONS, BIOMES, ORDER, WEATHER, PHASES, TIERS, CHIMERAS: M, EVENTS };
 })();

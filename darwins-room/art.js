@@ -258,7 +258,7 @@ function skinFn(G, back) {
     else if (sk === 'slick') { const [u, w] = P0 === 'titan' ? cell(12, 9.5) : cell(Math.max(7, wide * 1.15), Math.max(5.4, wide * .95)); const d = near ? hyp(u * 1.1, w) : 1; if (near && v0 > .26) c = toxic(8 + lv * 2); else if (d < .24 + lv * .02) c = toxic(8 + lv * 2); else if (d < .46 || p.k === 'limb') c = [38, 26, 50]; }
     if (G.perks && near) { const H = G.perks, T = G.tint || ((k, q) => q), V = k => H[k] && clamp(H[k].v || H[k].n || +H[k], 1, 3), u = (gx - B.n[0][0]) / (B.n[3][0] - B.n[0][0] || 1);
       if (H.chew && v0 > .14 - V('chew') * (G.fam?.step ? .04 : .2) && u < .85) c = belly;
-      if (H.herd && u < .1 + V('herd') * .12) c = T('herd', [255, 250, 236]);
+      if (H.herd && u < .1 + V('herd') * (G.fam?.step ? .03 : .12)) c = T('herd', [255, 250, 236]);
       if (H.wander && !G.form?.length && !G.fam?.step && v0 < .3 && u > .16 && u < .86) { const q = (x + Math.abs(y + 1) * .9) % 10; if ((q + 10) % 10 < 2.6 + V('wander') * (G.form?.length ? .6 : 1.2)) c = T('wander', [255, 244, 214]); }
       if (H.ambush && v0 < .34) { const q = x + z * .35, cx = Math.floor(q / 6.6), cy = Math.floor(y / 5.6); if (Math.hypot((q - cx * 6.6 - 3.3) * .8, y - cy * 5.6 - 2.8) < 1.7 + V('ambush') * .6 && (cx + cy) % 2) c = T('ambush', [70, 84, 44]); }
       if (H.bloodt) { if (u > .6 - V('bloodt') * .16 && v0 > -.25) c = T('bloodt', [178, 30, 46]); else if (v0 < .1 && u > .2 && Math.abs((x + y * .5) % 4.4) < 1.1 && u < .55) c = mixc(belly, [255, 255, 255], .4); }

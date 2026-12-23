@@ -3,13 +3,13 @@
 const { TRAITS, PARTS, FOUNDERS, BIOMES, ORDER, WEATHER, PHASES, TIERS, ACTIONS, PERKS, RARITY, DIETS, CHIMERAS, EVENTS } = DATA, { FORMS, WAGERS, MUTS, FUSE } = RULES;
 const $ = s => document.querySelector(s), esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), app = $('#app'), panel = $('#panel'), stage = $('#stage'), hud = $('#hud'), tools = $('#tools'), sheet = $('#sheet');
 const KEY = 'darwins-room.v1', NUM = ['One', 'Two', 'Three'], clamp = (x, a, b) => Math.min(b, Math.max(a, x)), sgn = (n, d = 0) => (n < 0 ? '−' : '+') + Math.abs(n).toFixed(d);
-let M = { lv: 1, xp: 0, medals: {}, claimed: {}, runs: 0, wins: 0, sound: true, hints: true }, S = null, D = null, screen = 'title', view = { biome: 'forest', tier: 0 }, busy = false, rate = 1, last = null, result = null;
+let M = { lv: 1, xp: 0, medals: {}, claimed: {}, runs: 0, wins: 0, sound: true, hints: true }, S = null, D = null, screen = 'title', view = { biome: 'forest', tier: 0 }, busy = false, rate = 1, last = null, result = null, A = null;
 const scene = new SCENE.Scene($('#view'));
 
 /* ---------- memory ---------- */
-const pack = () => ({ M, S, D, screen: S && !S.over ? 'run' : 'title', view, last });
+const pack = () => ({ M, S, D, A, screen: S && !S.over ? 'run' : 'title', view, last });
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(pack())); } catch { /* private mode: play on without saving */ } };
-const load = o => { if (!o || !o.M) return; M = { ...M, ...o.M }; S = o.S && !o.S.over && o.S.v === 1 ? o.S : null; D = o.D || null; view = o.view || view; last = o.last || null; };
+const load = o => { if (!o || !o.M) return; M = { ...M, ...o.M }; S = o.S && !o.S.over && o.S.v === 1 ? o.S : null; D = o.D || null; view = o.view || view; last = o.last || null; A = o.A || null; };
 
 /* ---------- small helpers ---------- */
 const pics = new Map();
@@ -65,10 +65,10 @@ const unlocked = (b, t) => t ? !!M.medals[b + (t - 1)] : !BIOMES[b].after || !!M
 function title() {
   const cast = [CHIMERAS.crabapple, CHIMERAS.pavobear, CHIMERAS.kraquila]; const T = SIM.newRun({ biome: 'forest', tier: 0, parts: FOUNDERS[0].parts, name: '', seed: 7 }); T.sp = [T.sp[0], ...T.sp.filter(s => s.kind === 'plant'), ...cast.map((c, i) => ({ ...T.sp[1], ...SIM.clone(c), id: 80 + i, base: c.pop, muts: [], hist: [], t: { ...T.sp[1].t, ...c.t } }))]; T.show0 = 1; T.turn = 2; const f = D || CREATOR.fresh(FOUNDERS[0]); Object.assign(T, { body: f.body, parts: f.parts, at: f.at, coat: f.c, pat: f.pat });
   biome('forest'); show('title', `${S ? '<button class="b main" id="cont">Continue: turn ' + (S.turn + 1) + ' of ' + S.max + '</button>' : ''}<button class="b ${S ? '' : 'main'}" id="new">${S ? 'Start over with a new species' : 'Make a species'}</button>
-    <div class="row"><button class="b" id="how">How to play</button><button class="b" id="set">Settings</button></div><p class="s dim mid">Lineage level ${M.lv}. ${M.runs ? `${M.wins} of ${M.runs} species have made it.` : 'Every run raises it.'}</p>`);
+    <div class="row"><button class="b" id="how">How to play</button><button class="b" id="set">Settings</button></div>${teaser()}<p class="s dim mid">${M.runs ? `${M.wins} of ${M.runs} species have made it` : 'Every run raises your lineage'}</p>`);
   $('#hero').innerHTML = `<h1><span>Darwin’s</span><span>Room</span></h1><p>Evolve, Survive, Reproduce, Reboot</p>`;
   scene.setup('forest', T); scene.tod = scene.todTo = 2; const spot = { 0: [.24, .98], 80: [.66, 1.02], 81: [.74, .56], 82: [.27, .5] }; for (const a of scene.agents) { const q = spot[a.sp]; if (q) { a.x = q[0]; a.d = q[1]; a.dir = a.sp === 81 ? 2 : 1; a.wait = 1e9; } }
-  if (S) $('#cont').onclick = () => { AUDIO.play('tap'); swap(resume); }; $('#new').onclick = () => { AUDIO.play('tap'); swap(() => { S = null; create(); }); }; $('#how').onclick = how; $('#set').onclick = () => settings('Settings');
+  if (S) $('#cont').onclick = () => { AUDIO.play('tap'); swap(resume); }; $('#new').onclick = () => { AUDIO.play('tap'); swap(founders); }; tease(); $('#how').onclick = how; $('#set').onclick = () => settings('Settings');
 }
 const how = () => { const row = l => `<div class="how">${l.map(([k, t]) => `${ico(k, 2)}<p>${t}</p>`).join('')}</div>`, fold = (h, body, on) => `<details class="sp fold" ${on ? 'open' : ''}><summary><h3>${h}</h3></summary>${body}</details>`;
   open(`<h2>How to play</h2>${fold('The basics', row([['flag', '<b>Goal:</b> 2 of you alive when the bar reaches the flag.'], ['feed', '<b>Feed</b> fills your food. Every turn eats some.'], ['breed', '<b>Breed</b> turns food into young.'], ['hide', '<b>Hide</b> keeps hunters off you.'], ['roam', '<b>Roam</b> evolves you twice as fast.'], ['skull', 'A skull on the bar is a pack hunt. <b>Hide</b> on that turn.']]), 1)}${fold('Evolving', row([['habit', 'You get 4 parts and 4 habits. Pick a niche.'], ['form', 'A <b>Form</b> needs one high trait and one habit. It changes the rules.'], ['grow', 'Past 6, a trait weakens its opposite.'], ['good', 'Outlast a chimera to keep one of its parts.']]))}${fold('Rivals', row([['alert', 'Rivals evolve too. Red text means because of you.'], ['bloom', 'The more land you hold, the harder they study you.'], ['sleep', 'Day and night bring out different animals.'], ['even', 'The same action twice in a row works worse.']]))}${fold('Finer rules', RULES.GUIDE.map(([h, t]) => `<p class="s"><b class="gold">${h}.</b> ${t}</p>`).join(''))}`); sheet.querySelectorAll('.fold').forEach(d => d.ontoggle = () => { if (d.open) sheet.querySelectorAll('.fold').forEach(o => { if (o !== d) o.open = false; }); }); };
@@ -78,7 +78,17 @@ const pick = (label, k, a, b, on) => `<div class="pick2" role="group" aria-label
 const settings = (top, more = '') => { open(`<h2>${top}</h2>${pick('Sound', 'sound', 'Off', 'On', M.sound)}${pick('Turn speed', 'fast', '1x', '2x', M.fast)}${pick('Reduce flashes and shake', 'soft', 'Off', 'On', scene.soft)}${more}`); sheet.querySelectorAll('[data-set]').forEach(b => b.onclick = () => { M[b.dataset.set] = !!b.dataset.v; AUDIO.on = M.sound; gentle(); AUDIO.play('tap'); save(); b.parentNode.querySelectorAll('button').forEach(q => { q.classList.toggle('on', q === b); q.setAttribute('aria-pressed', q === b); }); }); };
 
 /* ---------- making a species ---------- */
-function create() { biome(view.biome); show('create', ''); scene.S = null; scene.setup(view.biome, null); scene.S = null; scene.agents = []; scene.plants = []; scene.tod = scene.todTo = 1; tools.innerHTML = '<button id="back">Back</button><button id="spin">Turn</button>'; $('#back').onclick = () => swap(title); $('#spin').onclick = CREATOR.turn; CREATOR.open(M, D, d => { D = d; save(); swap(stages); }); }
+function create() { biome(view.biome); show('create', ''); scene.S = null; scene.setup(view.biome, null); scene.S = null; scene.agents = []; scene.plants = []; scene.tod = scene.todTo = 1; tools.innerHTML = '<button id="back">Back</button><button id="spin">Turn</button>'; $('#back').onclick = () => swap(founders); $('#spin').onclick = CREATOR.turn; CREATOR.open(M, D, d => { D = d; save(); swap(stages); }); }
+
+/* what the lineage earns next: a founder if one is close, else a part */
+function nextUp() { const f = FOUNDERS.filter(f => f.unlock > M.lv).sort((a, b) => a.unlock - b.unlock)[0], p = Object.entries(PARTS).flatMap(([s, o]) => Object.entries(o).map(([id, q]) => [s, id, q])).filter(q => !q[2].from && q[2].lv > M.lv).sort((a, b) => a[2].lv - b[2].lv)[0]; return f && (!p || f.unlock <= p[2].lv + 2) ? { lv: f.unlock, n: f.name, D: CREATOR.fresh(f) } : p ? { lv: p[2].lv, n: p[2].name, slot: p[0], id: p[1] } : null; }
+const teaser = () => { const q = nextUp(); return q ? `<div class="next"><i data-next></i><div>Lineage level ${M.lv}<div class="bar"><i style="width:${M.xp}%"></i></div><span class="dim">Level ${q.lv} brings <b class="gold">${q.n}</b></span></div></div>` : ''; };
+const tease = () => { const q = nextUp(), e = panel.querySelector('[data-next]'); if (q && e) e.append(q.D ? CREATOR.shot(CREATOR.genome(q.D)) : CREATOR.thumb(q.slot, q.id, D || CREATOR.fresh(FOUNDERS[0]))); };
+/* who comes first: everyone the lineage can start from, and the shapes of those still to come */
+function founders() {
+  S = null; show('founders', `<h2>Who comes first?</h2><div class="fnd">${D && M.runs ? `<button class="card" data-f="-1"><i></i><h3>${esc(D.name)}</h3><span class="dim">As you left it</span></button>` : ''}${FOUNDERS.map((f, i) => { const ok = !(f.unlock > M.lv); return `<button class="card ${ok ? '' : 'lock'}" data-f="${i}" ${ok ? '' : 'disabled'}><i></i><h3>${ok ? f.name : `Level ${f.unlock}`}</h3><span class="dim">${ok ? DIETS[f.diet].name : 'Still to come'}</span></button>`; }).join('')}</div><button class="b" id="bk">Back</button>`);
+  $('#hero').innerHTML = '<h1><span>Darwin’s</span><span>Room</span></h1>'; panel.querySelectorAll('[data-f]').forEach(b => { const i = +b.dataset.f; b.firstChild.append(CREATOR.shot(CREATOR.genome(i < 0 ? D : CREATOR.fresh(FOUNDERS[i])))); b.onclick = () => { AUDIO.play('tap'); if (i >= 0) D = CREATOR.fresh(FOUNDERS[i]); swap(create); }; }); $('#bk').onclick = () => { AUDIO.play('tap'); swap(title); };
+}
 
 /* ---------- choosing a stage ---------- */
 function stages() {
@@ -98,7 +108,16 @@ const cards = new Map();
 function begin() {
   const sh = CREATOR.shapeTraits(D), G = CREATOR.genome(D);
   S = SIM.newRun({ biome: view.biome, tier: view.tier, parts: { ...D.parts }, coat: [...D.c], name: D.name, seed: Math.random() * 2 ** 31 | 0, rerolls: 2, mod: sh.t, upAdj: sh.up, body: G.body });
-  S.at = SIM.clone(D.at); S.pat = D.pat; S.picks = 0; S.rr = S.diet === 'omni' ? 4 : 2; last = null; resume();
+  S.at = SIM.clone(D.at); S.pat = D.pat; S.picks = 0; S.rr = S.diet === 'omni' ? 4 : 2; last = null; A = null; resume();
+}
+/* the family album: what they looked like at each turn of the road, and what turned it. Older saves start theirs where they are */
+const album = () => A?.seed === S.seed ? A : A = { seed: S.seed, steps: [{ t: S.turn, n: '', w: 9, G: ART.now(S) }], log: [] };
+const point = (w, text, k) => { const a = album(), o = k && a.log.find(q => q.k === k); if (o) { if (w <= o.w) return; a.log.splice(a.log.indexOf(o), 1); } a.log.push({ t: S.turn, w, text, k }); };
+function note(R) {
+  const n = R.eatenBy.slice().sort((a, b) => b.n - a.n)[0], h = SIM.heads(S);
+  if (R.hunt?.foiled) point(6, `The ${R.hunt.name.replace(/^The /, '')} pack went hungry`, 'foil'); if (n && n.n >= 3) point(4 + n.n / Math.max(6, R.from) * 6, `${n.name || by(n.id)?.name || 'Something'} took ${Math.round(n.n)} in one turn`, 'loss');
+  for (const e of R.events) if (e.type === 'repelled') point(7, `${e.name} was driven off for good`, 'rep'); else if (e.type === 'extinct' && e.by) point(5, `They ate the last ${e.name}`, 'ate');
+  if (h <= 6 && h > 1) point(7.5, `Only ${h} were left`, 'low'); const top = album(); if (h > (top.top || 20)) { top.top = h; point(4.5, `${h} alive, the most there ever were`, 'most'); const o = top.log.find(q => q.k === 'most'); if (o) { o.t = S.turn; o.text = `${h} alive, the most there ever were`; } }
 }
 function resume() { D ||= CREATOR.fresh(FOUNDERS[0]); view = { biome: S.biome, tier: S.tier }; pics.clear(); biome(S.biome); show('run', ''); scene.setup(S.biome, S); scene.wx = S.weather?.id || null; scene.wxS = scene.wx; scene.wxK = scene.wx ? 1 : 0; dire = 0; struck = counted = lastly = -1; seen = {}; scene.peril = scene.perilTo = scene.fin = scene.finTo = 0; next(); if (!S.turn) banner(`${BIOMES[S.biome].name} ${TIERS[S.tier].name}`, `Keep 2 alive for ${S.max} turns`); }
 const menu = () => { settings(`${esc(S.name)}, ${BIOMES[S.biome].name} ${TIERS[S.tier].name}`, '<button class="b" id="m1">How to play</button><button class="b" id="m3">Save and leave</button>'); $('#m1').onclick = how; $('#m3').onclick = () => { if (busy) return; sheet.hidden = true; save(); swap(title); }; };
@@ -161,7 +180,7 @@ function decide() {
 }
 let counted = -1, lastly = -1;
 function act(a) {
-  if (busy) return; busy = true; tags.forEach(t => t.e.remove()); tags = []; rate = M.fast ? 2 : 1; AUDIO.play('tap'); const acts = panel.querySelector('.acts'); acts.inert = true; panel.querySelector(`[data-a=${a}]`).classList.add('on'); const f0 = S.food, R = SIM.step(S, a); R.net = S.food - f0; last = R; save();
+  if (busy) return; busy = true; tags.forEach(t => t.e.remove()); tags = []; rate = M.fast ? 2 : 1; AUDIO.play('tap'); const acts = panel.querySelector('.acts'); acts.inert = true; panel.querySelector(`[data-a=${a}]`).classList.add('on'); const f0 = S.food, R = SIM.step(S, a); R.net = S.food - f0; last = R; album(); note(R); save();
   const dur = scene.play(R, S), feed = panel.querySelector('.feed'), L = past(R), at = dur - .8; feed.innerHTML = line(art(0), `<span class="dim">${esc(S.name)} ${{ feed: 'is feeding', breed: 'is raising young', hide: 'is lying low', roam: 'is on the move' }[a]}.</span>`, 'new'); fill(feed); feed.scrollTop = 0; L.forEach((h, i) => scene.after(at + i * .17, () => { if (!i) feed.innerHTML = ''; feed.insertAdjacentHTML('beforeend', h.replace('class="line ', 'class="line new ')); fill(feed); feed.scrollTop = 1e4; }));
   if (R.events.some(e => e.type === 'omen')) scene.after(dur - .8, () => AUDIO.play('omen')); scene.after(dur - .8, head); scene.after(Math.max(dur, at + .5 + L.length * .17), () => { rate = 1; if (screen === 'run') next(); });
 }
@@ -197,7 +216,7 @@ const mine = () => { const t = SIM.me(S).t; return { D: { ...(D || CREATOR.fresh
 const need = f => Object.entries(FORMS[f].need).map(([k, v]) => `${TRAITS[k][0]} ${Math.min(v, SIM.me(S).t[k])}/${v}`).join(', ') + `, ${PERKS[FORMS[f].perk].name}${S.perks[FORMS[f].perk] ? ' ✓' : ''}`;
 function danger(d) { const C = SIM.clone(S), id = C.id; SIM.invade(C, d); C.sp[0].t = SIM.me(S).t; if (d.when) C.turn += d.when === 'day' ? (5 - C.turn % 4) % 4 : (7 - C.turn % 4) % 4; const n = SIM.forecast(C, 'feed').eatenBy.find(e => e.id === id)?.n || 0; return n < .15 ? ['No threat to you now', 'good'] : n < .8 ? ['Could take 1 of you a turn', 'gold'] : [`Could take ${Math.round(n)} of you a turn`, 'bad']; }
 /* taking a change clears the table and gives the whole scene to it */
-function metamorph(o, n, words) { const grand = o.type === 'form', odd = o.type === 'mut', say = $('#fit'); if (say) say.remove(); scene.hero = null; scene.held.add(SIM.me(S).id); SIM.take(S, o); S.picks++; app.dataset.q = 'form'; stage.style.setProperty('--lift', '0px'); head(); panel.innerHTML = `<div class="box form"><h2>${esc(S.name)} is changing</h2></div>`; AUDIO.play(grand ? 'omen' : odd ? 'mutate' : 'take');
+function metamorph(o, n, words) { const grand = o.type === 'form', odd = o.type === 'mut', say = $('#fit'); if (say) say.remove(); scene.hero = null; scene.held.add(SIM.me(S).id); album(); SIM.take(S, o); S.picks++; { const w = grand ? 9 : odd ? 8 : 1 + (o.rar || 0); A.steps.push({ t: S.turn, n, w, G: ART.now(S) }); if (w > 7) point(w, grand ? `Became ${n}` : `Changed for good: ${n}`); } app.dataset.q = 'form'; stage.style.setProperty('--lift', '0px'); head(); panel.innerHTML = `<div class="box form"><h2>${esc(S.name)} is changing</h2></div>`; AUDIO.play(grand ? 'omen' : odd ? 'mutate' : 'take');
   const cb = () => { AUDIO.play(grand ? 'form' : 'level'); if (grand) banner(n, 'A new Form', 'evo grand'); if (odd) banner(n, MUTS[o.id] ? 'Mutation' : 'Fusion', 'evo odd'); panel.innerHTML = `<div class="box form on"><h2>${n}</h2><p>${grand ? FORMS[o.id].text : odd ? (MUTS[o.id] || FUSE[o.id]).text : words}</p></div>`; }, dur = grand ? scene.transform(S, cb) : scene.change(S, odd ? '#c8a0ff' : ['#ffe890', '#8ad8ff', '#ffc05a'][o.rar], cb, odd); scene.after(dur, () => { rate = 1; done(); }); }
 function arrive(q) {
   const L = SIM.invaders(S, q.n); if (!L.length) return done(); AUDIO.play('omen');
@@ -252,20 +271,35 @@ function stats(t = statTab, id) {
 stage.addEventListener('click', e => { if (screen !== 'run' || e.target.closest('button')) return; if (busy) { rate = 5; return; } const r = scene.cv.getBoundingClientRect(), id = scene.hit(e.clientX - r.left, e.clientY - r.top); if (id === 0) stats('mine'); else if (id) stats('others', id); });
 
 /* ---------- the end ---------- */
+/* the march: first ancestor to last descendant, walking the same way, on their own ground at their own hour */
+function march(cv, steps, lost) {
+  const W = cv.width, H = cv.height, g = cv.getContext('2d'), n = steps.length, foot = H - 13, one = (q, i, k) => ART.creature(q.G, { a: i === n - 1 ? 'idle' : 'walk', p: (i * .37) % 1 }, (.62 + .5 * i / Math.max(1, n - 1)) * k * (n < 3 ? 1.15 : 1), { dir: i === n - 1 ? 1 : 0 }).lit(); let k = 1.1, l;
+  for (let t = 0; t < 4; t++) { l = steps.map((q, i) => one(q, i, k)); const w = l.reduce((s, c) => s + c.width, 0), h = Math.max(...l.map(c => c.height)); if (w <= W * .98 && h <= foot - 3) break; k *= Math.max(.6, Math.min(.96, W * .96 / w, (foot - 3) / h)); }
+  const sky = lost ? ['#1a1838', '#2a2450', '#443060', '#644064'] : ['#34245c', '#6a3470', '#b84c68', '#f08a50'], G = { forest: ['#3f7a44', '#2c5a3c'], city: ['#6c6484', '#4c4668'], desert: ['#c87848', '#96503e'], beach: ['#e0b880', '#b08860'], mountain: ['#c0d0f0', '#8898c8'] }[S.biome];
+  for (let y = 0; y < foot; y++) for (let x = 0; x < W; x++) { const q = y / foot * 3.4 + ((x & 1) * 2 + (y & 1) * 3 + (x >> 1 & 1)) / 9 - .3; g.fillStyle = sky[clamp(Math.floor(q), 0, 3)]; g.fillRect(x, y, 1, 1); }
+  const sum = l.reduce((s, c) => s + c.width, 0), gap = (W - sum) / (n + 1), at = []; let x = gap; for (const c of l) { at.push(x + c.width / 2); x += c.width + gap; }
+  const sx = Math.round(at[n - 1]); g.fillStyle = lost ? '#8a88b8' : '#ffd890'; for (let y = -21; y <= 21; y++) { const w = Math.round(Math.sqrt(441 - y * y)); if (foot - 24 + y < foot && (y < 4 || y % 4)) g.fillRect(sx - w, foot - 24 + y, w * 2, 1); }
+  g.fillStyle = G[0]; g.fillRect(0, foot - 1, W, H); g.fillStyle = G[1]; for (let i = 0; i < W; i += 1) if ((i * 7 + (i >> 3) * 5) % 11 < 4) g.fillRect(i, foot + 3 + (i * 13) % 8, 3, 1); g.fillRect(0, H - 2, W, 2);
+  l.forEach((c, i) => { const X = Math.round(at[i] - c.width / 2), low = foot + 3; g.fillStyle = '#0006'; g.fillRect(X + c.width * .2 | 0, low, c.width * .6 | 0, 2); if (lost && i === n - 1) { const o = document.createElement('canvas'); o.width = c.width; o.height = c.height; const q = o.getContext('2d'); q.drawImage(c, 0, 0); for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) if ((x * 7 + y * 13 + (x * y) % 5) % 9 < 9 * (x / c.width) ** 1.2) q.clearRect(x, y, 1, 1); g.drawImage(o, X, low - c.height + 1); } else g.drawImage(c, X, low - c.height + 1); });
+  return at.map(x => x / W * 100);
+}
+const show4 = () => { const l = album().steps, mid = l.slice(1, -1); const best = mid.slice().sort((a, b) => b.w - a.w || a.t - b.t).slice(0, 3); return [l[0], ...mid.filter(q => best.includes(q)), ...(l.length > 1 ? [l.at(-1)] : [])]; };
 function end() {
   app.dataset.q = ''; busy = false; scene.finTo = scene.fin = 0; AUDIO.push(0);
   if (!result || result.S !== S) result = settle(); const { won, m, gain, news, claim } = result, k = view.biome + view.tier; AUDIO.play(won ? 'win' : 'lose'); save(); scene.wx = null;
   const D0 = Object.entries({ Hunters: S.deaths.hunted, Parasites: S.deaths.parasites, Weather: S.deaths.exposure, Hunger: S.deaths.hunger }).sort((a, b) => b[1] - a[1]), max = Math.max(1, D0[0][1]), top = Object.entries(S.by).sort((a, b) => b[1] - a[1])[0];
   const tip = { Hunters: `${top ? top[0] + ' did the most damage. ' : ''}Armour, Speed or Stealth above theirs shuts a hunter down, and Hide cuts its catch.`, Parasites: 'Immunity, or a turn of Roam, shakes them off.', Weather: `Fur helps with cold, scales with heat. Weather is announced three turns ahead.`, Hunger: 'Keep a turn of food in store before you Breed, and watch upkeep in the creator.' }[D0[0][0]];
-  show('end', `<p>${won ? `${SIM.heads(S)} alive after ${S.max} turns, holding ${Math.round(SIM.dominion(S) * 100)}% of the ${BIOMES[S.biome].name.toLowerCase()}.` : `Turn ${S.turn} of ${S.max}. At the peak there were ${Math.round(S.peakPop)}.`}</p>
-    ${prize(m)}
-    <div><div class="s">Lineage level ${M.lv} <span class="good">+${gain} experience</span></div><div class="bar" style="margin-top:4px"><i style="width:${M.xp}%"></i></div></div>
+  const row = show4(), pts = album().log.slice().sort((a, b) => b.w - a.w).slice(0, 3).sort((a, b) => a.t - b.t);
+  show('end', `<div class="march"><canvas width="181" height="76" role="img" aria-label="${esc(S.name)}, from first ancestor to last descendant"></canvas><div>${row.map((q, i) => `<span>${i ? `Turn ${q.t}` : 'Ancestor'}</span>`).join('')}</div></div><p>${won ? `${SIM.heads(S)} alive after ${S.max} turns, holding ${Math.round(SIM.dominion(S) * 100)}% of the ${BIOMES[S.biome].name.toLowerCase()}.` : `Turn ${S.turn} of ${S.max}. At the peak there were ${Math.round(S.peakPop)}.`}</p>
+    ${pts.length ? `<div class="pts">${pts.map(q => `<div><b class="num">${q.t}</b><span>${esc(q.text)}</span></div>`).join('')}</div>` : ''}
     ${claim.length && !result.took ? `<h3>Take one part to keep</h3><div class="unl">${claim.map((n, i) => `<button class="card" data-c="${i}"><i data-k="${i}"></i>${PARTS[n[0]][n[1]].name}<div class="dim">${PARTS[n[0]][n[1]].from}</div></button>`).join('')}</div>` : result.took ? `<p class="gold">${result.took} is yours in the creator.</p>` : ''}${news.length ? `<h3>New parts</h3><div class="unl">${news.map((n, i) => `<div class="card"><i data-n="${i}"></i>${PARTS[n[0]][n[1]].name}</div>`).join('')}</div>` : ''}
-    <div class="tallies">${D0.map(([n, v]) => `<div class="tally"><span>${n}</span><div class="bar"><i style="width:${v / max * 100}%;--c:var(--bad)"></i></div><span class="num">${Math.round(v)}</span></div>`).join('')}</div>${won ? '' : `<p class="s"><b class="gold">What got you:</b> ${tip}</p>`}
-    <div class="row end"><button class="b" id="stats" style="flex:0 0 auto">Stats</button><button class="b" id="ed">Change species</button><button class="b main" id="ag">${won ? 'Next stage' : 'Try again'}</button></div>`);
+    ${won ? prize(m) : ''}<div class="s mid good">+${gain} experience</div>${teaser()}
+    ${won ? '' : `<div class="tallies">${D0.map(([n, v]) => `<div class="tally"><span>${n}</span><div class="bar"><i style="width:${v / max * 100}%;--c:var(--bad)"></i></div><span class="num">${Math.round(v)}</span></div>`).join('')}</div>`}${won ? '' : `<p class="s"><b class="gold">What got you:</b> ${tip}</p>`}
+    <div class="row end"><button class="b" id="stats" style="flex:0 0 auto">Stats</button><button class="b" id="ed">New species</button><button class="b main" id="ag">${won ? 'Next stage' : 'Try again'}</button></div>`);
   app.classList.toggle('lost', !won); $('#hero').innerHTML = `<h2 style="font-size:clamp(34px,${Math.min(17, 150 / S.name.length).toFixed(1)}vw,96px)">${esc(S.name)}</h2><p>${won ? 'endures' : 'is gone'}</p>`; scene.moodTo = scene.mood = scene.darkTo = scene.dark = 0; if (won) { scene.todTo = scene.tod = 2.1; scene.wx = 'bloom'; if (!scene.fest) scene.party(); } else { scene.todTo = scene.tod = 2.75; scene.wx = 'rain'; scene.grave = 1; scene.agents = scene.agents.filter(a => a.kind !== 'you'); }
+  { const c = panel.querySelector('.march canvas'), x = march(c, row, !won); panel.querySelectorAll('.march span').forEach((e, i) => e.style.left = clamp(x[i], 8, 92) + '%'); } tease();
   panel.querySelectorAll('[data-n]').forEach(i => i.replaceWith(CREATOR.thumb(...news[i.dataset.n].slice(0, 2), D))); panel.querySelectorAll('[data-k]').forEach(i => i.replaceWith(CREATOR.thumb(...claim[i.dataset.k].slice(0, 2), D)));
-  panel.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { const n = claim[b.dataset.c]; M.claimed[n[0] + '.' + n[1]] = 1; result.took = PARTS[n[0]][n[1]].name; end(); }); $('#stats').onclick = () => stats(); const fin = f => () => { AUDIO.play('tap'); swap(() => { S = null; result = null; save(); f(); }); }; $('#ed').onclick = fin(create); $('#ag').onclick = fin(won ? stages : begin);
+  panel.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { const n = claim[b.dataset.c]; M.claimed[n[0] + '.' + n[1]] = 1; result.took = PARTS[n[0]][n[1]].name; end(); }); $('#stats').onclick = () => stats(); const fin = f => () => { AUDIO.play('tap'); swap(() => { S = null; result = null; save(); f(); }); }; $('#ed').onclick = fin(founders); $('#ag').onclick = fin(won ? stages : begin);
 }
 function settle() {
   const won = S.over === 'won', m = won ? 1 | (SIM.dominion(S) >= .4 ? 2 : 0) | (S.forms.length ? 4 : 0) : 0, k = S.biome + S.tier, fresh = m & ~(M.medals[k] || 0), bits = [1, 2, 4].filter(q => fresh & q).length, lv0 = M.lv;

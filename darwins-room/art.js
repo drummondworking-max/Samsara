@@ -237,6 +237,7 @@ function skinFn(G, back) {
       if (G.pat === 'mask' && gx > B.n[P0 === 'octo' ? 2 : 3][0] + 1 && (v < .1 || P0 === 'titan' || P0 === 'octo')) c = P0 === 'octo' ? belly : acc;
       if (G.pat === 'bandit' && gx > B.n[3][0] + 1) { const [X, Y, R] = B.n[4], h = (gy - Y) / R; if (h > -.62 && h < .3) c = acc; else if (h <= -.62 && h > -.92 && gx > X - R * .2 || h >= .3) c = belly; }
       if (P0 === 'ape' && gx > B.n[4][0] + B.n[4][2] * .12 && Math.abs(gy - B.n[4][1]) < B.n[4][2] * .78) c = belly;
+      if (P0 === 'ape' && G.fam?.step && gx < B.n[4][0] + 9 && gy > B.n[3][1] && gx - mix(B.n[1][0], B.n[3][0], clamp((B.n[1][1] - gy) / (B.n[1][1] - B.n[3][1] || 1), 0, 1)) > B.n[2][2] * .42) c = belly; /* a grown ape has a pale chest, or it is a dark column */
       if (G.parts.feat === 'cab' && v > -.46 && v <= .1 && gx < B.n[3][0] + 2) c = (Math.floor(gx / 4.4 + 60) + (v > -.18)) % 2 ? [28, 24, 40] : [255, 250, 240];
       if (G.pat === 'belt') { const m = mix(B.n[1][0], B.n[2][0], .55), h = (B.n[3][0] - B.n[0][0]) * .15; if (Math.abs(gx - m) < h) c = acc; }
       if (G.pat === 'patch') for (const [u, w, r] of [[0, -.5, .95], [2.1, .1, .85], [4, -.75, .8]]) { const [a, b, q] = spine(B, u); if (hyp(gx - a, gy - b - w * q, u > 3 ? z * .6 : 0) < q * r) c = acc; }

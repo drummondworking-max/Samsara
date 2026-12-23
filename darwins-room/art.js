@@ -236,7 +236,7 @@ function skinFn(G, back) {
     else if (sk === 'jelly') { if (near && v0 < -.25) c = belly; }
     else if (sk === 'star') { if (near || p.k === 'limb') c = near && v0 > .26 ? mixc(base, belly, .4) : mixc(base, [34, 24, 110], .6); }
     else if (sk === 'slick') { const [u, w] = P0 === 'titan' ? cell(12, 9.5) : cell(Math.max(7, wide * 1.15), Math.max(5.4, wide * .95)); const d = near ? hyp(u * 1.1, w) : 1; if (near && v0 > .26) c = toxic(8 + lv * 2); else if (d < .24 + lv * .02) c = toxic(8 + lv * 2); else if (d < .46 || p.k === 'limb') c = [38, 26, 50]; }
-    if (near && warn) { const v = v0; if (v < .34 && (/apple|disc|octo/.test(P0) || gx < B.n[3][0])) { const q = x + z * .35, W = P0 === 'apple' ? 6 : clamp(wide * .95, 6.4, 8.6), cy = Math.floor(y / W + .5), u = q / W + (cy & 1) * .5, d = hyp(u - Math.floor(u) - .5, y / W + .5 - cy - .5), r = .13 + warn * .05; if (d < r) c = warnC; else if (warn > 3 && d < r + .13) c = [44, 22, 58]; } }
+    if (near && warn) { const v = v0; if (v < .34 && (/apple|disc|octo/.test(P0) || gx < B.n[3][0])) { const q = x + z * .35, W = P0 === 'apple' ? 6 : clamp(wide * .95, 6.4, 8.6), cy = Math.floor(y / W + .5), u = q / W + (cy & 1) * .5, d = hyp(u - Math.floor(u) - .5, y / W + .5 - cy - .5), r = .13 + warn * .05; if (d < (P0 === 'apple' ? r * .7 : r)) c = warnC; else if (warn > 3 && d < r + .13) c = [44, 22, 58]; } }
     return c;
   };
 }
@@ -297,7 +297,7 @@ let born; const bornWith = (kind, c) => { if (!born) { born = {}; for (const B o
 function plant(kind, c, t = {}, seed = 1, scale = 1, depth = .1, { state = 'full', base } = {}) {
   const f = new Forge(), r = rng(seed * 7919 + 13), [a, b, x] = c.map(C);
   if (PIX[kind]) {
-    const was = base || bornWith(kind, c) || t, all = state === 'evolved' ? 4 : 0, up = k => clamp((t[k] || 0) - (was[k] || 0) + all, 0, 6), th = up('armor'), tox = up('toxin'), low = 'tuft rock log bone shell crystal pile'.includes(kind), T = tox && clamp(.2 + tox * .15, 0, .74), rich = (c, q) => { const m = (c[0] + c[1] + c[2]) / 3; return c.map(v => clamp(m + (v - m) * q, 0, 255)); }, A = tox ? rich(mixc(a, [118, 40, 190], T), 1.5) : a;
+    const was = base || bornWith(kind, c) || t, all = state === 'evolved' ? 4 : 0, up = k => clamp((t[k] || 0) - (was[k] || 0) + all, 0, 6), th = up('armor'), tox = up('toxin'), low = 'tuft rock log bone shell crystal pile'.includes(kind), T = tox && clamp(.04 + tox * .13, 0, .74), rich = (c, q) => { const m = (c[0] + c[1] + c[2]) / 3; return c.map(v => clamp(m + (v - m) * q, 0, 255)); }, A = tox ? rich(mixc(a, [118, 40, 190], T), 1.1 + Math.min(tox, 4) * .1) : a;
     const p = new Paint(r), k = scale * 1.14, H = 1 + (t.size || 0) * .05, R = ramp(A, tox ? mixc(b, [226, 130, 236], T) : b), X = c[2] && (tox > 1 ? mixc(x, [186, 255, 60], .45 + T * .6) : x);
     PIX[kind](p, k, H, R, low ? X : /bush|cactus/.test(kind) ? ramp(X, [255, 246, 214]) : X, r, low ? b : tox ? mixc(b, [200, 160, 230], T * .6) : b, up('fert') > 1 ? 2 : 0);
     if (!low) {

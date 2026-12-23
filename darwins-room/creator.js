@@ -21,12 +21,12 @@ const genome = D => ({ body: { ...D.body, us: PLANS[D.parts.body].us }, parts: D
 /* ---------- Surprise me ----------
    Not dice: a theme picks parts that belong together, a coat that suits them, and one feature to exaggerate. */
 const KIND = [
-  { of: 'wood', body: 'puff lope hunch titan', mouth: 'molar mixed tusk trunk', eyes: 'bead wide', ears: 'antler tall ram nub', legs: 'paw hoof spring', arms: 'fore spade claw', skin: 'fur hide', tail: 'brush stub', c: 'Apricot Moss Chestnut Plum Oat', pat: 'none patch socks mask spot belt' },
+  { of: 'wood', body: 'puff lope hunch titan ape', mouth: 'molar mixed tusk trunk star', eyes: 'bead wide', ears: 'antler tall ram nub', legs: 'paw hoof spring', arms: 'fore spade claw', skin: 'fur hide quill', tail: 'brush stub paddle', c: 'Apricot Moss Chestnut Plum Oat', pat: 'none patch socks mask spot belt' },
   { of: 'hunt', body: 'lope slink hunch', mouth: 'fang saber mixed', eyes: 'hunter wide bead', ears: 'tall nub', legs: 'paw spring', arms: 'claw scythe fore', skin: 'fur hide', tail: 'brush whip', c: 'Frost Midnight Chestnut Ember Oat', pat: 'stripe mask socks back spot' },
-  { of: 'sun', body: 'slink strut hunch titan', mouth: 'mixed beak tusk molar', eyes: 'bead hunter', ears: 'fan hood nub', legs: 'paw stilt web', arms: 'claw fore', skin: 'scale cactus hide plate', tail: 'whip club stub', c: 'Verdigris Moss Coral Ember Lagoon', pat: 'back stripe none belt' },
+  { of: 'sun', body: 'slink strut hunch titan', mouth: 'mixed beak tusk tongue', eyes: 'bead hunter', ears: 'fan hood nub', legs: 'paw stilt web', arms: 'claw fore', skin: 'scale cactus hide plate', tail: 'whip club stub', c: 'Verdigris Moss Coral Ember Lagoon', pat: 'back stripe none belt' },
   { of: 'wing', body: 'strut puff lope', mouth: 'beak mixed molar', eyes: 'wide hunter bead', ears: 'nub tall', legs: 'web stilt paw', arms: 'wing moth fore', skin: 'feather fur', tail: 'fan train brush', c: 'Parrot Frost Coral Plum Gilded', pat: 'socks mask none belt' },
-  { of: 'sea', body: 'octo slink puff', mouth: 'sieve mixed beak', eyes: 'wide comp human bead', ears: 'feeler fan nub', legs: 'tent web crab', arms: 'pincer fore', skin: 'jelly slick coral hide scale', tail: 'stub shell whip', c: 'Lagoon Bubblegum Verdigris Midnight Coral', pat: 'spot none belt patch' },
-  { of: 'wall', body: 'hunch titan slink', mouth: 'tusk molar mixed', eyes: 'bead', ears: 'ram antler nub', legs: 'paw web hoof', arms: 'fore spade', skin: 'plate cone scale coral hide', tail: 'shell club stub', c: 'Chestnut Moss Slate Gilded Verdigris', pat: 'none back belt' },
+  { of: 'sea', body: 'octo slink puff', mouth: 'sieve mixed beak tongue', eyes: 'wide comp human bead', ears: 'gill lure feeler fan', legs: 'tent web crab', arms: 'pincer fore', skin: 'jelly slick coral hide scale', tail: 'stub shell whip', c: 'Lagoon Bubblegum Verdigris Midnight Coral', pat: 'spot none belt patch' },
+  { of: 'wall', body: 'hunch titan slink ape', mouth: 'tusk molar mixed', eyes: 'bead', ears: 'ram antler nub', legs: 'paw web hoof', arms: 'fore spade', skin: 'plate cone scale coral quill', tail: 'shell club stub paddle', c: 'Chestnut Moss Slate Gilded Verdigris', pat: 'none back belt' },
   { of: 'bug', body: 'slink puff strut', mouth: 'sieve fang mixed', eyes: 'comp third bead', ears: 'feeler nub', legs: 'crab stilt spring paw', arms: 'scythe pincer moth fore', skin: 'plate slick star hide scale', tail: 'sting whip stub', c: 'Ember Midnight Bubblegum Parrot Slate', pat: 'stripe belt back none' },
   { of: 'grow', body: 'apple puff hunch', mouth: 'molar trunk mixed', eyes: 'human bead wide', ears: 'petal fluff cap nub', legs: 'crab paw web', arms: 'fore pincer', skin: 'berry cactus cone hide fur', tail: 'stub fan', c: 'Coral Moss Bubblegum Oat Apricot', pat: 'none spot patch' },
 ];
@@ -34,9 +34,9 @@ const KIND = [
 const MOULD = {
   plain: [1, 1, 1, 1, 1, 1, 0, 1], round: [.88, 1.12, 1.3, 1.16, 1.1, 1.05, 0, .75], tower: [.94, .95, .95, .95, .85, 1, 6, 1.55], noodle: [1.4, .9, .9, .9, .9, 1.05, 0, .8], bighead: [.9, .78, .85, .9, .95, 1.42, 1, .85], brute: [1.05, .72, .9, 1.32, 1.25, .95, 0, .9], swan: [1, 1.1, 1.15, .95, .72, .95, 9, 1], pear: [.95, 1.4, 1.25, .9, .8, .95, 2, .9], leggy: [.86, .9, .95, .95, .85, .98, 2, 1.9],
 };
-const FITS = { apple: 'plain', octo: 'plain bighead', titan: 'plain brute pear', puff: 'round bighead tower pear plain leggy', slink: 'noodle plain swan bighead', hunch: 'brute plain round tower', lope: 'tower leggy swan plain bighead', strut: 'swan plain leggy pear' };
+const FITS = { ape: 'plain brute round', apple: 'plain', octo: 'plain bighead', titan: 'plain brute pear', puff: 'round bighead tower pear plain leggy', slink: 'noodle plain swan bighead', hunch: 'brute plain round tower', lope: 'tower leggy swan plain bighead', strut: 'swan plain leggy pear' };
 /* parts that shout: three at most, and only one crowding the face */
-const LOUD = /antler|ram|petal|fluff|hood|cap|fan|pincer|moth|scythe|wing|sting|train|shell|club|trunk|tusk|saber|star|slick|cactus|coral|cone|plate|crab|tent|comp|third/, FRONT = /pincer|scythe|spade|trunk|tusk|saber|sieve/;
+const LOUD = /antler|ram|petal|fluff|hood|cap|fan|pincer|moth|scythe|wing|sting|train|shell|club|trunk|tusk|saber|star|slick|cactus|coral|cone|plate|crab|tent|comp|third|quill|gill|lure|paddle/, FRONT = /tongue|star$|pincer|scythe|spade|trunk|tusk|saber|sieve/;
 function surprise(m, seed = Math.random() * 1e9) {
   const R = rng(seed | 0), pick = a => a[Math.floor(R() * a.length)], have = (s, id) => { const p = PARTS[s][id]; return p && (p.from ? !!m.claimed?.[s + '.' + id] : p.lv <= m.lv); };
   /* themes the lineage can dress best come up most */
@@ -50,8 +50,8 @@ function surprise(m, seed = Math.random() * 1e9) {
   const d = { name: '', parts, body: { n, leg: clamp(pl.leg * M[7], 2.4, 19) }, at, c: [...(pick(coats) || COATS[0]).c], pat }; d.name = christen(d, '', R); return d;
 }
 /* names built from what the animal wears; never one that is taken */
-const WORD = { ears: { antler: 'Tine Brack', ram: 'Curl Whorn', tall: 'Lop Hark', fan: 'Flap Vane', feeler: 'Twitch', cap: 'Spore', petal: 'Bloom', fluff: 'Puff Drift', hood: 'Husk' }, tail: { shell: 'Whorl Snail', club: 'Thud Mace', brush: 'Swish', whip: 'Lash', fan: 'Flaunt', train: 'Plume', sting: 'Barb' }, arms: { wing: 'Glide Flit', moth: 'Luna Dusk', scythe: 'Reap', pincer: 'Nip', spade: 'Dig Delve', claw: 'Hook' }, skin: { fur: 'Fuzz Shag', scale: 'Skink Slate', feather: 'Down', plate: 'Slab', cactus: 'Prick', jelly: 'Wobble', star: 'Astro', slick: 'Ooze', berry: 'Jam', coral: 'Reef', cone: 'Pine', hide: 'Dun' }, mouth: { saber: 'Sabre', tusk: 'Tusk', fang: 'Fang', beak: 'Peck', trunk: 'Toot', sieve: 'Sip' }, legs: { crab: 'Scuttle', tent: 'Squid', stilt: 'Stilt', spring: 'Boing', hoof: 'Clop' }, eyes: { comp: 'Gleam', third: 'Omen', human: 'Stare', wide: 'Moon' } };
-const TAILWORD = { puff: 'ling kin puff bun', lope: 'elope ick ard let', slink: 'inx ide ster el', hunch: 'ock odon back grum', strut: 'ow ander ick ibis', titan: 'odon asaur ath olith', apple: 'apple pip core', octo: 'opus ula ode' };
+const WORD = { ears: { gill: 'Frill Axo', lure: 'Lumen', antler: 'Tine Brack', ram: 'Curl Whorn', tall: 'Lop Hark', fan: 'Flap Vane', feeler: 'Twitch', cap: 'Spore', petal: 'Bloom', fluff: 'Puff Drift', hood: 'Husk' }, tail: { paddle: 'Slap', shell: 'Whorl Snail', club: 'Thud Mace', brush: 'Swish', whip: 'Lash', fan: 'Flaunt', train: 'Plume', sting: 'Barb' }, arms: { wing: 'Glide Flit', moth: 'Luna Dusk', scythe: 'Reap', pincer: 'Nip', spade: 'Dig Delve', claw: 'Hook' }, skin: { quill: 'Quill Spike', fur: 'Fuzz Shag', scale: 'Skink Slate', feather: 'Down', plate: 'Slab', cactus: 'Prick', jelly: 'Wobble', star: 'Astro', slick: 'Ooze', berry: 'Jam', coral: 'Reef', cone: 'Pine', hide: 'Dun' }, mouth: { tongue: 'Flick', star: 'Snuff', saber: 'Sabre', tusk: 'Tusk', fang: 'Fang', beak: 'Peck', trunk: 'Toot', sieve: 'Sip' }, legs: { crab: 'Scuttle', tent: 'Squid', stilt: 'Stilt', spring: 'Boing', hoof: 'Clop' }, eyes: { comp: 'Gleam', third: 'Omen', human: 'Stare', wide: 'Moon' } };
+const TAILWORD = { puff: 'ling kin puff bun', lope: 'elope ick ard let', slink: 'inx ide ster el', hunch: 'ock odon back grum', strut: 'ow ander ick ibis', titan: 'odon asaur ath olith', apple: 'apple pip core', octo: 'opus ula ode', ape: 'ong ibble ock' };
 let taken; const names = () => { if (taken) return taken; taken = new Set(); const walk = (o, d) => { if (o && typeof o === 'object' && d < 6) for (const k in o) if (k === 'name' && typeof o[k] === 'string') taken.add(o[k].toLowerCase()); else walk(o[k], d + 1); }; walk([DATA.CHIMERAS, DATA.BIOMES, DATA.EVENTS, FOUNDERS, PARTS], 0); return taken; };
 function christen(D, not = '', R = Math.random) {
   const first = []; for (const s in WORD) { const w = WORD[s][D.parts[s]]; if (w) for (const k of w.split(' ')) { first.push(k); if ((PARTS[s][D.parts[s]].cost || 0) > 1) first.push(k, k); } } if (!first.length) first.push('Nub', 'Dun', 'Pip');
@@ -63,9 +63,11 @@ const thumbs = new Map();
 function thumb(slot, id, D, o = {}) {
   const swap = slot && !o.before && D.parts[slot] !== id, parts = swap ? { ...D.parts, [slot]: id } : D.parts, at = { ...D.at }; if (swap) delete at[slot];
   const show = { ...o.show }; if (slot && !o.before && o.up) show[slot] = (show[slot] || 0) + o.up;
-  const G = { body: swap && slot === 'body' ? PLANS[id] : { ...D.body, us: PLANS[parts.body].us }, parts, at, c: D.c, pat: D.pat, show, form: o.form, armor: o.armor, toxin: o.toxin }, k = slot + JSON.stringify(G); if (thumbs.has(k)) return copy(thumbs.get(k));
+  const G = { body: swap && slot === 'body' ? PLANS[id] : { ...D.body, us: PLANS[parts.body].us }, parts, at, c: D.c, pat: D.pat, show, perks: o.perks, traits: o.traits, form: o.form, armor: o.armor, toxin: o.toxin }, k = slot + JSON.stringify(G); if (thumbs.has(k)) return copy(thumbs.get(k));
   const c = creature(G, { a: slot === 'arms' && /wing|moth/.test(parts.arms) ? 'air' : 'idle', p: .15 }, slot === 'body' ? .9 : 1.05, { dir: 1 }).lit(); if (thumbs.size > 240) thumbs.clear(); thumbs.set(k, c); return copy(c);
 }
+/* a finished picture of any genome, kept for next time */
+function shot(G, scale = 1.05, dir = 1) { const k = scale + '.' + dir + JSON.stringify(G); if (!thumbs.has(k)) { if (thumbs.size > 240) thumbs.clear(); thumbs.set(k, creature(G, { a: 'idle', p: .15 }, scale, { dir }).lit()); } return copy(thumbs.get(k)); }
 const copy = c => { const o = canvas(c.width, c.height); o.getContext('2d').drawImage(c, 0, 0); return o; };
 
 let D, tab, sel, dir, meta, done, view, act = null, drag = null, gaze = null, past = [], last = '', t = 0, on = false;
@@ -229,5 +231,5 @@ function panel() {
 let chan = 0, acc = 0;
 function tick(dt) { if (!on) return; t += dt; acc += dt; if (act) { act.t += dt; if (act.t >= act.d) act = null; draw(); return; } if (gaze && t - gaze.at > 2.4) gaze = null; if (acc > .14 && !drag && !pinch) { acc = 0; if (tab !== 'body' || gaze || t % 4 > 3.7 || t % 4 < .3) draw(); } }
 function turn() { dir = (dir + 1) % 8; fit(); draw(); }
-globalThis.CREATOR = { traitsOf, open, close, tick, turn, surprise, christen, draw: () => { if (on) { fit(); draw(); } }, fresh, genome, shapeTraits, thumb, traitsHTML: diff, get design() { return D; }, get view() { return view; } };
+globalThis.CREATOR = { traitsOf, open, close, tick, turn, surprise, christen, draw: () => { if (on) { fit(); draw(); } }, fresh, genome, shapeTraits, thumb, shot, traitsHTML: diff, get design() { return D; }, get view() { return view; } };
 })();

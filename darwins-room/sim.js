@@ -189,13 +189,16 @@ function strike(S, h, action, env) {
 }
 /* how much of the plant life is left, 0..1 and over */
 function grazed(S) { let a = 0, b = 0; for (const s of S.sp) if (s.kind === 'plant') { a += s.pop; b += s.base; } return a / Math.max(1, b); }
+/* how worn an action is, 0 fresh; worn() asks it for the coming turn */
+const tired = (S, a) => 1 - (1 - .15 * S.streak) * (1 - (S.tier ? KN.tire : KN.tire0) * Math.max(0, S.ema[a] - KN.rut));
+function worn(S, a) { return tired({ tier: S.tier, streak: S.act === a ? Math.min(3, S.streak + 1) : 0, ema: { [a]: S.ema[a] + (1 - S.ema[a]) * .25 } }, a); }
 /* ---------- one turn ---------- */
 function step(S, action, dry) {
   const Y = me(S), env = envOf(S, action), ev = [], R = { action, from: Y.pop, born: 0, eatenBy: [], ate: [], exposure: 0, parasites: 0, hunger: 0, events: ev, temp: env.temp, phase: env.phase };
   const cover = action !== 'hide' && S.act === 'hide' && Y.t.stealth >= 7 ? form(S, 'ghost') ? KN.veil : KN.cover : 1, few = (KN['toll' + S.tier] - Math.max(0, KN['toll' + S.tier] - 1.2) * Math.max(0, 1 - S.turn / KN.learn)) / (1 + KN.lvc * (S.level - 1)), ch = S.chance && CHANCES[S.chance.id], took = !!ch && ch.act.includes(action), cx = (took ? ch : ch?.other) || {}; // out of hiding unseen; and every evolution makes you harder to hunt
   S.streak = S.act === action ? Math.min(3, S.streak + 1) : 0; S.act = action;
   for (const k in S.ema) S.ema[k] += ((k === action ? 1 : 0) - S.ema[k]) * .25;
-  const stale = (1 - .15 * S.streak) * (1 - (S.tier ? KN.tire : KN.tire0) * Math.max(0, S.ema[action] - KN.rut)); // the same thing again, or most of the time, works less well
+  const stale = 1 - tired(S, action); // the same thing again, or most of the time, works less well
   const loss = new Map(), take = (s, n) => loss.set(s, (loss.get(s) || 0) + n);
   const noise = () => dry ? 1 : .88 + rnd(S) * .24;
   const grown = new Map();
@@ -591,5 +594,5 @@ function forecast(S, action) { return step(clone(S), action, true); }
 /* Hunting pressure on you right now, for intent display. */
 function threats(S, action) { return forecast(S, action || 'feed').eatenBy.filter(e => e.n > .08).sort((a, b) => b.n - a.n); }
 
-globalThis.SIM = { value, gauge, has, mutOk, fuseState, nearFuse, awake, abil, access, opens, tax, slots, LIMIT, SHELL, strike, newRun, step, offers, take, skip, invaders, invade, accept, forecast, threats, grazed, attention, dominion, need, foodCap, heads, me, edge, envOf, exposure, formState, formOk, offerTraits, eats, clone, rnd, TK, buildTraits };
+globalThis.SIM = { worn, value, gauge, has, mutOk, fuseState, nearFuse, awake, abil, access, opens, tax, slots, LIMIT, SHELL, strike, newRun, step, offers, take, skip, invaders, invade, accept, forecast, threats, grazed, attention, dominion, need, foodCap, heads, me, edge, envOf, exposure, formState, formOk, offerTraits, eats, clone, rnd, TK, buildTraits };
 })();

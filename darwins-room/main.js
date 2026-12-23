@@ -116,7 +116,7 @@ function head() {
 /* what is at stake: 2 when few are left, 1 when the next turn would starve you. It drives the light, the ring under your animals and the heartbeat */
 function stakes() {
   const n = SIM.heads(S), now = S.over ? 0 : n <= 6 ? 2 : S.food / upkeep() < 1 ? 1 : 0, left = S.max - S.turn; if (!S.over) { if (dire === 2 && now !== 2) { scene.relief(1); banner('Back from the brink', '', 'evo'); } else if (dire === 1 && !now) scene.relief(); }
-  dire = now; const near = S.over || !S.hunt ? 0 : S.hunt.at === S.turn ? 2 : S.hunt.at === S.turn + 1 ? 1 : 0; scene.stalk(near, S.hunt?.id); if (near === 2 && struck !== S.turn) { struck = S.turn; banner('They strike', 'Hide, or stand your ground', 'dire'); AUDIO.play('omen'); }
+  dire = now; const near = S.over || !S.hunt ? 0 : S.hunt.at === S.turn ? 2 : S.hunt.at === S.turn + 1 ? 1 : 0; scene.stalk(near, S.hunt?.id); if (near === 2 && struck !== S.turn) { struck = S.turn; banner('They strike', 'Hide, outrun them or stand your ground', 'dire'); AUDIO.play('omen'); }
   scene.perilTo = [0, .45, 1][now]; scene.finTo = S.over || left > 5 ? 0 : (6 - left) / 5; AUDIO.push(scene.finTo);
 }
 
@@ -134,7 +134,7 @@ function past(R) {
   if (R.stash > 2) o.push(line(sym('dig'), `Buried ${Math.round(R.stash)} food for later.`)); else if (R.stash < -1) o.push(line(sym('dig'), `Dug up ${Math.round(-R.stash)} buried food to live on.`)); o.unshift(line(h && h.n > .5 ? art(h.id) : ate ? art(ate.id) : sym('even'), `${R.born >= .5 ? `<span class="good">${Math.round(R.born)} born</span>` : 'No young'}, ${L.length ? `<span class="bad">lost ${L.join(', ')}</span>` : 'none lost'}.`)); return o;
 }
 /* an announced pack hunt always tops the text box: the one line nobody may miss */
-function raid(F) { const h = S.hunt, s = h && by(h.id), n = s && F.feed.eatenBy.find(e => e.id === h.id)?.n; return !s || h.at < S.turn ? '' : line(art(h.id), h.at === S.turn ? `<b>${s.name} strike now.</b> They could take ${Math.max(1, Math.round(n || 0))}.${F.hide.to - F.feed.to > 1 ? ' <b>Hide.</b>' : ''}` : `<b>${s.name} are gathering.</b> They strike next turn.`, h.at === S.turn ? 'pack now' : 'pack'); }
+function raid(F) { const h = S.hunt, s = h && by(h.id), n = s && F.feed.eatenBy.find(e => e.id === h.id)?.n; return !s || h.at < S.turn ? '' : line(art(h.id), h.at === S.turn ? `<b>${s.name} strike now.</b> They could take ${Math.max(1, Math.round(n || 0))}.${(b => F[b].to - F.feed.to > 1 ? ` <b>${ACTIONS[b].name}.</b>` : ' <b>Stand your ground: Feed.</b>')(Object.keys(F).sort((a, b) => F[b].to - F[a].to)[0])}` : `<b>${s.name} are gathering.</b> They strike next turn.`, h.at === S.turn ? 'pack now' : 'pack'); }
 function coming(F) {
   const o = [], T = F.feed.eatenBy.concat(F.hide.eatenBy).reduce((m, e) => (m[e.id] = Math.max(m[e.id] || 0, e.n), m), {}), env = SIM.envOf(S, 'feed'), ex = SIM.exposure(SIM.me(S).t, env.temp);
   const P = S.hunt && S.hunt.at - S.turn;

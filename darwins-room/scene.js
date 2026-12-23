@@ -90,7 +90,7 @@ class Scene {
   constructor(cv) {
     this.cv = cv; const gl = this.gl = cv.getContext('webgl', { antialias: false, alpha: false, preserveDrawingBuffer: true });
     this.layers = []; this.t = 0; this.tod = 0; this.todTo = 0; this.agents = []; this.plants = []; this.bits = []; this.marks = []; this.fl = []; this.fq = []; this.shown = []; this.mood = this.moodTo = this.hold = 0; this.bolt = null; this.zap = 5; this.cache = new Map(); this.shake = 0; this.jobs = []; this.flash = 0; this.wx = null; this.wxK = 0; this.W = 0; this.tier = 0; this.looks = new Map(); this.held = new Set(); this.said = new Set(); this.pile = 0; this.perilTo = this.peril = this.beat = this.finTo = this.fin = 0; this.lit = -9; this.eyes = 0;
-    this.onFloat = () => {}; this.onSound = () => {}; this.onVoice = () => {}; this.onEnter = () => {}; this.calm = this.soft = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    this.onFloat = () => {}; this.onSound = () => {}; this.onVoice = () => {}; this.onEnter = () => {}; this.onCry = () => {}; this.calm = this.soft = matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (gl) this.initGL(); cv.addEventListener('webglcontextlost', e => e.preventDefault()); cv.addEventListener('webglcontextrestored', () => this.initGL());
   }
   initGL() {
@@ -332,7 +332,7 @@ class Scene {
     const a = this.agents.find(b => b.sp === id && !b.gone && !b.dead), s = this.S.sp.find(q => q.id === id); if (!a || this.hero) return 0; const side = a.x > .5 ? 1 : -1, quiet = this.soft || this.calm, x = .5 + side * .06, d = (this.H - this.hz) * this.k < 220 ? .88 : .48;
     for (const b of this.agents) if (b !== a && !b.gone && !b.dead && !b.perch && !b.nap && b.d > 0) { b.show = b.one = null; if (Math.abs(b.x - x) < .26 && Math.abs(b.d - d) < .3 || b.d > d && Math.abs(b.x - x) < .2) { const q = b.x < x ? -1 : 1; this.go(b, x + q * (.3 + Math.random() * .08), clamp(b.d, .2, .8), .4, 'idle'); } else { b.st = 'idle'; } b.wait = 4; }
     this.star2 = { a, t: 3.6 }; this.cue = 6; this.darkTo = .56; this.moodTo = .8; Object.assign(a, { x: side > 0 ? 1.14 : -.14, d, nap: 0, one: null, show: null }); for (let i = 0; i < 3; i++) this.after(.15 + i * .34, () => { this.onSound('step'); if (!quiet) this.shake = 2.5; });
-    this.go(a, x, d, .62, 'idle', () => { a.busy = 0; a.wait = 4; a.dir = 1; a.one = act('call', 1.6); this.onSound('growl'); this.after(.25, () => { this.onVoice(id, 'alarm'); if (!quiet) this.shake = 5; const l = this.agents.filter(b => b !== a && b.d > 0); for (const b of l) if (/idle|eat/.test(b.st)) b.dir = b.x < a.x ? 0 : 4; this.jump(l, 9); }); this.after(1.7, () => { this.darkTo = 0; this.moodTo = this.eyes === 2 ? .45 : 0; }); });
+    this.go(a, x, d, .62, 'idle', () => { a.busy = 0; a.wait = 4; a.dir = 1; a.one = act('call', 1.6); this.onCry(s); this.after(.25, () => { if (!quiet) this.shake = 5; const l = this.agents.filter(b => b !== a && b.d > 0); for (const b of l) if (/idle|eat/.test(b.st)) b.dir = b.x < a.x ? 0 : 4; this.jump(l, 9); }); this.after(1.7, () => { this.darkTo = 0; this.moodTo = this.eyes === 2 ? .45 : 0; }); });
     this.after(3.4, () => { this.darkTo = 0; }); this.onEnter(s); return 2.9;
   }
   /* ---------- small scenes ----------
@@ -440,7 +440,7 @@ class Scene {
   /* the in-between bodies of every card on the table, one drawing at a time while the player reads */
   oven(G0, list, z0, z1) { this.baked = { j0: same(G0), G0, z0, l: list.map((G, i) => ({ G, z: z1[i], j: same(G), n: 0 })) }; }
   bake() { const B = this.baked; if (!B || !this.hero || this.calm) return; const on = this.hero.next || this.hero.cur, q = B.l.find(q => q.G === on && q.n < 13) || B.l.find(q => q.n < 13); if (q) ART.morph(B.G0, q.G, q.n++ / 12, { size0: B.z0, size1: q.z, z: 1.08, dir: 1 }); }
-  between(M, K, n) { if (!M.pair) { const B = this.baked, q = B && B.z0 === K.size && B.j0 === same(K.L) && B.l.find(q => q.z === M.K.size && q.j === same(M.K.L)); M.pair = q ? [B.G0, q.G] : [K.L, M.K.L]; } return ART.morph(...M.pair, n / 12, { size0: K.size, size1: M.K.size, z: 1.08, dir: 1 }); }
+  between(M, K, n) { if (!M.pair) { const B = this.baked, q = B && B.z0 === K.size && B.j0 === same(K.L) && B.l.find(q => q.z === M.K.size && q.j === same(M.K.L)); M.pair = q ? [B.G0, q.G] : [K.L, M.K.L]; } return ART.morph(...M.pair, n / 12, { size0: M.from ?? K.size, size1: M.K.size, z: 1.08, dir: 1 }); }
   /* the old skin stays on the ground for three turns */
   slough(a, S, from) { const s = a.x > .5 ? -1 : 1; this.husk = { x: a.x + s * .22, d: clamp(a.d - .05, .16, .9), from, turn: S.turn, k: 1 }; }
   /* everyone changes at once: a flicker between what they were and what they are, then the reveal */
@@ -448,6 +448,19 @@ class Scene {
     this.darkTo = odd ? .45 : .25; /* a mutation winds up first: two strands of light turn about each animal */
     if (odd) for (let n = 0; n < 26; n++) this.after(n * .045, () => { for (const a of H) { if (a.dead) continue; const [x, y] = this.pos(a), h = 6 + n * 1.9; for (const s of [0, 1]) { const q = n * .52 + s * Math.PI; this.bit(x + cos(q) * 26, y - h + sin(q) * 5 - (a.lift || 0), 0, -7, s ? col : C2, 1e4, .55, 1, 4); } } });
     this.after(T, () => { this.held.delete(id); this.darkTo = 0; this.blaze(odd ? .22 : .18); this.shake = odd ? 4 : 2; if (shed) { const a = H.find(b => !b.dead && !b.perch && b.d > 0) || H[0]; if (a) this.slough(a, S, old); } for (const a of H) { a.morph = null; if (a.dead) continue; a.glow = .4; a.perch ? a.hop = 1 : this.leap(a); const [x, y] = this.pos(a), N = odd ? 54 : 34; for (let i = 0; i < N; i++) { const q = i / N * TAU, k = 46 + (i % 3) * 34; this.bit(x, y - 14 - (a.lift || 0), cos(q) * k, sin(q) * k * .6 - (i % 3 ? 6 : 50), i % (odd ? 2 : 4) ? col : C2, y + sin(q) * 16 + 5, .8 + (i % 3) * .2, 1, i % 7 ? 2 : 4); } } cb(); }); return T + (odd ? 1.7 : 1.2); }
+  /* A fusion: two lights, one for each half, circle the animal ever closer until they meet in it. It burns down to a shape, breaks out new,
+     and then the rest of the herd goes the same way, one after another. Call like transform; cb fires at the reveal */
+  fuse(S, cb, C) {
+    const sp = S.sp[0], id = sp.id, O = this.seen(S, sp), N = { v: this.ver(S, sp), L: this.look(S, sp), size: sp.t.size }, H = this.herd(), a = H.filter(b => !b.perch && b.d > 0).sort((p, q) => Math.abs(p.x - .5) - Math.abs(q.x - .5))[0]; if (!a) return this.change(S, C[0], cb, 1); const quiet = this.soft || this.calm, still = b => { b.st = 'idle'; b.wait = 6; b.dir = 1; b.one = b.show = null; };
+    this.held.add(id); this.cue = 7; for (const b of this.agents) if (b !== a && !b.gone && !b.dead && !b.perch && b.d > 0) { b.liftTo = 0; b.show = null; const s = b.x < .5 ? -1 : 1; this.go(b, .5 + s * (.3 + Math.random() * .08), b.kind === 'you' ? clamp(b.d, .35, .8) : b.d * .5, .6, 'idle', () => { b.dir = s < 0 ? 0 : 4; b.wait = 6; }); }
+    this.go(a, .5, .56, .9, 'idle', () => still(a)); this.darkTo = .72; const T0 = .35, T1 = 2, T2 = 3.5;
+    for (let n = 0; n < 50; n++) this.after(T0 + n * .033, () => { const u = n / 50, [x, y] = this.pos(a), R = 78 * (1 - u) ** .7 + 5, q = n * .16 + n * n * .0032; for (const s of [0, 1]) { const p = q + s * Math.PI, X = x + cos(p) * R, Y = y - 20 + sin(p) * R * .42; for (let i = 0; i < 3; i++) this.bit(X + (i - 1) * 2, Y, -cos(p) * 8, -sin(p) * 6, i ? C[s] : '#ffffff', 1e4, i ? .55 : .16, 1, i ? 2 : 4); } });
+    this.after(T1 - .05, () => { still(a); this.blaze(.16); if (!quiet) this.shake = 3; this.onSound('beat'); a.morph = { t: 0, T: T2 - T1, K: N }; const [x, y] = this.pos(a); for (let i = 0; i < 28; i++) { const q = i / 28 * TAU; this.bit(x, y - 18, cos(q) * 90, sin(q) * 40, C[i & 1], 1e4, .4, 1, 2); } });
+    this.after(T2, () => { const pair = a.morph?.pair || [O.L, N.L]; a.morph = null; this.held.delete(id); this.darkTo = .3; this.dark = .3; this.blaze(.26); if (!quiet) this.shake = 7; this.hold = .14; a.glow = .8; a.wait = 5; a.dir = 1; this.beam = { x: a.x, d: a.d, t: 2, gold: 1 }; const [x, y] = this.pos(a); for (let i = 0; i < 110; i++) { const q = i / 110 * TAU, k = 52 + (i % 4) * 44; this.bit(x, y - 16, cos(q) * k, sin(q) * k * .55 - (i % 4 ? 4 : 80), i % 5 ? C[i & 1] : '#ffffff', y + sin(q) * 26 + 6, .9 + (i % 4) * .25, 1, i % 6 ? 2 : 4); }
+      this.after(.5, () => { a.one = act('call', 1.1); this.jump(this.agents.filter(b => b.kind !== 'you' && b.d > 0), 6); });
+      H.filter(b => b !== a && !b.dead && !b.gone).forEach((b, i) => { b.morph = { t: -.55 - i * .24, T: .6, K: { ...N, size: N.size }, pair, from: O.size }; b.st = b.perch ? 'rest' : 'idle'; b.wait = 5; this.after(1.15 + i * .24, () => { b.morph = null; if (b.dead) return; b.glow = .5; b.perch ? b.hop = 1 : this.leap(b); const [x, y] = this.pos(b); for (let j = 0; j < 20; j++) { const q = j / 20 * TAU; this.bit(x, y - 12 - (b.lift || 0), cos(q) * 54, sin(q) * 30 - 20, C[j & 1], y + 8, .7, 1, 2); } this.onSound('thump'); }); });
+      cb(); });
+    this.after(T2 + 1.6, () => { this.darkTo = 0; }); return T2 + 2.6 + Math.min(H.length, 5) * .16; }
   /* A Form: the light drains away, the animal burns down to a white shape that flickers between what it was and what it
      will be, and then it bursts out changed. Call before the look changes; cb fires at the reveal. */
   transform(S, cb) {

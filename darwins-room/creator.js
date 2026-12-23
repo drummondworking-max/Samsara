@@ -83,9 +83,9 @@ const copy = c => { const o = canvas(c.width, c.height); o.getContext('2d').draw
 
 /* what sets a body apart from the founders, not what is merely high */
 const GOOD = ['fert', 'stealth', 'speed', 'sense', 'bite', 'armor', 'gut', 'size', 'heat', 'cold'], TIC = { fert: 'breed', stealth: 'hide', sense: 'eye', gut: 'feed', heat: 'sun' }, icon = (k, z = 2) => GAME.ico(TIC[k] || k, z);
-let ranks = null; function edge(d) {
+let ranks = null; function edge(d, t = traitsOf(d)) {
   ranks ||= Object.fromEntries(GOOD.map(k => { const v = FOUNDERS.map(f => traitsOf(fresh(f))[k]), m = v.reduce((a, b) => a + b) / v.length; return [k, [m, Math.sqrt(v.reduce((a, b) => a + (b - m) ** 2, 0) / v.length) || 1]]; }));
-  const t = traitsOf(d), l = GOOD.map(k => [k, (t[k] - ranks[k][0]) / ranks[k][1] + (t[k] > 4 ? .3 : 0)]).sort((a, b) => b[1] - a[1]); return { up: l.slice(0, 2).map(q => q[0]), down: l.filter(q => !/heat|cold/.test(q[0])).at(-1)[0], t }; }
+  const l = GOOD.map(k => [k, (t[k] - ranks[k][0]) / ranks[k][1] + (t[k] > 4 ? .3 : 0)]).sort((a, b) => b[1] - a[1]); return { up: l.slice(0, 2).map(q => q[0]), down: l.filter(q => !/heat|cold/.test(q[0])).at(-1)[0], t }; }
 /* the body in a breath: what it does, what it is best at, where it is weak */
 const BEST = { fert: 'Breeds fast', stealth: 'Sneaky', speed: 'Fast', sense: 'Sharp senses', bite: 'Strong bite', armor: 'Tough', gut: 'Good gut', size: 'Big', heat: 'Bears heat', cold: 'Bears cold' }, WORST = { fert: 'Breeds slowly', stealth: 'Easy to spot', speed: 'Slow', sense: 'Dull senses', bite: 'Weak bite', armor: 'Fragile', gut: 'Poor gut', size: 'Small' };
 const phrase = (d, e = edge(d)) => `${/wing|moth/.test(d.parts.arms) ? 'Flier' : d.parts.arms === 'spade' ? 'Digger' : d.parts.arms === 'claw' || d.parts.legs === 'tent' ? 'Climber' : { herb: 'Grazer', omni: 'Forager', carn: 'Hunter' }[PARTS.mouth[d.parts.mouth].diet]}. ${BEST[e.up[0]]}. ${WORST[e.down]}.`;
@@ -306,5 +306,5 @@ function panel() {
 let chan = 0, acc = 0;
 function tick(dt) { if (!on) return; t += dt; acc += dt; todo.shift()?.(); if (act) { act.t += dt; if (act.t >= act.d) act = null; draw(); return; } if (gaze && t - gaze.at > 2.4) gaze = null; if (acc > .14 && !drag && !pinch) { acc = 0; if (tab !== 'body' || gaze || t % 4 > 3.7 || t % 4 < .3) draw(); } }
 function turn() { AUDIO.play('tap'); dir = (dir + 1) % 8; fit(); draw(); }
-globalThis.CREATOR = { poke, traitsOf, edge, phrase, TIC, open, close, tick, turn, surprise, christen, draw: () => { if (on) { fit(); draw(); } }, fresh, genome, shapeTraits, thumb, crop, shot, traitsHTML: diff, get design() { return D; }, get acting() { return act?.a; }, get view() { return view; } };
+globalThis.CREATOR = { poke, traitsOf, edge, phrase, icon, TIC, open, close, tick, turn, surprise, christen, draw: () => { if (on) { fit(); draw(); } }, fresh, genome, shapeTraits, thumb, crop, shot, traitsHTML: diff, get design() { return D; }, get acting() { return act?.a; }, get view() { return view; } };
 })();

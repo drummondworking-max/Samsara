@@ -6,7 +6,7 @@ for (const f of ['data.js', 'rules.js', 'sim.js']) vm.runInThisContext(fs.readFi
 const { FOUNDERS, ORDER, PARTS } = DATA, N = +process.argv[2] || 60;
 const R = Math.random;
 export const util = (S, r, X = { xp: .22 }) => { // what a thoughtful player weighs up
-  const p = r.to, low = r.food / Math.max(1, p);
+  if (r.no) return -99; const p = r.to, low = r.food / Math.max(1, p);
   return Math.log(Math.max(.5, p)) * 10 + Math.min(low, 1.5) * 3.2 + r.xp * X.xp - (p < 6 ? 6 : 0);
 };
 /* A founder as the game really starts it: the sculpted shape changes traits and food, so the bare parts are not the same animal. */
@@ -29,8 +29,10 @@ export const suit = (p, b) => b === 'desert' ? { ...p, skin: p.skin === 'fur' ? 
 export const BOTS = {
   spread: { act: S => BOTS.good.act(S), wager: S => BOTS.good.wager(S), pick: (S, os) => { const t = SIM.me(S).t; return os.filter(o => o.type !== 'form').map(o => [o, Math.min(...Object.keys(SIM.offerTraits(S, o)).map(k => t[k]), 9)]).sort((a, b) => a[1] - b[1])[0]?.[0] || os[0]; } }, // always shores up its weakest trait
   random: { act: S => ['feed', 'breed', 'hide', 'roam'][R() * 4 | 0], pick: (S, o) => o[R() * o.length | 0], wager: () => R() < .5 },
+  /* plays every action out for real, then the best answer to what it leads to */
+  wise: { act: S => { let b, m = -1e9; for (const a of ['feed', 'breed', 'hide', 'roam']) { if (SIM.banned(S, a)) continue; const C = SIM.clone(S); C.rng = R() * 2 ** 31 | 0; SIM.step(C, a); const v = C.over === 'extinct' ? -50 : C.over ? Math.log(SIM.me(C).pop) * 10 : Math.max(...['feed', 'breed', 'hide', 'roam'].map(k => util(C, SIM.forecast(C, k)))) + (C.xp - S.xp + (C.level - S.level) * 15) * .22; if (v > m) { m = v; b = a; } } return b; }, pick: (S, o) => BOTS.good.pick(S, o), wager: S => BOTS.good.wager(S) },
   mono: { act: () => 'feed', pick: (S, o) => o[0], wager: () => false },
-  greedy: { act: S => ['feed', 'breed', 'hide', 'roam'].map(a => [a, SIM.forecast(S, a).to]).sort((a, b) => b[1] - a[1])[0][0], pick: (S, o) => o[R() * o.length | 0], wager: () => R() < .5 },
+  greedy: { act: S => ['feed', 'breed', 'hide', 'roam'].filter(a => !SIM.banned(S, a)).map(a => [a, SIM.forecast(S, a).to]).sort((a, b) => b[1] - a[1])[0][0], pick: (S, o) => o[R() * o.length | 0], wager: () => R() < .5 },
   good: { act: S => ['feed', 'breed', 'hide', 'roam'].map(a => [a, util(S, SIM.forecast(S, a), { xp: .22 })]).sort((a, b) => b[1] - a[1])[0][0],
     pick: (S, os) => { let b, m = -1e9; for (const o of os) { let v = 0; if (o.type === 'form') v = 99; else for (let k = 0; k < 4; k++) { const C = SIM.clone(S); C.turn += k; const n0 = SIM.forecast(C, k % 2 ? 'breed' : 'feed'); SIM.take(C, o); const n = SIM.forecast(C, k % 2 ? 'breed' : 'feed'); v += (n.to - n0.to) + (n.food - n0.food) * .3; } if (v > m) { m = v; b = o; } } return b; }, wager: S => SIM.me(S).pop > 14 },
 };

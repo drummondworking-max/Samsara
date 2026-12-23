@@ -431,7 +431,7 @@ function stalk(S, ev) {
   if (!L.length) { S.nextHunt = S.turn + 1; return; }
   const h = L[rnd(S) < .7 ? 0 : L.length - 1]; S.hunt = { id: h.id, at: S.turn + 1 };
   S.nextHunt = S.turn + 6 + Math.floor(rnd(S) * 3) - S.tier - (attention(S) > .5 ? 1 : 0);
-  ev.unshift({ type: 'bad', hunt: h.id, text: `<b>${h.name}</b> are gathering. They strike <b>the turn after this one</b>.` });
+  ev.unshift({ type: 'bad', hunt: h.id, text: `<b>${h.name}</b> ${h.apex ? 'is close. It strikes' : 'are gathering. They strike'} <b>the turn after this one</b>.` });
 }
 const need = S => 13 + S.level * 1.5;
 const foodCap = S => (6 + me(S).pop * (S.turn < (S.feast || 0) ? 5.2 : 2.2)) * (1 + .6 * pk(S, 'store'));

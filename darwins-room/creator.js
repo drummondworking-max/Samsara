@@ -1,6 +1,6 @@
 /* Darwin's Room: the workbench. Drag the spine to sculpt, drag parts along the body, paint. Shape has consequences. */
 (() => {
-const { PARTS, SLOTS, FOUNDERS, COATS, TRAITS, DIETS, clash, budget, spent } = DATA, { creature, PLANS, AT, PATS, clamp, canvas, TILT, rng } = ART;
+const { PARTS, SLOTS, FOUNDERS, COATS, TRAITS, DIETS, BIOMES, clash, budget, spent } = DATA, { creature, PLANS, AT, PATS, clamp, canvas, TILT, rng } = ART;
 const $ = s => document.querySelector(s), esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const TABS = { body: 'Shape', mouth: 'Teeth', eyes: 'Eyes', ears: 'Ears', legs: 'Legs', arms: 'Arms', skin: 'Skin', tail: 'Tail', paint: 'Paint' };
 const PAL = ['#fff4e0', '#b9b4c8', '#5a5672', '#2a2440', '#f0c04a', '#f08a3c', '#d8483c', '#8a2440', '#f08ab0', '#b060c0', '#5a3a90', '#3a5ac0', '#58a8e8', '#58d0c0', '#2a8a78', '#5aa848', '#b8d050', '#8a6040'];
@@ -73,13 +73,13 @@ const copy = c => { const o = canvas(c.width, c.height); o.getContext('2d').draw
 let D, tab, sel, dir, meta, done, view, act = null, drag = null, gaze = null, past = [], last = '', t = 0, on = false, at;
 const owned = (slot, id) => { const p = PARTS[slot][id]; return p.from ? !!meta.claimed[slot + '.' + id] : p.lv <= meta.lv; };
 
-function open(m, design, cb) { meta = m; D = design || fresh(FOUNDERS[0]); tab = 'body'; sel = 2; dir = 0; done = cb; on = true; at = undefined; act = drag = gaze = null; past = []; last = JSON.stringify(D); touch.clear(); $('#bench').hidden = false; $('#stage').style.touchAction = 'none'; tools(); fit(); draw(); panel(); }
+function open(m, design, cb) { meta = m; D = design || fresh(FOUNDERS[0]); tab = 'body'; sel = 2; dir = 0; done = cb; on = true; at = undefined; home(); act = drag = gaze = null; past = []; last = JSON.stringify(D); touch.clear(); $('#bench').hidden = false; $('#stage').style.touchAction = 'none'; tools(); fit(); draw(); panel(); }
 function close() { if (on) $('#stage').style.touchAction = ''; on = false; $('#bench').hidden = true; $('#handles').innerHTML = ''; }
 /* undo keeps whole designs */
 const commit = () => { const now = JSON.stringify(D); if (now !== last) { past.push(last); if (past.length > 40) past.shift(); last = now; } const u = $('#undo'); if (u) u.hidden = !past.length; };
 const become = d => { for (const k in D) delete D[k]; Object.assign(D, d); };
 function tools() { const T = $('#tools'); if (!T.querySelector('#lucky')) T.insertAdjacentHTML('afterbegin', '<button id="undo" hidden style="position:absolute;right:0;bottom:calc(100% + 6px)">Undo</button><button id="lucky" style="white-space:nowrap;background:var(--gold);color:#2a1c10">Surprise me</button>');
-  $('#lucky').onclick = () => { become({ ...surprise(meta) }); sel = 2; dir = dir === 3 || dir > 4 ? 1 : dir; commit(); fit(); play('hop'); AUDIO.play('mutate'); panel(); };
+  $('#lucky').onclick = () => { become({ ...surprise(meta) }); home(); sel = 2; dir = dir === 3 || dir > 4 ? 1 : dir; commit(); fit(); play('hop'); AUDIO.play('mutate'); panel(); };
   $('#undo').onclick = () => { if (!past.length) return; last = past.pop(); become(JSON.parse(last)); AUDIO.play('tap'); commit(); fit(); draw(); panel(); }; }
 
 function traitsOf(d) { const k = D; D = d; const t = traits().t; D = k; return t; }
@@ -96,12 +96,12 @@ const rig = () => creature(genome(D), { a: 'idle', p: 0 }, 1, { dir: ART.heading
 const onStage = q => [view.x + (flipped() ? -q[0] : q[0]) * view.k, view.y + q[1] * view.k], offStage = (X, Y) => [(X - view.x) / view.k * (flipped() ? -1 : 1), (Y - view.y) / view.k];
 
 /* the camera: two fingers or the wheel move it nearer, farther or across; the animal itself keeps its size */
-const cam = { z: 1, x: 0, y: 0 };
-function zoomTo(z, X, Y, q = offStage(X, Y)) { cam.z = clamp(z, .3, 3); fit(); if (view.zoom > view.full) { const p = onStage(q); cam.x += X - p[0]; cam.y += Y - p[1]; fit(); } }
-/* stand the animal on the path at the largest whole-pixel zoom that shows all of it */
-function fit() {
+const cam = { z: 1, x: 0, y: 0, held: 0 }, home = () => { cam.z = 1; cam.x = cam.y = cam.held = 0; };
+function zoomTo(z, X, Y, q = offStage(X, Y)) { cam.z = clamp(z, .3, 2); cam.held = 0; fit(); if (view.zoom > view.full) { const p = onStage(q); cam.x += X - p[0]; cam.y += Y - p[1]; fit(); } }
+/* stand the animal on the path at the largest whole-pixel zoom that shows all of it. hold keeps the zoom while it still fits, so growing looks like growing */
+function fit(hold) {
   const st = $('#stage').getBoundingClientRect(), s = bake({ a: 'idle', p: 0 }), floor = Math.round(Math.min(st.height * .75, st.height - 66)), low = s.geo.ground * TILE / 2 * Math.cos(TILT), up = s.oy + low, base = Math.floor(Math.min(st.width / 52, st.height / 46) * 2 / TILE);
-  const full = clamp(Math.floor(Math.min((st.width * .82) / (s.w - 4), (floor - 6) * .86 / up)), 2, Math.max(3, base)), zoom = clamp(Math.round(full * cam.z), 1, Math.max(full + 1, Math.round(full * 3))), ox = flipped() ? s.w - s.ox : s.ox;
+  const full = clamp(Math.floor(Math.min((st.width * .82) / (s.w - 4), (floor - 6) * .86 / up)), 2, Math.max(3, base)); if (hold === 1) { cam.z = cam.z > 1 && !cam.held ? view.zoom / full : Math.min(1, view.zoom / full); cam.held = 1; } const zoom = clamp(Math.round(full * cam.z), 1, Math.max(full + 1, Math.round(full * 2))), ox = flipped() ? s.w - s.ox : s.ox;
   if (zoom <= full) cam.x = cam.y = 0; const rx = s.w * zoom / 2, ry = up * zoom / 2; cam.x = clamp(cam.x, -rx, rx); cam.y = clamp(cam.y, -ry, ry * 2);
   view = { zoom, full, k: TILE / 2 * zoom, x: Math.round(st.width / 2 - (s.w / 2 - ox) * zoom + cam.x), y: Math.round(floor - low * zoom + cam.y), low, w: st.width, h: st.height };
 }
@@ -122,7 +122,13 @@ function under(X, Y, reach = 2) {
 }
 
 /* the squares: one per spine joint, or one on the chosen part with a frame and a corner to size it by */
-let marksFor = '', pins = [];
+let marksFor = '', pins = [], spotFor = '', spotAt = null;
+/* the blue corner stands in empty air as near its part as it can: off the animal, never on the face, never on another square */
+function clear([ax, ay], g, r0) {
+  const { who, sw, sh, zoom, w, h } = view, fr = pins.find(p => p.kind === 'frame'); let best = 1e9, out = [g.x, g.y];
+  const cost = (X, Y) => { let c = Math.hypot(X - g.x, Y - g.y) * .1 + Math.hypot(X - ax, Y - ay) * .05; for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) { const a = Math.floor((X + i * 7 - view.left) / zoom), v = Math.floor((Y + j * 7 - view.top) / zoom), u = flipped() ? sw - 1 - a : a; if (u >= 0 && v >= 0 && u < sw && v < sh && who[v * sw + u]) c += /mouth|eyes/.test(WHO[who[v * sw + u]]) ? 14 : 3; } for (const p of pins) if (p !== g && p.kind !== 'frame' && p.kind !== 'bare') c += Math.max(0, 38 - Math.hypot(p.x - X, p.y - Y)) * 2; return c; };
+  const start = Math.max(r0, fr ? 22 : 0); for (let r = start; r < start + 150; r += 9) for (let i = 0; i < 24; i++) { const q = i / 24 * Math.PI * 2, X = ax + Math.cos(q) * r, Y = ay + Math.sin(q) * r; if (X < 18 || Y < 18 || X > w - 18 || Y > h - 72) continue; const c = cost(X, Y); if (c < best) { best = c; out = [X, Y]; } } return out;
+}
 function marks() {
   const H = $('#handles'), R = rig(), end = dir === 2 || dir === 6, box = [1e9, 1e9, -1, -1], slot = WHO.indexOf(tab), hasPart = tab in AT && D.parts[tab] !== 'none'; let count = 0;
   if (tab !== 'body' && slot > 0) for (let i = 0; i < view.who.length; i++) if (view.who[i] === slot) { const x = i % view.sw, y = i / view.sw | 0; count++; box[0] = Math.min(box[0], x); box[1] = Math.min(box[1], y); box[2] = Math.max(box[2], x + 1); box[3] = Math.max(box[3], y + 1); }
@@ -130,6 +136,9 @@ function marks() {
   if (tab === 'body') { D.body.n.forEach((n, i) => (!end || i === sel) && add('n' + i, ['Rump', 'Belly', 'Chest', 'Neck', 'Head'][i], ((q, r) => i < 4 ? q : [q[0] + (end ? 0 : flipped() ? -r : r) * .3, q[1] - r * .8])(onStage(R.at('n' + i)), n[2] * view.k), i === sel /* the head's square sits on the brow, clear of the eye */ ? 'on' : '')); const q = onStage(R.at('n' + sel)); add('fat', 'Width of the ' + ['rump', 'belly', 'chest', 'neck', 'head'][sel], [q[0], clamp(q[1] + (sel > 2 ? -1 : 1) * (D.body.n[sel][2] * view.k + 15), 16, view.h - 68)], 'size'); }
   else if (hasPart && tab !== 'skin' && seen) { if (tab !== 'legs' || D.body.leg) { add(tab, 'Move ' + TABS[tab], onStage(R.at(tab)), tab === 'legs' ? 'on' : 'bare'); if (tab === 'legs' && !R.us && !R.biped && !/crab|tent/.test(D.parts.legs)) add('hips', 'Move back legs', onStage(R.at('hips')), 'on'); }
     const z = view.zoom, f = flipped(), L = view.left + (f ? view.sw - box[2] : box[0]) * z - 7, T = view.top + box[1] * z - 7, W = (box[2] - box[0]) * z + 14, V = (box[3] - box[1]) * z + 14; add('frame', '', [L, T, W, V], 'frame'); const c = pins[0], gx = L + W + 8 > view.w - 14 ? -1 : 1; let x = gx > 0 ? L + W + 8 : L - 8, y = T - 8; if (c && c.key === tab) { const d = Math.max(0, 42 - Math.hypot(x - c.x, y - c.y)) * .75; x += gx * d; y -= d; } /* the grip stands clear of a small part */ add('size', 'Size of ' + TABS[tab], [clamp(x, 14, view.w - 14), clamp(y, 14, view.h - 68)], 'size'); }
+  /* joints too close to tell apart make way: the chosen one, then the ends, then whatever still has room. A tap on the body picks the nearest hidden one */
+  if (tab === 'body') { const keep = []; for (const i of [sel, 4, 0, 2, 1, 3]) { const p = pins.find(q => q.key === 'n' + i); if (p && !keep.includes(p) && keep.every(q => Math.hypot(q.x - p.x, q.y - p.y) > (view.k < 5 ? 31 : 27))) keep.push(p); } pins = pins.filter(p => p.key[0] !== 'n' || keep.includes(p)); }
+  { const g = pins.find(p => p.kind === 'size'); if (g) { if (drag?.key === g.key && drag.at) [g.x, g.y] = drag.at; else { const a = onStage(g.key === 'fat' ? R.at('n' + sel) : R.at(tab)), k = [JSON.stringify(D), tab, sel, dir, view.zoom, view.x, view.y].join(); if (k !== spotFor) { spotFor = k; spotAt = clear(a, g, g.key === 'fat' ? D.body.n[sel][2] * view.k + 14 : 0); } [g.x, g.y] = spotAt; } } }
   const sig = pins.map(p => p.key + p.kind).join(); if (sig !== marksFor || !H.firstChild) { marksFor = sig; H.innerHTML = pins.map(p => p.kind === 'frame' ? '<div style="position:absolute;border:3px dashed #fff8e0;filter:drop-shadow(0 0 0 #1a1038);opacity:.85;pointer-events:none"></div>' : `<button class="h ${p.kind}" data-key="${p.key}" aria-label="${p.label}" ${p.kind === 'size' ? 'style="cursor:nwse-resize"' : p.kind === 'bare' ? 'style="opacity:0"' : ''}>${p.kind === 'size' ? '<i style="position:absolute;inset:9px;background:var(--rare);box-shadow:0 0 0 3px #1a1038;clip-path:none"></i><i style="position:absolute;inset:14px 14px 21px 21px;border:solid #fff8e0;border-width:4px 4px 0 0"></i><i style="position:absolute;inset:21px 21px 14px 14px;border:solid #fff8e0;border-width:0 0 4px 4px"></i>' : ''}</button>`).join(''); }
   /* spine squares that would crowd each other shrink, except the chosen one; the touch area stays */
   pins.forEach((p, i) => { const e = H.children[i].style; e.left = p.x + 'px'; e.top = p.y + 'px'; if (p.key[0] === 'n') e.transform = p.kind !== 'on' && pins.some(q => q !== p && q.key[0] === 'n' && Math.hypot(q.x - p.x, q.y - p.y) < 34) ? 'scale(.6)' : ''; });
@@ -159,6 +168,17 @@ function bend(i, from, X, Y) {
   n.forEach((q, j) => { q[0] = from[j][0]; q[1] = from[j][1]; }); n[i][0] = clamp(n[i][0] + dx, -26 + i, 26 + i); n[i][1] = clamp(n[i][1] + dy, -26, 9); for (let j = i + 1; j < 5; j++) n[j][0] = Math.max(n[j][0], n[j - 1][0] + .8); for (let j = i - 1; j >= 0; j--) n[j][0] = Math.min(n[j][0], n[j + 1][0] - .8);
 }
 const RAD = [2, 14];
+/* 1 is the body plan as it was born */
+const girth = d => { const P = PLANS[d.parts.body].n; return d.body.n.reduce((s, q) => s + q[2], 0) / P.reduce((s, q) => s + q[2], 0); };
+/* the animal as big as it will stand in the world, beside the shadows of the first hunter and the worst one there */
+const SHADE = new Map(), biomeOf = () => BIOMES[globalThis.GAME?.scene?.biome] || BIOMES.forest;
+function shadow(s, col) { const k = s.name + col; if (!SHADE.has(k)) { const G = ART.wildLook({ ...s, muts: [] }), z = ART.bodyScale(s.t.size) * 1.08, c = copy(creature(G, { a: 'idle', p: 0 }, z, { dir: 1 }).lit()), e = creature(G, { a: 'idle', p: 0, blink: 1 }, z, { dir: 1 }).lit(), g = c.getContext('2d'), A = g.getImageData(0, 0, c.width, c.height).data, same = e.width === c.width && e.height === c.height, B = same && e.getContext('2d').getImageData(0, 0, c.width, c.height).data; g.globalCompositeOperation = 'source-in'; g.fillStyle = col; g.fillRect(0, 0, c.width, c.height); g.globalCompositeOperation = 'source-over'; g.fillStyle = '#ffe04a'; if (B) for (let i = 0; i < A.length; i += 4) if (Math.abs(A[i] - B[i]) + Math.abs(A[i + 1] - B[i + 1]) + Math.abs(A[i + 2] - B[i + 2]) > 60 && A[i] + A[i + 1] > 160) g.fillRect(i / 4 % c.width, i / 4 / c.width | 0, 1, 1); SHADE.set(k, c); } return SHADE.get(k); }
+function beside() {
+  const el = $('#side'); if (!el) return; const { t: T, sh } = traits(), B = biomeOf(), hunt = B.start.concat(...B.arrive.map(a => a.slice(1))).filter(s => s.kind === 'carn' && !s.look.bug), first = hunt[0], worst = hunt.reduce((m, s) => s.t.size > m.t.size ? s : m, first), G = ART.preview(D.parts, {}, {}, T, { body: D.body, at: D.at, c: D.c, pat: D.pat }); G.fit = T.size;
+  const me = creature(G, { a: 'idle', p: 0 }, ART.bodyScale(T.size) * 1.08, { dir: 1 }).lit(), L = [me, shadow(first, '#0a1716'), shadow(worst, '#0a1716')], W = 96, H = Math.max(42, ...L.map(c => c.height)) + 2, c = canvas(W, H), g = c.getContext('2d'), gap = Math.min(2, (W - L.reduce((s, c) => s + c.width, 0)) / 2), X = [0, me.width + gap, me.width + gap * 2 + L[1].width];
+  g.fillStyle = '#28524b'; g.fillRect(0, 0, W, H); g.fillStyle = '#1c3b37'; g.fillRect(0, H - 4, W, 4); for (const i of [2, 1, 0]) g.drawImage(L[i], Math.round(X[i]), H - 1 - L[i].height); const old = el.querySelector('canvas'); old.replaceWith(c); c.style.cssText = 'display:block;width:192px;image-rendering:pixelated'; el.querySelector('.dim').textContent = `Beside ${first.name}, ${worst.name}`;
+  const s = T.size, under = hunt.filter(h => h.t.size < s).length, own = sh.t.size || 0; el.lastChild.innerHTML = `<b class="gold">Size ${s}</b>${own ? ` <span class="dim">(shape ${own > 0 ? '+' : '−'}${Math.abs(own)}${own === 3 || own === -2 ? ', the limit' : ''})</span>` : ''}<br>Eats ${s > 0 ? `${Math.round(s * 4.9)}% more` : 'least'}. Outgrows ${under} of ${hunt.length} hunters. ${s <= 4 ? 'Can hide in treetops if it climbs.' : s <= 6 ? 'Too heavy for treetops.' : 'Too heavy to fly. Reaches high leaves.'}`;
+}
 function swell(f, d0) { /* the whole animal, or the chosen part */
   if (tab === 'body') { const n = d0.body.n, lo = Math.min(...n.map(q => q[2])), hi = Math.max(...n.map(q => q[2])), far = n[4][0] - n[0][0]; f = clamp(f, RAD[0] / lo, Math.min(RAD[1] / hi, 46 / far)); D.body.n = n.map(q => q.map(v => v * f)); D.body.leg = clamp(d0.body.leg * f, d0.body.leg ? 2 : 0, 20); }
   else if (tab in AT && tab !== 'skin') D.at[tab] = { ...D.at[tab], s: clamp((d0.at[tab]?.s ?? 1) * f, .6, 1.9) };
@@ -172,7 +192,7 @@ function begin(key, X, Y) {
   drag = { key, rig: R, X, Y, q, head: HEAD.test(tab), from: clone(D.body.n), d0: clone(D), r: Math.max(12, Math.hypot(X - q[0], Y - q[1])) };
 }
 function pull(X, Y) {
-  const { key, q, from, d0 } = drag, [x, y] = offStage(q[0] + X - drag.X, q[1] + Y - drag.Y); drag.moved = 1;
+  const { key, q, from, d0 } = drag, [x, y] = offStage(q[0] + X - drag.X, q[1] + Y - drag.Y); drag.moved = 1; drag.at = [clamp(X, 14, view.w - 14), clamp(Y, 14, view.h - 14)];
   if (key === 'fat') D.body.n[sel][2] = clamp(from[sel][2] + (Math.hypot(X - q[0], Y - q[1]) - drag.r) / view.k, ...RAD);
   else if (key === 'size') swell(Math.hypot(X - q[0], Y - q[1]) / drag.r, d0);
   else if (key[0] === 'n') bend(+key[1], from, x, y);
@@ -187,7 +207,7 @@ function down(e) {
   /* the squares can cover a part: a touch well off the square, or one near its rim that never moves, means the part */
   const over = tab !== 'paint' && key && !/size|fat/.test(key) ? under(X, Y, 0)?.slot : null, other = over && !/body|skin/.test(over) && over !== tab && best > 8 ? over : null; if (other && best > 13) key = null;
   if (key) { if (key[0] === 'n') sel = +key[1]; begin(key, X, Y); drag.other = other; if (key[0] === 'n') panel(); draw(); return; }
-  const hit = under(X, Y); if (!hit) { drag = { key: 'turn', X, dir }; return; }
+  const hit = under(X, Y); if (!hit) { drag = view.zoom > view.full ? { key: 'pan', X, Y, cx: cam.x, cy: cam.y } : { key: 'turn', X, dir }; return; }
   if (tab === 'paint') { const [r, g, b] = view.col.slice(hit.px, hit.px + 3), far = c => { const k = ART.C(c); return Math.hypot(k[0] - r, k[1] - g, k[2] - b); }; if (r + g + b > 90) chan = [0, 1, 2].reduce((m, i) => far(D.c[i]) < far(D.c[m]) ? i : m, 0); AUDIO.play('tap'); play('hop', .3); panel(); return; }
   const to = hit.slot, fresh = to !== tab; if (fresh) { tab = to; AUDIO.play('tap'); panel(); fitTab(); }
   if (to === 'body') { const R = rig(), d = i => { const p = onStage(R.at('n' + i)); return Math.hypot(p[0] - X, p[1] - Y); }; sel = [0, 1, 2, 3, 4].reduce((m, i) => d(i) < d(m) ? i : m, 0); begin('n' + sel, X, Y); if (!fresh) panel(); } else if (to !== 'skin' && REACH[to] || to === 'legs' && D.body.leg) begin(to, X, Y); draw();
@@ -196,9 +216,10 @@ function moved(e) {
   if (!on) return; watch(e); if (!touch.has(e.pointerId)) return; const p = spot(e); touch.set(e.pointerId, p);
   if (pinch && touch.size === 2) { const [a, b] = [...touch.values()]; zoomTo(pinch.z * Math.hypot(a[0] - b[0], a[1] - b[1]) / pinch.l, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, pinch.q); return draw(); } if (!drag) return;
   if (drag.key === 'turn') { const n = Math.round((p[0] - drag.X) / 44), d = ((drag.dir - n) % 8 + 8) % 8; if (d !== dir) { dir = d; fit(); draw(); } return; }
+  if (drag.key === 'pan') { cam.x = drag.cx + p[0] - drag.X; cam.y = drag.cy + p[1] - drag.Y; fit(); return draw(); }
   if (!drag.moved && Math.hypot(p[0] - drag.X, p[1] - drag.Y) < 5) return; pull(...p); draw();
 }
-function up(e) { if (!touch.delete(e.pointerId) || !on) return; if (pinch || drag) { if (drag?.key === 'turn') drag = null; else if (drag?.other && !drag.moved) { tab = drag.other; AUDIO.play('tap'); drag = null; fitTab(); panel(); } end(); } }
+function up(e) { if (!touch.delete(e.pointerId) || !on) return; if (pinch || drag) { if (/turn|pan/.test(drag?.key)) drag = null; else if (drag?.other && !drag.moved) { tab = drag.other; AUDIO.play('tap'); drag = null; fitTab(); panel(); } end(); } }
 { const st = $('#stage'); st.addEventListener('pointerdown', down); addEventListener('pointermove', moved); addEventListener('pointerup', up); addEventListener('pointercancel', up);
   st.addEventListener('wheel', e => { if (!on) return; e.preventDefault(); wheel += e.deltaY; if (Math.abs(wheel) < 60) return; zoomTo((view.zoom + (wheel < 0 ? 1 : -1)) / view.full, ...spot(e)); wheel = 0; draw(); }, { passive: false });
   /* arrow keys move the focused square by one big pixel */
@@ -212,7 +233,7 @@ function panel() {
   const slot = tab === 'paint' ? null : tab, slider = (id, name, v, a, b, st) => `<label class="sl"><span>${name}</span><input type="range" id="${id}" min="${a}" max="${b}" step="${st}" value="${v}"></label>`;
   let mid = '';
   if (slot) mid = `<div class="parts">${Object.entries(PARTS[slot]).sort((a, b) => owned(slot, b[0]) - owned(slot, a[0]) || a[1].lv - b[1].lv).map(([id, p]) => { const own = owned(slot, id), bad = own && D.parts[slot] !== id && (clash(D.parts, slot, id) || (spent({ ...D.parts, [slot]: id }) > budget(meta.lv) ? `${spent({ ...D.parts, [slot]: id }) - budget(meta.lv)} over budget` : '')), ok = own && !bad; return `<button class="card ${D.parts[slot] === id ? 'on' : ''} ${own ? '' : 'lock'}" ${bad ? 'style="opacity:.62"' : ''} data-id="${id}" ${ok ? '' : 'aria-disabled="true"'}><i data-th="${id}"></i><h3>${own || !p.from ? p.name : '???'}</h3>${bad ? `<div class="bad">${bad}</div>` : ''}${own ? `<div class="tr">${diff(p.t)}</div>${p.diet ? `<div class="gold">${DIETS[p.diet].name}</div>` : ''}<div class="dim">${p.note}. <b>Costs ${p.cost}</b></div>` : `<div class="dim">${p.from ? `Survive a run alongside ${p.from === 'The Visitor' ? 'something not from here' : 'a ' + p.from}` : 'Lineage level ' + p.lv}</div>`}</button>`; }).join('')}</div>`;
-  if (tab === 'body') mid = `<p class="s dim">Pull the animal about, tap any part of it, or drag beside it to turn. Bulk is strength and hunger, length is speed. Two fingers zoom.</p>${slider('all', 'Size', 1, .5, 2, .02)}${slider('rad', ['Rump', 'Belly', 'Chest', 'Neck', 'Head'][sel] + ' width', D.body.n[sel][2], ...RAD, .1)}${D.body.leg ? slider('leg', 'Leg length', D.body.leg, 2, 20, .2) : ''}` + mid;
+  if (tab === 'body') mid = `<p class="s dim">Pull it about, tap any part, or drag beside it to turn. Two fingers zoom and move the view.</p>${slider('all', 'Size', girth(D), .5, 1.8, .02)}<div id="side" style="display:grid;grid-template-columns:192px 1fr;gap:10px;align-items:start;flex:none;min-height:102px;font-size:14px;line-height:1.22"><div><canvas></canvas><span class="dim" style="font-size:13px;white-space:nowrap"></span></div><div></div></div>${slider('rad', ['Rump', 'Belly', 'Chest', 'Neck', 'Head'][sel] + ' width', D.body.n[sel][2], ...RAD, .1)}${D.body.leg ? slider('leg', 'Leg length', D.body.leg, 2, 20, .2) : ''}` + mid;
   else if (tab === 'paint') { const ch = ['Coat', 'Belly', 'Marks']; mid = `<div class="sws">${COATS.map((c, i) => `<button class="sw" data-coat="${i}" aria-label="${c.name}" style="--c:linear-gradient(135deg,${c.c[0]} 50%,${c.c[1]} 50% 76%,${c.c[2]} 76%)"></button>`).join('')}</div><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;flex:none">${PATS.map(p => `<button class="b" data-pat="${p}" style="padding:4px 0;font-size:17px;${D.pat === p ? 'box-shadow:inset 0 0 0 4px var(--gold)' : ''}">${{ none: 'Plain', stripe: 'Stripes', spot: 'Spots', mask: 'Mask', back: 'Saddle', patch: 'Patches', belt: 'Belt', socks: 'Socks' }[p]}</button>`).join('')}</div><div class="row">${ch.map((c, i) => `<button class="b" data-ch="${i}" ${i === chan ? 'style="box-shadow:inset 0 0 0 4px var(--gold)"' : ''}>${c}</button>`).join('')}</div><div class="sws">${PAL.map(c => `<button class="sw ${D.c[chan] === c ? 'on' : ''}" data-col="${c}" aria-label="Colour ${c}" style="--c:${c}"></button>`).join('')}</div>`; }
   else if (tab !== 'skin' && AT[tab]) mid += slider('psz', 'Part size', D.at[tab]?.s ?? 1, .6, 1.9, .05);
   const diet = PARTS.mouth[D.parts.mouth].diet;
@@ -222,12 +243,12 @@ function panel() {
     <div class="row"><input type="text" id="nm" maxlength="14" aria-label="Species name" value="${esc(D.name)}"><button class="b" id="dub" style="flex:0 0 auto;padding:4px 10px">Name it</button><button class="b" id="again" style="flex:0 0 auto;padding:4px 10px">New</button></div>
     <button class="b main" id="go">Choose a biome</button>`;
   el.querySelector('.tabs').scrollLeft = tk; const P = el.querySelector('.parts'); if (P) { P.scrollLeft = keep; P.querySelectorAll('[data-th]').forEach(i => i.replaceWith(thumb(slot, i.dataset.th, D))); }
-  const live = (id, f) => { const r = $('#' + id); if (r) { r.oninput = () => { act = null; f(+r.value); draw(); }; r.onchange = () => { commit(); fit(); draw(); panel(); }; } };
-  { const d0 = clone(D); live('all', v => swell(v, d0)); } live('rad', v => D.body.n[sel][2] = v); live('leg', v => D.body.leg = v); live('psz', v => D.at[tab] = { ...D.at[tab], s: v });
+  const live = (id, f) => { const r = $('#' + id); if (r) { r.oninput = () => { act = null; f(+r.value); draw(); beside(); }; r.onchange = () => { commit(); fit(); draw(); panel(); }; } };
+  beside(); { const d0 = clone(D), g0 = girth(D), a = $('#all'); if (a) { a.oninput = () => { act = null; swell(+a.value / g0, d0); fit(1); draw(); beside(); }; a.onchange = () => { commit(); fit(1); draw(); panel(); }; } } live('rad', v => D.body.n[sel][2] = v); live('leg', v => D.body.leg = v); live('psz', v => D.at[tab] = { ...D.at[tab], s: v });
   $('#nm').oninput = e => { D.name = e.target.value; last = JSON.stringify(D); }; $('#dub').onclick = () => { D.name = $('#nm').value = christen(D, D.name); last = JSON.stringify(D); AUDIO.play('tap'); }; $('#go').onclick = () => { D.name = D.name.trim() || 'Nameless'; AUDIO.play('tap'); done(D); };
-  $('#again').onclick = () => { const L = FOUNDERS.filter(f => !(f.unlock > meta.lv)), i = ((at = at !== undefined && L[at] ? at : L.findIndex(f => Object.keys(f.parts).every(k => f.parts[k] === D.parts[k])), at) + 1) % L.length; at = i; become(fresh(L[i])); sel = 2; commit(); fit(); play('hop'); panel(); };
+  $('#again').onclick = () => { const L = FOUNDERS.filter(f => !(f.unlock > meta.lv)), i = ((at = at !== undefined && L[at] ? at : L.findIndex(f => Object.keys(f.parts).every(k => f.parts[k] === D.parts[k])), at) + 1) % L.length; at = i; become(fresh(L[i])); home(); sel = 2; commit(); fit(); play('hop'); panel(); };
   el.onclick = e => { const b = e.target.closest('button'); if (!b || !on) return; const q = b.dataset;
-    if (q.tab) { tab = q.tab; fitTab(); el.scrollTop = 0; el.querySelector('.parts')?.scrollTo(0, 0); }
+    if (q.tab) { tab = q.tab; if (cam.held) home(); fitTab(); el.scrollTop = 0; el.querySelector('.parts')?.scrollTo(0, 0); }
     else if (q.id) { if (!owned(tab, q.id) || b.getAttribute('aria-disabled')) return refuse(); if (D.parts[tab] === q.id) return play(tab === 'mouth' ? 'bite' : 'hop'); if (tab === 'body') D.body = clone(PLANS[q.id]); D.parts[tab] = q.id; if (tab !== 'body') delete D.at[tab]; play(tab === 'mouth' ? 'bite' : 'hop'); AUDIO.play(tab === 'mouth' ? 'munch' : 'tap'); }
     else if (q.coat) { D.c = [...COATS[q.coat].c]; play('hop', .35); } else if (q.ch) chan = +q.ch; else if (q.col) D.c[chan] = q.col; else if (q.pat) { D.pat = q.pat; play('hop', .35); } else return;
     if (!q.id) AUDIO.play('tap'); commit(); fit(); draw(); panel(); if (q.tab) el.querySelector('.on')?.scrollIntoView({ inline: 'center', block: 'nearest' }); };

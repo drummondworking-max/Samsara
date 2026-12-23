@@ -23,7 +23,7 @@ const PARTS = {
     puff:  P('Puffball', 1, 2, { size: 2, fert: 4, stealth: 2, cold: 1 }, 'Rounder still', { fert: 1, cold: 1 }, 'Small, warm, breeds fast'),
     lope:  P('Loper', 1, 3, { size: 3, speed: 3, sense: 1, fert: 1 }, 'Longer stride', { speed: 2 }, 'Lean runner'),
     slink: P('Slinker', 1, 2, { size: 2, stealth: 5, speed: 1, heat: 1, fert: 1 }, 'Lower profile', { stealth: 2 }, 'Long, low, hard to spot'),
-    hunch: P('Bruiser', 6, 4, { size: 5, armor: 2, bite: 2, fert: 1 }, 'Heavier shoulders', { armor: 1, bite: 1 }, 'Front-heavy and stubborn'),
+    hunch: P('Bruiser', 6, 4, { size: 5, armor: 2, bite: 2, fert: 1 }, 'Heavier shoulders', { size: 1, armor: 1, bite: 1 }, 'Front-heavy and stubborn'),
     strut: P('Strider', 11, 4, { size: 3, speed: 2, sense: 3, heat: 1, fert: 1 }, 'Higher vantage', { sense: 1, speed: 1 }, 'Two legs, long view'),
     titan: P('Titan', 24, 8, { size: 8, armor: 2, bite: 2, fert: -3 }, 'Mountainous', { size: 1, armor: 2 }, 'Too big to hunt, always hungry'),
     ape:   P('Knuckler', 9, 3, { size: 4, bite: 1, sense: 1, gut: 1, fert: 1 }, 'Broader shoulders', { size: 1, bite: 1 }, 'Long arms, short temper'),

@@ -227,7 +227,7 @@ function skinFn(G, back) {
     if (near) {
       let best = 1e9, by = 0, br = 1; for (let i = 0; i < 4; i++) { const g = seg[i]; let t = ((x - g[0]) * g[3] + (y - g[1]) * g[4]) / g[6]; t = t < 0 ? 0 : t > 1 ? 1 : t; const ex = x - g[0] - g[3] * t, yy = g[1] + g[4] * t, ey = y - yy, r = g[2] + g[5] * t, d = Math.sqrt(ex * ex + ey * ey) - r * .5; if (d < best) { best = d; by = yy; br = r; } }
       const v = v0 = (y - by) / br, side = Math.abs(z);
-      if (v > .26) c = belly; else if (back && (!G.pat || /back|mask/.test(G.pat)) && side < 1.7 && /fur|hide/.test(sk) && !/apple|disc|octo/.test(P0)) c = mixc(base, [16, 8, 40], .42);
+      if (v > (G.raw ? .4 : .26)) c = belly; else if (back && (!G.pat || /back|mask/.test(G.pat)) && side < 1.7 && /fur|hide/.test(sk) && !/apple|disc|octo/.test(P0)) c = mixc(base, [16, 8, 40], .42);
       x -= ox; y -= oy; if (G.pat === 'stripe' && v < .3 && sin(x * .8 + side * .25) > .4) c = acc;
       if (G.pat === 'spot' && v < .34) { const q = x + z * .35, cx = Math.floor(q / 5), cy = Math.floor(y / 4.6), ox = hash(cx, cy) * 1.6 + 1.6, oy = hash(cy, cx) * 1.4 + 1.5; if (hyp(q - cx * 5 - ox, y - cy * 4.6 - oy) < 1.6) c = acc; }
       if (G.pat === 'back' && v < -.1 && gx < mix(B.n[2][0], B.n[3][0], .7) && gx > B.n[0][0] - 2) c = acc;
@@ -258,12 +258,12 @@ function skinFn(G, back) {
     if (G.perks && near) { const H = G.perks, T = G.tint || ((k, q) => q), V = k => H[k] && clamp(H[k].v || H[k].n || +H[k], 1, 3), u = (gx - B.n[0][0]) / (B.n[3][0] - B.n[0][0] || 1);
       if (H.chew && v0 > .14 - V('chew') * .2 && u < .85) c = belly;
       if (H.herd && u < .1 + V('herd') * .12) c = T('herd', [255, 250, 236]);
-      if (H.wander && v0 < .3 && u > .16 && u < .86) { const q = (x + Math.abs(y + 1) * .9) % 10; if ((q + 10) % 10 < 2.9 + V('wander') * 1.4) c = T('wander', [255, 244, 214]); }
+      if (H.wander && !G.form?.length && v0 < .3 && u > .16 && u < .86) { const q = (x + Math.abs(y + 1) * .9) % 10; if ((q + 10) % 10 < 2.6 + V('wander') * (G.form?.length ? .6 : 1.2)) c = T('wander', [255, 244, 214]); }
       if (H.ambush && v0 < .34) { const q = x + z * .35, cx = Math.floor(q / 6.6), cy = Math.floor(y / 5.6); if (Math.hypot((q - cx * 6.6 - 3.3) * .8, y - cy * 5.6 - 2.8) < 1.7 + V('ambush') * .6 && (cx + cy) % 2) c = T('ambush', [70, 84, 44]); }
       if (H.bloodt) { if (u > .6 - V('bloodt') * .16 && v0 > -.25) c = T('bloodt', [178, 30, 46]); else if (v0 < .1 && u > .2 && Math.abs((x + y * .5) % 4.4) < 1.1 && u < .55) c = mixc(belly, [255, 255, 255], .4); }
       if (H.scav && !/apple|disc|octo/.test(P0) && gx > B.n[4][0] - B.n[4][2] * .8) c = T('scav', [236, 96, 92]);
       if (H.night && v0 < -1.05 + V('night') * .32) c = mixc(base, [20, 18, 62], .62);
-      if (H.warn && gx < B.n[3][0] + 1) { const q = ((x + Math.abs(z) * .2) % 7.6 + 7.6) % 7.6; c = q < 4.6 - V('warn') * .9 ? T('warn', [255, 206, 48]) : T('warn', [38, 28, 46]); } }
+      if (H.warn && gx < B.n[3][0] + 1) { const q = ((x + Math.abs(z) * .2) % 7.6 + 7.6) % 7.6; c = q < 4.6 - V('warn') * .9 ? G.form?.length && G.rank?.voice !== 'warn' ? base : T('warn', [255, 206, 48]) : T('warn', [38, 28, 46]); } }
     if (p.k === 'limb' && G.perks?.wander) c = G.tint('wander', [255, 244, 214]);
     if (p.k === 'limb' && G.perks?.warn && (G.perks.warn.v || G.perks.warn.n || +G.perks.warn) >= 2) c = G.tint('warn', [38, 28, 46]);
     return c;

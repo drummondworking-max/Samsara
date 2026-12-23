@@ -33,7 +33,7 @@ function abil(S, s) {
     crack: t.bite >= 6 ? 1 : t.bite >= 4 && (L.arms === 'pincer' || L.mouth === 'beak') ? 1 : t.bite >= 5 ? .6 : 0 };
 }
 const LIGHT = 4; // heaviest animal the thin branches will hold
-const KN = { ageT: 1.5, ageF: .85, ageH: .5, top: 1.6, tree: .47, twig: .57, shell: .7, lice: .65, past: .6, eat: .007, pack: .6, steep: .5, loud: 1.5, cover: .3, air: .9, up: 2, veil: .25, veilF: .85, lvc: .05, bin: 3, sculpt: .03, crowd: .5, first: 1, learn: 12, pk0: .65, pk1: .65, run: .25, tire: 1.6, tire0: 1.2, rut: .35, luck: .42, shy: 1, keen: 1.6, tick: .3, meat: 1.6, wing: 1.3, bin0: .05, odd: .5, vamp: 2, starve: .1, lean: .5, lard: .6, xp0: 4.8, xpr: 2.8, mate: .4, toll0: 1.45, toll1: 1.95, toll2: 1.72, calm: .75, jaw: .2, fert: .09, den: 2, feed: 1.65, breed: .7, hide: .55, roam: .68, para: .7, gap: .7, room: 50, roomL: 3, draw: .025, birth: .118, brd: 1.75, idle: .7, brink: 2, need: 1.7, rare: .4, rmax: 1, rmin: .3, lvb: .03, cap: .65, cap0: .5, r0: .05, r1: 5, tox: 4.3, ptox: .25, follow: .07, evo: 1.4, floor: .08, rest: .4, catch: 10, ...globalThis.KN };
+const KN = { ageT: 1.5, ageF: .85, ageH: .5, ageB: .93, top: 1.6, tree: .47, twig: .57, shell: .7, lice: .65, past: .6, eat: .007, pack: .6, steep: .5, loud: 1.5, cover: .3, air: .9, up: 2, veil: .25, veilF: .85, lvc: .05, bin: 3, sculpt: .03, crowd: .5, first: 1, learn: 12, pk0: .65, pk1: .65, run: .25, tire: 1.6, tire0: 1.2, rut: .35, luck: .42, shy: 1, keen: 1.6, tick: .3, meat: 1.6, wing: 1.3, bin0: .05, odd: .5, vamp: 2, starve: .1, lean: .5, lard: .6, xp0: 4.8, xpr: 2.8, mate: .4, toll0: 1.45, toll1: 1.95, toll2: 1.72, calm: .75, jaw: .2, fert: .09, den: 2, feed: 1.65, breed: .7, hide: .55, roam: .68, para: .7, gap: .7, room: 50, roomL: 3, draw: .025, birth: .118, brd: 1.75, idle: .7, brink: 2, need: 1.7, rare: .4, rmax: 1, rmin: .3, lvb: .03, cap: .65, cap0: .5, r0: .05, r1: 5, tox: 4.3, ptox: .25, follow: .07, evo: 1.4, floor: .08, rest: .4, catch: 10, ...globalThis.KN };
 const SHELL = 5; // armour at which an animal counts as shelled
 /* 0..1: can a physically get at b? */
 function access(S, a, b, A = a.t, B = b.t) {
@@ -284,7 +284,7 @@ function step(S, action, dry) {
   births *= KN.lard + (1.56 - KN.lard) / 3 * Math.min(3, S.food / Math.max(1, Y.pop)); // full larders, big litters
   if (form(S, 'weather') && rawEx > 1) births *= 2;
   if (Y.pop < 4.5) births *= KN.mate; // too few to find a mate: a lost run ends soon
-  births = Math.max(0, births) * mul(S, 'young') * (cx.young || 1) * noise();
+  births = Math.max(0, births) * KN.ageB ** (S.age || 0) * mul(S, 'young') * (cx.young || 1) * noise();
   if (costPer) births = Math.min(births, Math.max(S.food / costPer, births * KN.lean));
   S.food = Math.max(0, S.food - births * costPer); R.born = births;
   if (cx.join) { births += Y.pop * cx.join; R.born += Y.pop * cx.join; }
@@ -374,7 +374,7 @@ const LEARN = [['bite', 'Bite'], ['speed', 'Speed'], ['sense', 'Senses']], LATE 
 function age(S, ev) {
   S.age = (S.age || 0) + 1; S.max += 8; const [k, n] = LEARN[(S.age - 1) % 3]; for (const s of S.sp) if (s.kind === 'carn') s.t[k]++;
   S.events.push([S.turn + 3, LATE[(S.seed % 10 + S.age) % 10]]); S.events.sort((a, b) => a[0] - b[0]);
-  ev.unshift({ type: 'bad', age: S.age, text: `<b>Age ${S.age} of deep time.</b> Every hunter gains 1 ${n}, and they take half as much again. Food is 15% scarcer.` });
+  ev.unshift({ type: 'bad', age: S.age, text: `<b>Age ${S.age} of deep time.</b> Every hunter gains 1 ${n}, and they take half as much again. Food is 15% scarcer, litters 7% smaller.` });
 }
 /* How a challenge stands: { have, need, most, lost, done }. lost: it cannot be won any more in this run. done only once the run is won. */
 function trial(S, id) {

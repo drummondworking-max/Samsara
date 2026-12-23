@@ -5,11 +5,11 @@ const best = (S, ok, bonus = () => 0) => { const L = A.filter(ok); return (L.len
 const WAY = {
   tufflet: { act: S => best(S, a => a !== 'hide') }, skerrit: { act: S => best(S, a => a !== 'feed') },
   vesk: { act: S => best(S, a => a !== 'breed' || S.did.breed < 3, a => a === 'breed' && S.sp[0].pop > 9 ? -6 : 0) },
-  pockets: { wager: S => S.sp[0].pop > 7 }, waddock: { act: S => best(S, () => 1, a => a === 'roam' && S.did.roam < 14 ? 1.5 : 0) },
-  bibbet: { pick: (S, os) => { const l = os.filter(o => { const C = SIM.clone(S); SIM.take(C, o); return SIM.abil(C, C.sp[0]).climb; }); return BOTS.good.pick(S, l.length ? l : os); } },
+  pockets: { wager: S => S.sp[0].pop > 7 }, waddock: { act: S => best(S, () => 1, a => a === 'roam' && S.did.roam < 16 ? 1.8 : 0) },
+  bibbet: { act: S => best(S, a => a !== 'roam' || S.did.roam < 3) },
   grumbo: { pick: (S, os) => os.find(o => o.type === 'mut') || BOTS.good.pick(S, os) },
   nettock: { act: S => S.hunt?.at === S.turn && S.did.stood < 2 && SIM.forecast(S, 'feed').hunt.foiled ? 'feed' : BOTS.good.act(S), pick: (S, os) => os.filter(o => o.type !== 'form').map(o => [o, (SIM.offerTraits(S, o).armor || 0) + (SIM.offerTraits(S, o).toxin || 0)]).sort((a, b) => b[1] - a[1]).filter(o => o[1])[0]?.[0] || BOTS.good.pick(S, os) },
-  dolmer: { act: S => S.turn > S.max - 9 ? best(S, () => 1, (a, r) => Math.min(40, r.cache) * .15) : BOTS.good.act(S), pick: (S, os) => os.find(o => o.id === 'store') || BOTS.good.pick(S, os) },
+  dolmer: { act: S => S.turn > S.max - 9 ? best(S, () => 1, (a, r) => Math.min(30, r.cache) * .15) : BOTS.good.act(S), pick: (S, os) => os.find(o => o.id === 'store') || BOTS.good.pick(S, os) },
   flittern: { act: S => best(S, a => S.turn % 4 > 1 || a === 'hide' || a === 'breed') },
   wicklet: { act: S => best(S, () => 1, (a, r) => r.to > 16.5 ? -(r.to - 16.5) * 5 : 0) },
 };

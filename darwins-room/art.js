@@ -165,7 +165,7 @@ class Sprite {
       g.putImageData(d, 0, 0); return c; };
     const s = canvas(this.w, this.h), sg = s.getContext('2d'); const a = put(this.A); if (rim) this.rimlight(a, rim); sg.drawImage(a, 0, 0); sg.globalCompositeOperation = 'source-in'; sg.fillStyle = '#0c0626'; sg.fillRect(0, 0, this.w, this.h);
     const u = this.up || 1, big = c => { if (u === 1 || !c) return c; const o = canvas(this.w * u, this.h * u), g = o.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(c, 0, 0, this.w * u, this.h * u); return o; };
-    return this.side[k] = { a: big(a), n: big(put(this.N, true)), g: big(this.G && put(this.G)), s: big(s), ox: (flip ? this.w - this.ox : this.ox) * u, oy: this.oy * u, w: this.w * u, h: this.h * u, u };
+    return this.side[k] = { a: big(a), n: big(put(this.N, true)), g: big(this.G && put(this.G)), s: big(s), ox: (flip ? this.w - this.ox : this.ox) * u, oy: this.oy * u, w: this.w * u, h: this.h * u, u, step: this.step };
   }
   /* ART.rim: 0 none, 1 low sun, 2 moon, 3 low sun or moon over pale ground such as snow. An outline effect only: the top edge, just inside the black outline, catches one pixel of light. A dark coat lifts by at most a tenth, all channels alike, so it stays its own colour */
   rimlight(c, rim) {

@@ -26,6 +26,7 @@ const PARTS = {
     hunch: P('Bruiser', 6, 5, { size: 5, armor: 1, bite: 2 }, 'Heavier shoulders', { size: 1, armor: 1, bite: 1 }, 'Front-heavy and stubborn'),
     strut: P('Strider', 11, 4, { size: 3, speed: 2, sense: 3, heat: 1, fert: 1 }, 'Higher vantage', { sense: 1, speed: 1 }, 'Two legs, long view'),
     titan: P('Titan', 24, 8, { size: 8, armor: 4, bite: 2, fert: -1 }, 'Mountainous', { size: 1, armor: 2 }, 'Too big to hunt, always hungry'),
+    ape:   P('Knuckler', 9, 4, { size: 4, bite: 1, sense: 1, gut: 1 }, 'Broader shoulders', { size: 1, bite: 1 }, 'Long arms, short temper'),
     apple: P('Windfall', 0, 3, { size: 4, armor: 2, gut: 2, fert: 2 }, 'Riper', { gut: 1, armor: 1 }, 'You are, structurally, an apple', { from: 'Crabapple' }),
     octo:  P('Mantle', 0, 3, { size: 3, sense: 2, detox: 2, stealth: 2, fert: 1 }, 'Deeper mantle', { stealth: 1, sense: 1 }, 'Boneless and brilliant', { from: 'Kraquila' }),
   },
@@ -124,6 +125,7 @@ const FOUNDERS = [
   /* unlock: the level they are offered from */
   { name: 'Pockets', diet: 'omni', unlock: 4, line: 'A masked rummager with clean hands and no conscience', parts: { body: 'puff', mouth: 'mixed', eyes: 'wide', ears: 'nub', legs: 'paw', arms: 'fore', skin: 'fur', tail: 'brush' }, hue: 10, pat: 'bandit', at: { tail: { s: 1.3 }, ears: { s: 1.2 } } },
   { name: 'Bibbet', diet: 'omni', unlock: 8, line: 'A big-eared climber that lives on what falls and what does not', parts: { body: 'puff', mouth: 'mixed', eyes: 'wide', ears: 'fan', legs: 'paw', arms: 'claw', skin: 'hide', tail: 'brush' }, hue: 15, pat: 'belt', at: { tail: { s: 1.5 }, ears: { s: 1.15 } } },
+  { name: 'Grumbo', diet: 'omni', unlock: 9, line: 'A knuckle-walker that climbs for lunch and argues about it', parts: { body: 'ape', mouth: 'mixed', eyes: 'bead', ears: 'nub', legs: 'paw', arms: 'claw', skin: 'hide', tail: 'stub' }, hue: 13, at: { mouth: { s: .75 }, tail: { s: .6 } } },
   { name: 'Dolmer', diet: 'omni', unlock: 13, line: 'A plated digger. Buries its dinner, then itself', parts: { body: 'hunch', mouth: 'mixed', eyes: 'bead', ears: 'nub', legs: 'paw', arms: 'spade', skin: 'plate', tail: 'stub' }, hue: 12, at: { arms: { s: 1.3 } } },
   { name: 'Flittern', diet: 'carn', unlock: 16, line: 'A small night flier, mostly ears and nerve', parts: { body: 'strut', mouth: 'fang', eyes: 'wide', ears: 'tall', legs: 'paw', arms: 'wing', skin: 'fur', tail: 'stub' }, hue: 6, at: { ears: { s: 1.4 }, arms: { s: 1.1 } } },
 ];
@@ -212,7 +214,7 @@ const M = {
   corncobra: S('Corncobra', 'carn', 5, { size: 5, speed: 5, sense: 4, bite: 5, toxin: 3, heat: 4, stealth: 2 }, g('cobra', 'fang', 'hunter', 'hood', 'none', 'none', 'cob', 'whip', ['#ffd83c', '#fff4b0', '#c06a1c'], 0, { ears: { s: 1.15 } }), { mix: 'Corn × cobra' }),
   coralligator: S('Coralligator', 'carn', 3, { size: 9, speed: 3, sense: 4, bite: 8, armor: 6, heat: 3 }, g('croc', 'jaws', 'hunter', 'none', 'paw', 'none', 'coral', 'whip', ['#2c8a86', '#d8f0b8', '#1c5a6a'], 0, { tail: { s: 1.7 } }), { mix: 'Coral × alligator', apex: 1 }),
   strawbeary: S('Strawbeary', 'omni', 7, { size: 5, speed: 4, sense: 5, bite: 5, armor: 2, stealth: 1, cold: 4 }, g('hunch', 'mixed', 'bead', 'nub', 'paw', 'claw', 'berry', 'stub', ['#e23c50', '#ffd8c8', '#ffe27a']), { mix: 'Strawberry × bear' }),
-  pineapigeon: S('Pineapigeon', 'herb', 12, { size: 3, speed: 3, armor: 6, sense: 2, gut: 2, bite: 2, fert: 2 }, g('dove', 'beak', 'bead', 'none', 'web', 'wing', 'scale', 'fan', ['#f2c23c', '#fff0a0', '#b0702a'], 0, { tail: { s: .72 }, arms: { s: .7 }, mouth: { s: .72 } }, { feat: 'pine' }), { mix: 'Pineapple × pigeon' }),
+  pineapigeon: S('Pineapigeon', 'herb', 12, { size: 3, speed: 3, armor: 6, sense: 2, gut: 2, bite: 2, fert: 2 }, g('dove', 'beak', 'bead', 'none', 'web', 'wing', 'scale', 'fan', ['#f2c23c', '#fff0a0', '#b0702a'], 0, { tail: { s: .8 }, arms: { s: .95, v: 0 }, mouth: { s: .8 } }, { feat: 'pine' }), { mix: 'Pineapple × pigeon' }),
   coconoon: S('Coconoon', 'omni', 7, { size: 4, speed: 3, sense: 4, bite: 3, armor: 6, detox: 2 }, g('puff', 'mixed', 'bead', 'nub', 'paw', 'fore', 'hide', 'brush', ['#8a5c3a', '#fff6e6', '#38221e'], 'bandit', { tail: { s: 1.3 }, ears: { s: 1.2 } }, { feat: 'husk' }), { mix: 'Coconut × raccoon' }),
   bananape: S('Bananape', 'omni', 6, { size: 6, speed: 4, sense: 4, bite: 5, gut: 3, armor: 2 }, g('ape', 'mixed', 'bead', 'nub', 'paw', 'none', 'hide', 'none', ['#7a4c30', '#f0c898', '#3c2420'], 0, { mouth: { s: .72 } }, { feat: 'peel' }), { mix: 'Banana × ape' }),
   taxigator: S('Taxigator', 'carn', 3, { size: 9, speed: 5, sense: 4, bite: 8, armor: 6 }, g('croc', 'jaws', 'hunter', 'none', 'paw', 'none', 'hide', 'whip', ['#f6bc28', '#fff2cc', '#2a2438'], 0, { tail: { s: 1.5 } }, { feat: 'cab' }), { mix: 'Taxi × alligator', apex: 1 }),

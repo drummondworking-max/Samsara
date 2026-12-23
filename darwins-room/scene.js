@@ -194,7 +194,7 @@ class Scene {
         const edge = shore + sin(x * .045) * 3 + fbm(x * .04, 5) * 7;
         if (b === 'beach' && y < edge) { const foam = edge - y < 1.6 || (edge - y < 5 && edge - y > 3.6 && vnoise(x * .2, 2) > .45); put(foam ? [250, 252, 255, 255] : [255, 0, 255, 255], [128, 90, 60, 255]); continue; }
         const rr = rel(u, v), nx = clamp((rel(u - 1, v) - rel(u + 1, v)) * .4, -.8, .8), ny = clamp((rel(u, v + .35) - rel(u, v - .35)) * .45 - .34, -.9, .6), p = fbm(u * .018 + 4, v * .035), q = vnoise(u * .9, v * 2.4);
-        if (b === 'city') { const [c, a, e] = CITY.paving(x, y, d, u, v, q, [ca, cb, cc, cd]), hole = Math.hypot((x - 20 - .6 * this.W) / 9, (d - .06) / .022); put([...mixc(hole < 1 ? hole > .7 ? [44, 38, 62] : (x >> 1) % 2 ? [92, 88, 112] : [64, 60, 86] : c, ill, [0, .14, .34][this.tier]), 255], [128 + a * 127, 128 + e * 127, clamp(.42 - d * .7, .18, .42) * 255, 255]); continue; }
+        if (b === 'city') { const [c, a, e] = CITY.paving(x, y, d, u, v, q, [ca, cb, cc, cd], this.tier), hole = Math.hypot((x - 20 - .6 * this.W) / 9, (d - .06) / .022); put([...mixc(hole < 1 ? hole > .7 ? [44, 38, 62] : (x >> 1) % 2 ? [92, 88, 112] : [64, 60, 86] : c, ill, [0, .22, .34][this.tier]), 255], [128 + a * 127, 128 + e * 127, clamp(.42 - d * .7, .18, .42) * 255, 255]); continue; }
         let c = mixc(ca, cb, clamp((p - .32) * 2.4, 0, 1)); c = mixc(c, cd, clamp((fbm(u * .05 + 9, v * .09) - .56) * 3.4, 0, .75));
         if (b === 'forest') { const path = Math.abs(u - 300 - sin(v * .055) * 60 - 20) / 26; if (path < 1 + (q - .5) * .5) c = mixc(c, cc, .75); if (q > .8) c = mixc(c, cd, .5); else if (q < .16) c = mixc(c, [22, 46, 62], .3); }
         if (b === 'desert') { if (rr > 1.3) c = mixc(c, cd, .4); if (p > .62) c = mixc(c, cc, .4); }

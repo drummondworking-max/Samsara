@@ -246,7 +246,7 @@ const BIOMES = {
     weather: ['rain', 'frost', 'bloom', 'fire'],
     start: [
       S('Mossbell', 'plant', 95, { armor: 1, toxin: 1, fert: 3 }, { plant: 'fern', c: ['#4f9a4a', '#9fd06a', '#c9e88a'] }),
-      S('Lanternfruit', 'plant', 80, { armor: 2, size: 2, fert: 2 }, { plant: 'bush', c: ['#2f7a4c', '#5fb068', '#ff8f4a'] }),
+      S('Snapdragon', 'plant', 80, { armor: 2, size: 2, fert: 2 }, { plant: 'snap', c: ['#3f9a58', '#9fe070', '#f0487a'] }, { mix: 'Flower × dragon' }),
       S('Elderwick', 'plant', 55, { toxin: 4, fert: 1 }, { plant: 'shroom', c: ['#b7566f', '#f0d8c4', '#8ff0d8'] }),
       S('Gilt moth', 'bug', 50, { speed: 2, fert: 3, stealth: 1 }, { bug: 'moth', kin: 'moth', c: ['#f0c860', '#fff0b8', '#a0603a'] }, { helps: 1 }),
       S('Rotweevil', 'bug', 40, { armor: 3, fert: 2 }, { bug: 'beetle', kin: 'weevil', c: ['#3c4f8a', '#7a9ad8', '#1c2448'] }),
@@ -260,6 +260,7 @@ const BIOMES = {
       { for: 'Toadstool', ...S('Conkerhog', 'herb', 14, { size: 3, speed: 2, armor: 6, gut: 3, fert: 3, sense: 1, bite: 1 }, g('puff', 'molar', 'bead', 'nub', 'paw', 'fore', 'hide', 'none', ['#8a4426', '#f0cf9c', '#5a2818'], 0, 0, { feat: 'conker' }), { mix: 'Horse chestnut × hedgehog', when: 'night' }) },
       { for: 'Duskfang', ...S('Knitviper', 'carn', 10, { size: 4, speed: 3, sense: 2, bite: 3, stealth: 2, cold: 3 }, g('cobra', 'fang', 'bead', 'none', 'none', 'none', 'hide', 'none', ['#d8404c', '#ffe8d0', '#fff2e0'], 'stripe', 0, { feat: 'knit' }), { mix: 'Scarf × snake', when: 'day' }) },
       { for: 'Gloamwing', ...S('Moonhoot', 'carn', 6, { size: 4, speed: 5, sense: 7, bite: 3, stealth: 2 }, g('dove', 'beak', 'wide', 'none', 'paw', 'wing', 'hide', 'fan', ['#46508c', '#aab4e4', '#2a2f60'], 0, { arms: { s: .9 }, tail: { s: .7 }, mouth: { s: .8 } }, { feat: 'moon' }), { mix: 'Moon × owl', when: 'night' }) },
+      { for: 'Mossbell', ...S('Lanternfruit', 'plant', 95, { armor: 1, toxin: 1, fert: 3 }, { plant: 'bush', c: ['#2f7a4c', '#5fb068', '#ff8f4a'] }) },
     ],
     arrive: [
       [0.22, S('Snufflemaw', 'omni', 7, { size: 5, sense: 3, bite: 3, armor: 2, gut: 1, speed: 1 }, g('hunch', 'tusk', 'bead', 'nub', 'paw', 'claw', 'fur', 'stub', ['#6a5a50', '#c8ab88', '#3a2c2a'], 0, 0, { feat: 'snoot' })), M.crabapple],
@@ -272,7 +273,7 @@ const BIOMES = {
     temp: [0, 2, 2, 0], wet: .9,
     weather: ['rain', 'smog', 'fair', 'blackout'],
     start: [
-      S('Kerbthistle', 'plant', 85, { armor: 2, toxin: 1, fert: 4 }, { plant: 'kerb', c: ['#5a8a4a', '#a8c860', '#f070b8'] }),
+      S('Pitcher plant', 'plant', 85, { armor: 2, toxin: 1, fert: 4 }, { plant: 'jug', c: ['#4a8a4a', '#a8d860', '#ff6aa0'] }, { mix: 'Lemonade × houseplant' }),
       S('Brimming bin', 'plant', 80, { armor: 3, size: 2, fert: 2 }, { plant: 'bin', c: ['#3a7a80', '#7ac0b4', '#ffb84a'] }, { refill: 1 }),
       S('Lampcap', 'plant', 60, { toxin: 3, fert: 2 }, { plant: 'lampcap', c: ['#e87838', '#ffd090', '#ffe880'] }),
       S('Lamp moth', 'bug', 50, { speed: 3, fert: 3 }, { bug: 'moth', kin: 'lamp', c: ['#b89ae0', '#fff0ff', '#6a4a8a'] }, { helps: 1 }),
@@ -286,6 +287,7 @@ const BIOMES = {
       { for: 'Statuedove', ...S('Crumbdove', 'herb', 22, { size: 2, speed: 5, sense: 2, fert: 4, gut: 3, bite: 1 }, g('dove', 'beak', 'bead', 'none', 'web', 'wing', 'hide', 'fan', ['#9a8a9c', '#e4d8e0', '#5c4e66'], 0, { tail: { s: .72 }, arms: { s: .78 }, mouth: { s: .72 } }, { feat: 'toast' }), { mix: 'Toast × pigeon', when: 'day' }) },
       { for: 'Signal fox', ...S('Brollybat', 'carn', 8, { size: 3, speed: 5, sense: 5, bite: 3, stealth: 2 }, g('puff', 'fang', 'wide', 'tall', 'paw', 'none', 'fur', 'none', ['#5a4a78', '#d8c8e4', '#34284c'], 0, 0, { feat: 'brolly' }), { mix: 'Umbrella × bat', when: 'night' }) },
       { for: 'Bin bandit', ...S('Potholer', 'omni', 7, { size: 4, speed: 2, sense: 1, bite: 5, armor: 4, stealth: 3, gut: 2 }, g('puff', 'none', 'bead', 'none', 'paw', 'spade', 'fur', 'none', ['#5a5470', '#e8b8a8', '#ff8a2a'], 'belt', 0, { feat: 'drill' }), { mix: 'Drill × mole', when: 'day' }) },
+      { for: 'Lampcap', ...S('Kerbthistle', 'plant', 60, { toxin: 3, fert: 2 }, { plant: 'kerb', c: ['#5a8a4a', '#a8c860', '#f070b8'] }) },
     ],
     arrive: [
       [0.2, S('Bin bandit', 'omni', 8, { size: 3, speed: 3, sense: 4, bite: 3, detox: 4, stealth: 3, gut: 1 }, g('puff', 'mixed', 'bead', 'nub', 'paw', 'fore', 'fur', 'brush', ['#8c8ca4', '#f0f0f4', '#2a2638'], 'bandit', { tail: { s: 1.3 }, ears: { s: 1.2 } }, { feat: 'coon' }), { raid: 1 }), M.coconoon],
@@ -298,7 +300,7 @@ const BIOMES = {
     temp: [1, 5, 3, -3], wet: .8,
     weather: ['heat', 'sand', 'bloom', 'drought'],
     start: [
-      S('Candlespine', 'plant', 85, { armor: 4, size: 3, fert: 1 }, { plant: 'cactus', c: ['#3f8a68', '#8ac890', '#ff6a8a'] }),
+      S('Prickly hare', 'plant', 85, { armor: 4, size: 3, fert: 1 }, { plant: 'hare', c: ['#3f8a68', '#8ac890', '#ff6a9a'] }, { mix: 'Cactus × hare' }),
       S('Ghost agave', 'plant', 80, { armor: 3, toxin: 1, fert: 2 }, { plant: 'agave', c: ['#6aa8a0', '#c8e8d0', '#e8b050'] }),
       S('Rustbrush', 'plant', 80, { toxin: 3, fert: 3 }, { plant: 'shrub', c: ['#a8683a', '#e0a858', '#f8d878'] }),
       S('Ember locust', 'bug', 50, { speed: 4, fert: 3 }, { bug: 'moth', kin: 'locust', c: ['#e8743a', '#ffd080', '#8a2a1a'] }),
@@ -312,6 +314,7 @@ const BIOMES = {
       { for: 'Cactupine', ...S('Pyramidillo', 'herb', 12, { size: 4, speed: 1, armor: 7, gut: 3, heat: 5, bite: 2 }, g('puff', 'molar', 'bead', 'tall', 'paw', 'fore', 'hide', 'whip', ['#a8705c', '#ffe0b8', '#6a3e3c'], 0, { ears: { s: .8 } }, { feat: 'pyramid' }), { mix: 'Pyramid × armadillo', when: 'day' }) },
       { for: 'Sandwhip', ...S('Jackal lantern', 'carn', 7, { size: 4, speed: 5, sense: 4, bite: 3, heat: 3, stealth: 2 }, g('lope', 'none', 'hunter', 'tall', 'paw', 'fore', 'hide', 'brush', ['#4a3a5c', '#c8a8c0', '#2a2038'], 0, 0, { feat: 'lantern' }), { mix: 'Pumpkin × jackal', when: 'night' }) },
       { for: 'Mirage wyrm', ...S('Pharaonyx', 'carn', 3, { size: 8, speed: 5, sense: 5, bite: 7, armor: 3, heat: 5 }, g('hunch', 'fang', 'hunter', 'none', 'paw', 'claw', 'hide', 'whip', ['#d8a058', '#ffe8c0', '#8a5430'], 0, { tail: { s: 1.2 } }, { feat: 'nemes' }), { mix: 'Pharaoh × lynx', apex: 1, when: 'day' }) },
+      { for: 'Ghost agave', ...S('Candlespine', 'plant', 80, { armor: 3, toxin: 1, fert: 2 }, { plant: 'cactus', c: ['#3f8a68', '#8ac890', '#ff6a8a'] }) },
     ],
     arrive: [
       [0.2, S('Kettle skink', 'omni', 7, { size: 4, sense: 3, bite: 3, armor: 3, detox: 2, heat: 4, speed: 2 }, g('slink', 'mixed', 'bead', 'none', 'paw', 'fore', 'hide', 'whip', ['#55607c', '#f6c078', '#e8803a'], 0, 0, { feat: 'kettle' })), M.watermelephant],
@@ -324,7 +327,7 @@ const BIOMES = {
     temp: [0, 3, 1, -1], wet: 1.1,
     weather: ['tide', 'redtide', 'heat', 'gale'],
     start: [
-      S('Seagrape', 'plant', 80, { armor: 1, size: 1, fert: 3 }, { plant: 'bush', c: ['#4a9a68', '#a0d880', '#a05ac8'] }),
+      S('Bird of paradise', 'plant', 80, { armor: 1, size: 1, fert: 3 }, { plant: 'para', c: ['#3f8a58', '#a0d870', '#ff9a2c'] }, { mix: 'Lily × crane' }),
       S('Tasselpalm', 'plant', 80, { armor: 3, size: 4, fert: 1 }, { plant: 'palmlet', c: ['#5aa850', '#b8e070', '#e8a850'] }),
       S('Tidekelp', 'plant', 75, { toxin: 2, fert: 4 }, { plant: 'kelp', c: ['#6a7a30', '#b8b850', '#e8e090'] }),
       S('Foamfly', 'bug', 50, { speed: 4, fert: 3 }, { bug: 'moth', kin: 'midge', c: ['#a0d8e8', '#ffffff', '#4a88b0'] }, { helps: 1 }),
@@ -338,6 +341,7 @@ const BIOMES = {
       { for: 'Pebbleback', ...S('Cloudcalf', 'herb', 13, { size: 5, speed: 2, armor: 4, gut: 3, fert: 2, cold: 2, bite: 1 }, g('puff', 'molar', 'bead', 'none', 'paw', 'none', 'hide', 'none', ['#4a86c8', '#e4f2ff', '#2c5488'], 0, 0, { feat: 'cloud', leg: 2.4 }), { mix: 'Cloud × whale', when: 'day' }) },
       { for: 'Jellyhart', ...S('Coralk', 'herb', 12, { size: 5, speed: 3, armor: 4, sense: 3, gut: 2, bite: 2, heat: 2 }, g('lope', 'molar', 'bead', 'nub', 'hoof', 'fore', 'hide', 'stub', ['#3a8c8c', '#d8f4d8', '#205a64'], 0, 0, { feat: 'coral' }), { mix: 'Coral × elk', when: 'day' }) },
       { for: 'Drowned queen', ...S('Beacon walrus', 'carn', 3, { size: 9, speed: 2, sense: 7, bite: 6, armor: 5, cold: 3 }, g('titan', 'tusk', 'bead', 'none', 'paw', 'none', 'hide', 'none', ['#8a6470', '#e8c8b8', '#5a3c4c'], 0, 0, { feat: 'beacon', leg: 4 }), { mix: 'Lighthouse × walrus', apex: 1, when: 'night' }) },
+      { for: 'Tidekelp', ...S('Seagrape', 'plant', 75, { toxin: 2, fert: 4 }, { plant: 'bush', c: ['#4a9a68', '#a0d880', '#a05ac8'] }) },
     ],
     arrive: [
       [0.2, S('Gull warden', 'omni', 7, { size: 4, speed: 5, sense: 5, bite: 3, detox: 2 }, g('dove', 'beak', 'hunter', 'none', 'web', 'wing', 'hide', 'none', ['#eef2f8', '#ffffff', '#8a98b4'], 0, { arms: { s: .85 } }, { feat: 'warden' })), M.lobstrich],
@@ -352,7 +356,7 @@ const BIOMES = {
     start: [
       S('Snowcress', 'plant', 85, { fert: 3, armor: 1 }, { plant: 'flower', c: ['#5a9a80', '#b0e0c0', '#b8a0f8'] }),
       S('Ironlichen', 'plant', 75, { armor: 4, toxin: 2, fert: 1 }, { plant: 'lichen', c: ['#7a8090', '#b0b8c8', '#f0a840'] }),
-      S('Dwarf pine', 'plant', 75, { armor: 3, size: 3, fert: 1 }, { plant: 'pinelet', c: ['#2a6a60', '#68a890', '#c88858'] }),
+      S('Tiger lily', 'plant', 75, { armor: 3, size: 3, fert: 1 }, { plant: 'tiger', c: ['#3a7a5a', '#90c888', '#ff8a2c'] }, { mix: 'Lily × tiger' }),
       S('Frostmidge', 'bug', 45, { speed: 3, fert: 4, cold: 5 }, { bug: 'moth', kin: 'midge', c: ['#b8c8f8', '#ffffff', '#6878c0'] }, { helps: 1 }),
       S('Stone beetle', 'bug', 40, { armor: 5, fert: 2, cold: 4 }, { bug: 'beetle', kin: 'boulder', c: ['#6a6a7a', '#b8b8c8', '#2a2a3a'] }),
       S('Pikling', 'herb', 20, { size: 1, speed: 3, sense: 4, fert: 3, stealth: 2, cold: 4, gut: 2, bite: 2 }, g('puff', 'molar', 'bead', 'nub', 'paw', 'fore', 'fur', 'stub', ['#a08e96', '#fff8f0', '#6a5a68'], 0, 0, { feat: 'hay' })),
@@ -364,6 +368,7 @@ const BIOMES = {
       { for: 'Pikling', ...S('Marmitten', 'herb', 18, { size: 3, speed: 2, sense: 4, fert: 3, armor: 1, cold: 6, gut: 2, bite: 1 }, g('puff', 'molar', 'bead', 'nub', 'paw', 'none', 'hide', 'stub', ['#b07c4c', '#ffe6c0', '#6a4428'], 0, 0, { feat: 'mitten' }), { mix: 'Mitten × marmot', when: 'day' }) },
       { for: 'Whitefoot', ...S('Lynxicle', 'carn', 7, { size: 4, speed: 4, sense: 4, bite: 4, stealth: 3, cold: 6 }, g('lope', 'fang', 'hunter', 'tall', 'paw', 'claw', 'fur', 'stub', ['#7a7aa8', '#eef0ff', '#44406c'], 0, 0, { feat: 'icicle' }), { mix: 'Icicle × lynx', when: 'night' }) },
       { for: 'Avalanche', ...S('Volcanyak', 'omni', 3, { size: 9, speed: 2, sense: 3, bite: 7, armor: 6, cold: 6, heat: 3 }, g('titan', 'molar', 'bead', 'nub', 'hoof', 'none', 'fur', 'none', ['#6a4a58', '#d8b0a0', '#3e2838'], 0, 0, { feat: 'volcano' }), { mix: 'Volcano × yak', apex: 1, when: 'day' }) },
+      { for: 'Ironlichen', ...S('Dwarf pine', 'plant', 75, { armor: 4, toxin: 2, fert: 1 }, { plant: 'pinelet', c: ['#2a6a60', '#68a890', '#c88858'] }) },
     ],
     arrive: [
       [0.2, S('Raven duke', 'omni', 7, { size: 3, speed: 5, sense: 6, bite: 3, detox: 3, cold: 5 }, g('dove', 'beak', 'hunter', 'none', 'paw', 'wing', 'hide', 'fan', ['#3a4060', '#6a78a0', '#262a44'], 0, { tail: { s: .7 }, arms: { s: .8 } }, { feat: 'duke' })), M.pinegolin],

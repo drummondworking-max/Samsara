@@ -151,7 +151,7 @@ class Scene {
   build() { for (const _ of this.scenes()); const o = {}; for (const k of ['layers', 'sea', 'frames', 'fore', 'decor', 'city', 'waterLine']) o[k] = this[k]; this.keep(o); }
   *scenes() {
     const me = this;
-    const { W, H, hz, v: V } = this, b = this.biome, T3 = this.tier, age = (c, k = 1) => T3 && c ? ART.toHex(mixc(hex(c), hex({ forest: ['#c89038', '#d02c48'], city: ['#a88a50', '#a04a58'], desert: ['#8a6078', '#6a3850'], beach: ['#a89a48', '#a03a98'], mountain: ['#5a6a98', '#4a3a68'] }[b][T3 - 1]), [.45, .74][T3 - 1] * k)) : c, r = rng(b.length * 97 + 5); this.sea = [hz, hz]; const L = this.layers = [];
+    const { W, H, hz, v: V } = this, b = this.biome, T3 = this.tier, age = (c, k = 1) => T3 && c ? ART.toHex(mixc(hex(c), hex(b === 'forest' && this.aeon ? LANDS.LEAF[(this.aeon - 1) % 5] : { forest: ['#c89038', '#d02c48'], city: ['#a88a50', '#a04a58'], desert: ['#8a6078', '#6a3850'], beach: ['#a89a48', '#a03a98'], mountain: ['#5a6a98', '#4a3a68'] }[b][T3 - 1]), [.45, .74][T3 - 1] * k)) : c, r = rng(b.length * 97 + 5); this.sea = [hz, hz]; const L = this.layers = [];
     const row = (A, N, w, kind, cols, n, y, sc, depth, jit = 6) => { const S = [0, 1, 2].map(i => plant(kind, [age(cols[0], .3), age(cols[1]), kind === 'pine' && b === 'mountain' ? cols[2] : age(cols[2], .8)], {}, i + 3, sc * V, depth)); const xs = Array.from({ length: n }, (_, i) => (i + .5 + (r() - .5) * .8) * w / n).sort(() => r() - .5); for (const x of xs) this.stamp(A, N, S[r() * 3 | 0], x, y + r() * jit, r() > .5); };
     const k = W / V / 300; // as many trees as the picture is wide, however near or far it is seen
     if (b === 'city') L.push(...(this.city = CITY.layers(this)));

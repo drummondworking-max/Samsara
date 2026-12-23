@@ -333,7 +333,7 @@ const BIOMES = {
     alt: [
       { for: 'Cactupine', ...S('Pyramidillo', 'herb', 12, { size: 4, speed: 1, armor: 7, gut: 3, heat: 5, bite: 2 }, g('puff', 'molar', 'bead', 'tall', 'paw', 'fore', 'hide', 'whip', ['#a8705c', '#ffe0b8', '#6a3e3c'], 0, { ears: { s: .8 } }, { feat: 'pyramid' }), { mix: 'Pyramid × armadillo', when: 'day' }) },
       { for: 'Sandwhip', ...S('Jackal lantern', 'carn', 7, { size: 4, speed: 5, sense: 4, bite: 3, heat: 3, stealth: 2 }, g('lope', 'none', 'hunter', 'tall', 'paw', 'fore', 'hide', 'brush', ['#4a3a5c', '#c8a8c0', '#2a2038'], 0, 0, { feat: 'lantern' }), { mix: 'Pumpkin × jackal', when: 'night' }) },
-      { for: 'Mirage wyrm', ...S('Pharaonyx', 'carn', 3, { size: 8, speed: 5, sense: 5, bite: 7, armor: 3, heat: 5 }, g('hunch', 'fang', 'hunter', 'none', 'paw', 'claw', 'hide', 'whip', ['#d8a058', '#ffe8c0', '#8a5430'], 0, { tail: { s: 1.2 } }, { feat: 'nemes' }), { mix: 'Pharaoh × lynx', apex: 1, when: 'day' }) },
+      { for: 'Mirage wyrm', ...S('Pharaonyx', 'carn', 3, { size: 8, speed: 5, sense: 5, bite: 7, armor: 3, heat: 5 }, g('hunch', 'fang', 'hunter', 'none', 'paw', 'claw', 'hide', 'whip', ['#d8a058', '#ffe8c0', '#8a5430'], 0, { tail: { s: 1.2 } }, { feat: 'nemes', big: 1.42 }), { mix: 'Pharaoh × lynx', apex: 1, when: 'day' }) },
       { for: 'Ghost agave', ...S('Candlespine', 'plant', 80, { armor: 3, toxin: 1, fert: 2 }, { plant: 'cactus', c: ['#3f8a68', '#8ac890', '#ff6a8a'] }) },
     ],
     arrive: [

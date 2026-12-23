@@ -234,6 +234,7 @@ function step(S, action, dry) {
   }
   /* fairness: hunters and parasites together can never take more than 50% in a turn, or 65% when a pack hunt lands */
   { const most = Y.pop * KN.tick; if (R.parasites > most) { loss.set(Y, loss.get(Y) - R.parasites + most); R.parasites = most; } } // ticks weaken a herd, they do not wipe it out
+  if (S.turn < 6) { const h = R.eatenBy.reduce((n, e) => n + e.n, 0), most = Y.pop * (action === 'hide' ? .2 : 1 / 3); if (h > most) { loss.set(Y, loss.get(Y) - h + most); for (const e of R.eatenBy) e.n *= most / h; } } // the first strikes teach, they do not end the run
   const hunted = R.eatenBy.reduce((n, e) => n + e.n, 0), cap = Y.pop * (big < 0 ? KN.cap0 : KN.cap), tot = hunted + R.parasites;
   if (tot > cap) { const k = cap / tot; for (const e of R.eatenBy) e.n *= k; R.parasites *= k; loss.set(Y, cap); }
 
@@ -523,7 +524,7 @@ function offers(S, q) {
   /* no card may dwarf the other two: the weakest is drawn again, then the strongest comes down a rarity */
   if (!q.quick && !out.some(o => o.type === 'form' || FUSE[o.id])) for (let i = 0; i < 7 && out.length === 3; i++) { const v = out.map(o => [o, gauge(S, o)]).sort((a, b) => b[1] - a[1]); if (v[0][1] - v[1][1] < KN.run) break;
     if (v[0][0].type === 'mut') { can.splice(can.indexOf(v[0][0].id), 1); if (!can.length) break; out[out.indexOf(v[0][0])] = morph(pick(S, can)); }
-    else if (i < 5 && pool.length) { const w = v[2][0].type === 'mut' || (due && v[2][0].id === FORMS[due].perk) ? v[1][0] : v[2][0]; if (w.type === 'part') haveP--; out.splice(out.indexOf(w), 1); deal(); } else if (v[0][0].rar > (q.rar || 0) && !(PERKS[v[0][0].id]?.min && v[0][0].type === 'perk') && v[0][0].type !== 'mut') v[0][0].rar--; else break; }
+    else if (i < 5 && pool.length) { const w = v[2][0].type === 'mut' || (due && v[2][0].id === FORMS[due].perk) ? v[1][0] : v[2][0]; if (w.type === 'part') haveP--; out.splice(out.indexOf(w), 1); deal(); if (out.length < 3) { out.push(w); break; } } else if (v[0][0].rar > (q.rar || 0) && !(PERKS[v[0][0].id]?.min && v[0][0].type === 'perk') && v[0][0].type !== 'mut') v[0][0].rar--; else break; }
   { const fit = o => o.type === 'form' || FUSE[o.id] ? 99 : o.type === 'mut' ? -1 : lead.reduce((n, f, i) => n + (o.type === 'perk' ? (FORMS[f].perk === o.id && !S.perks[o.id] ? 3 : 0) : Object.entries(offerTraits(S, o)).reduce((m, [k, v]) => m + (FORMS[f].need[k] > t[k] ? v : 0), 0)) / (i + 1), 0) + o.rar; out.sort((a, b) => fit(b) - fit(a)); } // the card that leads somewhere comes first
   return out;
 }

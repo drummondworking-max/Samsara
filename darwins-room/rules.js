@@ -109,6 +109,7 @@ const GUIDE = [
   ['Unseen', 'From Stealth 7, Hide raises young like a den, and the biome pays 45% less attention to you. The turn after hiding, hunters catch 70% fewer of you whatever you do.'],
   ['Flying', 'You get away from pack hunts on the ground, and those hunters catch 10% fewer of you, but you need 30% more food and raise 8% fewer young.'],
   ['Hard-won', 'Every evolution makes you harder to catch: hunters and parasites take about 5% less for each one. On stages II and III they start gently, but by turn 12 they take a third more on II and a fifth more on III than on stage I, and on III there are more of them.'],
+  ['First turns', 'In the first six turns hunters take at most a third of your herd in one turn, and at most a fifth if you hide.'],
   ['Variety pays', 'The same action works 15% less well for each turn in a row, down to 45% less. An action that fills more than a third of your recent turns wears out further, a little less so on stage I. Hide feeds less, Breed raises fewer, Feed gathers less, Roam teaches less.'],
   ['Down to a handful', 'The first time 6 or fewer are left, the survivors change: an Epic upgrade, once a run. Below 5, too few find a mate and young come at 40% the rate.'],
   ['Chances', 'About one turn in three something nearby suits one action. The numbers on the buttons already include it. Chances favour what you have done least lately, and some lead to another, taken or not.'],

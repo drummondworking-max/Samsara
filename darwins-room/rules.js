@@ -1,5 +1,43 @@
 /* Darwin's Room: forms (recipes), wagers and gifts. The parts of a run that change the rules. */
 (() => {
+/* ---- For the artists: what a run can do to a body. S.mut is a list of these ids (absent in old saves); swaps also change S.parts, so they already draw themselves.
+   Mutations  twohead: a second, smaller head beside the first. giant: thicker everywhere, heavy brow, tiny eyes. dwarf: big head on a small body.
+              sixlegs: a third pair of legs. longneck: a neck half as long again.
+              nocturnal: darker coat, pale belly, large shining eyes. shed: patchy bare skin where the armour was (skin is now 'hide'). pouch: a belly pouch with a small face in it.
+              glow: soft spots of light along the flank. stubbed: nothing left but a scarred tail stump.
+              wings, spades, hooks, springs, sting, grinders: plain part swaps, freshly grown, so slightly pink or small at the joint.
+   Fusions    vampire: long fangs, red eyes, a cape-like ruff. hedgehog: spikes standing up out of the armour. granary: bulging cheeks and a hump of stored food.
+              owl: huge round eyes that turn to face you. siren: the tail shimmers and its feathers have eyes. stampede: dust at the feet, a heavy mane.
+   ---- */
+/* Mutations remake the body and the way you live: something gained, something given up. At most 3 a run.
+   swap changes a part, t adds traits, eat young feed dusk day multiply food needed, births, Feed, food by dusk and night, food by day. if says when it can be offered. */
+const MUTS = {
+  wings:   { name: 'Arms into wings', text: 'You fly. A third of your food is lost on the way up.', swap: ['arms', 'wing'], lose: 1 / 3, if: (t, a) => !a.wings && !a.climb && t.size <= 6 && t.armor <= 6 },
+  hooks:   { name: 'Arms into hooks', text: 'You climb into the treetops while Size is 4 or less.', swap: ['arms', 'claw'], t: { gut: -2 }, if: (t, a) => !a.climb && !a.fly && t.size <= 4 },
+  spades:  { name: 'Arms into spades', text: 'You bury spare food and dig out sleepers. Slower on your feet.', swap: ['arms', 'spade'], t: { speed: -1, gut: 1 }, if: (t, a) => !a.dig && !a.climb && !a.fly && t.speed >= 3 },
+  springs: { name: 'Legs into springs', text: 'You leap high enough to catch flying prey. Easier to notice.', swap: ['legs', 'spring'], if: (t, a, d) => !a.leap && !a.fly && d !== 'herb' },
+  sting:   { name: 'A sting in the tail', text: 'A poisoned tail. You lose whatever the old one was good for.', swap: ['tail', 'sting'], t: { toxin: 2 }, if: (t, a, d, p) => p.tail !== 'sting' && p.tail !== 'brush' && t.toxin < 6 },
+  grinders:{ name: 'A taste for anything', text: 'You eat plants and meat now, but plants feed you a little less.', swap: ['mouth', 'mixed'], if: (t, a, d) => d !== 'omni' },
+  shed:    { name: 'Shed the armour', text: 'Bare, quick and fertile. Your plates are gone for good.', swap: ['skin', 'hide'], t: { armor: -2, speed: 4, fert: 3 }, if: (t, a, d, p) => t.armor >= 5 && ['plate', 'scale', 'cone', 'coral', 'cactus', 'quill'].includes(p.skin) },
+  twohead: { name: 'Second head', text: 'Two mouths: Feed gathers 60% more. You need 20% more food.', t: { sense: 2 }, feed: 1.6, eat: 1.2 },
+  giant:   { name: 'Gigantism', text: 'Too big for most hunters. One young in five is never born.', t: { size: 4, bite: 3, armor: 1 }, young: .8, if: (t, a) => !a.fly && !a.climb && t.size <= 7 },
+  dwarf:   { name: 'Island dwarf', text: 'You need 25% less food and raise 10% more young. Weaker jaws.', t: { size: -2, bite: -2 }, eat: .75, young: 1.1, if: t => t.size >= 3 && t.bite >= 2 },
+  nocturnal:{ name: 'Gone nocturnal', text: 'Find 60% more food at dusk and night, 30% less by dawn and day.', t: { sense: 1 }, dusk: 1.6, day: .7 },
+  sixlegs: { name: 'Six legs', text: 'You run like nothing else here. Six legs need 12% more food.', t: { speed: 4 }, eat: 1.12, if: (t, a, d, p) => p.legs !== 'tent' && p.legs !== 'crab' },
+  longneck:{ name: 'Long neck', text: 'You reach every treetop and see far. So does everyone looking at you.', t: { sense: 2, stealth: -2 }, reach: 2, if: (t, a, d) => d !== 'carn' && !a.climb && !a.fly && t.size < 7 },
+  pouch:   { name: 'Pouch', text: 'Hide raises as many young as Breed does. A full pouch is slow.', t: { speed: -1, fert: 2 }, if: t => t.speed >= 2 },
+  glow:    { name: 'Glowing skin', text: 'Irresistible: 20% more young. Everything can see you.', t: { stealth: -3 }, young: 1.2, if: t => t.stealth >= 2 },
+  stubbed: { name: 'Tail to spare', text: 'The next pack strike takes only your tail. You run 1 slower.', t: { speed: -1 }, if: (t, a, d, p) => p.tail !== 'stub' },
+};
+/* Fusions: a part developed twice and one habit become something new. Shown on the way, offered as soon as both halves are there. */
+const FUSE = {
+  vampire:  { name: 'Vampire', part: ['mouth', ['fang', 'saber', 'mixed', 'beak', 'tongue']], perk: 'night', text: 'At dusk and night, each kill raises two young, at most 15% of you.' },
+  hedgehog: { name: 'Hedgehog', part: ['skin', ['plate', 'scale', 'cone', 'coral', 'cactus', 'quill']], perk: 'warn', alt: 'alarm', text: 'Any pack that strikes you loses half its number.' },
+  granary:  { name: 'Living granary', part: ['arms', ['spade', 'fore']], perk: 'store', text: 'Bury twice as much. Buried food sprouts: 8% more every turn.' },
+  owl:      { name: 'Night watch', part: ['eyes', ['wide', 'hunter', 'comp', 'human', 'bead', 'third']], perk: 'alarm', text: 'No pack can gather against you by dusk or night.' },
+  siren:    { name: 'Siren', part: ['tail', ['fan', 'train', 'brush', 'stub', 'paddle']], perk: 'litters', text: 'Breed raises 20% more young, and never tires when repeated.' },
+  stampede: { name: 'Stampede', part: ['legs', ['hoof', 'spring', 'paw', 'crab']], perk: 'herd', text: 'With 15 or more alive, Roam tramples: hunters catch half as many.' },
+};
 /* A form needs a trait at a threshold plus one habit. Both halves are shown to the player from turn one. */
 const FORMS = {
   jugger: { name: 'Juggernaut', need: { armor: 10 }, perk: 'alarm', text: 'Hunters that bite you break their teeth: each one loses up to 25% of its numbers every turn it tries.' },
@@ -16,7 +54,7 @@ const FORMS = {
 };
 /* Opt-in risk. good/bad are the whole truth: no hidden outcomes. */
 const WAGERS = [
-  { id: 'carcass', name: 'Carcass in the open', text: 'A huge meal, in plain sight.', good: '+2 food for each of you', bad: 'The strongest hunter gains +2 Senses' },
+  { id: 'carcass', name: 'Carcass in the open', text: 'A huge meal, in plain sight.', good: '+2 food for each of you. It keeps for 5 turns', bad: 'The strongest hunter gains +2 Senses' },
   { id: 'contest', name: 'Contested ground', text: 'Hold the best land in the biome.', good: 'An Epic upgrade after 3 turns, if at least 10 of you hold it', bad: 'Hunters come for you 60% harder until then', min: 10 },
   { id: 'fever', name: 'Fever grove', text: 'The sick who recover never sicken again.', good: '+3 Immunity, +1 Detox', bad: 'Lose a fifth of your population now' },
   { id: 'warren', name: 'Abandoned warren', text: 'Ready-made burrows, previously occupied.', good: '+4 population now', bad: 'Parasites double' },
@@ -25,6 +63,13 @@ const WAGERS = [
   { id: 'wake', name: 'Something asleep', text: 'You could step around it.', good: 'An Epic upgrade now', bad: 'The apex hunter arrives 5 turns early', apex: 1 },
   { id: 'exiles', name: 'Pushed into the thorns', text: 'Half-starved exiles want in.', good: '+2 population and +2 Armour', bad: 'Lose all your stored food' },
   { id: 'teach', name: 'A lesson in teeth', text: 'Let the hunters come close enough to study.', good: 'A Rare upgrade now', bad: 'Every hunter gains +1 Speed' },
+  /* choices about the world: the second half comes back later in the run */
+  { id: 'spare', name: 'A family in the ditch', text: 'Strangers of your own kind, starving.', good: 'They come back in 7 turns: +7 population', bad: 'Feed them now: 1 food from each of you', min: 8 },
+  { id: 'rob', name: 'An unguarded store', text: 'A rival has been collecting. You could chase it off.', good: '+3 food for each of you. It keeps for 5 turns', bad: 'It remembers: in 3 turns it leads a pack against you, with +2 Bite', rival: 1 },
+  { id: 'move', name: 'Over the ridge', text: 'There is better ground a hard walk from here.', good: 'Fresh plants, and no pack can find you for 6 turns', bad: 'One in seven of you does not arrive, and the larder stays behind', min: 8 },
+  { id: 'truce', name: 'An uneasy truce', text: 'The strongest hunter is full, for now.', good: 'It leaves you alone for 6 turns', bad: 'Then it comes back half again as many', hunter: 1 },
+  { id: 'sow', name: 'Sow, do not eat', text: 'Bury the best seeds instead of eating them.', good: 'In 5 turns the plants double', bad: 'It costs 1 food from each of you now', herb: 1 },
+  { id: 'orphans', name: 'Foundlings', text: 'Young of a hunter, left behind. They play with yours.', good: '+5 population now', bad: 'In 6 turns 3 of them leave, and their kind gains +2 Senses', hunter: 1 },
 ];
 /* Every rule that is not written on a card, for the help screen. */
 const GUIDE = [
@@ -39,8 +84,12 @@ const GUIDE = [
   ['Flying', 'You get away from pack hunts on the ground, and those hunters catch 10% fewer of you, but you need 16% more food and raise 8% fewer young.'],
   ['Hard-won', 'Every evolution makes you harder to catch: hunters and parasites take about 5% less for each one. On stages II and III they start out taking half again as many as on stage I.'],
   ['Down to a handful', 'The first time 6 or fewer are left, the survivors change: an Epic upgrade, once a run. Below 5, too few find a mate and young come at 40% the rate.'],
+  ['Mutations', 'Some choices remake your body: at most 3 in a run. They cost no part or habit slot, and there is no way back.'],
+  ['Fusions', 'Take one part twice and learn the right habit, and the two fuse into something new. The cards say when one is close.'],
+  ['The City', 'Bins fill up at every dawn and hardly regrow in between. Street lamps burn all night, so Hide is 2 Stealth weaker then, except in a blackout. Raccoons steal 15% of your stored food each dusk and night. Buried food is safe from them.'],
+  ['Tall and low', 'Hunters catch climbers a third less often in the Forest and a fifth less in the City, but half again as often in the Desert, where nothing grows tall.'],
   ['Eaten thin', 'When fewer than half the plants are left, food runs short. Roam then finds fresh ground: as much food as Feed, and the plants at home recover. An empty larder halves your young but never stops them.'],
   ['Forms', 'Once your traits are high enough for your first Form, the ability it still needs is always among your next choices. The first card is the one that leads towards your nearest Form.'],
 ];
-globalThis.RULES = { FORMS, WAGERS, GUIDE };
+globalThis.RULES = { FORMS, WAGERS, GUIDE, MUTS, FUSE };
 })();

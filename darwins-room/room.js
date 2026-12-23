@@ -3,6 +3,7 @@
 const { BIOMES, ORDER, TIERS, PARTS, FOUNDERS, COATS, EVENTS, TRAITS } = DATA, { FORMS } = RULES;
 /* ---------- field notes, one dry line each ---------- */
 const NOTES = {
+  Snapdragon: 'It snapped at me. I had been warned, and by its own name.',
   Mossbell: 'Eaten by everyone, resented by no one. I aspire to its temperament.',
   Lanternfruit: 'Glows so that it may be found. I question the strategy.',
   Elderwick: 'I tasted a small piece. The wallpaper has been talking since Tuesday.',
@@ -23,6 +24,7 @@ const NOTES = {
   Dandelion: 'One good sneeze and the king of beasts is bald.',
   'Briar King': 'Bowed to it, out of respect. Remained down there, out of sense.',
   Pavobear: 'Fans out its tail so that you may admire what is about to eat you.',
+  'Pitcher plant': 'Smiles at flies. I was offered a glass and declined.',
   Kerbthistle: 'Thrives where nobody has watered anything in years.',
   'Brimming bin': 'I listed it as a plant. It has roots. Do not look at the roots.',
   Lampcap: 'A mushroom that keeps office hours.',
@@ -41,6 +43,7 @@ const NOTES = {
   Bananape: 'Slips on its own relations.',
   'Underpass king': 'It asked for a toll. I gave it my hat and considered it cheap.',
   Taxigator: 'It stopped when I raised my arm. It very nearly kept the arm.',
+  'Prickly hare': 'Sat still for an hour before I saw that it was planted.',
   Candlespine: 'Lights up at night, so you can see what you have sat on.',
   'Ghost agave': 'Waits a hundred years to flower. I missed it by an afternoon.',
   Rustbrush: 'Tastes of nails. I did not ask myself how I knew.',
@@ -60,6 +63,7 @@ const NOTES = {
   Corncobra: 'In very hot weather it goes off. Stand well back.',
   'Mirage wyrm': 'I ran from it for an hour. It may not have been there.',
   Scorvulture: 'Too impatient to circle. It brings its own ending.',
+  'Bird of paradise': 'Waited all day for it to fly off. It has roots.',
   Seagrape: 'Neither of the sea nor a grape. Bottles rather well.',
   Tasselpalm: 'Drops its fruit on the thoughtful. I now think elsewhere.',
   Tidekelp: 'Has been waving at me all morning. I waved back, once.',
@@ -78,6 +82,7 @@ const NOTES = {
   'Drowned queen': 'Curtsey, and walk backwards. Do not stop walking backwards.',
   Kraquila: 'Eight arms and two wings. It never has to choose.',
   Coralligator: 'I took it for a reef and moored to it. We went quite a distance.',
+  'Tiger lily': 'I water it from the far end of the garden.',
   Snowcress: 'Peppery, cheerful, and first up after the avalanche.',
   Ironlichen: 'Grows a thumb\'s width in a century. Finds me hasty.',
   'Dwarf pine': 'A mighty tree, if one lies down.',

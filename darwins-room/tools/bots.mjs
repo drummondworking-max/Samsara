@@ -9,6 +9,9 @@ export const util = (S, r, X = { xp: .22 }) => { // what a thoughtful player wei
   const p = r.to, low = r.food / Math.max(1, p);
   return Math.log(Math.max(.5, p)) * 10 + Math.min(low, 1.5) * 3.2 + r.xp * X.xp - (p < 6 ? 6 : 0);
 };
+/* A founder as the game really starts it: the sculpted shape changes traits and food, so the bare parts are not the same animal. */
+export const born = f => { if (!globalThis.CREATOR) { const U = new Proxy(function () {}, { get: (t, k) => k === Symbol.toPrimitive ? () => 0 : U, apply: () => U, construct: () => U, set: () => true }), had = globalThis.document; globalThis.document = U; globalThis.addEventListener ||= () => {}; for (const q of ['art.js', 'body.js', 'creator.js']) vm.runInThisContext(fs.readFileSync(path.join(dir, q), 'utf8'), q); globalThis.document = had; }
+  const D = CREATOR.fresh(typeof f === 'string' ? FOUNDERS.find(q => q.name === f) : f), sh = CREATOR.shapeTraits(D); return { parts: D.parts, name: D.name, coat: D.c, mod: sh.t, upAdj: sh.up, body: D.body }; };
 /* One starting body per niche, plus a jack of all trades. */
 export const BUILDS = {
   climber: { body: 'lope', mouth: 'molar', eyes: 'wide', ears: 'nub', legs: 'paw', arms: 'claw', skin: 'fur', tail: 'stub' },

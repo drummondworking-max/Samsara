@@ -407,7 +407,7 @@ function plant(kind, c, t = {}, seed = 1, scale = 1, depth = .1, { state = 'full
 const bodyScale = size => 1.12 + clamp(size, 0, 14) * .062;
 
 /* how a stand of plants is doing: full, half eaten, bare, or on its way back */
-const stage = s => { const u = s.pop / Math.max(1, s.base), h = s.hist || [], was = h[h.length - 2] ?? s.pop; return u >= .62 ? 'full' : s.pop > was * 1.08 && u < .5 ? 'regrow' : u >= .24 ? 'half' : 'bare'; };
+const stage = s => { const u = s.pop / Math.max(1, s.base), h = s.hist || [], was = h[h.length - 2] ?? s.pop; return u < .85 && s.pop > was * 1.04 ? 'regrow' : u < .5 ? 'bare' : u < .95 || s.pop < was * .87 ? 'half' : 'full'; }; /* most stands sit at 1 to 2 times their base; a bad turn shows at any size */
 /* which drawing a plant shows at time t (seconds); near: somebody is close enough to be snapped at. Ordinary plants have one */
 const plantFrame = (kind, t, seed = 0, near) => { if (!CHIMERA.includes(kind)) return 0; const q = (t + hash(seed, 3) * 9) % 9; return near ? (t * 2.2 + seed) % 2 < .9 ? 2 : 0 : q < .16 || (q > 4 && q < 4.16) ? 1 : (q > 6 && q < 6.45) || (q > 6.7 && q < 7.1) ? 2 : 0; };
 

@@ -7,7 +7,7 @@ const finite = o => o === null || typeof o !== 'object' ? typeof o !== 'number' 
 /* ---- whole runs with random choices ---- */
 let off = 0, cnt = 0;
 for (let i = 0; i < N; i++) {
-  const S = SIM.newRun({ biome: ORDER[i % 4], tier: i % 3, parts: { ...Object.values(BUILDS)[i % 9] }, name: 'X', coat: 0, seed: i * 99991 }); let T = null;
+  const S = SIM.newRun({ biome: ORDER[i % 5], tier: i % 3, parts: { ...Object.values(BUILDS)[i % 9] }, name: 'X', coat: 0, seed: i * 99991 }); let T = null;
   while (!S.over) {
     const a = A[R() * 4 | 0], before = JSON.stringify(S), f = SIM.forecast(S, a); ok(JSON.stringify(S) === before, 'forecast changed the game');
     const C = JSON.parse(before), r = SIM.step(S, a), q = SIM.step(C, a); ok(JSON.stringify(C) === JSON.stringify(S) && JSON.stringify(q) === JSON.stringify(r), 'a reloaded save plays differently');
@@ -61,7 +61,7 @@ const dt = (S, id) => { const C = SIM.clone(S); SIM.accept(C, id); return C; }, 
   for (const id in MUTS) { ok(word(MUTS[id].text) <= 14, `${id} is ${word(MUTS[id].text)} words`); const C = mt(H, id), tr = SIM.offerTraits(H, { type: 'mut', id }); ok(Object.keys(tr).every(k => near(C.sp[0].t[k] - H.sp[0].t[k], tr[k])), 'card traits of ' + id); ok(!SIM.mutOk(C, id) && finite(F(C)), id + ' twice'); }
   for (const id in FUSE) ok(word(FUSE[id].text) <= 14, `${id} is ${word(FUSE[id].text)} words`);
   const P = { ...H.parts }; mt(H, 'wings'); ok(JSON.stringify(P) === JSON.stringify(H.parts), 'a swap must not touch the saved design'); ok(SIM.abil(mt(H, 'wings'), mt(H, 'wings').sp[0]).fly && near(mt(H, 'wings').food, H.food * 2 / 3), 'wings'); ok(SIM.abil(mt(H, 'hooks'), mt(H, 'hooks').sp[0]).climb, 'hooks'); ok(mt(H, 'grinders').diet === 'omni', 'grinders');
-  ok(near(F(mt(H, 'pouch'), 'hide').born / F(H, 'hide').born, 1.75 / .75, .35), 'pouch'); ok(F(mt(H, 'glow')).born > F(H).born * 1.2, 'glow'); ok(near(F(mt(H, 'twohead')).need / F(H).need, 1.2, .01) && F(mt(H, 'twohead')).gained > F(H).gained * 1.4, 'twohead'); ok(F(mt(night, 'nocturnal')).gained > F(night).gained * 1.5, 'nocturnal');
+  ok(near(F(mt(H, 'pouch'), 'hide').born / F(H, 'hide').born, 1.75 / .75, .35), 'pouch'); ok(F(mt(H, 'glow')).born > F(H).born * 1.15, 'glow'); ok(near(F(mt(H, 'twohead')).need / F(H).need, 1.2, .01) && F(mt(H, 'twohead')).gained > F(H).gained * 1.4, 'twohead'); ok(F(mt(night, 'nocturnal')).gained > F(night).gained * 1.5, 'nocturnal');
   const h = SIM.clone(H), id = h.sp.find(s => s.kind === 'carn').id; h.hunt = { id, at: h.turn }; h.sp[0].t.sense = 0; { const C = mt(h, 'stubbed'); C.parts.tail = 'brush'; const r = SIM.step(C, 'feed'); ok(!r.eatenBy.some(e => e.id === id) && C.parts.tail === 'stub' && !SIM.has(C, 'stubbed'), 'stubbed'); } { const C = mt(h, 'hedgehog'), a = SIM.clone(h), p = () => 0; SIM.step(C, 'breed'); SIM.step(a, 'breed'); const q = S => S.sp.find(s => s.id === id).pop; ok(near(q(C) / q(a), .5, .1), 'hedgehog'); }
   { const S = SIM.clone(H); S.perks.alarm = { n: 1, v: 1 }; S.dev.eyes = 2; ok(SIM.offers(S, {}).some(o => o.id === 'owl'), 'a ready fusion is offered'); S.dev.eyes = 1; ok(SIM.nearFuse(S, { type: 'part', slot: 'eyes', id: 'bead' }) === 'owl', 'a near fusion is shown'); } }
 for (const id in WEATHER) { const C = SIM.clone(H); C.weather = { id, left: 2 }; const a = SIM.envOf(H, 'feed'), b = SIM.envOf(C, 'feed'); ok(JSON.stringify(a) !== JSON.stringify(b) && near(b.temp - a.temp, WEATHER[id].temp || 0), 'weather ' + id); }

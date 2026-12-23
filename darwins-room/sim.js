@@ -269,12 +269,12 @@ function step(S, action, dry) {
 
   /* weather on you */
   const ex = form(S, 'weather') ? 0 : exposure(t, env.temp), rawEx = exposure(blank(), env.temp);
-  R.exposure = Math.min(Y.pop * .3, Y.pop * (.026 * ex + env.hurt) * Math.max(.2, 1 - .3 * pk(S, 'burrow')) * (action === 'hide' ? .4 : 1)) * noise();
+  R.exposure = Math.min(Y.pop * .3, Y.pop * (.026 * ex + env.hurt) * Math.max(.2, 1 - .45 * pk(S, 'burrow')) * (action === 'hide' ? .4 : 1)) * noise();
 
   /* young */
   const brood = action === 'breed' || (action === 'hide' && has(S, 'pouch')), costPer = form(S, 'swarm') ? 0 : (1.15 + t.size * .05) * (action === 'breed' ? Math.max(.2, 1 - .3 * pk(S, 'nursery')) : 1);
   const room = clamp(1.15 - Y.pop / (KN.room + KN.roomL * S.level), .1, 1);
-  let births = Y.pop * KN.birth * (1 + KN.lvb * S.level) * Math.max(.3, 1 + KN.fert * t.fert) * (1 + .1 * pk(S, 'litters')) * (brood ? KN.brd * (has(S, 'siren') ? 1 : stale) : action === 'hide' ? (ab.den ? KN.den * stale : .75) : KN.idle) * room;
+  let births = Y.pop * KN.birth * (1 + KN.lvb * S.level) * Math.max(.3, 1 + KN.fert * t.fert) * (1 + .1 * pk(S, 'litters')) * (brood ? KN.brd * (has(S, 'siren') ? 1.2 : stale) * (action === 'breed' ? 1 + .08 * pk(S, 'nursery') : 1) : action === 'hide' ? (ab.den ? KN.den * stale : .75) : KN.idle) * room;
   births *= KN.lard + (1.56 - KN.lard) / 3 * Math.min(3, S.food / Math.max(1, Y.pop)); // full larders, big litters
   if (form(S, 'weather') && rawEx > 1) births *= 2;
   if (Y.pop < 4.5) births *= KN.mate; // too few to find a mate: a lost run ends soon
@@ -501,7 +501,7 @@ function offerTraits(S, o) {
   if (o.type === 'mut') { const m = MUTS[o.id], t = { ...m?.t }; if (m?.swap) { const [slot, id] = m.swap, was = PARTS[slot][S.parts[slot]]; add(t, PARTS[slot][id].t); add(t, was.t, -1); } for (const k in t) if (!t[k]) delete t[k]; return t; }
   if (o.type === 'part') return scale(PARTS[o.slot][o.id].up, o.rar);
   if (o.type === 'grow') return { size: [1, 1, 2][o.rar], bite: [1, 2, 2][o.rar], armor: [1, 1, 2][o.rar] };
-  if (o.type === 'acclim') return { [o.k]: [2, 3, 5][o.rar] };
+  if (o.type === 'acclim') return { [o.k]: [3, 4, 6][o.rar] };
   return {};
 }
 function take(S, o) {

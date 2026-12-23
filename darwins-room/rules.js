@@ -16,7 +16,7 @@ const MUTS = {
   hooks:   { name: 'Arms into hooks', text: 'You climb into the treetops while Size is 4 or less.', swap: ['arms', 'claw'], t: { gut: -2 }, if: (t, a) => !a.climb && !a.fly && t.size <= 4 },
   spades:  { name: 'Arms into spades', text: 'You bury spare food and dig out sleepers. Slower on your feet.', swap: ['arms', 'spade'], t: { speed: -1, gut: 1 }, if: (t, a) => !a.dig && !a.climb && !a.fly && t.speed >= 3 },
   springs: { name: 'Legs into springs', text: 'You leap high enough to catch flying prey. Easier to notice.', swap: ['legs', 'spring'], if: (t, a, d) => !a.leap && !a.fly && d !== 'herb' },
-  sting:   { name: 'A sting in the tail', text: 'A poisoned tail. You raise 6% fewer young.', swap: ['tail', 'sting'], young: .94, if: (t, a, d, p) => p.tail !== 'sting' && p.tail !== 'brush' && t.toxin < 6 },
+  sting:   { name: 'A sting in the tail', text: 'A poisoned tail. You lose whatever the old one was good for.', swap: ['tail', 'sting'], t: { toxin: 2 }, if: (t, a, d, p) => p.tail !== 'sting' && p.tail !== 'brush' && t.toxin < 6 },
   grinders:{ name: 'A taste for anything', text: 'You eat plants and meat now, but plants feed you a little less.', swap: ['mouth', 'mixed'], if: (t, a, d) => d !== 'omni' },
   shed:    { name: 'Shed the armour', text: 'Bare, quick and fertile. Your plates are gone for good.', swap: ['skin', 'hide'], t: { armor: -2, speed: 4, fert: 3 }, if: (t, a, d, p) => t.armor >= 5 && ['plate', 'scale', 'cone', 'coral', 'cactus', 'quill'].includes(p.skin) },
   twohead: { name: 'Second head', text: 'Two mouths: Feed gathers 60% more. You need 20% more food.', t: { sense: 2 }, feed: 1.6, eat: 1.2 },
@@ -25,8 +25,8 @@ const MUTS = {
   nocturnal:{ name: 'Gone nocturnal', text: 'Find 60% more food at dusk and night, 30% less by dawn and day.', t: { sense: 1 }, dusk: 1.6, day: .7 },
   sixlegs: { name: 'Six legs', text: 'You run like nothing else here. Six legs need 12% more food.', t: { speed: 4 }, eat: 1.12, if: (t, a, d, p) => p.legs !== 'tent' && p.legs !== 'crab' },
   longneck:{ name: 'Long neck', text: 'You reach every treetop and see far. So does everyone looking at you.', t: { sense: 2, stealth: -2 }, reach: 2, if: (t, a, d) => d !== 'carn' && !a.climb && !a.fly && t.size < 7 },
-  pouch:   { name: 'Pouch', text: 'Hide raises as many young as Breed does. A full pouch is slow.', t: { speed: -1 }, if: t => t.speed >= 2 },
-  glow:    { name: 'Glowing skin', text: 'Irresistible: 25% more young. Everything can see you.', t: { stealth: -3 }, young: 1.25, if: t => t.stealth >= 2 },
+  pouch:   { name: 'Pouch', text: 'Hide raises as many young as Breed does. A full pouch is slow.', t: { speed: -1, fert: 2 }, if: t => t.speed >= 2 },
+  glow:    { name: 'Glowing skin', text: 'Irresistible: 20% more young. Everything can see you.', t: { stealth: -3 }, young: 1.2, if: t => t.stealth >= 2 },
   stubbed: { name: 'Tail to spare', text: 'The next pack strike takes only your tail. You run 1 slower.', t: { speed: -1 }, if: (t, a, d, p) => p.tail !== 'stub' },
 };
 /* Fusions: a part developed twice and one habit become something new. Shown on the way, offered as soon as both halves are there. */
@@ -35,7 +35,7 @@ const FUSE = {
   hedgehog: { name: 'Hedgehog', part: ['skin', ['plate', 'scale', 'cone', 'coral', 'cactus', 'quill']], perk: 'warn', alt: 'alarm', text: 'Any pack that strikes you loses half its number.' },
   granary:  { name: 'Living granary', part: ['arms', ['spade', 'fore']], perk: 'store', text: 'Bury twice as much. Buried food sprouts: 8% more every turn.' },
   owl:      { name: 'Night watch', part: ['eyes', ['wide', 'hunter', 'comp', 'human', 'bead', 'third']], perk: 'alarm', text: 'No pack can gather against you by dusk or night.' },
-  siren:    { name: 'Siren', part: ['tail', ['fan', 'train', 'brush', 'stub', 'paddle']], perk: 'litters', text: 'Breed works at full strength however often you repeat it.' },
+  siren:    { name: 'Siren', part: ['tail', ['fan', 'train', 'brush', 'stub', 'paddle']], perk: 'litters', text: 'Breed raises 20% more young, and never tires when repeated.' },
   stampede: { name: 'Stampede', part: ['legs', ['hoof', 'spring', 'paw', 'crab']], perk: 'herd', text: 'With 15 or more alive, Roam tramples: hunters catch half as many.' },
 };
 /* A form needs a trait at a threshold plus one habit. Both halves are shown to the player from turn one. */

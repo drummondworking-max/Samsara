@@ -128,7 +128,9 @@ class Scene {
   keep(o) { const m = this.sets ||= new Map(); m.set(this.W + 'x' + this.H, o); if (m.size > 4) m.delete(m.keys().next().value); }
   /* ease towards the size that was asked for */
   glide(dt) { if (this.hold2 || !this.goal) return; if (this.kv !== this.goal) { const d = this.goal - this.kv, m = dt * Math.max(2.5, Math.abs(d) * 6); this.kv = Math.abs(d) <= m ? this.goal : this.kv + Math.sign(d) * m; this.resize(); } else if (this.brush) { const t = performance.now(); do this.brush(); while (this.brush && performance.now() - t < 5); } }
-  setup(biome, S) { this.biome = biome; this.plan = null; this.tier = S?.tier || 0; this.looks.clear(); this.itch = null; this.moods = null; this.held.clear(); this.pile = S?.cache || 0; this.lot = this.trek = this.star2 = this.husk = this.baked = null; this.devil = this.star = null; this.dark = this.darkTo = 0; this.agents = []; this.plants = []; this.bits = []; this.jobs = []; this.marks = []; this.fq = []; this.shown = []; this.air = []; this.falls = null; this.grave = this.fest = 0; this.wx = null; this.wxK = 0; this.mood = this.moodTo = this.hold = 0; this.cache.clear(); this.sets = null; this.brush = null; if (this.W) this.build(); if (S && !S.none) { this.tod = this.todTo = S.turn; this.sync(S, true); } }
+  /* an age of deep time begins: the new horizon is painted in slices behind the old one, then takes its place in one breath */
+  dawn(n) { this.aeon = n; this.sets = null; const B = Object.create(this), g = B.scenes(); this.brush = () => { if (!g.next().done) return; this.brush = null; const o = {}; for (const k of Object.keys(B)) o[k] = B[k]; this.keep(o); Object.assign(this, o); this.blaze(.24); this.shake = 4; }; }
+  setup(biome, S) { this.biome = biome; this.plan = null; this.tier = S?.tier || 0; this.aeon = S?.deep ? 1 + (S.age || 0) : 0; this.looks.clear(); this.itch = null; this.moods = null; this.held.clear(); this.pile = S?.cache || 0; this.lot = this.trek = this.star2 = this.husk = this.baked = null; this.devil = this.star = null; this.dark = this.darkTo = 0; this.agents = []; this.plants = []; this.bits = []; this.jobs = []; this.marks = []; this.fq = []; this.shown = []; this.air = []; this.falls = null; this.grave = this.fest = 0; this.wx = null; this.wxK = 0; this.mood = this.moodTo = this.hold = 0; this.cache.clear(); this.sets = null; this.brush = null; if (this.W) this.build(); if (S && !S.none) { this.tod = this.todTo = S.turn; this.sync(S, true); } }
 
   /* ---------- static layers ---------- */
   *layer(f) { yield; const w = this.W + 40, a = canvas(w, this.H), n = canvas(w, this.H), A = a.getContext('2d'), N = n.getContext('2d'), top = f(A, N, w); return { a, n, top: top?.next ? yield* top : top }; }
@@ -170,7 +172,7 @@ class Scene {
         [.22, yield* this.layer((A, N, w) => this.ridge(A, N, w, { y: hz - 6, amp: 78, f: .02, seed: 52, col: '#4a5480', hi: '#8088b0', depth: .56, snow: .5 }))],
         [.5, yield* this.layer(function* (A, N, w) { row(A, N, w, 'pine', ['#54445c', '#2f6a68', '#eef6ff'], 10 * k, hz + 3, .5, .42, 5); yield* me.ridge(A, N, w, { y: hz + 4, amp: 10, f: .04, seed: 9, col: '#a8b8dc', hi: '#f0f6ff', depth: .34, to: hz + 14 }); })]);
     }
-    yield; LANDS.dress(this, L, age); yield; if (b !== 'city') for (const [, l] of L) l.m = this.shade(l.a); // nearer hills put out the lights behind them
+    yield; LANDS.dress(this, L, age); yield; if (b !== 'city') for (const [, l] of L) l.m = this.shade(l.a); if (this.aeon) { L.unshift([.05, LANDS.deep(this, this.aeon)]); if (this.city) this.city.far = 1; yield; } // nearer hills put out the lights behind them
     L.push([1, yield* this.layer((A, N, w) => this.ground(A, N, w))]);
     yield; /* framing trees, near the lens */
     const F = { forest: ['tree', ['#6a4a48', '#4f9a50', '#a8cc58'], 1.75], city: ['tree', ['#5a4a58', '#5a8a50', '#b0b858'], 1.5], desert: ['saguaro', ['#5a4a40', '#4f9070', '#ff7a90'], 1.6], beach: ['palm', ['#a87a58', '#4ca458', '#c87840'], 1.95], mountain: ['pine', ['#5c4458', '#2f7068', '#f2f8ff'], 1.55] }[b];
@@ -250,7 +252,7 @@ class Scene {
   mark(a, k, t = 1.1) { this.marks = this.marks.filter(m => m.a !== a); this.marks.push({ a, k, t, T: t }); }
   spawn(s, x, d, o = {}) { if (x === undefined) { const q = this.room({ hw: 24 }); x = q[0]; d ??= q[1]; } const a = { sp: s.id, kind: s.kind, x, d: d ?? .3 + Math.random() * .6, dir: Math.floor(Math.random() * 5), st: 'idle', p: Math.random(), wait: Math.random() * 3, fly: SIM.abil(this.S, s).fly, grow: 1, ...o }; this.agents.push(a); return a; }
   sync(S, fresh) {
-    this.S = S; this.pile = S.cache || 0; this.feel(S); const cast = this.cast(S); if (fresh || !this.kings) this.kings = new Set(S.sp.filter(s => s.apex).map(s => s.id)); this.entry = 0; const king = S.sp.find(s => s.apex && s.pop > 0 && !this.kings.has(s.id)); if (king) { this.kings.add(king.id); if (!cast.get(king.id)) cast.set(king.id, 1); }
+    this.S = S; if (S.deep && this.aeon !== 1 + (S.age || 0)) this.dawn(1 + (S.age || 0)); this.pile = S.cache || 0; this.feel(S); const cast = this.cast(S); if (fresh || !this.kings) this.kings = new Set(S.sp.filter(s => s.apex).map(s => s.id)); this.entry = 0; const king = S.sp.find(s => s.apex && s.pop > 0 && !this.kings.has(s.id)); if (king) { this.kings.add(king.id); if (!cast.get(king.id)) cast.set(king.id, 1); }
     for (const s of S.sp) {
       if (s.kind === 'plant') {
         const n = s.pop <= .5 ? 0 : clamp(Math.round(s.pop / s.base * 1.7), 1, 3), mine = this.plants.filter(p => p.sp === s.id && !p.die);
@@ -622,7 +624,7 @@ class Scene {
 
   /* ---------- draw ---------- */
   /* the city's own light: windows by the hour, signs that buzz, a red eye on the needle, the train, the fair */
-  lights2(l, x, A, N, G, cam) { const C = this.city, i = this.layers.findIndex(q => q[1] === l), k = this.lamp, t = this.t; G.drawImage(l.g[k <= .04 ? 0 : clamp(Math.ceil(k * 4), 1, 4)], x, 0);
+  lights2(l, x, A, N, G, cam) { const C = this.city, i = this.layers.findIndex(q => q[1] === l) - (C.far || 0), k = this.lamp, t = this.t; G.drawImage(l.g[k <= .04 ? 0 : clamp(Math.ceil(k * 4), 1, 4)], x, 0);
     if (k > .3) l.tubes.forEach((c, j) => { if (c && (this.calm || !j || (t * .37 % 1 > .12 || hash(t * 14 | 0, 3) > .5))) G.drawImage(c, x, 0); });
     if (l.g && i === 1 && k > .1 && t % 2 < 1.1) { G.fillStyle = '#ff4a4a'; G.fillRect(Math.round(C.needle[0] - 20 - cam * .12), Math.round(C.needle[1]) - 1, 2, 2); }
     if (i === C.at - 1) CITY.train(this, A, N, G, C, cam);
@@ -638,7 +640,7 @@ class Scene {
     const list = [], cx = x => Math.round(x * W - cam), lights = [];
     this.surf(A, N, cam); this.skyLife(A, N, G); if (this.biome === 'beach') LANDS.lighthouse(this, G, cam, lights); if (this.biome === 'mountain') LANDS.garland(this, A, N, G, cam, lights);
     for (const f of this.frames) { const x = cx(f.x), s = f.s.face(f.face ?? f.x > .5); list.push({ y: f.y, x, s: this.lamp > .1 || !f.stiff ? s : f.off ||= { ...s, g: null }, sway: f.stiff ? 0 : 2,  noShadow: f.stiff && !f.lamp }); if (f.lamp && this.lamp) lights.push([x + 32, f.y - s.oy + 22, 54 * this.v + 8, '#ffd890', this.lamp * (.5 + .5 * L.night)], [x + 36, f.y + 22 * this.v + 4, 80 * this.v + 8, '#ffc070', this.lamp * (.5 + 1.2 * L.night)]); }
-    if (this.biome === 'city' && this.lamp > .3) { const S2 = this.layers[this.city.near][1].spots; for (const [X, Y, c, j] of S2 || []) lights.push([X - 20 - cam * .62, Y + 10, 34, c, .55 * this.lamp]); }
+    if (this.biome === 'city' && this.lamp > .3) { const S2 = this.layers[this.city.near + (this.city.far || 0)][1].spots; for (const [X, Y, c, j] of S2 || []) lights.push([X - 20 - cam * .62, Y + 10, 34, c, .55 * this.lamp]); }
     if (this.biome === 'city' && this.wxS === 'fair' && this.wxK > .5) for (let i = 0; i < 6; i++) list.push({ y: this.yOf(.08 + i * .17), x: cx((.21 + i * .37) % .8 + .1), s: this.spr('snack' + i % 3, () => plant('crumb', ['#c89050', '#ffe6b0', '#6a4a40'], { size: i % 3 }, 1, 1, .1)).face(i % 3 === 0), noShadow: 1 });
     const chg = this.agents.filter(a => a.morph && !a.dead && !(a.lift > 6)); /* no stone in front of a body that is changing */
     for (const d of this.decor) { const y = this.yOf(d.d * 1.1 - .08); if (chg.length && chg.some(a => { const v = y - this.yOf(a.d); return v > -2 && v < d.s.oy + 6 && Math.abs(d.x - a.x) * W < (a.hw || 24) + d.s.w * .5; })) continue; list.push({ y, x: cx(d.x), s: d.s.face(d.f), sway: 1, noShadow: 1 }); }
@@ -699,6 +701,7 @@ class Scene {
     const dusk = i === 1 ? k : i === 2 ? 1 - k : 0;
     /* later tiers live under a sicker sky: bruised first, then blood-warm at the edges */
     if (this.tier) { const g = this.tier - 1, T = AGED[this.biome][g]; P.forEach((c, m) => { const z = v3(T[m]), q = [.56, .76][g] * (m > 2 ? .55 : 1) * (1 - night * .45), d = night * [.06, .2][g]; c.forEach((x, y) => { c[y] = mix(x, z[y] * (1 - night * .72), q) * (1 - d); }); }); }
+    if (this.aeon) { const T = LANDS.AIR[(this.aeon - 1) % 5]; for (let m = 0; m < 3; m++) { const z = v3(T[m]); P[m].forEach((x, y) => { P[m][y] = mix(x, z[y] * (1 - night * .7), .62); }); } const h = v3(T[1]), a = v3(T[0]); for (let y = 0; y < 3; y++) { P[3][y] = mix(P[3][y], h[y] * 1.35, .3); P[4][y] = mix(P[4][y], a[y] * 1.5, .3); } /* the land takes the colour of the air */ }
     return { P, night, dusk, sun, moon, el: e, dir: [dx * l, dy * l, .62 * l], shade: isN ? .55 : 1 };
   }
   paint(L, lights) {

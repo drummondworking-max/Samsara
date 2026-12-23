@@ -13,7 +13,7 @@ const load = o => { if (!o || !o.M) return; M = { ...M, ...o.M }; S = o.S && !o.
 
 /* ---------- small helpers ---------- */
 const pics = new Map();
-function pic(s) { const k = `${s.name}.${s.id}.${s.muts?.length || 0}`; if (!pics.has(k)) { if (pics.size > 90) pics.clear(); const L = s.look, t = { armor: 0, ...s.t }; pics.set(k, L.plant ? ART.plant(L.plant, L.c, t, 5, 1.1, .1, { base: ART.birth({ ...s, t }) }).lit() : L.bug ? ART.insect({ ...L, armor: t.armor, t, was: ART.birth({ ...s, t }) }, .1, 2, 1).lit() : ART.creature(ART.wildLook({ ...s, t, muts: s.muts || [] }), { a: /wing|moth/.test(L.arms) ? 'air' : 'idle', p: .15 }, 1.15, { dir: 1 }).lit()); } return copy(pics.get(k)); }
+function pic(s) { const k = `${s.name}.${s.id}.${s.muts?.length || 0}.${S?.tier || 0}`; if (!pics.has(k)) { if (pics.size > 90) pics.clear(); const L = s.look, t = { armor: 0, ...s.t }; pics.set(k, L.plant ? ART.plant(L.plant, L.c, t, 5, 1.1, .1, { base: ART.birth({ ...s, t }) }).lit() : L.bug ? ART.insect({ ...L, armor: t.armor, t, was: ART.birth({ ...s, t }) }, .1, 2, 1).lit() : ART.creature(ART.wildLook({ ...s, t, muts: s.muts || [] }, 0, S?.tier || 0), { a: /wing|moth/.test(L.arms) ? 'air' : 'idle', p: .15 }, 1.15, { dir: 1 }).lit()); } return copy(pics.get(k)); }
 /* small pictures arrive one at a time, so the page itself never waits for them */
 const drip = function* (l) { for (const f of l) { f(); yield; } };
 const copy = c => { const o = document.createElement('canvas'); o.width = c.width; o.height = c.height; o.getContext('2d').drawImage(c, 0, 0); return o; };

@@ -67,6 +67,15 @@ const FUSE = {
   owl:      { name: 'Night watch', part: ['eyes', ['wide', 'hunter', 'comp', 'human', 'bead', 'third']], perk: 'alarm', text: 'No pack can gather against you by dusk or night.' },
   siren:    { name: 'Siren', part: ['tail', ['fan', 'train', 'brush', 'stub', 'paddle']], perk: 'litters', text: 'Breed raises 20% more young, and never tires when repeated.' },
   stampede: { name: 'Stampede', part: ['legs', ['hoof', 'spring', 'paw', 'crab']], perk: 'herd', text: 'With 15 or more alive, Roam tramples: hunters catch half as many.' },
+  /* these ask for another way to play: each has its price in the same breath */
+  kraken:   { name: 'Kraken', part: ['legs', ['paw', 'web', 'tent', 'stilt', 'crab']], perk: 'gorge', diet: 'carn omni', text: 'Nothing you hunt outruns you. You cannot run either: your Speed counts as 1.' },
+  phoenix:  { name: 'Phoenix', part: ['skin', ['feather', 'fur', 'star', 'berry']], perk: 'nursery', text: 'Die out once, and eight rise from the ashes. Until then, fewer eggs hatch.' },
+  snail:    { name: 'House snail', part: ['tail', ['stub', 'whip', 'club', 'shell', 'paddle']], perk: 'burrow', text: 'Hide shuts the door: no losses, no young. Never twice running. You never Roam.' },
+  medusa:   { name: 'Medusa', part: ['eyes', ['bead', 'wide', 'hunter', 'comp', 'human', 'third']], perk: 'ambush', text: 'Whoever catches most of you is stone next turn. Hide lures them in.' },
+  treant:   { name: 'Walking tree', part: ['skin', ['hide', 'cactus', 'cone', 'quill', 'plate', 'coral', 'scale']], perk: 'seeds', text: 'By dawn and day you need no food. After dark, only Hide or Breed.' },
+  pharaoh:  { name: 'Pharaoh', part: ['ears', ['nub', 'tall', 'fan', 'ram', 'hood', 'antler']], perk: 'thrift', text: 'Everyone you lose leaves 2 food behind. Breed costs three times the food.' },
+  dragon:   { name: 'Dragon', part: ['mouth', ['fang', 'mixed', 'tusk', 'saber', 'beak']], perk: 'pack', alt: 'bloodt', diet: 'carn omni', text: 'No shell or burrow protects your prey. Feed burns a tenth of the plants.' },
+  unicorn:  { name: 'Unicorn', part: ['body', ['puff', 'lope', 'slink', 'hunch', 'strut', 'titan', 'ape']], perk: 'groom', text: 'With 12 or fewer alive, no pack hunts you. Above 12, hunters come first.' },
 };
 /* A form needs a trait at a threshold plus one habit. Both halves are shown to the player from turn one. */
 const FORMS = {

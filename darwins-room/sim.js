@@ -33,7 +33,7 @@ function abil(S, s) {
     crack: t.bite >= 6 ? 1 : t.bite >= 4 && (L.arms === 'pincer' || L.mouth === 'beak') ? 1 : t.bite >= 5 ? .6 : 0 };
 }
 const LIGHT = 4; // heaviest animal the thin branches will hold
-const KN = { ageT: 1.5, ageF: .85, ageH: .5, ageB: .93, top: 1.6, tree: .47, twig: .57, shell: .7, lice: .65, past: .6, eat: .007, pack: .6, steep: .5, loud: 1.5, cover: .3, air: .9, up: 2, veil: .25, veilF: .85, lvc: .05, bin: 3, sculpt: .03, crowd: .5, first: 1, learn: 12, pk0: .65, pk1: .65, run: .25, tire: 1.6, tire0: 1.2, rut: .35, luck: .42, shy: 1, keen: 1.6, tick: .3, meat: 1.6, wing: 1.3, bin0: .05, odd: .5, vamp: 2, starve: .1, lean: .5, lard: .6, xp0: 4.8, xpr: 2.8, mate: .4, toll0: 1.45, toll1: 1.95, toll2: 1.72, calm: .75, jaw: .2, fert: .09, den: 2, feed: 1.65, breed: .7, hide: .55, roam: .68, para: .7, gap: .7, room: 50, roomL: 3, draw: .025, birth: .118, brd: 1.75, idle: .7, brink: 2, need: 1.7, rare: .4, rmax: 1, rmin: .3, lvb: .03, cap: .65, cap0: .5, r0: .05, r1: 5, tox: 4.3, ptox: .25, follow: .07, evo: 1.4, floor: .08, rest: .4, catch: 10, ...globalThis.KN };
+const KN = { graze: 1, itch: .12, ageT: 1.5, ageF: .85, ageH: .5, ageB: .93, top: 1.6, tree: .47, twig: .57, shell: .7, lice: .65, past: .6, eat: .007, pack: .6, steep: .5, loud: 1.5, cover: .3, air: .9, up: 2, veil: .25, veilF: .85, lvc: .05, bin: 3, sculpt: .03, crowd: .5, first: 1, learn: 12, pk0: .65, pk1: .65, run: .25, tire: 3.5, tire0: 2.5, rut: .4, ebb: .1, luck: .42, shy: 1, keen: 1.6, tick: .3, meat: 1.6, wing: 1.3, bin0: .05, odd: .5, vamp: 2, starve: .1, lean: .5, lard: .6, xp0: 4.8, xpr: 2.8, mate: .4, toll0: 1.45, toll1: 2.7, toll2: 1.95, calm: .75, jaw: .2, fert: .09, den: 2, feed: 1.65, breed: .7, hide: .55, roam: .68, para: .7, gap: .7, room: 50, roomL: 3, draw: .025, birth: .118, brd: 1.75, idle: .7, brink: 2, need: 1.7, rare: .4, rmax: 1, rmin: .3, lvb: .03, cap: .65, cap0: .5, r0: .05, r1: 5, tox: 4.3, ptox: .25, follow: .07, evo: 1.4, floor: .08, rest: .4, catch: 10, ...globalThis.KN };
 const SHELL = 5; // armour at which an animal counts as shelled
 /* 0..1: can a physically get at b? */
 function access(S, a, b, A = a.t, B = b.t) {
@@ -191,16 +191,17 @@ function strike(S, h, action, env) {
 /* how much of the plant life is left, 0..1 and over */
 function grazed(S) { let a = 0, b = 0; for (const s of S.sp) if (s.kind === 'plant') { a += s.pop; b += s.base; } return a / Math.max(1, b); }
 /* how worn an action is, 0 fresh; worn() asks it for the coming turn */
-const tired = (S, a) => 1 - (1 - .15 * S.streak) * (1 - (S.tier ? KN.tire : KN.tire0) * Math.max(0, S.ema[a] - KN.rut));
-function worn(S, a) { return tired({ tier: S.tier, streak: S.act === a ? Math.min(3, S.streak + 1) : 0, ema: { [a]: S.ema[a] + (1 - S.ema[a]) * .25 } }, a); }
+const taught = S => !S.known || Object.keys(ACTIONS).every(a => S.known.includes(a)); // a first run learns its actions one by one
+const tired = (S, a) => 1 - (1 - .15 * S.streak) * (taught(S) ? 1 - Math.min(.6, Math.min(1, S.turn / 12) * (S.tier ? KN.tire : KN.tire0) * Math.max(0, S.ema[a] - KN.rut)) : 1);
+function worn(S, a) { return tired({ turn: S.turn, known: S.known, tier: S.tier, streak: S.act === a ? Math.min(3, S.streak + 1) : 0, ema: { [a]: S.ema[a] + (1 - S.ema[a]) * KN.ebb } }, a); }
 /* ---------- one turn ---------- */
 function step(S, action, dry) {
   const Y = me(S), env = envOf(S, action), ev = [], R = { action, from: Y.pop, born: 0, eatenBy: [], ate: [], exposure: 0, parasites: 0, hunger: 0, events: ev, temp: env.temp, phase: env.phase };
   const cover = action !== 'hide' && S.act === 'hide' && Y.t.stealth >= 7 ? form(S, 'ghost') ? KN.veil : KN.cover : 1, few = (KN['toll' + S.tier] - Math.max(0, KN['toll' + S.tier] - 1.2) * Math.max(0, 1 - S.turn / KN.learn)) / (1 + KN.lvc * (S.level - 1)) * KN.ageT ** (S.age || 0), ch = S.chance && CHANCES[S.chance.id], took = !!ch && ch.act.includes(action), cx = (took ? ch : ch?.other) || {}; // out of hiding unseen; and every evolution makes you harder to hunt
   S.streak = S.act === action ? Math.min(3, S.streak + 1) : 0; S.act = action;
-  for (const k in S.ema) S.ema[k] += ((k === action ? 1 : 0) - S.ema[k]) * .25;
+  for (const k in S.ema) S.ema[k] += ((k === action ? 1 : 0) - S.ema[k]) * KN.ebb;
   const stale = 1 - tired(S, action); // the same thing again, or most of the time, works less well
-  const loss = new Map(), take = (s, n) => loss.set(s, (loss.get(s) || 0) + n);
+  const itch = {}, loss = new Map(), take = (s, n) => loss.set(s, (loss.get(s) || 0) + n);
   const noise = () => dry ? 1 : .88 + rnd(S) * .24;
   const grown = new Map();
   let carrion = 0; 
@@ -233,9 +234,11 @@ function step(S, action, dry) {
         if (form(S, 'jugger')) take(a, a.pop * .25 * Math.min(1, n * 3));
         if (form(S, 'venom')) take(a, n);
       } else if (a.kind !== 'herb' && a.kind !== 'bug' && b.kind !== 'plant') carrion += n * worth(b);
+      if (a.kind === 'para') itch[b.id] = (itch[b.id] || 0) + n;
       take(b, n);
     }
   }
+  for (const id in itch) if (itch[id] < KN.itch * S.sp.find(s => s.id === +id).pop) delete itch[id]; Object.defineProperty(R, 'itch', { value: itch }); // whom the parasites bit hard, { id: how many }: only for the screen, so it is not saved
   /* fairness: hunters and parasites together can never take more than 50% in a turn, or 65% when a pack hunt lands */
   { const most = Y.pop * KN.tick; if (R.parasites > most) { loss.set(Y, loss.get(Y) - R.parasites + most); R.parasites = most; } } // ticks weaken a herd, they do not wipe it out
   if (S.turn < 6) { const h = R.eatenBy.reduce((n, e) => n + e.n, 0), most = Y.pop * (action === 'hide' ? .2 : 1 / 3); if (h > most) { loss.set(Y, loss.get(Y) - h + most); for (const e of R.eatenBy) e.n *= most / h; } } // the first strikes teach, they do not end the run
@@ -258,7 +261,7 @@ function step(S, action, dry) {
     if (b.kind === 'plant') { k *= 1 + .16 * pk(S, 'chew'); if (form(S, 'garden')) k *= 1.6; }
     else { if (Y.pop >= 10) k *= 1 + .16 * pk(S, 'pack'); if (form(S, 'apex')) k *= 2; if (ab.crack >= 1 && b.t.armor >= SHELL) k *= KN.meat; }
     const got = n * k; gained += got;
-    const eaten = Math.min(n / worth(b), b.pop * .35);
+    const eaten = b.kind === 'plant' ? Math.min(n / worth(b) * KN.graze, b.pop * .5) : Math.min(n / worth(b), b.pop * .35);
     if (b.kind !== 'plant') kills += eaten * (b.kind === 'bug' ? .3 : 1);
     if (eaten > .05) R.ate.push({ id: b.id, name: b.name, kind: b.kind, n: eaten, food: got });
     if (!fresh || b.kind !== 'plant') take(b, eaten);
@@ -396,7 +399,7 @@ function record(M, S) {
   out.cards = wild(M).filter(k => !had.includes(k));
   if (S.deep && S.turn > ((M.deep ||= {})[S.biome] || 0)) out.deep = M.deep[S.biome] = S.turn;
   if (S.daily) { if (M.daily?.key !== S.daily) M.daily = { key: S.daily, best: 0, runs: 0 }; M.daily.runs++; const n = score(S); if (n > M.daily.best) out.daily = M.daily.best = n; M.dailies = (M.dailies || 0) + 1; }
-  for (const id in M.trials) of(TRIALS[id]?.of); if (M.dailies >= 3) of('daily'); if (S.deep && S.age >= 2) of('deep'); if (M.lv >= 3) wear('picnic'); if (M.lv >= 6) wear('plan'); // looks, never power
+  for (const id in M.trials) of(TRIALS[id]?.of); if (M.dailies >= 3) of('daily'); if (S.deep && S.age >= 2) of('deep'); if (M.lv >= 3 && !M.wears?.picnic) wear('picnic'); else if (M.lv >= 6) wear('plan'); // looks, never power; one free look a run
   return out;
 }
 function luck(S, took, ev) {
@@ -404,7 +407,7 @@ function luck(S, took, ev) {
   if (C) { if (took) { next = C.then; ev.push({ type: C.bad ? 'bad' : 'good', chance: c.id, text: C.won }); }
     else if (c.left > 1) { S.chance = { ...c, left: c.left - 1 }; return; }
     else { next = C.after; const r = C.rival && S.sp.filter(s => s.kind === C.rival && s.pop > 1).sort((a, b) => b.pop - a.pop)[0]; if (r && C.gone) { r.pop *= 1.15; ev.push({ type: 'bad', chance: c.id, text: `<b>${r.name}</b> ${C.gone}: 15% more of them now.` }); } } }
-  if (S.known && !Object.keys(ACTIONS).every(a => S.known.includes(a))) return; // a first run still learning its actions
+  if (!taught(S)) return;
   if (S.turn < 2 || S.turn >= S.max || me(S).pop < 2 || (S.hunt && S.hunt.at === S.turn) || rnd(S) > (next ? .85 : KN.luck)) return;
   const fits = id => { const q = CHANCES[id]; return id !== c?.id && (!q.in || q.in === S.biome) && (!q.diet || q.diet.includes(S.diet)) && (!q.if || q.if(S)) && (q.phase === undefined || q.phase === S.turn % 4); };
   const pool = (next && fits(next) ? [next] : Object.keys(CHANCES).filter(id => !CHANCES[id].chain && fits(id))).map(id => [id, (CHANCES[id].in ? 2 : 1) * (.45 - Math.min(.4, Math.max(...CHANCES[id].act.map(a => S.ema[a])))) + (S.lately?.includes(id) ? 0 : .05)]);
@@ -557,9 +560,9 @@ function offers(S, q) {
   while (out.length < (odd ? 2 : 3) && pool.length) deal();
   const morph = id => ({ type: 'mut', id, rar: 1, ...(MUTS[id].swap ? { slot: MUTS[id].swap[0], to: MUTS[id].swap[1] } : {}) }); if (odd) out.push(morph(odd.id));
   /* no card may dwarf the other two: the weakest is drawn again, then the strongest comes down a rarity */
-  if (!q.quick && !out.some(o => o.type === 'form' || FUSE[o.id])) for (let i = 0; i < 7 && out.length === 3; i++) { const v = out.map(o => [o, gauge(S, o)]).sort((a, b) => b[1] - a[1]); if (v[0][1] - v[1][1] < KN.run) break;
+  const seen = new Map(); if (!q.quick && !out.some(o => o.type === 'form' || FUSE[o.id])) for (let i = 0; i < 7 && out.length === 3; i++) { const v = out.map(o => [o, seen.get(o) ?? (seen.set(o, gauge(S, o)), seen.get(o))]).sort((a, b) => b[1] - a[1]); if (v[0][1] - v[1][1] < KN.run) break;
     if (v[0][0].type === 'mut') { can.splice(can.indexOf(v[0][0].id), 1); if (!can.length) break; out[out.indexOf(v[0][0])] = morph(pick(S, can)); }
-    else if (i < 5 && pool.length) { const w = v[2][0].type === 'mut' || (due && v[2][0].id === FORMS[due].perk) ? v[1][0] : v[2][0]; if (w.type === 'part') haveP--; out.splice(out.indexOf(w), 1); deal(); if (out.length < 3) { out.push(w); break; } } else if (v[0][0].rar > (q.rar || 0) && !(PERKS[v[0][0].id]?.min && v[0][0].type === 'perk') && v[0][0].type !== 'mut') v[0][0].rar--; else break; }
+    else if (i < 5 && pool.length) { const w = v[2][0].type === 'mut' || (due && v[2][0].id === FORMS[due].perk) ? v[1][0] : v[2][0]; if (w.type === 'part') haveP--; out.splice(out.indexOf(w), 1); deal(); if (out.length < 3) { out.push(w); break; } } else if (v[0][0].rar > (q.rar || 0) && !(PERKS[v[0][0].id]?.min && v[0][0].type === 'perk') && v[0][0].type !== 'mut') { v[0][0].rar--; seen.delete(v[0][0]); } else break; }
   { const fit = o => o.type === 'form' || FUSE[o.id] ? 99 : o.type === 'mut' ? -1 : lead.reduce((n, f, i) => n + (o.type === 'perk' ? (FORMS[f].perk === o.id && !S.perks[o.id] ? 3 : 0) : Object.entries(offerTraits(S, o)).reduce((m, [k, v]) => m + (FORMS[f].need[k] > t[k] ? v : 0), 0)) / (i + 1), 0) + o.rar; out.sort((a, b) => fit(b) - fit(a)); } // the card that leads somewhere comes first
   return out;
 }

@@ -163,7 +163,7 @@ function begin() {
   const day = view.daily && SIM.daily(view.daily), D = day ? CREATOR.fresh(FOUNDERS.find(f => f.name === day.founder)) : own(); /* the day's animal, without touching yours */
   const sh = CREATOR.shapeTraits(D), G = CREATOR.genome(D);
   S = SIM.newRun({ biome: view.biome, tier: view.tier, parts: { ...D.parts }, coat: [...D.c], name: D.name, seed: view.daily ? SIM.daily(view.daily).seed : Math.random() * 2 ** 31 | 0, rerolls: 2, deep: view.deep, daily: view.daily, cards: view.daily ? [] : SIM.wild(M), mod: sh.t, upAdj: sh.up, body: G.body });
-  S.at = SIM.clone(D.at); S.pat = D.pat; S.picks = 0; S.rr = S.diet === 'omni' ? 4 : 2; last = null; A = null; resume();
+  S.at = SIM.clone(D.at); S.pat = D.pat; if (D.wear) S.wear = D.wear; S.picks = 0; S.rr = S.diet === 'omni' ? 4 : 2; last = null; A = null; resume();
 }
 /* the family album: what they looked like at each turn of the road, and what turned it. Older saves start theirs where they are */
 const album = () => A?.seed === S.seed ? A : A = { seed: S.seed, steps: [{ t: S.turn, n: '', w: 9, G: ART.now(S) }], log: [] };
@@ -273,7 +273,7 @@ function level(q) {
   cards.forEach((b, i) => b.onclick = () => { if (busy) return; if (at === i) return take(); at = i; cards.forEach(c => { c.classList.toggle('on', c === b); c.setAttribute('aria-pressed', c === b); }); $('#ev').disabled = false; AUDIO.play('tap'); scene.tryOn(Gs[i], S.pend[i].type === 'mut' ? 3 : S.pend[i].rar); say.innerHTML = `<b>${ART.changes(base, Gs[i])}</b>`; });
   $('#ev').onclick = take; $('#rr').onclick = () => { AUDIO.play('tap'); S.rr--; S.pend = null; level(q); }; $('#sk').onclick = () => { SIM.skip(S); done(); }; $('#stats').onclick = () => stats();
 }
-const mine = () => { const t = SIM.me(S).t; return { D: { ...(D || CREATOR.fresh(FOUNDERS[0])), parts: S.parts, c: S.coat, pat: S.pat }, show: S.show, form: S.forms, armor: t.armor, toxin: t.toxin }; };
+const mine = () => { const t = SIM.me(S).t; return { D: { ...(D || CREATOR.fresh(FOUNDERS[0])), parts: S.parts, c: S.coat, pat: S.pat, wear: S.wear }, show: S.show, form: S.forms, armor: t.armor, toxin: t.toxin }; };
 const need = f => Object.entries(FORMS[f].need).map(([k, v]) => `${TRAITS[k][0]} ${Math.min(v, SIM.me(S).t[k])}/${v}`).join(', ') + `, ${PERKS[FORMS[f].perk].name}${S.perks[FORMS[f].perk] ? ' ✓' : ''}`;
 function danger(d) { const C = SIM.clone(S), id = C.id; SIM.invade(C, d); C.sp[0].t = SIM.me(S).t; if (d.when) C.turn += d.when === 'day' ? (5 - C.turn % 4) % 4 : (7 - C.turn % 4) % 4; const n = SIM.forecast(C, 'feed').eatenBy.find(e => e.id === id)?.n || 0; return n < .15 ? ['No threat to you now', 'good'] : n < .8 ? ['Could take 1 of you a turn', 'gold'] : [`Could take ${Math.round(n)} of you a turn`, 'bad']; }
 /* taking a change clears the table and gives the whole scene to it */

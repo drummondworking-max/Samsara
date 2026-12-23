@@ -97,7 +97,7 @@ class Forge {
    hard colour limit. K×K fine pixels vote on each big one, so shapes stay solid instead of speckled. */
 const K = 3, UP = 2;
 const pack = c => c[0] << 16 | c[1] << 8 | c[2], pack8 = c => pack([c[0] & 248, c[1] & 248, c[2] & 248]), VK = new Int32Array(K * K), VN = new Float32Array(K * K);
-function cel(f, { skin, scale = 1, depth = .08, colors = 5, edge = null, pal: fixed, must = [], plus = [], aura = null, who = 0 }) {
+function cel(f, { skin, scale = 1, depth = .08, colors = 5, edge = null, pal: fixed, must = [], plus = [], aura = null, who = 0, calm = 0 }) {
   const fs = scale * K / UP, R = Math.max(2, Math.round(2 * fs)), hi = f.raster(fs, Math.max(K * 2, R + 1)), { w, h, ox, oy, H: Z, id, T } = hi, ps = f.p;
   const W = Math.ceil(w / K) + 2, H = Math.ceil(h / K) + 2, offx = K - ox % K, offy = K - oy % K, key = new Int32Array(W * H).fill(-1), glow = new Uint8Array(W * H), eye = new Uint8Array(W * H), W0 = who ? new Uint8Array(W * H) : null;
   /* only the body itself is patterned; every other shape has one colour and one shade, worked out once */
@@ -128,6 +128,9 @@ function cel(f, { skin, scale = 1, depth = .08, colors = 5, edge = null, pal: fi
   const snap = new Map(); for (const c of plus) for (const k of [pack8(c), pack8(shade(c))]) snap.set(k, k); /* things held or shed keep their own colours */ for (let i = 0; i < key.length; i++) if (key[i] >= 0) { let b = snap.get(key[i]); if (b === undefined) { let m = 1e9; for (const q of pal) { const d = near(key[i], q); if (d < m) { m = d; b = q; } } snap.set(key[i], b); } key[i] = b; }
   /* no orphans: a lone pixel joins its neighbours */
   for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { const i = y * W + x; if (key[i] < 0 || eye[i]) continue; const q = [key[i - 1], key[i + 1], key[i - W], key[i + W]]; if (q.includes(key[i])) continue; const live = q.filter(k => k >= 0); if (live.length < 2) { if (!live.length) key[i] = -1; continue; } key[i] = live.find((k, j) => live.indexOf(k) !== j) ?? live[0]; }
+  /* a much evolved animal is tidied further: a patch smaller than calm pixels goes to whatever surrounds it most */
+  if (calm) { const id = new Int32Array(W * H), st = []; let n = 0; for (let s = 0; s < key.length; s++) { if (key[s] < 0 || id[s]) continue; const c = key[s], L = [s]; id[s] = ++n; let lit = (c >> 16) + (c >> 8 & 255) + (c & 255) < 130 ? 1 : 0; /* pupils stay */ for (let j = 0; j < L.length; j++) { const i = L[j]; lit |= eye[i]; for (const o of [i - 1, i + 1, i - W, i + W]) if (key[o] === c && !id[o]) { id[o] = n; L.push(o); } } if (!lit && L.length < calm) st.push(L); }
+    for (const L of st) { const v = new Map(), c = key[L[0]]; for (const i of L) for (const o of [i - 1, i + 1, i - W, i + W]) if (key[o] >= 0 && key[o] !== c) v.set(key[o], (v.get(key[o]) || 0) + 1); let b = -1, m = 0; for (const [k, q] of v) if (q > m) { m = q; b = k; } if (b >= 0) for (const i of L) key[i] = b; } }
   /* marks: only where the surface under them faces us and nothing stands in front */
   const big = (v, o2, off) => Math.floor((v + o2 + off) / K), on = (x, y) => x > 0 && y > 0 && x < W - 1 && y < H - 1 && key[y * W + x] >= 0;
   const seen = (x, y, z, tol) => { const u = Math.floor(x + hi.ox), v = Math.floor(y + hi.oy); return u < 0 || v < 0 || u >= w || v >= h || Z[v * w + u] - z < tol * fs; };
@@ -145,8 +148,8 @@ function cel(f, { skin, scale = 1, depth = .08, colors = 5, edge = null, pal: fi
   const ink = edge || [18, 12, 34], ia = new ImageData(W, H), inn = new ImageData(W, H), any = !!aura || glow.includes(1), ig = any ? new ImageData(W, H) : null, wd = c => (255 << 24 | c[2] << 16 | c[1] << 8 | c[0]) >>> 0, a32 = new Uint32Array(ia.data.buffer), n32 = new Uint32Array(inn.data.buffer), g32 = any && new Uint32Array(ig.data.buffer), INKW = wd(ink), NW = wd([128, 84, depth * 255 | 0]);
   for (let y = 0, i = 0; y < H; y++) for (let x = 0; x < W; x++, i++) { const k = key[i]; if (k < 0 && !((x && key[i - 1] >= 0) || (x < W - 1 && key[i + 1] >= 0) || (y && key[i - W] >= 0) || (y < H - 1 && key[i + W] >= 0)) || k < 0 && y > wl) continue;
     a32[i] = k >= 0 ? wd([k >> 16, k >> 8 & 255, k & 255]) : INKW; n32[i] = NW; if (any) g32[i] = glow[i] && k >= 0 ? wd([(k >> 16) * .8, (k >> 8 & 255) * .8, (k & 255) * .8]) : 0xff000000; }
-  /* a second, coloured outline: one colour per Form, taking turns along the edge when there are two */
-  if (aura) { const done = a32.slice(), ring = aura.map(C); for (let y = 1, i; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { i = y * W + x; if (done[i] || !(done[i - 1] || done[i + 1] || done[i - W] || done[i + W])) continue; const c = ring[(x + y >> 2) % ring.length]; a32[i] = wd(c); n32[i] = NW; g32[i] = wd(c.map(v => v * .7)); } }
+  /* a second, coloured outline: one colour per Form, above and below when there are two */
+  if (aura) { const done = a32.slice(), ring = aura.map(C); for (let y = 1, i; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { i = y * W + x; if (done[i] || !(done[i - 1] || done[i + 1] || done[i - W] || done[i + W])) continue; const c = ring[Math.min(ring.length - 1, y * ring.length / H | 0)]; a32[i] = wd(c); n32[i] = NW; g32[i] = wd(c.map(v => v * .7)); } }
   const s = new Sprite(W, H, (ox + offx) / K, (oy + offy) / K, ia, inn, ig); s.up = UP; s.pal = pal; s.who = W0; return s;
 }
 /* pale colours fall to a warm mid tone, deep ones to a cool dark one, so bellies never go muddy */
@@ -250,6 +253,7 @@ function skinFn(G, back) {
     else if (sk === 'cone') { if (near && v0 < .3 && gx < B.n[3][0]) c = mixc(base, [50, 24, 30], .5); }
     else if (sk === 'jelly') { if (near && v0 < -.25) c = belly; }
     else if (sk === 'star') { if (near || p.k === 'limb') c = near && v0 > .26 ? mixc(base, belly, .4) : mixc(base, [34, 24, 110], .6); }
+    else if (sk === 'slick' && lv >= 1 && near && !/apple|disc|octo/.test(P0)) { /* grown poison skin wears bands, wider each time */ const tall = P0 === 'ape', u = tall ? (gy - B.n[3][1]) / (B.n[0][1] + B.n[0][2] - B.n[3][1]) * 3 + 3 : (gx - B.n[0][0] + B.n[0][2] + Math.abs(v0) * 1.6) / (B.n[3][0] - B.n[0][0] + B.n[0][2]) * 3; c = !tall && v0 > .4 || (tall || gx < B.n[3][0] + B.n[3][2] * .5) && ((u % 1) + 1) % 1 < .3 + Math.min(lv, 5) * .06 ? toxic(8 + lv * 2) : [38, 26, 50]; }
     else if (sk === 'slick') { const [u, w] = P0 === 'titan' ? cell(12, 9.5) : cell(Math.max(7, wide * 1.15), Math.max(5.4, wide * .95)); const d = near ? hyp(u * 1.1, w) : 1; if (near && v0 > .26) c = toxic(8 + lv * 2); else if (d < .24 + lv * .02) c = toxic(8 + lv * 2); else if (d < .46 || p.k === 'limb') c = [38, 26, 50]; }
     if (G.perks && near) { const H = G.perks, T = G.tint || ((k, q) => q), V = k => H[k] && clamp(H[k].v || H[k].n || +H[k], 1, 3), u = (gx - B.n[0][0]) / (B.n[3][0] - B.n[0][0] || 1);
       if (H.chew && v0 > .14 - V('chew') * .2 && u < .85) c = belly;

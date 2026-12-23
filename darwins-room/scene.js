@@ -341,8 +341,11 @@ class Scene {
   delta(a, b) {
     const A = a.A.data, B = b.A.data, W = b.w, H = b.h, u = b.up || 1, m = new Uint8Array(W * H), dx = Math.round(a.ox - b.ox), dy = Math.round(a.oy - b.oy + ((a.ground || 0) - (b.ground || 0)) / u); let all = 0, n = 0, x0 = W, y0 = H, x1 = 0, y1 = 0;
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = (y * W + x) * 4; if (!B[i + 3]) continue; all++; const X = x + dx, Y = y + dy, j = (Y * a.w + X) * 4, was = X >= 0 && Y >= 0 && X < a.w && Y < a.h && A[j + 3]; if (!was || Math.abs(A[j] - B[i]) + Math.abs(A[j + 1] - B[i + 1]) + Math.abs(A[j + 2] - B[i + 2]) > 90) m[y * W + x] = 1; }
-    /* lone pixels are only the shading moving about */
-    const k = new Uint8Array(W * H); for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { const i = y * W + x; if (m[i] && m[i - 1] + m[i + 1] + m[i - W] + m[i + W] + m[i - W - 1] + m[i - W + 1] + m[i + W - 1] + m[i + W + 1] >= 5) { k[i] = 1; n++; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } }
+    /* a body that shifts by a pixel leaves thin seams all along its edges: only solid patches count, and only the main ones */
+    const N8 = [-W - 1, -W, -W + 1, -1, 1, W - 1, W, W + 1], core = new Uint8Array(W * H), k = new Uint8Array(W * H), tag = new Int32Array(W * H), size = [0]; for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { const i = y * W + x; if (m[i] && N8.every(d => m[i + d])) core[i] = 1; }
+    for (let i = 0; i < W * H; i++) if (core[i] && !tag[i]) { const id = size.length, st = [i]; tag[i] = id; let c = 0; while (st.length) { const p = st.pop(); c++; for (const d of N8) if (core[p + d] && !tag[p + d]) { tag[p + d] = id; st.push(p + d); } } size.push(c); }
+    const top = Math.max(...size); for (let i = 0; i < W * H; i++) if (core[i] && size[tag[i]] >= top * .3) { k[i] = 1; for (const d of N8) k[i + d] = 1; }
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (k[y * W + x]) { n++; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
     const e = canvas(W * u, H * u), g = e.getContext('2d'); g.fillStyle = '#fff6c8'; for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { const i = y * W + x; if (!k[i] && (k[i - 1] || k[i + 1] || k[i - W] || k[i + W])) g.fillRect(x * u, y * u, u, u); }
     return { share: n / Math.max(1, all), n, cx: (x0 + x1 + 1) / 2 * u, cy: (y0 + y1 + 1) / 2 * u, edge: e };
   }

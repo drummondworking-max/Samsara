@@ -267,7 +267,7 @@ const BIOMES = {
       S('Drain roach', 'bug', 45, { armor: 4, speed: 1, fert: 3 }, { bug: 'beetle', kin: 'roach', c: ['#a0522c', '#d89058', '#3a1a18'] }),
       S('Statuedove', 'herb', 20, { size: 2, speed: 5, sense: 3, fert: 3, gut: 2, bite: 1 }, g('dove', 'beak', 'bead', 'none', 'web', 'wing', 'hide', 'fan', ['#8a94b4', '#ccd4e4', '#4a5274'], 0, { tail: { s: .72 }, arms: { s: .78 }, mouth: { s: .72 } }, { feat: 'dove' })),
       M.pineapigeon,
-      S('Signal fox', 'carn', 8, { size: 3, speed: 4, sense: 4, bite: 3, stealth: 3 }, g('slink', 'fang', 'hunter', 'tall', 'paw', 'fore', 'fur', 'signal', ['#e8743a', '#fff0dc', '#2e2844'], 'socks', { tail: { s: 1.25 }, ears: { s: 1.15 } }, { leg: 6 })),
+      S('Signal fox', 'carn', 8, { size: 3, speed: 4, sense: 4, bite: 3, stealth: 3 }, g('slink', 'fang', 'hunter', 'tall', 'paw', 'fore', 'fur', 'signal', ['#5c5a78', '#f4eef4', '#2a2438'], 'socks', { tail: { s: 1.25 }, ears: { s: 1.15 } }, { leg: 6 })),
       S('Mattress bug', 'para', 21, { bite: 3, stealth: 2, fert: 3 }, { bug: 'gnat', kin: 'mattress', c: ['#c86a5a', '#fff0e8', '#4a1a28'] }),
     ],
     arrive: [

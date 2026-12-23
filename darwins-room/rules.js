@@ -106,15 +106,15 @@ const WAGERS = [
 const TRIALS = {
   tufflet:  { of: 'Tufflet', name: 'Nothing to hide', text: 'Survive stage II without ever using Hide.', tier: 1, most: 0, v: S => S.did.hide, unit: 'hidden', coat: { name: 'Brave face', c: ['#f4e6d0', '#ffffff', '#e0503c'] } },
   skerrit:  { of: 'Skerrit', name: 'Table manners', text: 'Survive stage II without ever using Feed.', tier: 1, most: 0, v: S => S.did.feed, unit: 'fed', coat: { name: 'Thin air', c: ['#c8e4e0', '#f4fff8', '#4a8a94'] } },
-  vesk:     { of: 'Vesk', name: 'Lone hunter', text: 'Survive stage I and use Breed 3 times at most.', tier: 0, most: 3, v: S => S.did.breed, unit: 'bred', coat: { name: 'Lone hunter', c: ['#3a3448', '#c8b8a8', '#d8483c'] } },
+  vesk:     { of: 'Vesk', name: 'Lone hunter', text: 'Survive stage II and use Breed 3 times at most.', tier: 1, most: 3, v: S => S.did.breed, unit: 'bred', coat: { name: 'Lone hunter', c: ['#3a3448', '#c8b8a8', '#d8483c'] } },
   pockets:  { of: 'Pockets', name: 'Yes to everything', text: 'Survive stage II and say yes to 4 wagers.', tier: 1, least: 4, v: S => S.did.deal, unit: 'wagers', coat: { name: 'Card table', c: ['#2f6a4c', '#e8e0c0', '#8a2440'] } },
-  bibbet:   { of: 'Bibbet', name: 'No trees required', text: 'Survive Desert II and still be a climber at the end.', tier: 1, in: 'desert', least: 1, v: S => +SIM.abil(S, SIM.me(S)).climb, unit: 'climbing', coat: { name: 'Mirage', c: ['#e8b070', '#fff0d0', '#58a8c8'] } },
+  bibbet:   { of: 'Bibbet', name: 'No trees required', text: 'Survive Desert III and still be a climber at the end.', tier: 2, in: 'desert', least: 1, v: S => +SIM.abil(S, SIM.me(S)).climb, unit: 'climbing', coat: { name: 'Mirage', c: ['#e8b070', '#fff0d0', '#58a8c8'] } },
   grumbo:   { of: 'Grumbo', name: 'Not quite myself', text: 'Survive stage II with 3 mutations or fusions.', tier: 1, least: 3, v: S => (S.mut || []).length, unit: 'changes', coat: { name: 'Patchwork', c: ['#a06ac8', '#f0d060', '#3a7a5a'] } },
   nettock:  { of: 'Nettock', name: 'Stand still', text: 'Survive stage II and break 2 packs by standing your ground with Feed.', tier: 1, least: 2, v: S => S.did.stood, unit: 'packs', coat: { name: 'Rose hip', c: ['#a82c3c', '#f8c8b0', '#3a5a34'] } },
   waddock:  { of: 'Waddock', name: 'The long walk', text: 'Survive Mountain I and Roam on 14 turns.', tier: 0, in: 'mountain', least: 14, v: S => S.did.roam, unit: 'roamed', coat: { name: 'Snow blind', c: ['#e8f0ff', '#ffffff', '#f0a040'] } },
-  dolmer:   { of: 'Dolmer', name: 'A full cellar', text: 'Survive stage II with 60 food buried at the end.', tier: 1, least: 60, v: S => Math.floor(S.cache), unit: 'buried', coat: { name: 'Truffle', c: ['#4a3830', '#c8a880', '#e8d8b8'] } },
-  flittern: { of: 'Flittern', name: 'Night shift', text: 'Survive stage I. At dawn and by day, only Hide or Breed.', tier: 0, most: 0, v: S => S.did.sun, unit: 'daylight trips', coat: { name: 'Blackout', c: ['#1c1838', '#6a5ab0', '#ffe070'] } },
-  wicklet:  { of: 'Wicklet', name: 'A small flame', text: 'Survive stage II and never be more than 24.', tier: 1, most: 24, v: S => Math.round(S.peakPop), unit: 'at most', coat: { name: 'Candlelight', c: ['#5a2c50', '#ffd890', '#ff8a3c'] } },
+  dolmer:   { of: 'Dolmer', name: 'A full cellar', text: 'Survive stage II with 40 food buried at the end.', tier: 1, least: 40, v: S => Math.floor(S.cache), unit: 'buried', coat: { name: 'Truffle', c: ['#4a3830', '#c8a880', '#e8d8b8'] } },
+  flittern: { of: 'Flittern', name: 'Night shift', text: 'Survive stage II. At dawn and by day, only Hide or Breed.', tier: 1, most: 0, v: S => S.did.sun, unit: 'daylight trips', coat: { name: 'Blackout', c: ['#1c1838', '#6a5ab0', '#ffe070'] } },
+  wicklet:  { of: 'Wicklet', name: 'A small flame', text: 'Survive stage II and never be more than 18.', tier: 1, most: 18, v: S => Math.round(S.peakPop), unit: 'at most', coat: { name: 'Candlelight', c: ['#5a2c50', '#ffd890', '#ff8a3c'] } },
 };
 /* Every rule that is not written on a card, for the help screen. */
 const GUIDE = [
@@ -134,7 +134,7 @@ const GUIDE = [
   ['Chances', 'About one turn in three something nearby suits one action. The numbers on the buttons already include it. Chances favour what you have done least lately, and some lead to another, taken or not.'],
   ['Challenges', 'Each founder has one. Win it with that founder’s starting parts; paint and shape are up to you. Each brings a coat, and every third one a new mutation for the deck.'],
   ['Daily run', 'One animal, one place and one string of luck a day, the same for everybody. Your best score of the day counts: 10 a turn, 2 for each of you alive, 1 for each percent of the land, and 100 for surviving.'],
-  ['Deep time', 'Stage III without an end. From turn 48 every 8 turns are an age: hunters and parasites take 10% more, all hunters gain 1 in a trait, weather comes sooner, and something new moves in. How far can you get?'],
+  ['Deep time', 'Stage III without an end. From turn 48 every 8 turns are an age: hunters and parasites take half as much again as in the age before, food is 15% scarcer and hunger bites harder, all hunters gain 1 in a trait, weather comes sooner, and something new moves in. How far can you get?'],
   ['Mutations', 'Some choices remake your body: at most 3 in a run. They cost no part or habit slot, and there is no way back.'],
   ['Fusions', 'Take one part twice and learn the right habit, and the two fuse into something new. The cards say when one is close.'],
   ['The City', 'Bins fill up at every dawn and hardly regrow in between. Street lamps burn all night, so Hide is 2 Stealth weaker then, except in a blackout. Raccoons steal 15% of your stored food each dusk and night. Buried food is safe from them.'],

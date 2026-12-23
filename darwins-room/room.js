@@ -157,14 +157,14 @@ const rnd = s => () => (s = Math.imul(s ^ s >>> 15, 2246822519) + 1 | 0, (s >>> 
 const HUE = { forest: ['#24483c', '#2c5646', '#cfe0b0', '#8fb46c'], city: ['#332a5a', '#3d336a', '#d8ccf0', '#9484c8'], desert: ['#6a3330', '#7a3f36', '#f6dcaa', '#dc9c58'], beach: ['#1f4a66', '#285876', '#c4ecec', '#e8cc88'], mountain: ['#303c68', '#3a4878', '#dce8fa', '#96a8d4'], far: ['#2a2048', '#352a5a', '#c8f0dc', '#6cb89c'] };
 /* ---------- the study: where things stand ---------- */
 function plan(W, H) {
-  const wide = W >= 230, h = Math.max(H, wide ? 208 : 236), F = h - (wide ? 52 : 60), cw = wide ? 84 : 52;
-  const cases = wide ? [{ x: 10, w: cw }, { x: W - cw - 10, w: cw }] : [{ x: 3, w: cw }], win = wide ? { x: (W >> 1) - 92, y: 34, w: 90, h: 72 } : { x: 55 + (W - 55 - 46 >> 1), y: 44, w: 46, h: 50 };
-  const desk = wide ? { x: (W >> 1) + 14, w: 92 } : { x: 61, w: W - 65 }; desk.y = F - 22; const shelf = wide ? { x: (W >> 1) + 20, w: 78, y: 74 } : { x: 62, w: W - 68, y: 120 };
-  return { W, h, F, wide, cases, win, desk, shelf, rug: { x: wide ? W >> 1 : (W >> 1) + 2, y: h - (wide ? 24 : 27), rx: wide ? 92 : 45, ry: wide ? 14 : 15 }, lamp: { x: desk.x + 11, y: desk.y }, globe: { x: desk.x + desk.w - 15, y: desk.y }, cat: { x: wide ? (W >> 1) - 46 : (W >> 1) - 22, y: h - (wide ? 18 : 20) }, fern: { x: wide ? 112 : 13, y: h - 6 }, scope: { x: wide ? W - 116 : W - 17, y: h - 5 } };
+  const wide = W >= 230, h = Math.max(H, wide ? 151 : 236), low = wide && h < 208, top = low ? 33 : 40, F = h - (low ? 42 : wide ? 52 : 60), cw = wide ? W < 412 ? 60 : 84 : 52;
+  const cases = wide ? [{ x: 10, w: cw }, { x: W - cw - 10, w: cw }] : [{ x: 3, w: cw }], win = wide ? { x: (W >> 1) - 92, y: low ? 28 : 34, w: 90, h: low ? F - 63 : 72 } : { x: 55 + (W - 55 - 46 >> 1), y: 44, w: 46, h: 50 };
+  const desk = wide ? { x: (W >> 1) + 14, w: 92 } : { x: 61, w: W - 65 }; desk.y = F - 22; const shelf = wide ? { x: (W >> 1) + 20, w: 78, y: low ? 48 : 74 } : { x: 62, w: W - 68, y: 120 };
+  return { W, h, F, top, wide, cases, win, desk, shelf, rug: { x: wide ? W >> 1 : (W >> 1) + 2, y: h - (low ? 19 : wide ? 24 : 27), rx: wide ? 92 : 45, ry: low ? 12 : wide ? 14 : 15 }, lamp: { x: desk.x + 11, y: desk.y }, globe: { x: desk.x + desk.w - 15, y: desk.y }, cat: { x: wide ? (W >> 1) - 46 : (W >> 1) - 22, y: h - (low ? 12 : wide ? 18 : 20) }, fern: { x: wide ? 112 : 13, y: h - 6 }, scope: { x: wide ? W - 116 : W - 17, y: h - 5 } };
 }
-const rows = P => Math.floor((P.F - 14 - 42) / 27);
+const rows = P => Math.floor((P.F - 14 - P.top - 2) / 27);
 function bookcase(C, P, q, second) {
-  const { x, w } = C, y = 40, b = P.F + 7, n = rows(P), r = rnd(second ? 91 : 17), per = Math.floor((w - 6) / 22); C.jars = [];
+  const { x, w } = C, y = P.top, b = P.F + 7, n = rows(P), r = rnd(second ? 91 : 17), per = Math.floor((w - 6) / 22); C.jars = [];
   R(x + 2, b, w, 3, '#00000050'); box(x, y, w, b - y, W1, W3, W0); R(x + 3, y + 3, w - 6, b - y - 6, '#2c161e'); box(x - 2, y - 3, w + 4, 5, W3, W4, W2);
   for (let i = 0; i < n; i++) { const fy = y + 27 * (i + 1); R(x + 3, fy - 25, w - 6, 3, '#1e0f18'); R(x + 1, fy, w - 2, 3, W2); R(x + 1, fy, w - 2, 1, W4); R(x + 1, fy + 3, w - 2, 1, K); C.jars.push(fy); }
   const cy = y + 27 * n + 4; if (b - cy > 9) { for (const s of [0, 1]) { const dw = w - 6 >> 1; box(x + 3 + s * dw, cy, dw, b - cy - 3, W2, W3, W1); R(x + 3 + (s ? dw + 3 : dw - 5), cy + (b - cy >> 1) - 2, 2, 2, W4); } }
@@ -184,7 +184,9 @@ function globe(x, y, M, big = 1) {
   const r = 9 * big | 0, cy = y - r - 5 * big; if (big === 1) { R(x - 5, y - 2, 11, 2, K); R(x - 4, y - 2, 9, 1, W4); R(x - 1, y - 5, 3, 3, W3); } else { R(x - 14, y - 4, 29, 4, K); R(x - 13, y - 4, 27, 2, W4); R(x - 2, y - 11, 5, 7, W3); }
   disc(x, cy, r + 1, r + 1, K); disc(x, cy, r, r, '#2a6090'); disc(x - 1, cy - 1, r - 1, r - 1, '#3f8cc0');
   for (const [a, b, c, d] of [[-.62, -.55, .7, .42], [-.45, -.2, .4, .5], [.15, -.3, .55, .45], [.3, .12, .3, .5], [-.7, .35, .4, .2], [0, -.8, .4, .16]]) { for (let j = 0; j < d * r; j++) for (let i = 0; i < c * r; i++) { const X = a * r + i, Y = b * r + j; if (X * X + Y * Y < (r - .5) ** 2) R(x + X, cy + Y, 1, 1, X + Y > r * .5 ? '#4f8a48' : '#7cb858'); } }
-  const S = [[-.55, -.38], [-.1, -.62], [.42, -.42], [-.3, .3], [.4, .3]]; ORDER.forEach((b, i) => TIERS.forEach((_, t) => { const m = M.medals?.[b + t]; if (!m) return; const X = x + (S[i][0] + (t - 1) * .24) * r | 0, Y = cy + (S[i][1] + (t === 1 ? -.16 : .06)) * r | 0; if (big > 1) { R(X, Y, 1, 5, K); R(X - 2, Y - 4, 5, 5, K); R(X - 1, Y - 3, 3, 3, PIN[t]); R(X - 1, Y - 3, 1, 1, '#fff'); } else { R(X, Y - 1, 2, 2, PIN[t]); R(X, Y + 1, 1, 1, K); } }));
+  /* small, each biome has one pin in the colour of its highest stage; the card has room for all three */
+  const S = [[-.5, -.42], [.12, -.66], [.52, -.12], [-.34, .34], [.2, .46]]; ORDER.forEach((b, i) => { const on = TIERS.map((_, t) => !!M.medals?.[b + t]), hi = on.lastIndexOf(true); if (hi < 0) return; const X = Math.round(x + S[i][0] * r), Y = Math.round(cy + S[i][1] * r);
+    if (big === 1) { R(X - 1, Y - 1, 4, 4, K); R(X, Y, 2, 2, PIN[hi]); return; } on.forEach((q, t) => { if (!q) return; const u = X + (t - 1) * 6; R(u, Y + 1, 1, 4, K); R(u - 2, Y - 4, 5, 5, K); R(u - 1, Y - 3, 3, 3, PIN[t]); R(u - 1, Y - 3, 1, 1, '#fff'); }); });
   if (big === 1) { R(x - r + 3, cy - r + 3, 2, 1, '#d8f4ff'); for (let a = -1.9; a < 1.3; a += .08) R(Math.round(x + Math.cos(a) * (r + 2)), Math.round(cy + Math.sin(a) * (r + 2)), 1, 1, W4); } else R(x - r * .6, cy - r * .62, 5, 2, '#d8f4ff');
 }
 const PIN = ['#f08a4a', '#e8f0ff', '#ffd84a'];
@@ -302,6 +304,7 @@ function paint() {
   potter(card ? 0 : .1); const y = P.cat.y, br = Math.floor(T * .8) % 2, X = P.cat.x; R(X - 10, y - 1, 20, 2, '#00000048'); map(X - 10, y - 12 - br, CAT.slice(0, 9), CATC); map(X - 10, y - 3, CAT.slice(9), CATC); if (q.m.length >= NAMES.length) map(X - 9, y - 14 - br, ['y.y.y', 'yyyyy'], { y: '#ffd84a' });
   if (!calm && T % 9 < 5) { const z = T % 3; map(X - 12 + z * 2 | 0, y - 18 - z * 4 | 0, ['zzz', '.z.', 'zzz'], { z: '#f4ecff' }); }
   g.globalCompositeOperation = 'multiply'; g.drawImage(light, 0, 0); g.globalCompositeOperation = 'source-over';
+  const dim = [.15, 0, .15, .55][Math.floor(tod) % 4]; if (dim) { g.globalAlpha = dim; for (const { s, i } of P.shown) jar(s[0], s[1], jarred(q.r[i]), q.r[i].w); g.globalAlpha = 1; } /* the jars hold a little light of their own */
   /* what gives its own light goes on top */
   g.save(); g.beginPath(); g.rect(n.x, n.y, n.w, n.h); g.clip(); g.translate(n.x, n.y); vista(view, n.w, n.h, tod, T, wet, calm); g.restore();
   const nt = tod % 4 > 2.85 || tod % 4 < .2, bar = nt ? '#5c3430' : W3; R(n.x + (n.w >> 1) - 1, n.y, 3, n.h, K); R(n.x + (n.w >> 1), n.y, 1, n.h, bar); R(n.x, n.y + (n.h * .42 | 0) - 1, n.w, 3, K); R(n.x, n.y + (n.h * .42 | 0), n.w, 1, bar);

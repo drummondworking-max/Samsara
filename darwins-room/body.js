@@ -238,9 +238,9 @@ function grown(G) {
   const R = rank(G); if (G.mut?.length) G = mutate(G, R);
   if (!G.traits && !G.perks && !Object.keys(G.show || {}).length) return G;
   const loud = (G.mut?.length || 0) + formList(G).length, raw = G.show || {}, all = G.perks || {}, show = {}, perks = {};
-  for (const k in raw) show[k] = (R.dom === k ? raw[k] : G.last === k ? Math.min(raw[k], loud > 1 ? 2.9 : 99) : R.keep.includes(k) ? Math.min(raw[k], SMALL(G) ? 1.4 : 1.9) : Math.min(raw[k], k === 'arms' ? 1.2 : .99)) + (G.last === k ? 1 : 0);
+  for (const k in raw) show[k] = (R.dom === k ? raw[k] : G.last === k ? Math.min(raw[k], loud > 1 ? 2.9 : 99) : R.keep.includes(k) ? Math.min(raw[k], SMALL(G) ? 1.4 : 1.9) : Math.min(raw[k], ({ arms: 1.5, legs: 1.7 })[k] || .99)) + (G.last === k ? 1 : 0);
   for (const k in all) if (R.keep.includes('perk:' + k)) perks[k] = (G.last === 'perk:' + k ? Math.min(3, has(G, k)) + .7 : R.dom === 'perk:' + k ? Math.min(3, has(G, k) + .4) : 1.2) + (R.dom === 'perk:' + k || G.last === 'perk:' + k ? Math.min(.6, (all[k].n || 1) * .12) : 0);
-  const hush = quietly(G, R, all); for (const k of hush) perks[k] = { chew: 2.4, thrift: 1.9, herd: 2.4, ambush: 2 }[k] || 1; /* plain shapes in plain colours need the size */ R.hush = hush; if (perks.litters) G = { ...G, many: all.litters.n || 1 };
+  const hush = quietly(G, R, all); for (const k of hush) perks[k] = { chew: 2.4, thrift: 1.9, herd: 2.4, ambush: 2, litters: 2.2, queen: 2.2, warn: 1.6 }[k] || 1; /* plain shapes in plain colours need the size */ R.hush = hush; if (perks.litters) G = { ...G, many: all.litters.n || 1 };
   const quiet = k => FOLD[k].filter(p => all[p] && !perks[p]).length;
   G = { ...G, show, perks, raw, rank: R };
   const soft = v => v <= 4 ? v : 4 + (v - 4) * .5, L0 = soft((raw.body || 0) + (G.last === 'body' ? 1 : 0)), t0 = G.traits && born(G.parts), g = {}; let L = L0;

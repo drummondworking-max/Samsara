@@ -90,7 +90,7 @@ const dayGo = () => { const b = $('#day'); if (!b) return; const q = SIM.daily(t
 /* where a challenge stands, in one quiet line; losing it or fulfilling it gets a headline, once */
 let judged = {}; const trialSay = () => {
   const id = trialOf(S.first), T = id && !won1(id) && !novice() && SIM.trial(S, id), q = TR[id]; if (!T || !S.turn && T.lost) { judged = { S, off: 1 }; return ''; } const met = !T.most && T.have >= T.need; if (judged.S !== S) judged = { S, off: T.lost, met }; if (judged.off) return '';
-  if (T.lost) { judged.off = 1; banner('Challenge lost', q.name, 'dire'); AUDIO.play('miss'); return ''; } if (met && !judged.met) { banner(q.name, 'Now survive', 'evo'); AUDIO.play('good'); } judged.met ||= met;
+  if (T.lost) { judged.off = 1; banner('Challenge lost', q.name, 'dire'); AUDIO.play('miss'); return ''; } if (met && !judged.met) { banner(q.name, 'Now survive', 'evo'); AUDIO.play('level'); } judged.met ||= met;
   const u = q.unit === 'at most' ? 'Peak' : cap(q.unit); return `<div class="trial ${met ? 'met' : ''}" title="${q.text}">${ico('cup', 1)}<span>${T.most && !T.need ? `${/trips/.test(q.unit) ? 'No' : 'Never'} ${q.unit}` : T.need === 1 ? `${u}: ${T.have ? 'yes' : 'no'}` : `${u} ${T.have} of ${T.need}`}</span></div>`; };
 
 /* ---------- title ---------- */
@@ -156,7 +156,7 @@ function stages() {
     MAP.mark(b); panel.querySelectorAll('[data-w]').forEach(e => { const c = trim(pic({ ...who[e.dataset.w], id: 'n' })); c.style.width = c.width * 2 + 'px'; e.append(c); }); panel.querySelectorAll('[data-pc]').forEach(e => { const c = cards.get(e.dataset.pc); if (c) e.replaceWith(copy(c)); });
     panel.querySelectorAll('[data-t]').forEach(e => e.onclick = () => { view.biome = b; view.tier = +e.dataset.t; view.deep = view.daily = 0; AUDIO.play('level'); swap(begin); }); if ($('#deep')) $('#deep').onclick = () => { view = { biome: b, tier: 2, deep: 1 }; AUDIO.play('omen'); swap(begin); }; };
   const pick = b => { if (curtain) return; AUDIO.play('tap'); if (!places[b].open) return draw(b); view.biome = b; biome(b); draw(b); easel = null; MAP.walk(b, () => { easel = paint(b); }); };
-  scene.S = null; scene.agents = []; show('stages', ''); biome(view.biome); MAP.open({ G, places, at: view.biome, calm: scene.calm, pick }); fresh.forEach(b => document.querySelector(`.pl[data-b=${b}]`).classList.add('new')); tools.innerHTML = '<button id="back">Back to species</button>'; $('#back').onclick = () => swap(create); draw(view.biome); easel = paint(view.biome); if (fresh.length) AUDIO.play('good');
+  scene.S = null; scene.agents = []; show('stages', ''); biome(view.biome); MAP.open({ G, places, at: view.biome, calm: scene.calm, pick }); fresh.forEach(b => document.querySelector(`.pl[data-b=${b}]`).classList.add('new')); tools.innerHTML = '<button id="back">Back to species</button>'; $('#back').onclick = () => swap(create); draw(view.biome); easel = paint(view.biome); if (fresh.length) AUDIO.play('level');
 }
 let easel = null;
 const cards = new Map();
@@ -377,7 +377,7 @@ function end() {
   { const c = panel.querySelector('.march canvas'), x = march(c, row, !won); panel.querySelectorAll('.march span').forEach((e, i) => e.style.left = clamp(x[i], 8, 92) + '%'); } tease();
   panel.querySelectorAll('[data-n]').forEach(i => i.replaceWith(CREATOR.thumb(...news[i.dataset.n].slice(0, 2), D))); panel.querySelectorAll('[data-k]').forEach(i => i.replaceWith(CREATOR.thumb(...claim[i.dataset.k].slice(0, 2), D)));
   /* a look just won: a dark shape first, then your own animal in it */
-  panel.querySelectorAll('[data-look]').forEach((e, i) => { e.append(CREATOR.shot(CREATOR.genome({ ...mine().D, wear: e.dataset.look }))); setTimeout(() => { if (e.isConnected) { e.classList.add('on'); if (!i) AUDIO.play('evo'); } }, 700 + i * 500); });
+  panel.querySelectorAll('[data-look]').forEach((e, i) => { e.append(CREATOR.shot(CREATOR.genome({ ...mine().D, wear: e.dataset.look }))); setTimeout(() => { if (e.isConnected) { e.classList.add('on'); if (!i) AUDIO.play('form'); } }, 700 + i * 500); });
   panel.querySelectorAll('[data-put]').forEach(b => b.onclick = () => { const k = b.dataset.put, on = D?.wear === k; AUDIO.play('tap'); if (!D) return; if (on) delete D.wear; else D.wear = k; save(); panel.querySelectorAll('[data-put]').forEach(q => { const w = D.wear === q.dataset.put; q.textContent = w ? 'Wearing it' : 'Wear it'; q.setAttribute('aria-pressed', w); }); });
   panel.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { const n = claim[b.dataset.c]; M.claimed[n[0] + '.' + n[1]] = 1; result.took = PARTS[n[0]][n[1]].name; end(); }); $('#stats').onclick = () => stats(); const fin = f => () => { AUDIO.play('tap'); swap(() => { S = null; result = null; save(); f(); }); }; $('#ed').onclick = fin(founders); $('#ag').onclick = fin(won && view.daily ? begin : won ? stages : begin);
 }

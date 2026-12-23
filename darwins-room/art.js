@@ -150,7 +150,6 @@ function cel(f, { skin, scale = 1, depth = .08, colors = 5, edge = null, pal: fi
 /* pale colours fall to a warm mid tone, deep ones to a cool dark one, so bellies never go muddy */
 const shade = c => { const l = clamp((c[0] * .3 + c[1] * .59 + c[2] * .11 - 90) / 130, 0, 1); return [c[0] * mix(.56, .8, l), c[1] * mix(.5, .7, l), Math.min(255, c[2] * mix(.62, .68, l) + mix(18, 8, l))]; };
 
-const LIFT = [0, 138, 130];
 class Sprite {
   constructor(w, h, ox, oy, A, N, G) { Object.assign(this, { w, h, ox, oy, A, N, G }); this.side = [null, null]; }
   /* canvases for one facing: a albedo, n normal, g glow, s silhouette */
@@ -163,12 +162,11 @@ class Sprite {
     const u = this.up || 1, big = c => { if (u === 1 || !c) return c; const o = canvas(this.w * u, this.h * u), g = o.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(c, 0, 0, this.w * u, this.h * u); return o; };
     return this.side[k] = { a: big(a), n: big(put(this.N, true)), g: big(this.G && put(this.G)), s: big(s), ox: (flip ? this.w - this.ox : this.ox) * u, oy: this.oy * u, w: this.w * u, h: this.h * u, u };
   }
-  /* ART.rim: 0 none, 1 low sun, 2 moon, 3 low sun or moon over pale ground such as snow. Dark coats are lifted as a whole (deepened over pale ground) and the upper edge, just inside the black outline, catches the light: neither sinks into the ground */
+  /* ART.rim: 0 none, 1 low sun, 2 moon, 3 low sun or moon over pale ground such as snow. An outline effect only: the top edge, just inside the black outline, catches one pixel of light. A dark coat lifts by at most a tenth, all channels alike, so it stays its own colour */
   rimlight(c, rim) {
-    const { w, h } = this, g = c.getContext('2d'), D = g.getImageData(0, 0, w, h), a = new Uint32Array(D.data.buffer), b = a.slice(), ink = v => (v & 0xffffff) === 0x220c12, out = i => !b[i], [r0, g0, b0] = rim > 1 ? [186, 212, 255] : [255, 206, 150];
-    const lum = v => (v & 255) * .3 + (v >> 8 & 255) * .59 + (v >> 16 & 255) * .11, tally = new Map(); let m = 200, n = 0; for (const v of b) if (v && !ink(v)) { const c = (tally.get(v) || 0) + 1; tally.set(v, c); if (c > n) { n = c; m = lum(v); } }
-    const up = rim > 2 ? m < 150 ? .8 : 1 : clamp(LIFT[rim] / m, 1, m < 75 ? 1.75 : 1.6); if (Math.abs(up - 1) > .02) for (let i = 0; i < b.length; i++) if (b[i] && !ink(b[i])) { const j = i * 4, d = D.data, q = 1 + (up - 1) * clamp((210 - lum(b[i])) / 90, 0, 1); for (let k = 0; k < 3; k++) d[j + k] = Math.min(255, d[j + k] * q); }
-    for (let y = 2; y < h; y++) for (let x = 2; x < w; x++) { const i = y * w + x; if (!b[i] || ink(b[i])) continue; const k = ink(b[i - w]) && out(i - 2 * w) ? .62 : ink(b[i - 1]) && out(i - 2) ? .34 : 0; if (!k) continue; const j = i * 4, d = D.data; d[j] += (r0 - d[j]) * k; d[j + 1] += (g0 - d[j + 1]) * k; d[j + 2] += (b0 - d[j + 2]) * k; }
+    const { w, h } = this, g = c.getContext('2d'), D = g.getImageData(0, 0, w, h), d = D.data, b = new Uint32Array(d.buffer).slice(), ink = v => (v & 0xffffff) === 0x220c12, [r0, g0, b0] = rim > 1 ? [186, 212, 255] : [255, 206, 150];
+    for (let i = 0; i < b.length; i++) if (b[i] && !ink(b[i])) { const j = i * 4, L = d[j] * .3 + d[j + 1] * .59 + d[j + 2] * .11, q = Math.min(1 + .1 * clamp((150 - L) / 60, 0, 1), 255 / Math.max(d[j], d[j + 1], d[j + 2], 1)); for (let k = 0; k < 3; k++) d[j + k] *= rim > 2 ? 2 - q : q; }
+    for (let i = w * 2; i < b.length; i++) if (b[i] && !ink(b[i]) && ink(b[i - w]) && !b[i - 2 * w]) { const j = i * 4; d[j] += (r0 - d[j]) * .7; d[j + 1] += (g0 - d[j + 1]) * .7; d[j + 2] += (b0 - d[j + 2]) * .7; }
     g.putImageData(D, 0, 0);
   }
   /* standalone lit picture for menus: banded light, cool shadow, warm rim */

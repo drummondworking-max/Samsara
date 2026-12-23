@@ -28,17 +28,17 @@ const awake = (s, turn) => { const p = turn % 4; return !s.when || p === 0 || p 
 /* ---------- niches ----------
    Abilities come from anatomy and thresholds. Without the right one, whole food groups are nearly shut. */
 function abil(S, s) {
-  const you = s.kind === 'you', L = you ? S.parts : s.look, t = s.t, wings = L.arms === 'wing' || L.arms === 'moth' || L.body === 'disc' || L.bug === 'moth' || L.bug === 'gnat';
+  const you = s.kind === 'you', L = you ? S.parts : s.look, t = s.t, wings = L.arms === 'wing' || L.arms === 'moth' || L.body === 'disc' || L.bug === 'moth' || (L.bug === 'gnat' && !/tick|louse|mite|mattress/.test(L.kin || ''));
   return { den: you && t.stealth >= 7, fly: wings && (!you || (t.size <= 6 && t.armor <= 6)), wings, leap: L.legs === 'spring', climb: L.arms === 'claw' || L.legs === 'tent', dig: L.arms === 'spade', hoard: you && (L.arms === 'spade' || !!S.perks.store),
     crack: t.bite >= 6 ? 1 : t.bite >= 4 && (L.arms === 'pincer' || L.mouth === 'beak') ? 1 : t.bite >= 5 ? .6 : 0 };
 }
 const LIGHT = 4; // heaviest animal the thin branches will hold
-const KN = { top: 1.6, tree: .34, twig: .45, shell: .7, lice: .65, past: .6, eat: .007, pack: .6, steep: .5, loud: 2, cover: .3, air: .9, up: 2, veil: .15, veilF: 1, lvc: .05, odd: .5, vamp: 2, starve: .1, lean: .5, lard: .6, xp0: 4.8, xpr: 2.8, mate: .4, toll0: 1.12, toll1: 1.75, toll2: 1.75, calm: .75, jaw: .2, fert: .09, den: 2, feed: 1.65, breed: .7, hide: .55, roam: .68, para: .7, gap: .7, room: 50, roomL: 3, draw: .025, birth: .118, brd: 1.75, idle: .7, brink: 2, need: 1.7, rare: .4, rmax: 1, rmin: .3, lvb: .03, cap: .65, cap0: .5, r0: .05, r1: 5, tox: 4.3, ptox: .25, follow: .07, evo: 1.4, floor: .08, rest: .4, catch: 10, ...globalThis.KN };
+const KN = { top: 1.6, tree: .34, twig: .45, shell: .7, lice: .65, past: .6, eat: .007, pack: .6, steep: .5, loud: 2, cover: .3, air: .9, up: 2, veil: .15, veilF: 1, lvc: .05, bin: 2.4, bin0: .05, odd: .5, vamp: 2, starve: .1, lean: .5, lard: .6, xp0: 4.8, xpr: 2.8, mate: .4, toll0: 1.12, toll1: 1.75, toll2: 1.75, calm: .75, jaw: .2, fert: .09, den: 2, feed: 1.65, breed: .7, hide: .55, roam: .68, para: .7, gap: .7, room: 50, roomL: 3, draw: .025, birth: .118, brd: 1.75, idle: .7, brink: 2, need: 1.7, rare: .4, rmax: 1, rmin: .3, lvb: .03, cap: .65, cap0: .5, r0: .05, r1: 5, tox: 4.3, ptox: .25, follow: .07, evo: 1.4, floor: .08, rest: .4, catch: 10, ...globalThis.KN };
 const SHELL = 5; // armour at which an animal counts as shelled
 /* 0..1: can a physically get at b? */
 function access(S, a, b, A = a.t, B = b.t) {
   const p = A === a.t ? abil(S, a) : abil(S, { ...a, t: A });
-  if (b.kind === 'plant') return b.t.size >= 3 && !(p.fly || p.climb || A.size >= 7) ? .45 : b.t.size >= 3 && a.kind === 'you' && p.climb ? KN.top * (form(S, 'canopy') ? 1.5 : 1) : 1;
+  if (b.kind === 'plant') return b.t.size >= 3 && !(p.fly || p.climb || A.size >= 7 || (a.kind === 'you' && mul(S, 'reach') > 1)) ? .45 : b.t.size >= 3 && a.kind === 'you' && p.climb ? KN.top * (form(S, 'canopy') ? 1.5 : 1) : 1;
   if (a.kind === 'para') return b.kind === 'you' && B.size <= LIGHT && abil(S, b).climb ? KN.lice : 1; // ticks wait on the ground
   let k = 1; if (!(p.fly || p.leap) && abil(S, B === b.t ? b : { ...b, t: B }).fly) k *= b.kind === 'you' ? KN.air : .2; // you still have to land
   else if (b.kind === 'you' && B.size <= LIGHT && abil(S, b).climb && !p.fly) k *= (p.climb && A.size <= LIGHT ? KN.twig : KN.tree) * (form(S, 'canopy') ? .4 : 1); // up a tree, on branches a heavier hunter cannot use
@@ -82,7 +82,7 @@ function newRun({ biome, tier, parts, coat, name, seed, rerolls = 1, mod = {}, u
   return S;
 }
 function addSp(S, d, boost = 0) {
-  const s = { id: S.id++, name: d.name, kind: d.kind, pop: d.pop, base: d.pop, t: add(blank(), d.t), look: clone(d.look), helps: d.helps || 0, apex: d.apex || 0, mix: d.mix || '', when: d.when || '', alien: d.alien || 0, invasive: d.invasive || 0, evo: 0, plan: null, muts: [], hist: [d.pop], born: S.turn };
+  const s = { id: S.id++, name: d.name, kind: d.kind, pop: d.pop, base: d.pop, t: add(blank(), d.t), look: clone(d.look), helps: d.helps || 0, apex: d.apex || 0, mix: d.mix || '', when: d.when || '', alien: d.alien || 0, invasive: d.invasive || 0, evo: 0, plan: null, muts: [], hist: [d.pop], born: S.turn }; if (d.refill) s.refill = 1; if (d.raid) s.raid = 1;
   if (boost) for (const k of d.kind === 'plant' ? ['armor'] : d.kind === 'carn' ? ['bite', 'speed', 'sense'] : ['speed', 'bite']) s.t[k] += boost;
   if (d.kind !== 'plant' && d.kind !== 'you') { // locals are born acclimatised
     const T = BIOMES[S.biome].temp;
@@ -144,9 +144,10 @@ function envOf(S, action) {
   const my = {};
   if (action) add(my, ACTIONS[action].t); else for (const k in ACTIONS) add(my, ACTIONS[k].t, S.ema[k]);
   if (phase >= 2 && S.parts.eyes === 'wide') my.sense = (my.sense || 0) + me(S).t.sense * .5;
+  const bright = B.bright && phase === 3 && S.weather?.id !== 'blackout' ? 1 : 0; if (bright && action === 'hide') my.stealth -= 2; // street lamps
   const loud = action === 'feed' && abil(S, me(S)).crack >= 1 && S.diet !== 'herb' && S.sp.some(s => s.kind !== 'you' && s.pop > 1 && s.t.armor >= SHELL && eats(S, me(S), s)) ? KN.loud : 1;
   const harsh = TIERS[S.tier].harsh, base = B.temp[phase];
-  return { phase, my, loud, sense: w.sense || 0, toxin: w.toxin || 0, grow: (w.grow ?? 1) * B.wet * (S.fallow > 0 ? .5 : 1), para: w.para || 1,
+  return { phase, my, loud, bright, sense: w.sense || 0, toxin: w.toxin || 0, grow: (w.grow ?? 1) * B.wet * (S.fallow > 0 ? .5 : 1), para: w.para || 1,
     burn: w.burn || 0, hurt: w.hurt || 0, temp: base + Math.sign(base) * harsh * .5 + (w.temp || 0) };
 }
 /* How closely the biome watches you: 0..1. Time raises it, and so does success. */
@@ -181,7 +182,7 @@ function forage(S, a, env, A) {
    Hide: your Stealth against their Senses. Roam: Speed against Speed. Feed is standing your ground: Armour, Toxin or Bite against their Bite. Breed only has numbers. */
 function strike(S, h, action, env) {
   const Y = me(S), t = Y.t, a = h.t, ab = abil(S, Y), ha = abil(S, h), out = !ha.fly && (ab.fly || (ab.climb && t.size <= LIGHT && !(ha.climb && a.size <= LIGHT)));
-  const gap = { hide: a.sense + env.sense - t.stealth - (ab.dig ? 3 : 1), roam: a.speed - t.speed - (out ? ab.fly ? KN.up : 3 : 0), feed: a.bite + (a.size - t.size) * .2 - Math.max(t.armor + 1, t.bite - 1, t.toxin * (1 + .4 * pk(S, 'warn')) - a.detox + 1), breed: 2 - t.fert * .5 }[action];
+  const gap = { hide: a.sense + env.sense + 2 * env.bright - t.stealth - (ab.dig ? 3 : 1), roam: a.speed - t.speed - (out ? ab.fly ? KN.up : 3 : 0), feed: a.bite + (a.size - t.size) * .2 - Math.max(t.armor + 1, t.bite - 1, t.toxin * (1 + .4 * pk(S, 'warn')) - a.detox + 1), breed: 2 - t.fert * .5 }[action];
   if ((action === 'hide' && form(S, 'ghost')) || has(S, 'stubbed')) return 0;
   return KN.pack * (.75 + .5 * S.turn / S.max) * (.9 + .1 * S.tier) / (1 + Math.exp(-KN.steep * gap)) * clamp(h.pop * 2.2 / Math.max(1, Y.pop), .5, 1) * Math.max(.5, 1 - .04 * Math.max(0, t.sense));
 }
@@ -261,6 +262,7 @@ function step(S, action, dry) {
   R.gained = gained; R.need = Y.pop * eatPer;
   S.food += gained - R.need;
   R.stash = 0;
+  if (env.phase >= 2 && S.food > 0) { const th = S.sp.filter(s => s.raid && s.pop > 1); if (th.length) { const n = S.food * .15; S.food -= n; R.raid = n; if (n >= 3 && !dry) ev.push({ type: 'bad', text: `<b>${th[0].name}</b> stole ${Math.round(n)} of your food. Buried food is safe.` }); } }
   if (S.food < 0 && S.cache > 0) { const n = Math.min(S.cache, -S.food); S.cache -= n; S.food += n; R.stash = -n; }
   if (S.food < 0) { R.hunger = Math.min(Y.pop * KN.starve, -S.food * .55 / (1 + .5 * pk(S, 'store'))); S.food = 0; }
 
@@ -288,8 +290,9 @@ function step(S, action, dry) {
     if (s.kind === 'you' || s.pop <= 0) continue;
     const l = loss.get(s) || 0;
     if (s.kind === 'plant') {
-      const K = s.base * 2.1, seeds = 1 + .25 * pk(S, 'seeds'), help = 1 + .12 * S.sp.filter(x => x.helps && x.pop > 10).length;
+      const was = s.pop - l, K = s.base * 2.1, seeds = 1 + .25 * pk(S, 'seeds'), help = 1 + .12 * S.sp.filter(x => x.helps && x.pop > 10).length;
       s.pop += (.46 * (1 + .05 * s.t.fert) * s.pop * (1 - s.pop / K) + 1.2) * env.grow * seeds * help - l - s.pop * env.burn;
+      if (s.refill) s.pop = env.phase === 3 ? Math.max(s.pop, s.base * KN.bin) : Math.min(s.pop, was + s.base * KN.bin0); // the bins are filled by dawn
       s.pop = Math.max(form(S, 'garden') ? s.base * .4 : s.base * .1, s.pop);
     } else {
       const crowd = s.pop / (s.base * (s.kind === 'carn' ? 1.7 * (1 + Math.max(0, Y.pop - 14) * KN.follow) : 2)), hurt = exposure(s.t, env.temp) * .02 + env.hurt * .5 + env.burn * .4;
@@ -507,6 +510,7 @@ function take(S, o) {
       if (m.swap) { S.parts = { ...S.parts, [m.swap[0]]: m.swap[1] }; me(S).look[m.swap[0]] = m.swap[1]; if (S.show) delete S.show[m.swap[0]]; S.diet = PARTS.mouth[S.parts.mouth].diet; } } }
   else if (o.type === 'perk') { const p = S.perks[o.id] ||= { n: 0, v: 0 }; p.n++; p.v += RARITY[o.rar].m / (PERKS[o.id].min ? RARITY[PERKS[o.id].min].m : 1); }
   else { const tr = offerTraits(S, o), tx = tax(S, tr); add(S.bonus, tr); add(S.bonus, tx); if (o.type === 'part') { S.dev[o.slot] = (S.dev[o.slot] || 0) + 1; S.lvl[o.slot] = S.lvl[o.slot] || 0; S.show ||= {}; S.show[o.slot] = (S.show[o.slot] || 0) + 1 + o.rar * .5; } }
+  S.last = o.type === 'part' ? o.slot : o.type === 'perk' ? 'perk:' + o.id : o.type === 'mut' ? 'mut:' + o.id : S.last; // what the eye should go to
   sync(S);
 }
 function skip(S) { S.food = Math.min(foodCap(S), S.food + me(S).pop * .8); }

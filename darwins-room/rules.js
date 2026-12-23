@@ -2,7 +2,8 @@
 (() => {
 /* ---- For the artists: what a run can do to a body. S.mut is a list of these ids (absent in old saves); swaps also change S.parts, so they already draw themselves.
    Mutations  twohead: a second, smaller head beside the first. giant: thicker everywhere, heavy brow, tiny eyes. dwarf: big head on a small body.
-              dark: darker coat, pale belly, large shining eyes. bald: patchy bare skin where the armour was (skin is now 'hide'). pouch: a belly pouch with a small face in it.
+              sixlegs: a third pair of legs. longneck: a neck half as long again.
+              nocturnal: darker coat, pale belly, large shining eyes. shed: patchy bare skin where the armour was (skin is now 'hide'). pouch: a belly pouch with a small face in it.
               glow: soft spots of light along the flank. stubbed: nothing left but a scarred tail stump.
               wings, spades, hooks, springs, sting, grinders: plain part swaps, freshly grown, so slightly pink or small at the joint.
    Fusions    vampire: long fangs, red eyes, a cape-like ruff. hedgehog: spikes standing up out of the armour. granary: bulging cheeks and a hump of stored food.
@@ -17,22 +18,24 @@ const MUTS = {
   springs: { name: 'Legs into springs', text: 'You leap high enough to catch flying prey. Easier to notice.', swap: ['legs', 'spring'], if: (t, a, d) => !a.leap && !a.fly && d !== 'herb' },
   sting:   { name: 'A sting in the tail', text: 'A poisoned tail. You raise 6% fewer young.', swap: ['tail', 'sting'], young: .94, if: (t, a, d, p) => p.tail !== 'sting' && p.tail !== 'brush' && t.toxin < 6 },
   grinders:{ name: 'A taste for anything', text: 'You eat plants and meat now, but plants feed you a little less.', swap: ['mouth', 'mixed'], if: (t, a, d) => d !== 'omni' },
-  bald:    { name: 'Shed the armour', text: 'Bare, quick and fertile. Your plates are gone for good.', swap: ['skin', 'hide'], t: { armor: -2, speed: 4, fert: 3 }, if: (t, a, d, p) => t.armor >= 5 && ['plate', 'scale', 'cone', 'coral', 'cactus'].includes(p.skin) },
+  shed:    { name: 'Shed the armour', text: 'Bare, quick and fertile. Your plates are gone for good.', swap: ['skin', 'hide'], t: { armor: -2, speed: 4, fert: 3 }, if: (t, a, d, p) => t.armor >= 5 && ['plate', 'scale', 'cone', 'coral', 'cactus', 'quill'].includes(p.skin) },
   twohead: { name: 'Second head', text: 'Two mouths: Feed gathers 60% more. You need 20% more food.', t: { sense: 2 }, feed: 1.6, eat: 1.2 },
   giant:   { name: 'Gigantism', text: 'Too big for most hunters. One young in five is never born.', t: { size: 4, bite: 3, armor: 1 }, young: .8, if: (t, a) => !a.fly && !a.climb && t.size <= 7 },
   dwarf:   { name: 'Island dwarf', text: 'You need 25% less food and raise 10% more young. Weaker jaws.', t: { size: -2, bite: -2 }, eat: .75, young: 1.1, if: t => t.size >= 3 && t.bite >= 2 },
-  dark:    { name: 'Gone nocturnal', text: 'Find 60% more food at dusk and night, 30% less by dawn and day.', t: { sense: 1 }, dusk: 1.6, day: .7 },
+  nocturnal:{ name: 'Gone nocturnal', text: 'Find 60% more food at dusk and night, 30% less by dawn and day.', t: { sense: 1 }, dusk: 1.6, day: .7 },
+  sixlegs: { name: 'Six legs', text: 'You run like nothing else here. Six legs need 12% more food.', t: { speed: 4 }, eat: 1.12, if: (t, a, d, p) => p.legs !== 'tent' && p.legs !== 'crab' },
+  longneck:{ name: 'Long neck', text: 'You reach every treetop and see far. So does everyone looking at you.', t: { sense: 2, stealth: -2 }, reach: 2, if: (t, a, d) => d !== 'carn' && !a.climb && !a.fly && t.size < 7 },
   pouch:   { name: 'Pouch', text: 'Hide raises as many young as Breed does. A full pouch is slow.', t: { speed: -1 }, if: t => t.speed >= 2 },
   glow:    { name: 'Glowing skin', text: 'Irresistible: 25% more young. Everything can see you.', t: { stealth: -3 }, young: 1.25, if: t => t.stealth >= 2 },
   stubbed: { name: 'Tail to spare', text: 'The next pack strike takes only your tail. You run 1 slower.', t: { speed: -1 }, if: (t, a, d, p) => p.tail !== 'stub' },
 };
 /* Fusions: a part developed twice and one habit become something new. Shown on the way, offered as soon as both halves are there. */
 const FUSE = {
-  vampire:  { name: 'Vampire', part: ['mouth', ['fang', 'saber', 'mixed', 'beak']], perk: 'night', text: 'At dusk and night, each kill raises two young, at most 15% of you.' },
-  hedgehog: { name: 'Hedgehog', part: ['skin', ['plate', 'scale', 'cone', 'coral', 'cactus']], perk: 'warn', alt: 'alarm', text: 'Any pack that strikes you loses half its number.' },
+  vampire:  { name: 'Vampire', part: ['mouth', ['fang', 'saber', 'mixed', 'beak', 'tongue']], perk: 'night', text: 'At dusk and night, each kill raises two young, at most 15% of you.' },
+  hedgehog: { name: 'Hedgehog', part: ['skin', ['plate', 'scale', 'cone', 'coral', 'cactus', 'quill']], perk: 'warn', alt: 'alarm', text: 'Any pack that strikes you loses half its number.' },
   granary:  { name: 'Living granary', part: ['arms', ['spade', 'fore']], perk: 'store', text: 'Bury twice as much. Buried food sprouts: 8% more every turn.' },
   owl:      { name: 'Night watch', part: ['eyes', ['wide', 'hunter', 'comp', 'human', 'bead', 'third']], perk: 'alarm', text: 'No pack can gather against you by dusk or night.' },
-  siren:    { name: 'Siren', part: ['tail', ['fan', 'train', 'brush', 'stub']], perk: 'litters', text: 'Breed works at full strength however often you repeat it.' },
+  siren:    { name: 'Siren', part: ['tail', ['fan', 'train', 'brush', 'stub', 'paddle']], perk: 'litters', text: 'Breed works at full strength however often you repeat it.' },
   stampede: { name: 'Stampede', part: ['legs', ['hoof', 'spring', 'paw', 'crab']], perk: 'herd', text: 'With 15 or more alive, Roam tramples: hunters catch half as many.' },
 };
 /* A form needs a trait at a threshold plus one habit. Both halves are shown to the player from turn one. */
@@ -83,6 +86,7 @@ const GUIDE = [
   ['Down to a handful', 'The first time 6 or fewer are left, the survivors change: an Epic upgrade, once a run. Below 5, too few find a mate and young come at 40% the rate.'],
   ['Mutations', 'Some choices remake your body: at most 3 in a run. They cost no part or habit slot, and there is no way back.'],
   ['Fusions', 'Take one part twice and learn the right habit, and the two fuse into something new. The cards say when one is close.'],
+  ['The City', 'Bins fill up at every dawn and hardly regrow in between. Street lamps burn all night, so Hide is 2 Stealth weaker then, except in a blackout. Raccoons steal 15% of your stored food each dusk and night. Buried food is safe from them.'],
   ['Eaten thin', 'When fewer than half the plants are left, food runs short. Roam then finds fresh ground: as much food as Feed, and the plants at home recover. An empty larder halves your young but never stops them.'],
   ['Forms', 'Once your traits are high enough for your first Form, the ability it still needs is always among your next choices. The first card is the one that leads towards your nearest Form.'],
 ];

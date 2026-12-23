@@ -157,7 +157,7 @@ const rnd = s => () => (s = Math.imul(s ^ s >>> 15, 2246822519) + 1 | 0, (s >>> 
 const HUE = { forest: ['#24483c', '#2c5646', '#cfe0b0', '#8fb46c'], city: ['#332a5a', '#3d336a', '#d8ccf0', '#9484c8'], desert: ['#6a3330', '#7a3f36', '#f6dcaa', '#dc9c58'], beach: ['#1f4a66', '#285876', '#c4ecec', '#e8cc88'], mountain: ['#303c68', '#3a4878', '#dce8fa', '#96a8d4'], far: ['#2a2048', '#352a5a', '#c8f0dc', '#6cb89c'] };
 /* ---------- the study: where things stand ---------- */
 function plan(W, H) {
-  const wide = W >= 230, h = Math.max(H, wide ? 151 : 236), low = wide && h < 208, top = low ? 33 : 40, F = h - (low ? 42 : wide ? 52 : 60), cw = wide ? W < 412 ? 60 : 84 : 52;
+  const wide = W >= 340, h = Math.max(H, wide ? 151 : 236), low = wide && h < 208, top = low ? 33 : 40, F = h - (low ? 42 : wide ? 52 : 60), cw = wide ? W < 412 ? 60 : 84 : 52;
   const cases = wide ? [{ x: 10, w: cw }, { x: W - cw - 10, w: cw }] : [{ x: 3, w: cw }], win = wide ? { x: (W >> 1) - 92, y: low ? 28 : 34, w: 90, h: low ? F - 63 : 72 } : { x: 55 + (W - 55 - 46 >> 1), y: 44, w: 46, h: 50 };
   const desk = wide ? { x: (W >> 1) + 14, w: 92 } : { x: 61, w: W - 65 }; desk.y = F - 22; const shelf = wide ? { x: (W >> 1) + 20, w: 78, y: low ? 48 : 74 } : { x: 62, w: W - 68, y: 120 };
   return { W, h, F, top, wide, cases, win, desk, shelf, rug: { x: wide ? W >> 1 : (W >> 1) + 2, y: h - (low ? 19 : wide ? 24 : 27), rx: wide ? 92 : 45, ry: low ? 12 : wide ? 14 : 15 }, lamp: { x: desk.x + 11, y: desk.y }, globe: { x: desk.x + desk.w - 15, y: desk.y }, cat: { x: wide ? (W >> 1) - 46 : (W >> 1) - 22, y: h - (low ? 12 : wide ? 18 : 20) }, fern: { x: wide ? 112 : 13, y: h - 6 }, scope: { x: wide ? W - 116 : W - 17, y: h - 5 } };

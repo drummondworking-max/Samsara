@@ -70,7 +70,7 @@ function newRun({ biome, tier, parts, coat, name, seed, rerolls = 1, mod = {}, u
     lvl: {}, bonus: { ...mod }, upAdj, sculpt: Math.max(0, upAdj) + Math.max(0, mod.speed || 0), body, perks: {}, forms: [], sp: [], id: 0, xp: 0, level: 1, queue: [], food: 0, cache: 0, dev: {}, act: null, streak: 0,
     ema: { feed: .25, breed: .25, hide: .25, roam: .25 }, weather: null, next: null, fallow: 0, contest: 0, arrivals: [], rerolls0: rerolls,
     deaths: { hunted: 0, exposure: 0, parasites: 0, hunger: 0, wager: 0 }, by: {}, peak: 0, peakPop: 0, born: 0, kills: 0, miles: [], adapted: 0, over: null, seen: [] };
-  S.did = { feed: 0, breed: 0, hide: 0, roam: 0, sun: 0, stood: 0, deal: 0 }; S.first = FOUNDERS.find(f => Object.keys(f.parts).every(k => f.parts[k] === parts[k]))?.name || ''; S.cards = [...cards]; if (deep) S.deep = 1; if (daily) S.daily = daily; // what the challenges count
+  S.did = { feed: 0, breed: 0, hide: 0, roam: 0, sun: 0, ran: 0, dug: 0, deal: 0 }; S.first = FOUNDERS.find(f => Object.keys(f.parts).every(k => f.parts[k] === parts[k]))?.name || ''; S.cards = [...cards]; if (deep) S.deep = 1; if (daily) S.daily = daily; // what the challenges count
   addSp(S, { name, kind: 'you', pop: T.start, t: blank(), look: { ...parts } });
   S.alt = []; { const g = { rng: seed * 31 + 7 | 0 }, used = new Set(); for (const d of B.alt || []) if (!used.has(d.kind) && rnd(g) < .5) { S.alt.push(d.name); used.add(d.kind); } } // one of each role at most is swapped, by its own dice
   for (const d of B.start) addSp(S, B.alt?.find(a => a.for === d.name && S.alt.includes(a.name)) || d, T.boost);
@@ -288,7 +288,7 @@ function step(S, action, dry) {
   S.food += gained - R.need;
   R.stash = 0;
   if (env.phase >= 2 && S.food > 0) { const th = S.sp.filter(s => s.raid && s.pop > 1); if (th.length) { const n = S.food * .15; S.food -= n; R.raid = n; if (n >= 3 && !dry) ev.push({ type: 'bad', text: `<b>${th[0].name}</b> stole ${Math.round(n)} of your food. Buried food is safe.` }); } }
-  if (S.food < 0 && S.cache > 0) { const n = Math.min(S.cache, -S.food); S.cache -= n; S.food += n; R.stash = -n; }
+  if (S.food < 0 && S.cache > 0) { const n = Math.min(S.cache, -S.food); S.cache -= n; S.food += n; R.stash = -n; if (n >= .5) R.dug = n; }
   if (S.food < 0) { R.hunger = house ? 0 : Math.min(Y.pop * KN.starve * (1 + KN.ageH * (S.age || 0)), -S.food * .55 / (1 + .5 * pk(S, 'store'))); S.food = 0; }
 
   /* weather on you */
@@ -354,7 +354,7 @@ function step(S, action, dry) {
   /* bookkeeping only for real turns */
   S.deaths.hunted += huntedFinal; S.deaths.parasites += R.parasites; S.deaths.exposure += R.exposure; S.deaths.hunger += R.hunger;
   for (const e of R.eatenBy) S.by[e.name] = (S.by[e.name] || 0) + e.n;
-  if (S.did) { S.did[action]++; if (env.phase < 2 && (action === 'feed' || action === 'roam')) S.did.sun++; if (R.hunt?.foiled && action === 'feed') S.did.stood++; }
+  if (S.did) { S.did[action]++; if (env.phase < 2 && (action === 'feed' || action === 'roam')) S.did.sun++; if (R.hunt && action !== 'feed') S.did.ran = (S.did.ran || 0) + 1; if (R.dug) S.did.dug = (S.did.dug || 0) + 1; }
   S.born += births; S.kills += kills; S.peak = Math.max(S.peak, R.dom); S.peakPop = Math.max(S.peakPop, Y.pop);
   S.turn++;
   if (R.hunt) { S.hunt = null; ev.unshift(R.hunt.tail ? { type: 'good', text: `The <b>${R.hunt.name.replace(/^The /, '')}</b> pack got your tail and nothing else.` } : R.hunt.foiled ? { type: 'good', text: { feed: `You stood your ground and broke the <b>${R.hunt.name.replace(/^The /, '')}</b> pack. A third of them are gone.`, roam: `You left the <b>${R.hunt.name.replace(/^The /, '')}</b> pack behind. +5 evolution.`, hide: `The <b>${R.hunt.name.replace(/^The /, '')}</b> pack never found you. +5 evolution.`, breed: `The <b>${R.hunt.name.replace(/^The /, '')}</b> pack barely dented your numbers.` }[action] } : { type: 'bad', text: `The <b>${R.hunt.name.replace(/^The /, '')}</b> hunt took ${Math.round(R.hunt.n)} of you.` }); }

@@ -193,3 +193,13 @@ input[type=text]{flex:1;width:100%;height:46px;background:#0006;border:0;border-
 @media(max-aspect-ratio:1/1){[data-screen=end] .unl{display:flex;overflow-x:auto;margin:0 -14px;padding:0 14px;scrollbar-width:none}[data-screen=end] .unl .card{flex:0 0 106px}[data-screen=end] #panel{gap:8px}}
 .fold summary{display:flex!important;align-items:center;min-height:32px}.fold summary h3{flex:1}.fold summary::after{content:"";width:12px;height:12px;border:solid var(--gold);border-width:0 4px 4px 0;transform:rotate(45deg);margin:0 6px 6px 0}.fold[open] summary::after{transform:rotate(225deg);margin:6px 6px 0 0}.fold p.s+p.s{margin-top:9px}
 .track>i:has(img){z-index:2}
+
+/* the fitting room */
+#fit{position:absolute;left:0;right:0;top:calc(12px + env(safe-area-inset-top));padding:0 16px;text-align:center;font:400 23px/1.1 var(--px);color:var(--ink);text-shadow:0 2px 0 #120c22,2px 0 0 #120c22,-2px 0 0 #120c22,0 -2px 0 #120c22,0 4px 0 #120c22;pointer-events:none;z-index:1;text-wrap:balance}#fit span{display:none}#fit b{font-weight:400;color:var(--gold);display:inline-block;animation:drop .25s steps(4)}
+.pickrow{display:flex;gap:6px}.pickrow .b{flex:0 1 auto;padding-inline:clamp(8px,2.6vw,14px);white-space:nowrap}.pickrow .gold{flex:1 1 auto;background:var(--gold);color:#2a1c10;box-shadow:inset 0 -4px 0 #0003}.pickrow .gold:disabled{background:var(--lift);color:var(--dim)}
+.card.up.on{box-shadow:inset 0 0 0 4px var(--gold)!important;background:color-mix(in srgb,var(--gold) 16%,var(--lift))}.card.up.form.on{background:#fff0b8}
+@media(max-aspect-ratio:1/1){[data-q=level] #hud{visibility:hidden}}
+@media(min-aspect-ratio:1/1){#fit{top:104px;font-size:30px}}
+@media(prefers-reduced-motion:reduce){#fit b{animation:none}}
+.card.up>i[data-fit] canvas{transform:scale(1.45)}
+@media(max-aspect-ratio:1/1) and (max-height:720px){.card.up .toward{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}[data-q=level] #panel>h2{display:none}.card.up .tr{gap:0 8px;font-size:13px}#fit span{display:block;color:var(--gold)}}

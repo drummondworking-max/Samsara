@@ -227,7 +227,8 @@ function skinFn(G, back) {
     if (near) {
       let best = 1e9, by = 0, br = 1; for (let i = 0; i < 4; i++) { const g = seg[i]; let t = ((x - g[0]) * g[3] + (y - g[1]) * g[4]) / g[6]; t = t < 0 ? 0 : t > 1 ? 1 : t; const ex = x - g[0] - g[3] * t, yy = g[1] + g[4] * t, ey = y - yy, r = g[2] + g[5] * t, d = Math.sqrt(ex * ex + ey * ey) - r * .5; if (d < best) { best = d; by = yy; br = r; } }
       const v = v0 = (y - by) / br, side = Math.abs(z);
-      if (v > (G.raw ? .4 : .26)) c = belly; else if (back && (!G.pat || /back|mask/.test(G.pat)) && side < 1.7 && /fur|hide/.test(sk) && !/apple|disc|octo/.test(P0)) c = mixc(base, [16, 8, 40], .42);
+      if (B.dir === 6 && P0 === 'puff' && gx > B.n[3][0] - B.n[3][2] * .55 && gx < B.n[3][0] + B.n[3][2] * .1 && v < .26) return mixc(base, [30, 14, 48], .5); /* from behind, a dark nape where the head ends and the back begins */
+      if (v > (B.dir === 6 && P0 === 'strut' ? .8 : G.raw ? .4 : .26)) c = belly; /* a bird's white shirt does not show from behind: two pale flanks look like eyes */ else if (back && (!G.pat || /back|mask/.test(G.pat)) && side < 1.7 && /fur|hide/.test(sk) && !/apple|disc|octo/.test(P0)) c = mixc(base, [16, 8, 40], .42);
       x -= ox; y -= oy; if (G.pat === 'stripe' && v < .3 && sin(x * .8 + side * .25) > .4) c = acc;
       if (G.pat === 'spot' && v < .34) { const q = x + z * .35, cx = Math.floor(q / 5), cy = Math.floor(y / 4.6), ox = hash(cx, cy) * 1.6 + 1.6, oy = hash(cy, cx) * 1.4 + 1.5; if (hyp(q - cx * 5 - ox, y - cy * 4.6 - oy) < 1.6) c = acc; }
       if (G.pat === 'back' && v < -.1 && gx < mix(B.n[2][0], B.n[3][0], .7) && gx > B.n[0][0] - 2) c = acc;

@@ -75,7 +75,7 @@ const FUSE = {
   treant:   { name: 'Walking tree', part: ['skin', ['hide', 'cactus', 'cone', 'quill', 'plate', 'coral', 'scale']], perk: 'seeds', text: 'By dawn and day you need no food.', cost: 'After dark, only Hide or Breed.' },
   pharaoh:  { name: 'Pharaoh', part: ['ears', ['nub', 'tall', 'fan', 'ram', 'hood', 'antler']], perk: 'thrift', text: 'Everyone you lose leaves 2 food behind.', cost: 'Breed costs three times the food.' },
   dragon:   { name: 'Dragon', part: ['mouth', ['fang', 'mixed', 'tusk', 'saber', 'beak']], perk: 'pack', alt: 'bloodt', diet: 'carn omni', text: 'No shell or burrow protects your prey.', cost: 'Feed burns a fifth of the plants.' },
-  unicorn:  { name: 'Unicorn', part: ['body', ['puff', 'lope', 'slink', 'hunch', 'strut', 'titan', 'ape']], perk: 'groom', text: 'With 12 or fewer alive, hunters catch half as many, packs none.', cost: 'Above 12, hunters catch twice as many.' },
+  unicorn:  { name: 'Unicorn', part: ['body', ['puff', 'lope', 'slink', 'hunch', 'strut', 'titan', 'ape']], perk: 'groom', text: 'With 12 or fewer alive, no pack hunts you.', cost: 'Above 12, hunters catch twice as many.' },
 };
 /* A form needs a trait at a threshold plus one habit. Both halves are shown to the player from turn one. */
 const FORMS = {

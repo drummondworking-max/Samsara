@@ -190,6 +190,9 @@ const PLANS = {
   disc:  { n: [[-6, 1, 5], [-3, 0, 6.6], [0, -.5, 7], [3, 0, 6.6], [6, 1, 5]], leg: 12, us: [.4, 2, 3.6] },
   cobra: { n: [[-13, 5.5, 3], [-7, 4.5, 4.8], [0, 2.5, 5.2], [3.5, -7, 5], [7, -16, 4.6]], leg: 0 },
   croc:  { n: [[-18, .5, 5.5], [-7, -.5, 8], [5, -1, 8.4], [14, -2, 6], [20, -2.5, 5.4]], leg: 5.5 },
+  ape:   { n: [[-8, 3.5, 5.4], [-3.5, 0, 6.6], [3, -5.5, 8], [7, -9.6, 5.2], [10.6, -11, 5.2]], leg: 5 },
+  dove:  { n: [[-9, 2, 3.8], [-4, 1.4, 6.2], [2.4, -1.6, 7.6], [4.6, -9, 4], [7, -13, 4]], leg: 5 },
+  stack: { n: [[-1, 4, 8.4], [-.6, -4, 7.8], [0, -12, 7], [.6, -19, 4.6], [2.4, -25, 5.2]], leg: 2.6 },
   titan: { n: [[-13, 1, 7.5], [-4, -1.5, 10], [6, -3.5, 11], [14, -6, 7], [20, -7, 6.6]], leg: 8 },
 };
 const AT = { eyes: { u: 4, v: -.42, s: 1 }, ears: { u: 3.85, v: -1, s: 1 }, mouth: { u: 4, v: .35, s: 1 }, legs: { u: .35, u2: 2.15, v: .5, s: 1 }, arms: { u: 2.5, v: .45, s: 1 }, tail: { u: 0, v: -.3, s: 1 }, skin: { u: 1.5, v: -1, s: 1 } };
@@ -223,6 +226,14 @@ function skinFn(G, back) {
       if (vivid && sin(x * .55 - y * .55) > .5) c = vivid;
     }
     if (p.k === 'limb' && G.pat === 'socks') c = acc;
+    if (G.perks && near) { const H = G.perks, u = (gx - B.n[0][0]) / (B.n[3][0] - B.n[0][0] || 1);
+      if (H.chew && v0 > -.05 && u < .85) c = belly;
+      if (H.herd && u < .2) c = [255, 250, 236];
+      if (H.wander && v0 < .3 && u > .16 && u < .86) { const q = (x + Math.abs(y + 1) * .9) % 8; if ((q + 8) % 8 < 2.7) c = mixc(belly, [255, 255, 255], .35); }
+      if (H.ambush && v0 < .34) { const q = x + z * .35, cx = Math.floor(q / 6.6), cy = Math.floor(y / 5.6); if (hyp((q - cx * 6.6 - 3.3) * .8, y - cy * 5.6 - 2.8) < 2.3 && (cx + cy) % 2) c = [70, 84, 44]; }
+      if (H.bloodt) { if (u > .5 && v0 > -.1) c = [178, 30, 46]; else if (v0 < .1 && u > .2 && Math.abs((x + y * .5) % 4.4) < 1.1 && u < .55) c = mixc(belly, [255, 255, 255], .4); }
+      if (H.scav && !/apple|disc|octo/.test(P0) && gx > B.n[4][0] - B.n[4][2] * .8) c = [236, 96, 92];
+      if (H.warn && gx < B.n[3][0] + 1) { const q = ((x + Math.abs(z) * .2) % 7.6 + 7.6) % 7.6; c = q < 3.8 ? [255, 206, 48] : [38, 28, 46]; } }
     /* bold marks on flat colour: a few big shapes per animal, never texture */
     const q = x + z * .3, cell = (w2, h2) => { const row = Math.floor(y / h2), X = q / w2 + (row & 1) * .5, cx = Math.floor(X); return [X - cx - .5, y / h2 - row - .5, cx, row]; };
     if (sk === 'hide' && near && !G.pat && c === base && v0 < -.5 && v0 > -.86) c = light;

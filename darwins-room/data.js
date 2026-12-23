@@ -132,8 +132,11 @@ const FOUNDERS = [
   { name: 'Pockets', diet: 'omni', unlock: 4, line: 'A masked rummager with clean hands and no conscience', parts: { body: 'puff', mouth: 'mixed', eyes: 'wide', ears: 'nub', legs: 'paw', arms: 'fore', skin: 'fur', tail: 'brush' }, hue: 10, pat: 'bandit', at: { tail: { s: 1.3 }, ears: { s: 1.2 } } },
   { name: 'Bibbet', diet: 'omni', unlock: 8, line: 'A big-eared climber that lives on what falls and what does not', parts: { body: 'puff', mouth: 'mixed', eyes: 'wide', ears: 'fan', legs: 'paw', arms: 'claw', skin: 'hide', tail: 'brush' }, hue: 15, pat: 'belt', at: { tail: { s: 1.5 }, ears: { s: 1.15 } } },
   { name: 'Grumbo', diet: 'omni', unlock: 9, line: 'A knuckle-walker that climbs for lunch and argues about it', parts: { body: 'ape', mouth: 'mixed', eyes: 'bead', ears: 'nub', legs: 'paw', arms: 'claw', skin: 'hide', tail: 'stub' }, hue: 13, at: { mouth: { s: .75 }, tail: { s: .6 } } },
+  { name: 'Nettock', diet: 'herb', unlock: 11, line: 'A pincushion from the wrong side of the hedge', parts: { body: 'puff', mouth: 'molar', eyes: 'bead', ears: 'nub', legs: 'paw', arms: 'fore', skin: 'quill', tail: 'stub' }, hue: 16, pat: 'none', at: { ears: { s: .8 }, tail: { s: .8 } }, shape: { n: [[-7, 2, 5.4], [-3, 0, 7.4], [2, 1, 6.2], [6, 1.6, 4.4], [10, 2, 4]], leg: 2.4 } },
+  { name: 'Waddock', diet: 'omni', unlock: 12, line: 'Dressed for a wedding, walks like the end of one', parts: { body: 'strut', mouth: 'beak', eyes: 'bead', ears: 'nub', legs: 'web', arms: 'fore', skin: 'feather', tail: 'stub' }, hue: 17, at: { ears: { s: .8 }, tail: { s: .8 } }, shape: { n: [[-3, 2.4, 7.4], [-1, 0, 8.4], [1.4, -5, 7.2], [2.6, -10.5, 5.6], [3.8, -14.6, 5]], leg: 2.6 } },
   { name: 'Dolmer', diet: 'omni', unlock: 13, line: 'A plated digger. Buries its dinner, then itself', parts: { body: 'hunch', mouth: 'mixed', eyes: 'bead', ears: 'nub', legs: 'paw', arms: 'spade', skin: 'plate', tail: 'stub' }, hue: 12, at: { arms: { s: 1.3 } } },
   { name: 'Flittern', diet: 'carn', unlock: 16, line: 'A small night flier, mostly ears and nerve', parts: { body: 'strut', mouth: 'fang', eyes: 'wide', ears: 'tall', legs: 'paw', arms: 'wing', skin: 'fur', tail: 'stub' }, hue: 6, at: { ears: { s: 1.4 }, arms: { s: 1.1 } } },
+  { name: 'Wicklet', diet: 'carn', unlock: 19, line: 'Long, wet, and brings its own light', parts: { body: 'slink', mouth: 'fang', eyes: 'bead', ears: 'lure', legs: 'paw', arms: 'fore', skin: 'hide', tail: 'paddle' }, hue: 18, at: { tail: { s: 1.3 }, ears: { s: 1.4, x: 1, y: -1 }, mouth: { s: .8 } }, shape: { n: [[-18, 1, 3.6], [-7, 1, 4.6], [5, .6, 4.8], [12, -.6, 4.2], [18, -2, 4.6]], leg: 2.2 } },
 ];
 /* base, belly, accent */
 const COATS = [
@@ -153,6 +156,9 @@ const COATS = [
   { name: 'Ember', lv: 1, c: ['#4a3048', '#ffb45c', '#e85038'] },
   { name: 'Oat', lv: 1, c: ['#e8cf9c', '#fffaea', '#8c5a48'] },
   { name: 'Lichen', lv: 1, c: ['#b4cc5c', '#fff4c8', '#2c7a70'] },
+  { name: 'Biscuit', lv: 11, c: ['#c08a58', '#ffe6bc', '#6a3f34'] },
+  { name: 'Dinner jacket', lv: 12, c: ['#2f3c66', '#fff8ea', '#ffa638'] },
+  { name: 'Deep water', lv: 19, c: ['#3a5f9e', '#dfe6ee', '#23306a'] },
 ];
 const DIETS = {
   herb: { name: 'Herbivore', line: 'Eats plants. Steady food, and herds are safer.' },

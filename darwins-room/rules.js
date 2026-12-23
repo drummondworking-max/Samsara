@@ -23,7 +23,7 @@ const MUTS = {
   giant:   { name: 'Gigantism', text: 'Too big for most hunters. One young in five is never born.', t: { size: 4, bite: 3, armor: 1 }, young: .8, if: (t, a) => !a.fly && !a.climb && t.size <= 7 },
   dwarf:   { name: 'Island dwarf', text: 'You need 25% less food and raise 10% more young. Weaker jaws.', t: { size: -2, bite: -2 }, eat: .75, young: 1.1, if: t => t.size >= 3 && t.bite >= 2 },
   nocturnal:{ name: 'Gone nocturnal', text: 'Find 60% more food at dusk and night, 30% less by dawn and day.', t: { sense: 1 }, dusk: 1.6, day: .7 },
-  sixlegs: { name: 'Six legs', text: 'You run like nothing else here. Six legs need 12% more food.', t: { speed: 4 }, eat: 1.12, if: (t, a, d, p) => p.legs !== 'tent' && p.legs !== 'crab' },
+  sixlegs: { name: 'Six legs', text: 'You run like nothing else here. Six legs need 8% more food.', t: { speed: 4 }, eat: 1.08, if: (t, a, d, p) => p.legs !== 'tent' && p.legs !== 'crab' },
   longneck:{ name: 'Long neck', text: 'You reach every treetop and see far. So does everyone looking at you.', t: { sense: 2, stealth: -2 }, reach: 2, if: (t, a, d) => d !== 'carn' && !a.climb && !a.fly && t.size < 7 },
   pouch:   { name: 'Pouch', text: 'Hide raises as many young as Breed does. A full pouch is slow.', t: { speed: -1, fert: 2 }, if: t => t.speed >= 2 },
   glow:    { name: 'Glowing skin', text: 'Irresistible: 20% more young. Everything can see you.', t: { stealth: -3 }, young: 1.2, if: t => t.stealth >= 2 },

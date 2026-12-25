@@ -275,8 +275,8 @@ const green = () => !Object.keys(M.medals).some(k => /[12]$/.test(k));
 /* what this turn can take from you, every cause of it in one line: the worst any button could do. The pack that strikes has its own line above */
 function stake(F) {
   const m = {}, had = S.hunt?.at === S.turn ? S.hunt.id : -1; for (const a in F) if (!SIM.banned(S, a)) { const r = F[a], h = r.eatenBy.filter(e => e.id !== had), t = h.reduce((n, e) => n + e.n, 0), top = h.slice().sort((x, y) => y.n - x.n)[0];
-    CAUSES.forEach((c, i) => { const n = i ? c[2](r) : t; if (n >= .5 && n > (m[i]?.[0] || 0)) m[i] = [n, i ? typeof c[1] === 'function' ? c[1](r) : c[1] : `<b>${top.name}</b>${top.n > t * .8 ? '' : ' and others'}`, i ? 0 : top.id, typeof c[0] === 'function' ? c[0](r) : c[0]]; }); }
-  const L = Object.values(m).sort((a, b) => b[0] - a[0]); return L.length ? line(L[0][2] ? art(L[0][2]) : sym(L[0][3]), `Could take ${L.map(([n, w]) => `<b class="bad">${Math.round(n)}</b> (${w})`).join(', ')}`, 'stake') : '';
+    CAUSES.forEach((c, i) => { const n = i ? c[2](r) : t; if (n >= .5 && n > (m[i]?.[0] || 0)) m[i] = [n, i ? typeof c[1] === 'function' ? c[1](r) : c[1] : `<b>${top.name}</b>${top.n > t * .8 ? '' : ' and others'}`, i ? 0 : top.id, typeof c[0] === 'function' ? c[0](r) : c[0], i ? '' : 'hunters']; }); }
+  const L = Object.values(m).sort((a, b) => b[0] - a[0]); return L.length ? line(L[0][2] ? art(L[0][2]) : sym(L[0][3]), L.length < 2 ? `Could take <b class="bad">${Math.round(L[0][0])}</b>: ${L[0][1]}` : `Could take ${L.map(([n, w, , k, h]) => `<b class="bad" role="img" aria-label="${Math.round(n)} to ${h || w}" style="display:inline-flex;align-items:center;gap:2px;margin-left:5px;vertical-align:bottom">${ico(k, 1.5)}${Math.round(n)}</b>`).join('')}`, 'stake') : '';
 }
 function coming(F) {
   const o = [], H = SIM.heads(S), add = (k, html, n = 0) => o.push([k, html, n]), env = SIM.envOf(S, 'feed'), ex = SIM.exposure(SIM.me(S).t, env.temp);
@@ -305,7 +305,7 @@ function coming(F) {
 const TELL = { strike: 'It strikes', note: '', tip: '', warn: 'Watch out', chance: 'A chance', past: 'What happened', soon: 'What is coming', calm: 'Good to know' }, RANK = Object.keys(TELL);
 function brief(F, { held, les, tip, ch }) {
   const nov = novice(), hot = S.hunt?.at === S.turn, o = [], add = (k, html, n = 0) => html && o.push([k, html, n]);
-  add(hot ? 'strike' : 'warn', raid(F), 500); /* only a slope that falls now comes before it */ if (!hot) { if (!S.turn && !S.grand && (COUNTS[S.biome]?.() || S.biome === 'beach')) add('note', word(S.biome)); else if (last?.bare >= .5) add('note', word('bare')); else if (S.turn > 2 && !held && knows('land')) add('note', word('land')); }
+  add(hot ? 'strike' : 'warn', raid(F), 500); /* only a slope that falls now comes before it */ if (!hot) { if (!S.turn && !S.grand && (COUNTS[S.biome]?.() || S.biome === 'beach')) add('note', word(S.biome)); else if (last?.bare >= .5 && Object.values(F).every(r => r.hunted + r.parasites + r.hunger + r.exposure < 4)) add('note', word('bare')); else if (S.turn > 2 && !held && knows('land')) add('note', word('land')); }
   if (tip && !S.turn) add('tip', line(sym('flag'), 'Reach the flag with <b>2 of you alive</b>', 'tip')); if (les) add('tip', line(sym(les[1]), les[2], 'tip new')); else if (tip && !hot && !ch && !(plotted[1] && S.hunt?.at === S.turn + 1)) add('tip', line(sym('habit'), tip[1], 'tip'));
   if (held) add('warn', line(sym('flag'), held.text, 'luck')); if (ch) add(ch.bad ? 'warn' : 'chance', line(sym(ch.bad ? 'alert' : 'habit'), `<b>${ch.name}.</b> ${ch.text}${S.chance.left > 1 ? ' <span class="dim later">Two turns.</span>' : ''}`, 'luck'), SIM.heads(S) * .15);
   /* a first run hears one thing at a time */

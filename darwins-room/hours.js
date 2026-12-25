@@ -43,7 +43,7 @@ const H = {
     3: [8, 'howl', (K, W, hz, A, N, G) => { const k = K.t < .9 || K.t > 6.4 ? 0 : K.t < 1.2 || K.t > 6 ? 1 : 2, inn = cl(K.t * 4) * cl((8 - K.t) * 4), x = W * .6, y = hz * .55 - 15; if (inn < .5) return; art(A, N, WOLF[k], x, y, { o: '#0a0c22' }); if (k === 2) for (let i = 0; i < 3; i++) { const u = (K.t * .7 + i / 3) % 1, X = x + 26 + u * 22, Y = y + 2 - u * 10, r = 3 + u * 7; G.fillStyle = u < .5 ? '#a8e0f0' : '#487090'; for (let a = -1; a < 1; a += .22) G.fillRect(round(X + cos(a - .5) * r), round(Y + sin(a - .5) * r), 2, 1); } }] } };
 /* how the wire hangs across the street */
 const wire = (u, hz) => hz * (.6 + .1 * sin(cl(u) * PI));
-const start = (s, h) => { const q = H[s.biome]?.[h]; s.hour9 = null; if (!q || s.calm || s.grand || s.hero || s.star9 || s.trek || s.wxK > .3 && s.wxS || s.S?.show0) return; s.hour9 = { t: 0, T: q[0], f: q[2] }; if (q[1]) s.onSound(q[1]); };
+const start = (s, h) => { const q = H[s.biome]?.[h]; s.hour9 = null; if (!q || s.calm || s.grand || s.hero || s.star9 || s.trek || s.wxK > .3 && s.wxS || s.S?.show0 || s.S?.over || s.fell || s.grave || s.finTo > .1) return; s.hour9 = { t: 0, T: q[0], f: q[2] }; if (q[1]) s.onSound(q[1]); };
 const draw = (s, A, N, G, L) => { const K = s.hour9; if (K && !s.calm) K.f(K, s.W, s.hz, A, N, G, L, s); };
 const tick = (s, dt) => { const K = s.hour9; if (K && (K.t += dt) > K.T) s.hour9 = null; };
 globalThis.HOURS = { start, draw, tick, LIST: H };

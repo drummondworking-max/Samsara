@@ -1027,6 +1027,15 @@ function haunt(s, k, red, c0, crown) {
   for (let i = 0; i < A.length; i++) { const v = A[i]; if (!v) continue; let t = M.get(v); if (t === undefined) { const c = [v & 255, v >> 8 & 255, v >> 16 & 255], l = lumen(v), near = (r, g, b) => Math.abs(c[0] - r) + Math.abs(c[1] - g) + Math.abs(c[2] - b) < 42, mine = red && (near(236, 50, 62) || near(139, 26, 56) || crown && near(255, 206, 74)); if (l < 32 || v === eye || v === rim || mine) t = v; else if (near(255, 210, 60) && !crown) t = eye; else { const u = clamp((l + up - 34) / 150, 0, 1) * 2, q = u < 1 ? mixc(R[0], R[1], u) : mixc(R[1], R[2], u - 1); t = word(mixc(q, c, .24).map(Math.round)); } M.set(v, t); } A[i] = t; } s.hues = [...M.keys()]; /* what it was before, for the frames of a change */
 }
 
+/* Yours are not copies of one another. A finished drawing with one lasting mark on it: 1 a patch over one eye, 2 a tail and rump dipped in milk, 3 two blots on the back. It follows the eyes and the body in the drawing, so nothing has to be drawn twice. tone remembers per species whether the mark is pale or dark */
+function marked(q, F, k, fl, tone) {
+  const { w, h, eye } = q, u = F.u, A = new Uint32Array(q.A.data.buffer), N = new Map(), on = i => A[i] >>> 24 > 200 && lumen(A[i]) > 31 && eye[i] !== 2; for (let i = 0; i < A.length; i++) if (on(i)) N.set(A[i], (N.get(A[i]) || 0) + 1);
+  const top = [...N].sort((a, b) => b[1] - a[1]).slice(0, 3).map(n => n[0]), coat = top[0]; if (!coat) return F; const l = lumen(coat), P = tone.c ||= l < 150 ? [255, 244, 222] : [92, 58, 62], D = C(ART.shade(P)), { B, ground, yaw } = q.geo, e = cos(yaw), z = q.ground / (ground * cos(TILT)) / 2, at = n => [q.ox + n[0] * e * z, q.oy + n[1] * cos(TILT) * z, n[2] * z]; let T;
+  if (k === 1) { let x0 = 1e9, y0 = 1e9, y1 = -1; for (let i = 0; i < A.length; i++) if (eye[i] === 2) { x0 = Math.min(x0, i % w); y0 = Math.min(y0, i / w | 0); y1 = Math.max(y1, i / w | 0); } if (y1 < 0) return F; const r = (y1 - y0 + 1) * .62 + 1.5, cx = x0 + (y1 - y0) / 2, cy = (y0 + y1) / 2; T = (x, y) => ((x - cx) / r) ** 2 + ((y - cy) / r / 1.12) ** 2 <= 1; }
+  else { if (Math.abs(e) < .3) return F; const [X, Y, R] = at(B.n[0]), [X1, Y1, R1] = at(spine(B, 1.35)); T = k === 2 ? (x, y) => x < X - R * .2 || ((x - X) / R) ** 2 + ((y - Y) / R / 1.3) ** 2 <= 1 : (x, y) => { const v = R1 * .55; return ((x - X1) / v / 1.15) ** 2 + ((y - Y1 + R1 * .5) / v) ** 2 <= 1 || ((x - X1 + R1 * 1.05) / v / .7) ** 2 + ((y - Y1 + R1 * .1) / v / .7) ** 2 <= 1; }; }
+  const c = ART.canvas(F.w, F.h), g = c.getContext('2d'), S = [P, D].map(t => `rgb(${t.map(Math.round)})`); g.drawImage(F.a, 0, 0); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (on(y * w + x) && (k === 1 || top.includes(A[y * w + x])) && T(x, y)) { g.fillStyle = S[+(lumen(A[y * w + x]) < l * .8)]; g.fillRect((fl ? w - 1 - x : x) * u, y * u, u, u); } return { ...F, a: c };
+}
+
 /* ---------- metamorphosis ----------
    ART.morph(G0, G1, u, { size0, size1, z, z0, z1, young, dir, kind }) → the sprite u (0..1) of the way from one body to the next. kind: 'part' | 'mut' (what grows is molten) | 'form' (through a cocoon); left out, it is worked out.
    The two bodies are taken as lists of shapes. A shape both have moves across; one only the old body has sinks back in; one only the new body has pushes out of the nearest flesh, root first. So any change at all has its in-between */
@@ -1366,5 +1375,5 @@ function changes(a, b) {
   if (!out.length && a.traits && b.traits) { const l = Object.keys(SAYT).filter(k => b.traits[k] > a.traits[k]).sort((x, y) => b.traits[y] - a.traits[y] - b.traits[x] + a.traits[x]).slice(0, 2).map(k => SAYT[k]); if (l.length) { const t = l.join(', '); out.push(t[0].toUpperCase() + t.slice(1)); } }
   return out.join('. ');
 }
-Object.assign(ART, { famOf: G => family(G, gained0(G)), fresh, preview, now, after, changes, POSES, quirkOf, warm, creature, hint, morph, husk, insect, birth, wildLook, FOE, heading, YAW, TILT });
+Object.assign(ART, { marked, famOf: G => family(G, gained0(G)), fresh, preview, now, after, changes, POSES, quirkOf, warm, creature, hint, morph, husk, insect, birth, wildLook, FOE, heading, YAW, TILT });
 })();

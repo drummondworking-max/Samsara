@@ -83,6 +83,7 @@ function newRun({ biome, tier, parts, coat, name, seed, rerolls = 1, mod = {}, u
   const inv = () => rnd(S) < .5 ? 'rabbage' : 'bindweasel', ali = () => rnd(S) < .55 ? 'visitor' : 'glimmer', at = f => Math.round(f * T.turns);
   S.events = tier === 0 ? (rnd(S) < .5 ? [[at(.5), inv()]] : []) : tier === 1 ? [[at(.34), inv()], ...(rnd(S) < .6 ? [[at(.7), ali()]] : [])] : [[at(.26), inv()], [at(.52), ali()], [at(.78), inv()]];
   for (const s of S.sp) if (s.kind !== 'you') s.evo = rnd(S) * .6;
+  S.tale = []; S.kin = []; S.root = { ...S.parts }; S.t0 = TK.map(k => Math.round(me(S).t[k] * 10) / 10);
   return S;
 }
 function addSp(S, d, boost = 0) {
@@ -382,6 +383,7 @@ function step(S, action, dry) {
   }
   for (const s of S.sp) { s.hist.push(Math.round(s.pop * 10) / 10); if (s.hist.length > 60) s.hist.shift(); }
 
+  chronicle(S, R, ev);
   if (heads(S) < 2) { S.over = 'extinct'; return R; }
   if (S.turn >= S.max) { if (!S.deep) { S.over = 'won'; return R; } age(S, ev); }
 
@@ -694,7 +696,32 @@ function take(S, o) {
   else { const tr = offerTraits(S, o), tx = tax(S, tr); add(S.bonus, tr); add(S.bonus, tx); if (o.type === 'part') { S.dev[o.slot] = (S.dev[o.slot] || 0) + 1; S.lvl[o.slot] = S.lvl[o.slot] || 0; S.show ||= {}; S.show[o.slot] = (S.show[o.slot] || 0) + 1 + o.rar * .5; } }
   if (o.type === 'form' || (o.type === 'mut' && FUSE[o.id])) S.big = o.id; // the newest Form or fusion leads the drawing; a plain mutation leaves that as it is
   S.last = o.type === 'part' ? o.slot : o.type === 'perk' ? 'perk:' + o.id : o.type === 'mut' ? 'mut:' + o.id : S.last; // what the eye should go to
-  sync(S);
+  sync(S); if (S.kin) S.kin.push([S.turn, o.type, o.type === 'part' ? o.slot : o.id || o.trait || '', o.rar || 0, TK.map(k => Math.round(me(S).t[k] * 10) / 10)]);
+  if (o.type === 'form') tell(S, 9, 'form' + o.id, `Became ${FORMS[o.id].name}`); else if (o.type === 'mut') tell(S, ...FUSE[o.id] ? [8.5, 'fuse', `Fused into something new: ${FUSE[o.id].name}`] : [5, 'mut', `Changed for good: ${MUTS[o.id].name}`]); else if (o.type === 'perk') { if (S.perks[o.id].n === 1) tell(S, 3 + o.rar * .5, 'perk', `Learned ${PERKS[o.id].name}`); } else if (o.type === 'part' && o.slot !== 'body') tell(S, 2.5 + o.rar * .5, 'part', `Grew finer ${PARTS[o.slot][S.parts[o.slot]].name.toLowerCase()}`);
+}
+/* The story of a run, kept as it happens: S.tale = [[turn, weight, key, text]]. One line a key: the weightiest, the first of equals */
+function tell(S, w, k, text) { if (!S.tale) return; const o = S.tale.find(q => q[2] === k); if (o && o[1] >= w) return; if (o) S.tale.splice(S.tale.indexOf(o), 1); S.tale.push([S.turn, Math.round(w * 10) / 10, k, text]); }
+const the = n => 'the ' + n.replace(/^The /, ''), start = S => TIERS[S.tier].start;
+/* what a turn adds to it. Four things are also said on the stage, once a run: R.marks = [[title, line]] */
+function chronicle(S, R, ev) {
+  if (!S.tale) return; const n = heads(S), mark = (k, t, s) => { if (!(S.marked ||= {})[k]) { S.marked[k] = S.turn; (R.marks ||= []).push([t, s]); return true; } }, big = R.eatenBy.slice().sort((a, b) => b.n - a.n)[0], nameOf = e => e.name || S.sp.find(s => s.id === e.id)?.name || 'something';
+  if (R.hunt?.foiled) { if (mark('foil', 'First pack beaten', `${R.hunt.name} went hungry`)) tell(S, 6, 'foil', `Beat a pack for the first time: ${the(R.hunt.name)}`); }
+  for (const e of ev) if (e.type === 'repelled') { tell(S, 7, 'rep' + e.id, `Drove out ${the(e.name)} for good`); mark('rep', 'Driven out', `${e.name} will not be back`); } else if (e.type === 'extinct') { const s = S.sp.find(s => s.id === e.id); if (e.by) tell(S, 5, 'ate', `Ate the last of ${the(e.name)}`); else if (s?.kind === 'carn') tell(S, 6.5, 'out', `Outlasted ${the(e.name)}`); }
+  if (n >= start(S) * 2 && mark('two', 'Twice as many', `${n} alive`)) tell(S, 5.5, 'two', `Twice as many as at the start: ${n}`);
+  if (n >= start(S) * 3 && mark('three', 'Three times as many', `${n} alive`)) tell(S, 6.2, 'two', `Three times as many as at the start: ${n}`);
+  if (R.dom >= .5 && mark('land', 'Most of the land is yours', '')) tell(S, 7.2, 'land', `Held more than half of the land`);
+  if (big && big.n >= 3) tell(S, 3.5 + big.n / Math.max(6, R.from) * 6, 'loss', `Lost ${Math.round(big.n)} in one turn to ${the(nameOf(big))}`);
+  if (n > 1 && n <= 6 && n < (S.low || 99)) { S.low = n; tell(S, 7.5 - n * .01, 'low', `Only ${n} were left`); } else if (S.low && n >= start(S) && !S.marked?.back) { mark('back', 'Back in numbers', `From ${S.low} to ${n}`); tell(S, 7.4, 'back', `Back from ${S.low} to ${n}`); }
+  if (n < 2) { const d = [[R.hunted, `The last fell to ${big ? the(nameOf(big)) : 'the hunters'}`], [R.parasites, 'The last fell to parasites'], [R.hunger, 'The last of them starved'], [R.exposure, R.temp < 0 ? 'The last of them froze' : 'The heat took the last of them']].sort((a, b) => b[0] - a[0])[0]; tell(S, 10, 'end', d[0] > 0 ? d[1] : 'The last of them died out'); }
+  else if (S.turn >= S.max && !S.deep) tell(S, 10, 'end', `${n} of them saw the end`);
+}
+/* the three to five lines worth telling, in order: [{ t, w, text }]. Null for a run from before there were stories */
+const tale = (S, n = 5) => S.tale ? S.tale.slice().sort((a, b) => b[1] - a[1]).slice(0, n).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(([t, w, , text]) => ({ t, w, text })) : null;
+/* The family line: S.root = the parts it began with, S.kin = [[turn, type, slot or id, rarity, traits]], one a pick. bodyAt(S, i) is the run as it looked after pick i (0: the ancestor), ready for ART.now */
+function bodyAt(S, i) {
+  if (!S.kin) return null; const L = S.kin.slice(0, i), C = { ...S, seed: S.seed + '#' + i, parts: { ...S.root }, show: {}, perks: {}, forms: [], mut: [], last: undefined, big: undefined, lost: undefined, picks: i, turn: L.at(-1)?.[0] || 0 }, t = (L.at(-1) || [, , , , S.t0])[4];
+  for (const [, type, id, rar] of L) { if (type === 'form') C.forms.push(id); else if (type === 'mut') { C.mut.push(id); const w = MUTS[id]?.swap; if (w) { C.parts[w[0]] = w[1]; delete C.show[w[0]]; } } else if (type === 'perk') { const p = C.perks[id] ||= { n: 0, v: 0 }; p.n++; p.v += RARITY[rar].m / (PERKS[id].min ? RARITY[PERKS[id].min].m : 1); } else if (type === 'part') C.show[id] = (C.show[id] || 0) + 1 + rar * .5; if (type === 'form' || FUSE[id]) C.big = id; if (/part|perk|mut/.test(type)) C.last = type === 'part' ? id : type + ':' + id; }
+  C.sp = [{ ...S.sp[0], t: Object.fromEntries(TK.map((k, j) => [k, t[j]])) }]; return C;
 }
 function skip(S) { S.food = Math.min(foodCap(S), S.food + me(S).pop * .8); }
 
@@ -741,5 +768,5 @@ function forecast(S, action) { return step(clone(S), action, true); }
 /* Hunting pressure on you right now, for intent display. */
 function threats(S, action) { return forecast(S, action || 'feed').eatenBy.filter(e => e.n > .08).sort((a, b) => b.n - a.n); }
 
-globalThis.SIM = { earn, renew, gifts, isle, friend, home, levelCoats, promises, answer, breaks, bounties, bountyFor, bountyText, bounty, coatsOf, lesson, banned, fused, fusions, trial, wild, score, daily, record, worn, value, gauge, has, mutOk, fuseState, nearFuse, awake, abil, access, opens, tax, slots, LIMIT, SHELL, strike, newRun, step, offers, take, skip, invaders, invade, accept, forecast, threats, grazed, attention, dominion, need, foodCap, heads, me, edge, envOf, exposure, formState, formOk, offerTraits, eats, clone, rnd, TK, buildTraits };
+globalThis.SIM = { tale, bodyAt, earn, renew, gifts, isle, friend, home, levelCoats, promises, answer, breaks, bounties, bountyFor, bountyText, bounty, coatsOf, lesson, banned, fused, fusions, trial, wild, score, daily, record, worn, value, gauge, has, mutOk, fuseState, nearFuse, awake, abil, access, opens, tax, slots, LIMIT, SHELL, strike, newRun, step, offers, take, skip, invaders, invade, accept, forecast, threats, grazed, attention, dominion, need, foodCap, heads, me, edge, envOf, exposure, formState, formOk, offerTraits, eats, clone, rnd, TK, buildTraits };
 })();

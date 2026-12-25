@@ -11,7 +11,7 @@ const hash = (x, y = 0) => { let h = Math.imul(x | 0, 374761393) + Math.imul(y |
 function vnoise(x, y) { const i = Math.floor(x), j = Math.floor(y), f = x - i, g = y - j, u = f * f * (3 - 2 * f), v = g * g * (3 - 2 * g); return mix(mix(hash(i, j), hash(i + 1, j), u), mix(hash(i, j + 1), hash(i + 1, j + 1), u), v); }
 const fbm = (x, y) => vnoise(x, y) * .55 + vnoise(x * 2.1, y * 2.1) * .3 + vnoise(x * 4.3, y * 4.3) * .15;
 const rng = seed => () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ seed >>> 15, seed | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; };
-function canvas(w, h) { const c = document.createElement('canvas'); c.width = Math.max(1, w | 0); c.height = Math.max(1, h | 0); return c; }
+function canvas(w, h) { const c = document.createElement('canvas'); c.width = Math.max(1, w | 0); c.height = Math.max(1, h | 0); c.getContext('2d', { willReadFrequently: true }); return c; }
 
 /* ---------- forge ---------- */
 const POOL = { n: 0 };
@@ -160,19 +160,17 @@ class Sprite {
   /* canvases for one facing: a albedo, n normal, g glow, s silhouette */
   face(flip) {
     const rim = this.geo ? ART.rim | 0 : 0, k = (flip ? 1 : 0) + rim * 2; if (this.side[k]) return this.side[k];
-    const put = (src, nf) => { const c = canvas(this.w, this.h), g = c.getContext('2d'); let d = src;
-      if (flip) { d = new ImageData(this.w, this.h); for (let y = 0; y < this.h; y++) for (let x = 0; x < this.w; x++) { const a = (y * this.w + x) * 4, b = (y * this.w + this.w - 1 - x) * 4; d.data[a] = nf ? 256 - src.data[b] : src.data[b]; d.data[a + 1] = src.data[b + 1]; d.data[a + 2] = src.data[b + 2]; d.data[a + 3] = src.data[b + 3]; } }
-      g.putImageData(d, 0, 0); return c; };
-    const s = canvas(this.w, this.h), sg = s.getContext('2d'); const a = put(this.A); if (rim) this.rimlight(a, rim); sg.drawImage(a, 0, 0); sg.globalCompositeOperation = 'source-in'; sg.fillStyle = '#0c0626'; sg.fillRect(0, 0, this.w, this.h);
-    const u = this.up || 1, big = c => { if (u === 1 || !c) return c; const o = canvas(this.w * u, this.h * u), g = o.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(c, 0, 0, this.w * u, this.h * u); return o; };
-    return this.side[k] = { a: big(a), n: big(put(this.N, true)), g: big(this.G && put(this.G)), s: big(s), ox: (flip ? this.w - this.ox : this.ox) * u, oy: this.oy * u, w: this.w * u, h: this.h * u, u, step: this.step };
+    /* straight into the finished size: every canvas thrown away is work for later, all at once */
+    const { w, h } = this, u = this.up || 1, W = w * u, out = (src, how) => { const D = new ImageData(W, h * u), d = new Uint32Array(D.data.buffer), q = src; for (let y = 0; y < h; y++) { const r = y * u * W; for (let x = 0; x < w; x++) { let v = q[y * w + (flip ? w - 1 - x : x)]; if (!v) continue; v = how(v); const j = r + x * u; for (let i = 0; i < u; i++) d[j + i] = v; } for (let i = 1; i < u; i++) d.copyWithin(r + i * W, r, r + W); } const c = canvas(W, h * u); c.getContext('2d').putImageData(D, 0, 0); return c; }, same = v => v, at = D => new Uint32Array(D.data.buffer);
+    const A = at(rim ? this.rimlight(rim) : this.A);
+    return this.side[k] = { a: out(A, same), n: out(at(this.N), flip ? v => v & 0xffffff00 | Math.min(255, 256 - (v & 255)) : same), g: this.G && out(at(this.G), same), s: out(A, v => v & 0xff000000 | 0x26060c), ox: (flip ? w - this.ox : this.ox) * u, oy: this.oy * u, w: W, h: h * u, u, step: this.step };
   }
   /* ART.rim: 0 none, 1 low sun, 2 moon, 3 low sun or moon over pale ground such as snow. An outline effect only: the top edge, just inside the black outline, catches one pixel of light. A dark coat lifts by at most a tenth, all channels alike, so it stays its own colour */
-  rimlight(c, rim) {
-    const { w, h } = this, g = c.getContext('2d'), D = g.getImageData(0, 0, w, h), d = D.data, b = new Uint32Array(d.buffer).slice(), ink = v => (v & 0xffffff) === 0x220c12, [r0, g0, b0] = rim > 1 ? [186, 212, 255] : [255, 206, 150];
+  rimlight(rim) {
+    const { w, h } = this, D = new ImageData(new Uint8ClampedArray(this.A.data), w, h), d = D.data, b = new Uint32Array(d.buffer).slice(), ink = v => (v & 0xffffff) === 0x220c12, [r0, g0, b0] = rim > 1 ? [186, 212, 255] : [255, 206, 150];
     for (let i = 0; i < b.length; i++) if (b[i] && !ink(b[i])) { const j = i * 4, L = d[j] * .3 + d[j + 1] * .59 + d[j + 2] * .11, q = Math.min(1 + .1 * clamp((150 - L) / 60, 0, 1), 255 / Math.max(d[j], d[j + 1], d[j + 2], 1)); for (let k = 0; k < 3; k++) d[j + k] *= rim > 2 ? 2 - q : q; }
     for (let i = w * 2; i < b.length; i++) if (b[i] && !ink(b[i]) && ink(b[i - w]) && !b[i - 2 * w]) { const j = i * 4; d[j] += (r0 - d[j]) * .7; d[j + 1] += (g0 - d[j + 1]) * .7; d[j + 2] += (b0 - d[j + 2]) * .7; }
-    g.putImageData(D, 0, 0);
+    return D;
   }
   /* standalone lit picture for menus: banded light, cool shadow, warm rim */
   lit({ sun = [-.5, -.65, .58], warm = [255, 240, 214], cool = [92, 88, 150] } = {}) {

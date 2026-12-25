@@ -102,5 +102,7 @@ function list(S, L, cx, lights) {
   const q = S.slip; if (q && S.t > q.t0 + GO && !q.end && !S.calm) { const F = front(S, q), s = wall(S, q, F); L.push({ y: F, x: round(S.W / 2), s, noShadow: 1, keep: 1 }); const T = S.t - q.t0 - GO, h = tall(S, F); for (let i = 0; i < 7; i++) { const u = (T * (1.5 + hash(i, 3)) + hash(i, 7)) % 1, x = (hash(i, 1) + T * (hash(i, 5) - .5) * .5) * S.W; if (abs(x - ROCK[0] * S.W) < 44 && F < S.yOf(.3)) continue; L.push({ y: F + 1, x: round(x), s: clod(i), up: round(h * .72 + sin(u * Math.PI) * h * .34), noShadow: 1, keep: 1 }); } }
   if (S.well) { const o = S.well, k = clamp((S.t - o.t) / .25, 0, 1); L.push({ y: S.yOf(o.d) + 8, z: S.yOf(o.d) - 46, x: cx(o.x), s: pool(S.calm ? 0 : floor(S.t * 5) % 22), k: k < 1 ? k : undefined, noShadow: 1 }); lights.push([cx(o.x), S.yOf(o.d), 40, '#8ad8ff', .5]); }
 }
-globalThis.ELEM = { leap, drink, reset, begin, tick, back, list, ends, met, haze: S => S.parch * .7 };
+/* the snow a slide will leave, before there is one */
+const ahead = S => { if (S.biome === 'mountain' && S.snowAt > 1) for (let k = 0; k < 4; k++) S.soon(() => strewn(S.W, S.H - S.hz + 6, k)); };
+globalThis.ELEM = { leap, ahead, drink, reset, begin, tick, back, list, ends, met, haze: S => S.parch * .7 };
 })();

@@ -90,6 +90,8 @@ const PRIZES = {
   forest2: { coat: { name: 'Old oak', c: ['#6a4c34', '#d8c878', '#4c8a3c'] } }, city2: { coat: { name: 'Neon sign', c: ['#302050', '#58f0d0', '#ff4c98'] } }, desert2: { coat: { name: 'Heat haze', c: ['#f0a060', '#ffe8c8', '#7a5ac0'] } },
   beach2: { coat: { name: 'Drowned gold', c: ['#1c6a78', '#ffd860', '#f8f0d8'] } }, mountain2: { coat: { name: 'First light', c: ['#f0b8c8', '#fffaf0', '#5a7ac8'] } },
 };
+/* and what the last stage brings, once all fifteen are won */
+const CROWN = { name: 'The whole island', c: ['#4aa06a', '#ffe9a8', '#3a70c0'] };
 /* Bounties: three a day, each a stage with one condition; the harder ones also say what kind of animal. SIM.bounties(M, day) draws them, SIM.bounty(S) reads one.
    how: most/least as in TRIALS, end: only the last turn counts. who: test(S), and diet if the parts alone decide it. */
 const BOUNTY = {
@@ -179,17 +181,18 @@ const GUIDE = [
   ['Shelled', 'From Armour 5, hunters with less Bite than your Armour catch 30% fewer of you, and their size stops helping them.'],
   ['Unseen', 'From Stealth 7, Hide raises young like a den, and the biome pays 45% less attention to you. The turn after hiding, hunters catch 70% fewer of you whatever you do.'],
   ['Flying', 'You get away from pack hunts on the ground, and those hunters catch 10% fewer of you, but you need 30% more food and raise 8% fewer young.'],
-  ['Hard-won', 'Each evolution makes hunters and parasites take about 5% less of you. II and III start gently, but by turn 12 they take almost twice as many on II as on I, and a third more on III, which has more of them.'],
+  ['Hard-won', 'Each evolution makes hunters and parasites take about 5% less of you. II and III start gently. On II it builds until turn 24, to twice as many as on I; on III until turn 12, to a third more.'],
   ['Learned the hard way', 'Each time you lose a stage, hunters and parasites take 12% less of the next ones to try it, up to five times. A win there starts the count again. Not in deep time or the daily run.'],
   ['First turns', 'In the first six turns hunters take at most a third of your herd in one turn, and at most a fifth if you hide.'],
   ['Variety pays', 'An action works 15% less well the second turn in a row, 30% the third, 45% from the fourth. Hide then feeds less, Breed raises fewer, Feed gathers less, Roam teaches less.'],
   ['Worn out', 'An action that fills over two in five of your last ten turns or so wears further. This builds up over 12 turns, is milder on stage I, and waits until you know all four actions.'],
   ['Down to a handful', 'The first time 6 or fewer are left, the survivors change: an Epic upgrade, once a run. Below 5, too few find a mate and young come at 40% the rate.'],
   ['Chances', 'On one turn in three, and late in II and III on every second or more, something nearby suits one action. The buttons count it in. It favours what you did least lately, and may lead to another.'],
-  ['Challenges', 'Each founder has one. Win it with that founder’s starting parts; paint and shape are up to you. Each brings a coat and something to wear, and every third one a new mutation for the deck.'],
+  ['Challenges', 'Each founder has one, shown from your first win on II. Win it with that founder’s starting parts; paint and shape are up to you. Each brings a coat and something to wear, and every third one a new mutation for the deck.'],
   ['Things to wear', 'They change nothing but your looks. Two come with lineage levels 8 and 28, one for each challenge, one after 3 daily runs and one for reaching age 2 of deep time.'],
   ['Lineage levels', 'Every run brings one, won or lost, as long as it lasts 16 turns. Wins on II and III, medals and bounties bring more. Each level brings something named: a part, a coat or something to wear.'],
   ['The island', 'The first win on each of the fifteen stages brings something of its own: a new land, a new founder or a coat. The map says what. A little body room comes with every fourth lineage level.'],
+  ['The island is full', 'Win all fifteen stages and one more opens in the Forest: 48 turns among the last winners of your stages. They keep their bodies and strong points, but are only as strong as the natives they replace.'],
   ['Bounties', 'Three a day, once you have won a stage II. Survive the stage and do what it asks; some ask for a kind of animal, which counts at the end. Try as often as you like until midnight.'],
   ['Marks', 'Bounties pay 1, 2 or 3 marks, and each mark brings 40 experience. New coats come at 5, 15, 35 and 70 marks.'],
   ['Daily run', 'One animal, one place and one string of luck a day, the same for everybody. Your best score of the day counts: 10 a turn, 2 for each of you alive, 1 for each percent of the land, and 100 for surviving.'],
@@ -204,6 +207,7 @@ const GUIDE = [
   ['Walking tree', 'After dark it passes for a tree: hunters catch 15% fewer.'],
   ['Phoenix', 'Until it burns, it raises 40% fewer young on every turn that does not follow a Feed. It rises once a run, deep time and last turn included, and no pack gathers for 5 turns.'],
   ['Pharaoh', 'What the dead leave behind counts for every kind of death.'],
+  ['The Beach', 'At dawn and by day the tide is out: Feed and Roam gather 25% more. At dusk and at night it is in: they gather half, unless you swim (webbed feet, tentacles, paddle tail, Mantle), and hunters catch 10% fewer of you if you Hide or Breed.'],
   ['The City', 'Bins fill at dawn and hardly regrow in between. Street lamps make Hide 2 Stealth weaker all night, except in a blackout. Raccoons steal 15% of stored food each dusk and night, but never buried food.'],
   ['Sculpted bodies', 'Shape is not free. Extra bulk, oversized parts and speed from a slim body or long legs each add about 3% to the food you need, per point.'],
   ['Ticks need a crowd', 'Parasites take their full share from 14 of you or more, and down to half from smaller herds. They never take more than three in ten in a turn.'],
@@ -211,5 +215,5 @@ const GUIDE = [
   ['Eaten thin', 'When fewer than half the plants are left, food runs short. Roam then finds fresh ground: as much food as Feed, and the plants at home recover. An empty larder halves your young but never stops them.'],
   ['Forms', 'Once your traits are high enough for your first Form, the ability it still needs is always among your next choices. The first card is the one that leads towards your nearest Form.'],
 ];
-globalThis.RULES = { PRIZES, TRIALS, FORMS, WAGERS, GUIDE, MUTS, FUSE, ALBUM, BOUNTY, CHANCES };
+globalThis.RULES = { CROWN, PRIZES, TRIALS, FORMS, WAGERS, GUIDE, MUTS, FUSE, ALBUM, BOUNTY, CHANCES };
 })();

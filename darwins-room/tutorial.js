@@ -108,7 +108,7 @@ let last = 0; function frame(t) {
 const ACTS = { roar: a => { const s = X.scene; a.wait = 1.6; a.one = { k: 'call', t: 0, T: 1, n: 6 }; s.onVoice(a.sp, 'alarm'); s.after(.18, () => { if (!calm()) s.shake = 3; s.jump(s.herd(), 9); for (const b of s.herd()) s.mark(b, 'alert', .8); }); } };
 function step() { const q0 = st(); if (q0?.act && met?.a) ACTS[q0.act](met.a); at++; met = null; if (at >= steps.length) return hush(); AUDIO.play('tap'); X.mark(at); paint(); }
 function paint() {
-  const q = st(); document.querySelectorAll('.glint').forEach(e => e.classList.remove('glint')); if (!q) return; if (q.glint) document.querySelector(q.glint)?.classList.add('glint'); const host = X.panel.querySelector('.tspace') || X.panel.querySelector('.box .feed'); if (!host) return hush();
+  const q = st(); document.querySelectorAll('.heed').forEach(e => e.classList.remove('heed')); if (!q) return; if (q.glint) document.querySelector(q.glint)?.classList.add('heed'); const host = X.panel.querySelector('.tspace') || X.panel.querySelector('.box .feed'); if (!host) return hush();
   X.app.dataset.tut = q.free ? 'free' : 'on'; const d = markup(q.say, q.mood);
   if (host.classList.contains('feed')) { host.parentNode.classList.toggle('talk', !q.free); if (q.free) { host.querySelector('.say')?.remove(); host.insertAdjacentHTML('afterbegin', d); } else { host.innerHTML = d; } host.scrollTop = 0; } else host.innerHTML = d; wakeAll(host);
   X.panel.querySelectorAll('.taught').forEach(e => e.classList.remove('taught')); X.panel.querySelectorAll('.act').forEach(e => { const mine = q.free || q.at[0] !== '@' && e.matches(q.at); e.classList.toggle('taught', mine && !q.free); e.setAttribute('aria-disabled', !mine); });
@@ -118,7 +118,7 @@ function begin(l, from = 0) { steps = l; at = l[from] ? from : 0; met = null; bo
 const q0 = () => { steps.forEach(q => { q.lost = 0; }); if (steps[at]?.act) setTimeout(clear, 0); };
 /* whoever is introduced stands alone */
 const clear = () => { const s = X.scene, a = X.tags().find(t => t.e.classList.contains('bad'))?.a; if (!a) return; a.wait = Math.max(a.wait || 0, 6); for (const b of s.agents) if (b !== a && b.kind !== 'you' && !b.gone && !b.busy && Math.abs(b.x - a.x) < .3) { if (s.t < 2) b.x = a.x < .5 ? .84 : .16; else s.go(b, a.x < .5 ? .84 : .16, b.d, .9, 'idle'); } };
-function hush() { document.querySelectorAll('.glint').forEach(e => e.classList.remove('glint')); on = false; steps = []; met = null; root.hidden = true; hand.hidden = hole.hidden = true; if (X) { delete X.app.dataset.tut; X.panel.querySelectorAll('.box.talk').forEach(e => e.classList.remove('talk')); } cancelAnimationFrame(raf); raf = 0; clearTimeout(timer); }
+function hush() { document.querySelectorAll('.heed').forEach(e => e.classList.remove('heed')); on = false; steps = []; met = null; root.hidden = true; hand.hidden = hole.hidden = true; if (X) { delete X.app.dataset.tut; X.panel.querySelectorAll('.box.talk').forEach(e => e.classList.remove('talk')); } cancelAnimationFrame(raf); raf = 0; clearTimeout(timer); }
 /* a tap on the wrong thing is answered, never obeyed */
 function nudge() { const q = st(), e = X.panel.querySelector('.say'); if (!q || !e) return; AUDIO.play('miss'); let w = e.querySelector('small'); if (!w) { w = el('small'); e.querySelector('p').append(w); } w.textContent = q.why || 'Tap where the hand points.'; if (!calm()) { for (const o of [e, hand]) { o.classList.remove('no'); void o.offsetWidth; o.classList.add('no'); } } }
 addEventListener('click', e => {

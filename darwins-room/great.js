@@ -94,8 +94,9 @@ const NAME = Object.fromEntries(Object.entries(DATA.STARS).map(([b, [n]]) => [n.
 const kept = new Map(), sprite = (S, id, k, o, flip, dark, old) => { const key = [id, k, o.w.toFixed(2), o.g.toFixed(2), o.t.toFixed(1), o.who || '', flip, dark || ''].join(); let s = kept.get(key); if (!s) { if (old && S.quota <= 0) return old; S.quota--; if (kept.size > 63) kept.delete(kept.keys().next().value); const [w, h, ox, oy] = DRAW[id].size.map(v => ceil(v * k)), p = new Hand(w, h, ox, oy, k); p.far = !!dark; DRAW[id].draw(p, o); kept.set(key, s = p.bake(flip, dark)); } return s; };
 /* a low stage: first a step nearer, then smaller, so that no head goes behind the boxes at the top. TALL: in its own pixels */
 const TALL = { forest: 62, city: 40, desert: 48, beach: 46, truck: 44 }, fit = (S, id, k, d) => { const h = TALL[id]; if (!h) return { k, d }; const top = 60 / S.css, room = d => (S.yOf(d) - top) / 2 / h; let e = d; while (room(e) < k && e < .3) e += .02; return { k: clamp(floor(room(e) * 20) / 20, .5, k), d: e }; };
-/* only what is above the water or the ridge: rows from the top */
-const cut = (s, n) => { if (n >= s.h) return s; const f = c => { if (!c) return c; const o = canvas(s.w, s.h); o.getContext('2d').drawImage(c, 0, 0, s.w, n, 0, 0, s.w, n); return o; }; return { ...s, a: f(s.a), n: f(s.n), g: f(s.g), s: f(s.s) }; };
+/* only what is above the water or the ridge: rows from the top. Good for one frame: there is one sheet for all of them */
+const slab = {};
+const cut = (s, n) => { if (n >= s.h) return s; const f = k => { const c = s[k]; if (!c) return c; const o = slab[k] ||= canvas(s.w, s.h), g = o.getContext('2d'); if (o.width !== s.w || o.height !== s.h) { o.width = s.w; o.height = s.h; } else g.clearRect(0, 0, s.w, s.h); g.drawImage(c, 0, 0, s.w, n, 0, 0, s.w, n); return o; }; return { ...s, a: f('a'), n: f('n'), g: f('g'), s: f('s') }; };
 const others = (S, f) => S.agents.filter(a => a.kind !== 'you' && !a.gone && !a.dead && !a.hid && f(a));
 const rain = (S, x, y, n, c, w = 40, glow) => { for (let i = 0; i < n; i++) S.bit(x + (Math.random() - .5) * w * 2, y + (Math.random() - .5) * 16, (Math.random() - .5) * 50, -20 + Math.random() * 60, c[i % c.length], S.yOf(.1 + Math.random() * .7), 1.1, glow || 0, i % 3 ? 2 : 4); };
 /* one of them is here: the rest make room, all but one */

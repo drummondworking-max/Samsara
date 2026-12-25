@@ -521,7 +521,7 @@ class Scene {
     if (!old) for (const b of this.agents) if (!b.gone && !b.dead && !b.perch && !b.nap && b !== a) { const s = b.x < .5 ? -1 : 1; b.busy = 0; this.go(b, .5 + s * .38, clamp((y - 10 - this.yOf(0)) / this.deep() * (.2 + Math.random() * .7), 0, .8), .5, 'idle', () => { b.dir = s < 0 ? 0 : 4; b.wait = 6; }); } }
   suit(h) { h.y = h.low / this.css - 13; const K = h.k = h.far ? 1.9 : this.near9(), s = this.big(h, h.list[0], 0), k = clamp(K * Math.min((h.y - 44 / this.css) * (h.far ? .56 : .8) / (s.h * 2), this.W * (h.far ? .4 : .56) / (s.w * 2)), 1.05, 2.5 * Math.max(1, 1.6 / this.css)); if (h.far || Math.abs(k - K) > .04) h.k = k; if (!h.far) this.k9 = h.k; }
   /* the first picture of the fitting room, before anyone steps into it */
-  dress(G) { this.soon(() => this.S && this.big({ k: this.near9() }, G, 0)); this.soon(() => this.S && this.big({ k: this.near9() }, G, 0).face(false)); }
+  dress(G) { for (const f of [q => q, q => q.face(false)]) this.soon(() => this.S && f(this.big({ k: this.near9() }, G, 0)), 1); }
   near9() { return this.k9 || 2.5 * Math.max(1, 1.6 / this.css); }
   big(h, G, f) { G.hid ||= ++Scene.n; return this.spr(`h${G.hid}.${h.k.toFixed(2)}.${f}`, () => creature(G, { a: 'idle', p: f / 6 }, bodyScale(this.S.sp[0].t.size) * h.k, { dir: 1 })); }
   /* the solid part of an animal in its picture: left, top, right, bottom in px */
@@ -774,13 +774,13 @@ class Scene {
   /* a change drawn ahead, a step at a time, while something else holds the eye */
   prep(K, M, from, gap) { for (let n = 0; n < 13; n++) this.after(from + n * gap, () => { const m = { K: M }; this.between(m, K, n); }); }
   /* something slow that can wait a moment: one a frame, in frames that have drawn nothing new; between turns as time allows */
-  soon(f, low) { ((this.todo ||= [[], []])[low ? 1 : 0]).push(f); }
-  chore() { const f = this.todo && (this.todo[0].shift() || this.todo[1].shift()); if (f) f(); return !!f; }
+  soon(f, rank = 2) { ((this.todo ||= [0, [], [], []])[rank]).push(f); }
+  chore() { const f = this.todo && (this.todo[1].shift() || this.todo[2].shift() || this.todo[3].shift()); if (f) f(); return !!f; }
   /* how everybody will look once this turn has told on them */
   foretell(S) { const M = this.moods, foe = [...ART.FOE]; this.feel(S); const N = this.moods; this.moods = M; ART.FOE.clear(); foe.forEach(n => ART.FOE.add(n)); const done = new Set();
     for (const a of this.agents) { if (a.gone || a.dead || a.kind === 'bug' || a.kind === 'para' || a.nap || done.has(a.sp)) continue; const s = S.sp.find(q => q.id === a.sp), K = s && this.seen(S, s), m = N.get(a.sp) || ''; if (!K || K.mood === m) continue; done.add(a.sp); const L = { ...K, mood: m, v: K.v0 + (m && '~' + m[0]) };
-      for (const [pose, n] of m === 'wounded' ? [['idle', 6], ['walk', 6], ['limp', 6]] : [['idle', 6], ['walk', 6], ['rest', 4]]) for (let f = 0; f < n; f++) this.soon(() => { if (a.dead || a.gone) return; const [key, make] = this.frame({ ...a, one: null, blink: 0 }, s, L, a.z || .95, pose, f); this.spr(key, make).face((a.face ?? a.dir) > 2 && (a.face ?? a.dir) < 6); }, 1); } }
-  spare(ms) { if (this.quota > 0 && ms < 14 || (this.idle = (this.idle | 0) + 1) > 2) { this.idle = 0; this.chore(); } }
+      for (const [pose, n] of m === 'wounded' ? [['idle', 6], ['walk', 6], ['limp', 6]] : [['idle', 6], ['walk', 6], ['rest', 4]]) for (let f = 0; f < n; f++) this.soon(() => { if (a.dead || a.gone) return; const [key, make] = this.frame({ ...a, one: null, blink: 0 }, s, L, a.z || .95, pose, f); this.spr(key, make).face((a.face ?? a.dir) > 2 && (a.face ?? a.dir) < 6); }, 3); } }
+  spare(ms) { if (this.quota > 0 && ms < 14 || (this.idle = (this.idle | 0) + 1) > (this.quota > 0 ? 1 : 5)) { this.idle = 0; this.chore(); } }
   /* between turns, draw ahead what the next one is likely to need, a little at a time */
   warm(ms = 5) { if (this.hero) this.bake(); { const t0 = performance.now(); while (this.chore()) if (performance.now() - t0 > ms) return; }
     const S = this.S; if (!S || !this.W || S.show0) return; const t0 = performance.now(); if (this.hero) { const h = this.hero; for (let f = 0; f < 6; f++) for (const G of h.list) { G.hid ||= ++Scene.n; if (!this.cache.has(`h${G.hid}.${h.k.toFixed(2)}.${f}`)) { this.big(h, G, f); return; } this.big(h, G, f).face(false); if (performance.now() - t0 > ms) return; } }

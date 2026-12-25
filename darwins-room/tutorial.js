@@ -3,7 +3,7 @@
    main.js calls: make() a run, ready(S) before a turn, steer(S, a) before a step, after(S, R) behind it, turn()/cards() to speak, hush() to fall silent. */
 (() => {
 const MAX = 8, SEED = 30, FOE = 'Duskfang', clamp = (x, a, b) => Math.min(b, Math.max(a, x)), foe = S => S.sp.find(s => s.name === FOE), you = S => S.sp[0], plain = s => s.replace(/<[^>]+>/g, '');
-const NUM = ['none', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'], num = n => NUM[n] || String(n), cap = s => s[0].toUpperCase() + s.slice(1);
+const NUM = ['none', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen'], num = n => NUM[n] || String(n), cap = s => s[0].toUpperCase() + s.slice(1);
 
 /* ---------- the arranged life ---------- */
 const BUTTONS = [['feed'], ['feed', 'breed'], ['feed', 'breed'], ['feed', 'breed', 'hide'], ['feed', 'breed', 'hide', 'roam']];
@@ -51,7 +51,7 @@ const LINES = {
   4: S => [
     { say: 'Gone home hungry. <b>Roam</b> evolves you twice as fast, but out there you have no cover.', mood: 'pleased', at: '[data-a=roam]', do: 'use', why: 'Roam, while they lick their wounds.' }],
   5: S => { const f = foe(S), a = f?.plan && SIM.answer(S, f, f.plan.trait); return [
-    { say: `You changed, so it changes. Duskfang is growing <b>${a ? a[0] : 'longer legs'}</b>, because of you.`, mood: 'thinking', at: '.box .foe', do: 'tap', why: 'Tap the Duskfang.' },
+    { say: `You changed, so it changes: <b>${a ? a[0] : 'longer legs'}</b>, because of you. <b>Tap the Duskfang.</b>`, mood: 'thinking', at: '@bad', do: 'tap' },
     { say: 'That is the whole game. Now <b>your turn</b>: any button. I shall only watch.', mood: 'idle', free: 1 }]; },
   6: () => [{ say: 'Two turns to the flag. Get there with <b>two of you alive</b> and your kind endures.', mood: 'speaking', free: 1 }],
   7: () => [{ say: 'The last night. Read your buttons, and choose well.', mood: 'thinking', free: 1 }],
@@ -93,19 +93,20 @@ const PX = 4, cut = (g, r, soft) => { const [a, b, c, d] = r.map((v, i) => Math.
 let last = 0; function frame(t) {
   raf = 0; const q = st(); if (!q || q.free) return; raf = requestAnimationFrame(frame); if (t - last < 30) return; last = t; if (!X.sheet.hidden) { root.hidden = true; return; } root.hidden = false;
   const r = spot(), s = X.panel.querySelector('.box.talk, .say'); if (!r) { hole.hidden = hand.hidden = true; if (q.at[0] === '@' && ++q.lost > 40) q.do === 'tap' && step(); return; } q.lost = 0; box = !box || calm() ? r : box.map((v, i) => Math.abs(r[i] - v) < 3 ? r[i] : v + (r[i] - v) * .34);
-  const W = Math.ceil(innerWidth / PX), H = Math.ceil(innerHeight / PX), b = s?.getBoundingClientRect(), k = [W, H, ...box.map(v => Math.round(v / PX)), b && b.top | 0, b && b.bottom | 0].join(); if (k !== drawn) { drawn = k; if (dim.width !== W || dim.height !== H) { dim.width = W; dim.height = H; } const g = dim.getContext('2d'); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, W, H); g.fillStyle = '#0a0820a8'; g.fillRect(0, 0, W, H); if (b) { const f = s.querySelector('i')?.getBoundingClientRect(); cut(g, [b.left - 4, Math.min(b.top, f ? f.bottom - 100 : b.top) - 4, b.right + 4, b.bottom + 4]); } cut(g, box, 1); }
+  const deal = /card/.test(q.at), W = Math.ceil(innerWidth / PX), H = Math.ceil(innerHeight / PX), b = s?.getBoundingClientRect(), k = [W, H, ...box.map(v => Math.round(v / PX)), b && b.top | 0, b && b.bottom | 0].join(); if (k !== drawn) { drawn = k; if (dim.width !== W || dim.height !== H) { dim.width = W; dim.height = H; } const g = dim.getContext('2d'); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, W, H); g.fillStyle = '#0a082098'; const P = X.panel.getBoundingClientRect(), far = q.do === 'tap'; /* a lesson in the scene dims everything else; one on a button leaves the scene its light */ if (!deal) g.fillRect(far ? 0 : P.left / PX | 0, far ? 0 : P.top / PX | 0, W, H); if (b) { const f = s.querySelector('i')?.getBoundingClientRect(); cut(g, [b.left - 4, Math.min(b.top, f ? f.bottom - 100 : b.top) - 4, b.right + 4, b.bottom + 4]); } if (!deal) cut(g, box, 1); }
   hole.hidden = q.do !== 'tap'; if (!hole.hidden) hole.style.cssText = `left:${box[0]}px;top:${box[1]}px;width:${box[2] - box[0]}px;height:${box[3] - box[1]}px`;
-  hand.hidden = false; const many = q.do === 'use' && /,|card/.test(q.at), below = box[3] + 34 < innerHeight && !(b && box[3] < b.top && box[3] + 40 > b.top && q.do === 'use'), x = clamp(many ? box[2] - 44 : (box[0] + box[2]) / 2 - 8, 4, innerWidth - 44), y = below ? box[3] - 12 : box[1] - 38, bob = calm() ? 0 : [0, 3, 6, 3][(t / 170 | 0) % 4]; hand.style.transform = many ? `translate(${Math.round(x)}px,${Math.round(Math.min(box[3], innerHeight) - 60 + bob)}px)` : `translate(${Math.round(x)}px,${Math.round(below ? y + bob : y - bob)}px)${below ? '' : ' scaleY(-1)'}`;
+  if (deal) { const ev = X.panel.querySelector('#ev'), e = ev && !ev.disabled ? ev : X.panel.querySelector('.card.up'), c = e.getBoundingClientRect(), z = e === ev ? c.right - 70 : c.left + 30, bob = calm() ? 0 : [0, 3, 6, 3][(t / 170 | 0) % 4]; hand.hidden = false; hand.style.transform = `translate(${Math.round(z)}px,${Math.round(Math.min(c.bottom, innerHeight - 8) - 30 + bob)}px)`; return; }
+  hand.hidden = false; const below = box[3] + 34 < innerHeight && !(b && box[3] < b.top && box[3] + 40 > b.top && q.do === 'use'), x = clamp((box[0] + box[2]) / 2 - 8, 4, innerWidth - 44), y = below ? box[3] - 12 : box[1] - 38, bob = calm() ? 0 : [0, 3, 6, 3][(t / 170 | 0) % 4]; hand.style.transform = `translate(${Math.round(x)}px,${Math.round(below ? y + bob : y - bob)}px)${below ? '' : ' scaleY(-1)'}`;
 }
-function step() { at++; met = null; if (at >= steps.length) return hush(); AUDIO.play('tap'); paint(); }
+function step() { at++; met = null; if (at >= steps.length) return hush(); AUDIO.play('tap'); X.mark(at); paint(); }
 function paint() {
   const q = st(); if (!q) return; const host = X.panel.querySelector('.tspace') || X.panel.querySelector('.box .feed'); if (!host) return hush();
-  X.app.dataset.tut = q.free ? 'free' : 'on'; const d = markup(q.say, q.mood); let rest = '';
-  if (host.classList.contains('feed')) { host.parentNode.classList.toggle('talk', !q.free); if (q.free) { host.querySelector('.say')?.remove(); host.insertAdjacentHTML('afterbegin', d); } else { if (/foe/.test(q.at)) rest = X.foe(); host.innerHTML = d + rest; X.fill(host); } host.scrollTop = 0; } else host.innerHTML = d; wakeAll(host);
+  X.app.dataset.tut = q.free ? 'free' : 'on'; const d = markup(q.say, q.mood);
+  if (host.classList.contains('feed')) { host.parentNode.classList.toggle('talk', !q.free); if (q.free) { host.querySelector('.say')?.remove(); host.insertAdjacentHTML('afterbegin', d); } else { host.innerHTML = d; } host.scrollTop = 0; } else host.innerHTML = d; wakeAll(host);
   X.panel.querySelectorAll('.taught').forEach(e => e.classList.remove('taught')); X.panel.querySelectorAll('.act').forEach(e => { const mine = q.free || q.at[0] !== '@' && e.matches(q.at); e.classList.toggle('taught', mine && !q.free); e.setAttribute('aria-disabled', !mine); });
   if (q.free) { root.hidden = true; on = false; return; } hole.setAttribute('aria-label', plain(q.say)); if (q.do === 'tap') { hole.hidden = false; hole.focus({ preventScroll: true }); } if (!raf) raf = requestAnimationFrame(frame);
 }
-function begin(l) { steps = l; at = 0; met = null; box = null; drawn = ''; on = l.length > 0; if (on) { q0(); paint(); } }
+function begin(l, from = 0) { steps = l; at = l[from] ? from : 0; met = null; box = null; drawn = ''; on = l.length > 0; if (on) { q0(); paint(); } }
 const q0 = () => { steps.forEach(q => { q.lost = 0; }); };
 function hush() { on = false; steps = []; met = null; root.hidden = true; hand.hidden = hole.hidden = true; if (X) { delete X.app.dataset.tut; X.panel.querySelectorAll('.box.talk').forEach(e => e.classList.remove('talk')); } cancelAnimationFrame(raf); raf = 0; clearTimeout(timer); }
 /* a tap on the wrong thing is answered, never obeyed */
@@ -120,7 +121,7 @@ hole.onclick = () => { const q = st(); if (q?.do === 'tap') step(); };
 globalThis.TUTOR = {
   MAX, LINES, DEAL, NOTES, make, ready, steer, after, hush, markup, wake: wakeAll,
   join(x) { X = x; document.body.append(root); },
-  turn(S, F) { hush(); begin((LINES[S.turn] || (() => []))(S, F)); }, cards(S) { hush(); begin(DEAL[S.turn] || []); },
-  get step() { return st(); }, get on() { return on; },
+  turn(S, F) { hush(); begin((LINES[S.turn] || (() => []))(S, F), S.beat?.[0] === S.turn ? S.beat[1] : 0); /* a reload goes on where it was */ }, cards(S) { hush(); begin(DEAL[S.turn] || []); },
+  get step() { return steps[at] || null; }, get on() { return on; },
 };
 })();

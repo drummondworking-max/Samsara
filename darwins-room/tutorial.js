@@ -43,7 +43,7 @@ const LINES = {
     { say: 'Your larder. Each gold bar is one turn of food. <b>Tap it.</b>', mood: 'speaking', at: '.chip.food', do: 'tap' },
     { say: 'Now turn food into young. Read the button, then <b>Breed</b>.', mood: 'pointing', at: '[data-a=breed]', do: 'use', why: 'First Breed. You can afford it.' }],
   2: S => [
-    { say: `${S.vow > 0 ? `It said ${S.vow} more, and ${S.vow} more came.` : 'It came out just as the button said.'} <b>Buttons keep their word</b>, give or take one.`, mood: 'pleased', at: '.chip', do: 'tap', why: 'Tap the heart: that is how many you are.' },
+    { say: `${S.vow > 0 ? `It said ${S.vow} more, and ${S.vow} more came.` : 'It came out just as the button said.'} <b>Buttons keep their word</b>, give or take one.`, mood: 'pleased', at: '.chip', do: 'tap', why: 'Tap the heart.' },
     { say: 'A skull! A pack is gathering. It strikes <b>next</b> turn. <b>Tap the skull.</b>', mood: 'surprised', at: '.track img[src]', skull: 1, do: 'tap' },
     { say: 'You always get one turn of warning. Use it: <b>Feed</b> while you can.', mood: 'thinking', at: '[data-a=feed]', do: 'use', why: 'They strike next turn. Eat now.' }],
   3: (S, F) => [

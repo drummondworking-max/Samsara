@@ -188,7 +188,7 @@ const GUIDE = [
   ['Worn out', 'An action that fills over two in five of your last ten turns or so wears further. This builds up over 12 turns, is milder on stage I, and waits until you know all four actions.'],
   ['Down to a handful', 'The first time 6 or fewer are left, the survivors change: an Epic upgrade, once a run. Below 5, too few find a mate and young come at 40% the rate.'],
   ['Chances', 'On one turn in three, and late in II and III on every second or more, something nearby suits one action. The buttons count it in. It favours what you did least lately, and may lead to another.'],
-  ['Challenges', 'Each founder has one. Win it with that founder’s starting parts; paint and shape are up to you. Each brings a coat and something to wear, and every third one a new mutation for the deck.'],
+  ['Challenges', 'Each founder has one, shown from your first win on II. Win it with that founder’s starting parts; paint and shape are up to you. Each brings a coat and something to wear, and every third one a new mutation for the deck.'],
   ['Things to wear', 'They change nothing but your looks. Two come with lineage levels 8 and 28, one for each challenge, one after 3 daily runs and one for reaching age 2 of deep time.'],
   ['Lineage levels', 'Every run brings one, won or lost, as long as it lasts 16 turns. Wins on II and III, medals and bounties bring more. Each level brings something named: a part, a coat or something to wear.'],
   ['The island', 'The first win on each of the fifteen stages brings something of its own: a new land, a new founder or a coat. The map says what. A little body room comes with every fourth lineage level.'],

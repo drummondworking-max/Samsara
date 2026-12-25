@@ -116,7 +116,7 @@ class Scene {
     if (W === this.W && H === this.H) return; const fx = W / (this.W || W), fy = H / (this.H || H), had = this.layers.length; this.W = W; this.H = H; this.hz = Math.round(H * .42); this.v = H / 300; this.cv.width = W; this.cv.height = H;
     const mk = () => { const c = canvas(W, H), g = c.getContext('2d', { willReadFrequently: true }); g.imageSmoothingEnabled = false; return [c, g]; };
     [this.ca, this.a] = mk(); [this.cn, this.n] = mk(); [this.cg, this.g] = mk(); [this.co, this.o] = mk(); this.b2 = canvas(W >> 1, H >> 1); this.cb = canvas(W >> 2, H >> 2);
-    for (const l of [this.bits, this.air || []]) for (const b of l) { b.x *= fx; b.y *= fy; if (b.floor < 9e3) b.floor *= fy; if (b.land) b.land *= fy; } if (this.trek) this.trek.x *= fx; if (this.biome) had ? this.restage(fx, fy) : this.build();
+    for (const l of [this.bits, this.air || []]) for (const b of l) { b.x *= fx; b.y *= fy; if (b.floor < 9e3) b.floor *= fy; if (b.land) b.land *= fy; } if (this.trek) this.trek.x *= fx; if (this.hero) this.suit(this.hero); if (this.biome) had ? this.restage(fx, fy) : this.build();
   }
   /* a new distance: the old land stands in, stretched, while the new one is painted a slice at a time */
   restage(fx, fy) {
@@ -438,8 +438,9 @@ class Scene {
   /* the fitting room: one of yours steps up close and large, and wears a change before anyone commits to it. low: css px where it stands */
   /* a big animal gets a wider view (it is drawn up to 1.7 times this size in front), until the player picks their own */
   roomy() { const S = this.S; if (!S || !this.W || this.hero) return; const s = creature(this.look(S, S.sp[0]), { a: 'idle', p: 0 }, bodyScale(S.sp[0].t.size), { dir: 1 }), f = this.k / this.k0, z = clamp(Math.min(this.H * f * .15 / s.h, this.W * f * .17 / s.w), .5, 1); if (Math.round(this.k0 * z) !== this.goal) { this.zoom = z; this.resize(); } }
-  model(G, list, low) { if (this.goal > this.k0) { this.zoomWas = this.zoom; this.zoom = 1; this.kv = this.k0; this.resize(); } const old = this.hero, a = old?.a || this.herd().sort((p, q) => Math.abs(p.x - .5) - Math.abs(q.x - .5))[0], y = low / this.css - 13, top = 44 / this.css; const h = this.hero = { a, y, cur: G, list: [G, ...list], t: old ? 1 : 0, k: old?.k }; if (!h.k) { h.k = 1.9; const s = this.big(h, G, 0); h.k = clamp(1.9 * Math.min((y - top) * .8 / (s.h * 2), this.W * .56 / (s.w * 2)), 1.05, 2.5); }
+  model(G, list, low) { if (this.goal > this.k0) { this.zoomWas = this.zoom; this.zoom = 1; this.kv = this.k0; this.resize(); } const old = this.hero, a = old?.a || this.herd().sort((p, q) => Math.abs(p.x - .5) - Math.abs(q.x - .5))[0], y = low / this.css - 13; const h = this.hero = { a, y, low, cur: G, list: [G, ...list], t: old ? 1 : 0, k: old?.k }; if (!h.k) this.suit(h);
     if (!old) for (const b of this.agents) if (!b.gone && !b.dead && !b.perch && !b.nap && b !== a) { const s = b.x < .5 ? -1 : 1; b.busy = 0; this.go(b, .5 + s * .38, clamp((y - 10 - this.yOf(0)) / this.deep() * (.2 + Math.random() * .7), 0, .8), .5, 'idle', () => { b.dir = s < 0 ? 0 : 4; b.wait = 6; }); } }
+  suit(h) { h.y = h.low / this.css - 13; h.k = 1.9; const s = this.big(h, h.list[0], 0); h.k = clamp(1.9 * Math.min((h.y - 44 / this.css) * .8 / (s.h * 2), this.W * .56 / (s.w * 2)), 1.05, 2.5 * Math.max(1, 1.6 / this.css)); }
   big(h, G, f) { G.hid ||= ++Scene.n; return this.spr(`h${G.hid}.${h.k.toFixed(2)}.${f}`, () => creature(G, { a: 'idle', p: f / 6 }, bodyScale(this.S.sp[0].t.size) * h.k, { dir: 1 })); }
   /* what is new on b, compared with a, when both stand on the same spot: how much of the animal, where, and its outline */
   delta(a, b) {

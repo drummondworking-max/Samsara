@@ -49,7 +49,7 @@ const LINES = {
   3: (S, F) => [
     { say: `They are here. In the open they would take ${num(Math.max(1, Math.round(F.feed.hunt?.n || 0)))} of you. <b>Hide!</b>`, mood: 'surprised', at: '[data-a=hide]', do: 'use', why: 'Not in the open. Hide!' }],
   4: S => [
-    { say: 'Gone home hungry. <b>Roam</b> evolves you twice as fast, but out there you have no cover.', mood: 'pleased', at: '[data-a=roam]', do: 'use', why: 'Roam, while they lick their wounds.' }],
+    { say: 'Gone home hungry. <b>Roam</b> evolves you twice as fast, but in the open.', mood: 'pleased', at: '[data-a=roam]', do: 'use', why: 'Roam, while they lick their wounds.' }],
   5: S => { const f = foe(S), a = f?.plan && SIM.answer(S, f, f.plan.trait); return [
     { say: `You changed, so it changes: <b>${a ? a[0] : 'longer legs'}</b>, because of you. <b>Tap the Duskfang.</b>`, mood: 'thinking', at: '@bad', do: 'tap' },
     { say: 'That is the whole game. Now <b>your turn</b>: any button. I shall only watch.', mood: 'idle', free: 1 }]; },

@@ -53,7 +53,7 @@ const LINES = {
   7: () => [{ say: 'The last night. Read your buttons, and choose well.', mood: 'thinking', free: 1 }],
 };
 const DEAL = {
-  2: [{ say: 'Your young came out different! <b>Tap a card</b> to try the change on.', mood: 'surprised', at: '#panel .card.tc', do: 'use', why: 'Tap a card. Trying costs nothing.' }, { say: 'Look at you. Try the others too, then press <b>Evolve</b> to keep one.', mood: 'pleased', at: '#panel .card.tc, #ev', do: 'use', why: 'A card, or Evolve.' }],
+  2: [{ say: 'Your young came out different! <b>Tap one</b> to try it on.', mood: 'surprised', at: '#panel .card.tc', do: 'use', why: 'Tap a card. Trying costs nothing.' }, { say: 'Look at you! <b>Evolve</b> keeps it.', mood: 'pleased', at: '#panel .card.tc, #ev', do: 'use', why: 'A card, or Evolve.' }],
   5: [{ say: 'Green helps, red costs. <b>Tap a sign</b> and it says its name.', mood: 'pleased', at: '#panel .card.tc, #ev', do: 'use', why: 'A card, then Evolve.' }],
 };
 /* the first real lives: one word about each new thing, once */

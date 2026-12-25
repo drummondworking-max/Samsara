@@ -17,7 +17,7 @@ function egg(c, { cut = 0, part, eyes = 0 } = {}) {
 function open(o) {
   const { scene, stage, coats } = o, calm = scene.calm, nest = document.createElement('div'); nest.id = 'nest'; close(); const L = live = { nest, raf: 0, picked: -1 }; stage.append(nest);
   const eggs = coats.map((c, i) => { const b = document.createElement('button'); b.setAttribute('aria-label', `Egg ${i + 1}, ${c.name}`); b.style.setProperty('--i', i); b.append(egg(c.c)); nest.append(b); b.onclick = () => pick(i); return b; });
-  const place = () => { const k = scene.css; nest.style.setProperty('--px9', k + 'px'); eggs.forEach((b, i) => { const s = b.firstChild; s.style.width = W * k + 'px'; b.style.left = scene.W * (.5 + (i - 1) * (scene.W < 200 ? .29 : .24)) * k + 'px'; b.style.top = scene.yOf(i === 1 ? .84 : .74) * k + 'px'; }); };
+  const place = () => { const k = scene.css; nest.style.setProperty('--px9', k + 'px'); eggs.forEach((b, i) => { const s = b.firstChild; s.style.width = W * k + 'px'; b.style.left = scene.W * (.5 + (i - 1) * (scene.W < 200 ? .29 : .24)) * k + 'px'; b.style.top = scene.yOf((i === 1 ? .1 : 0) + (scene.H - scene.hz > 150 && scene.H > scene.W ? .56 : .74)) * k + 'px'; }); };
   place(); L.ro = new ResizeObserver(place); L.ro.observe(stage);
   const show = (b, c) => { const old = b.firstChild; c.style.width = c.width * scene.css + 'px'; old.replaceWith(c); };
   function pick(i) {

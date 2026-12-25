@@ -427,7 +427,7 @@ stage.addEventListener('click', e => { if (screen !== 'run' || e.target.closest(
 
 /* ---------- the end ---------- */
 /* the march: first ancestor to last descendant, walking the same way, on their own ground at their own hour */
-function march(cv, steps, lost) { const q = ART.lineage(steps, 195, { height: 76, biome: S.biome, lost }); cv.width = q.width; cv.height = q.height; cv.getContext('2d').drawImage(q, 0, 0); return q.at; }
+function march(cv, steps, lost) { const q = ART.lineage(steps, 195, { height: 76, biome: S.biome, lost }); cv.width = q.width; cv.height = q.height; cv.getContext('2d').drawImage(q, 0, 0); return steps.map((_, i) => q.at[q.of.indexOf(i)]); } /* a line of long bodies shows fewer: no place, no label */
 const show4 = () => { const l = album().steps, mid = l.slice(1, -1); const best = mid.slice().sort((a, b) => b.w - a.w || a.t - b.t).slice(0, 5); return [l[0], ...mid.filter(q => best.includes(q)), ...(l.length > 1 ? [l.at(-1)] : [])]; };
 function end() {
   app.dataset.q = ''; busy = false; scene.finTo = scene.fin = 0; AUDIO.push(0); AUDIO.pack(0); AUDIO.deep(0);
@@ -449,7 +449,7 @@ function end() {
   show('end', `${pages[page]}<div class="row end"><button class="b" id="stats" style="flex:0 0 auto">Stats</button>${more ? `<button class="b ${page && /data-c=/.test(pages[page]) ? '' : 'main'}" id="on">${page ? /data-c=/.test(pages[page]) ? 'Take none' : 'Next' : gifts.length > 1 ? `See the ${gifts.length} things you won` : 'See what you won'}</button>` : `<button class="b" id="ed">New species</button><button class="b main" id="ag">${won && !S.daily ? 'Next stage' : 'Try again'}</button>`}</div>`);
   panel.classList.toggle('turned', !!page); $('#stats').onclick = () => stats(); if (more) $('#on').onclick = () => { AUDIO.play('tap'); result.page = page + 1; end(); panel.scrollTop = 0; };
   app.classList.toggle('lost', !won); $('#hero').innerHTML = `<h2 style="font-size:clamp(34px,${Math.min(17, 150 / S.name.length).toFixed(1)}vw,96px)">${esc(S.name)}</h2><p>${won ? 'endures' : 'is gone'}</p>`; if (!result.seen) { result.seen = 1; scene.wx = null; scene.moodTo = scene.mood = scene.darkTo = scene.dark = 0; if (won) { scene.todTo = scene.tod = 2.1; scene.wx = 'bloom'; if (!scene.fest) scene.party(); } else { scene.todTo = scene.tod = 2.75; scene.wx = 'rain'; scene.grave = 1; scene.agents = scene.agents.filter(a => a.kind !== 'you'); } }
-  if (panel.querySelector('.march')) { const c = panel.querySelector('.march canvas'), x = march(c, row, !won); panel.querySelectorAll('.march span').forEach((e, i) => e.style.left = clamp(x[i], row.length > 4 ? 3 : 8, 92) + '%'); } tease();
+  if (panel.querySelector('.march')) { const c = panel.querySelector('.march canvas'), x = march(c, row, !won); panel.querySelectorAll('.march span').forEach((e, i) => x[i] === undefined ? e.hidden = true : e.style.left = clamp(x[i], row.length > 4 ? 3 : 8, 92) + '%'); } tease();
   panel.querySelectorAll('[data-n]').forEach(i => i.append(CREATOR.crop(...news[i.dataset.n].slice(0, 2), mine().D))); panel.querySelectorAll('[data-k]').forEach(i => i.append(CREATOR.crop(...claim[i.dataset.k].slice(0, 2), mine().D)));
   /* a look just won: a dark shape first, then your own animal in it */
   panel.querySelectorAll('[data-look]').forEach((e, i) => { e.append(CREATOR.shot(CREATOR.genome({ ...mine().D, wear: e.dataset.look }))); setTimeout(() => { if (e.isConnected) { e.classList.add('on'); AUDIO.play('form'); } }, 600); });

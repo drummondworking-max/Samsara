@@ -82,7 +82,7 @@ function crop(slot, id, D, big = 1.7) {
 const copy = c => { const o = canvas(c.width, c.height); o.getContext('2d').drawImage(c, 0, 0); o.style.cssText = c.style.cssText; return o; };
 
 /* what sets a body apart from the founders, not what is merely high */
-const GOOD = ['fert', 'stealth', 'speed', 'sense', 'bite', 'armor', 'gut', 'size', 'heat', 'cold'], TIC = { fert: 'breed', stealth: 'hide', sense: 'eye', gut: 'feed', heat: 'sun' }, icon = (k, z = 2) => GAME.ico(TIC[k] || k, z);
+const GOOD = ['fert', 'stealth', 'speed', 'sense', 'bite', 'armor', 'gut', 'size', 'heat', 'cold'], TIC = { fert: 'breed', stealth: 'hide', sense: 'eye', gut: 'gut', heat: 'sun' }, icon = (k, z = 2) => GAME.ico(TIC[k] || k, z);
 let ranks = null; function edge(d, t = traitsOf(d)) {
   ranks ||= Object.fromEntries(GOOD.map(k => { const v = FOUNDERS.map(f => traitsOf(fresh(f))[k]), m = v.reduce((a, b) => a + b) / v.length; return [k, [m, Math.sqrt(v.reduce((a, b) => a + (b - m) ** 2, 0) / v.length) || 1]]; }));
   const l = GOOD.map(k => [k, (t[k] - ranks[k][0]) / ranks[k][1] + (t[k] > 4 ? .3 : 0)]).sort((a, b) => b[1] - a[1]); return { up: l.slice(0, 2).map(q => q[0]), down: l.filter(q => !/heat|cold/.test(q[0])).at(-1)[0], t }; }

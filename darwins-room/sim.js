@@ -743,7 +743,7 @@ function skip(S) { S.food = Math.min(foodCap(S), S.food + me(S).pop * .8); }
 function settler(S, d) {
   if (!S.heirs || !/herb|carn|omni/.test(d.kind)) return d; const free = S.heirs.filter(h => !S.sp.some(s => s.name === h.name)), i = S.heirs.indexOf(free.find(h => h.diet === d.kind) || free.find(h => h.diet === 'omni' || d.kind === 'omni')); if (i < 0) return d;
   const h = S.heirs.splice(i, 1)[0], T = Object.fromEntries(TK.map((k, j) => [k, Math.max(0, h.t[j] || 0)])), sum = o => TK.reduce((n, k) => n + Math.max(0, o[k] || 0), 0), f = sum(d.t) / Math.max(1, sum(T)), t = {}; for (const k of TK) if (T[k] * f >= .5) t[k] = Math.round(T[k] * f); t.size = Math.max(1, d.t.size || 1); if (d.kind !== 'herb') t.bite = Math.max(t.bite || 0, Math.min(d.t.bite || 0, 3));
-  return { name: h.name, kind: d.kind, pop: d.pop, t, look: { ...h.parts, c: h.c, pat: h.pat || 0 }, apex: d.apex, gift: d.gift, heir: h.at };
+  return { name: h.name, kind: d.kind, pop: d.pop, t, look: { ...h.parts, c: h.c, pat: h.pat || 0, heir: h.at, was: h.big || '' }, apex: d.apex, gift: d.gift, heir: h.at };
 }
 function invaders(S, n) {
   const here = new Set(S.sp.map(s => s.name)), [nat, ...mix] = BIOMES[S.biome].arrive[n].slice(1).map(d => BIOMES[S.biome].alt?.find(a => a.for === d.name && S.alt?.includes(a.name)) || d).filter(d => !here.has(d.name)), list = [nat, mix.length && pick({ rng: S.seed + n * 7919 | 0 }, mix)].filter(Boolean); // from the seed, so a reloaded save offers the same pair

@@ -405,14 +405,8 @@ const BIOMES = {
     ],
   },
 };
-/* One great animal to a land. Not met anywhere yet: proposals */
-const STARS = {
-  forest: S('Oakenhart', 'herb', 1, { size: 9, speed: 3, armor: 5, bite: 3 }, g('lope', 'molar', 'bead', 'nub', 'hoof', 'fore', 'fur', 'stub', ['#7a4c38', '#e0b484', '#4a2c2c'], 0, 0, { feat: 'oak', big: 1.5 }), { mix: 'Oak × hart', star: 1 }),
-  city: S('Tramapede', 'omni', 1, { size: 9, speed: 5, armor: 6, bite: 5 }, g('slink', 'mixed', 'wide', 'feeler', 'none', 'none', 'hide', 'none', ['#26989e', '#faf0d4', '#2c2646'], 0, 0, { feat: 'tram', big: 1.3, leg: 9, n: [[-31, 0, 5], [-15, 0, 5], [3, 0, 5], [15, -1.5, 5.4], [21, -3, 7]] }), { mix: 'Tram × centipede', star: 1 }),
-  desert: S('Dromedune', 'herb', 1, { size: 9, speed: 2, armor: 4, heat: 6 }, g('lope', 'molar', 'bead', 'nub', 'hoof', 'fore', 'fur', 'whip', ['#b85c40', '#ffd8a0', '#6e3430'], 0, 0, { feat: 'dune', big: 1.5, n: [[-12, 0, 6], [-4, 0, 6], [5, -.6, 6.4], [12, -6, 3.6], [17, -13, 4.8]] }), { mix: 'Dune × dromedary', star: 1 }),
-  beach: S('Old Galleon', 'carn', 1, { size: 9, speed: 2, armor: 8, bite: 7 }, g('apple', 'none', 'hunter', 'none', 'crab', 'pincer', 'hide', 'none', ['#3a6ca8', '#f0a878', '#22406e'], undefined, { arms: { s: 1.5 } }, { feat: 'galleon', big: 1.35 }), { mix: 'Shipwreck × hermit crab', star: 1 }),
-  mountain: S('Auroray', 'herb', 1, { size: 9, speed: 5, cold: 6 }, g('disc', 'none', 'wide', 'none', 'none', 'none', 'hide', 'none', ['#3a4488', '#a8b4f0', '#1c1e50'], 0, 0, { feat: 'ray', big: 1.35 }), { mix: 'Aurora × manta ray', star: 1 }),
-};
+/* One great animal to a land, met at most once a run. great.js draws them and brings them on stage */
+const STARS = { forest: ['Oakenhart', 'Oak × hart'], city: ['Tramapede', 'Tram × centipede'], desert: ['Dromedune', 'Dune × dromedary'], beach: ['Old Galleon', 'Shipwreck × hermit crab'], mountain: ['Auroray', 'Aurora × manta ray'] };
 const ORDER = ['forest', 'city', 'desert', 'beach', 'mountain'];
 
 const WEATHER = {

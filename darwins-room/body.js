@@ -939,9 +939,9 @@ function weathered(s, sky) {
 }
 
 /* the Unseen are not quite there: their feet thin out into the air, pixel by pixel */
-/* Unseen: the ground shows through it. What stays is a chequered line around it and its eyes, and whatever an earlier Form left on it */
+/* Unseen: the ground shows through it. What stays is a stitched line around it and its eyes, and whatever an earlier Form left on it */
 function unseen(s, sign) { const { w, h, eye } = s, A = new Uint32Array(s.A.data.buffer), L = [A, ...[s.N, s.G].filter(Boolean).map(I => new Uint32Array(I.data.buffer))], old = A.slice(), sg = sign.flatMap(c => [c, c.map((v, i) => v * [.7, .64, .72][i])]).map(word), face = i => eye[i] === 2 || eye[i - 1] === 2 || eye[i + 1] === 2 || eye[i - w] === 2 || eye[i + w] === 2, rim = word(C(FORM.ghost.ring)), out = i => !old[i] || old[i] === rim;
-  for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) { const i = y * w + x, v = old[i]; if (!v || face(i) || sg.some(c => gap(c, v) < 700)) continue; const edge = lumen(v) < 32 && (out(i - 1) || out(i + 1) || out(i - w) || out(i + w)), odd = x + y & 1; if (v === rim || edge && !odd) continue; for (const a of L) a[i] = 0; } }
+  for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) { const i = y * w + x, v = old[i]; if (!v || face(i) || sg.some(c => gap(c, v) < 700)) continue; const edge = lumen(v) < 32 && (out(i - 1) || out(i + 1) || out(i - w) || out(i + w)), gap5 = (x + y * 3) % 5 > 2; if (v === rim || edge && !gap5) continue; for (const a of L) a[i] = 0; } }
 
 /* One of yours, gone wild: the body is as you left it, but the moon has had it ever since. It is bleached to bone, with a breath of its old colours, and its eyes are blank blue lights. 1 pale; 2 midnight, for a player who is pale */
 const FERAL = [0, [[84, 88, 148], [168, 178, 214], [246, 248, 252]], [[24, 22, 54], [50, 54, 108], [104, 122, 182]]], WISP = [96, 208, 255], HALO = [176, 206, 250];

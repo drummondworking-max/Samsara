@@ -415,3 +415,8 @@ u.up,u.dn{display:inline-block;width:0;height:0;border:6px solid transparent;mar
 @media(max-aspect-ratio:1/1){[data-screen=end]:has(.loss) #stage{flex:1 1 27dvh!important}[data-screen=end]:has(.loss) #panel{flex:0 1 auto;min-height:0}}
 @media(max-aspect-ratio:1/1) and (max-height:720px){.loss{gap:7px}.loss .help{font-size:15px;line-height:1.25}.loss .next .s,.loss h3{display:none}.kept button{min-height:76px;padding:4px 2px}.kept em{font-size:17px}.line9{height:44px}.line9 i canvas{height:34px}.sum9{padding:4px 10px}[data-screen=end]:has(.loss) #stage{flex-basis:23dvh!important}[data-screen=end]:has(.loss) #hero{padding-top:14px}}
 .road em.dim{color:var(--dim)}@media(min-aspect-ratio:1/1) and (max-height:480px){.loss{gap:8px}.loss h3,.loss .next .s{display:none}}
+.kept b{white-space:nowrap}.kept button[data-wear] b,.kept button:not(:first-child) b{white-space:normal}
+@media(min-aspect-ratio:1/1){.loss .kept{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(min-aspect-ratio:1/1) and (max-height:480px){#sheet .book .plate{height:auto;min-height:104px;align-content:center;grid-template-columns:130px 1fr}#sheet .book .plate i{width:130px;height:92px;grid-row:1/3}#sheet .book .plate>:not(i){align-self:end;justify-self:start}#sheet .book .plate>:last-child{align-self:start}.few{gap:4px}.few>span{width:58px}.few i{width:38px}.loss .kept button{min-height:70px}}
+@media(min-aspect-ratio:1/1) and (max-height:480px){.loss{gap:6px}.kept button>i{height:42px}.loss .kept button{gap:2px;padding:3px 2px}.few{gap:2px}}
+#tell .bare{display:block}

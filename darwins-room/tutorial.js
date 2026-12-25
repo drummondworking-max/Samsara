@@ -62,6 +62,11 @@ const DEAL = {
 };
 /* the first real lives: one word about each new thing, once */
 const NOTES = {
+  forest: 'Nuts are ripening, one a turn. <b>Breed</b> when there are three or more: a litter raised on nuts is a large one.',
+  city: 'They empty the bins every six turns. The clever ones <b>Feed the turn before</b>, when they are full.',
+  desert: 'Four swallows, and the sun drinks one a turn. <b>Roam</b> before the last. By night it costs nothing.',
+  beach: 'The sea comes twice a day. <b>Feed while it is out</b>, by dawn and day. By night, raise your young.',
+  mountain: 'Listen to the snow. Three layers and a <b>Roam</b> brings it down on them. Five, and it is you: <b>Hide.</b>',
   kin: 'Look at its face. <b>It was you</b>, once. Call it, and it may remember.',
   stand: 'I have seen <b>four</b> become forty. I have also seen the other thing. Bet, or carry on.',
   bare: 'An empty larder has a way of <b>emptying the herd</b>. Keep half a turn of food back.',

@@ -77,11 +77,27 @@ function figure(m) {
   const X = -3, A = -14 + Y, [a, b] = arm; p.leaf(X, A, X + a * .92, A + b * .92, 2.4, COAT, b > 0 && !m.book ? -1 : 0); p.blob(X + a + 1, A + b, 1.9, 1.8, SKIN); if (m.tip) rows(p, [[A + b - 1, X + a + 2, X + a + 6]], SKIN, 1, 1); if (m.book) { dot(p, X + a + 2, A + b - 4, 1, 4, FINCH[2]); }
   return p.done(.08, .9, INK); /* lit like an animal, not like a bush */
 }
+/* the same man from afar, for a run: the animals are the big ones there. Drawn anew at the same pixel, not shrunk */
+function afar(m) {
+  const { arm = [3, 4], leg = 0, dy = 0, lift = 0, hop = 0, mouth = 0 } = m, p = new ART.Paint(() => .5, 48, 44), G = (dy ? 1 : 0) - (lift ? 1 : 0), Y = G + 3, k = .55, l = leg * .5;
+  if (m.arm2) { const [a, b] = m.arm2; p.leaf(-3, -8 + Y, -3 + a * k, -8 + b * k + Y, 1.4, COAT); dot(p, -4 + a * k, -9 + b * k + Y, 2, 2, SKIN[2]); }
+  for (const x of [-2 - l, 2 + l]) rows(p, [[-1, x - 1, x], [0, x - 1, x + 1]].map(([y, a, b]) => [y, round(a), round(b)]), HAT, 1, 1);
+  rows(p, [[-10, -3, 3], [-9, -4, 4], [-8, -4, 4], [-7, -4, 4], [-6, -4, 4], [-5, -5, 5]].map(([y, a, b]) => [y + Y, a, b]), COAT, 1, 2); dot(p, 1, -7 + Y, 2, 2, VEST[2]);
+  rows(p, [-16, -15, -14, -13].map(y => [y + Y, -3, 4]), SKIN, 1, 1);
+  const L = []; [[-4, 5], [-4, 5], [-3, 5], [-2, 5], [-1, 4], [0, 3]].forEach(([a, b], j) => { for (let x = a; x <= b; x++) L.push([x, -13 + j + Y, HAIR[x > 3 || j > 4 ? 1 : 2]]); }); p.part(L, HAIR[0]); for (let y = -16; y < -12; y++) dot(p, -4, y + Y, 2, 1, HAIR[1]);
+  if (mouth) dot(p, 1, -11 + Y, 2, 1 + (mouth > 1), INK); dot(p, 5, -14 + Y, 2, 1, SKIN[2]);
+  for (const x of [1, 4]) { if (!m.blink && !m.down) dot(p, x, -15 + Y - (m.big ? 1 : 0), 1, m.big ? 2 : 1, INK); dot(p, x - 1, -16 + Y - (m.big ? 1 : 0), 2, 1, HAIR[3]); }
+  rows(p, [[-20, -2, 2], [-19, -3, 3], [-18, -3, 3]].map(([y, a, b]) => [y + Y, a, b]), HAT, 1, 1); dot(p, -3, -18 + Y, 7, 1, BAND); rows(p, [[-17 + Y, -5, 6]], HAT, 1, 2);
+  { const y = -21 + Y - (hop ? 2 : 0); p.part([[-2, y, FINCH[1]], [-1, y, FINCH[2]], [0, y, FINCH[2]], [1, y, FINCH[2]], [0, y - 1, FINCH[3]], [1, y - 1, FINCH[2]], [2, y - 1, BEAK]], INK); }
+  if (m.book) { rows(p, [[-8 + Y, 3, 8], [-7 + Y, 3, 8]], [INK, PAGE, PAGE, WHITE], 1, 1); dot(p, 3, -6 + Y, 6, 1, BOOK[2]); }
+  const [a, b] = arm; p.leaf(-2, -8 + Y, -2 + a * k, -8 + b * k + Y, 1.4, COAT); dot(p, -2 + a * k, -9 + b * k + Y, 2, 2, SKIN[2]); if (m.book) dot(p, 1 + a * k, -11 + b * k + Y, 1, 2, FINCH[2]);
+  return p.done(.08, .9, INK);
+}
 const kept = new Map(), keep = (k, f) => { if (!kept.has(k)) kept.set(k, f()); return kept.get(k); };
 /* shot: the same picture on a canvas that never changes size, for the page: feet or shoulders always on the same spot */
 const offer = (T, make, id, W, H, ox) => { const go = (k, i = 0) => { if (!T[k]) k = 'idle'; const n = T[k].f.length; i = ((i | 0) % n + n) % n; return keep(id + k + i, () => make(T[k].f[i])); }; go.n = k => (T[k] || T.idle).f.length; go.t = k => (T[k] || T.idle).t; go.shot = (k, i) => { const s = go(k, i), l = s.lit(), c = ART.canvas(W, H); c.getContext('2d').drawImage(l, round(ox - s.ox + .5), H - l.height); return c; }; return go; };
 ART.darwin = offer(MOOD, bust, 'b', 52, 52, 21); ART.darwin.moods = Object.keys(MOOD);
-ART.darwinFigure = offer(STAND, figure, 'f', 40, 48, 18); ART.darwinFigure.poses = Object.keys(STAND);
+ART.darwinFigure = offer(STAND, figure, 'f', 40, 48, 18); ART.darwinFigure.poses = Object.keys(STAND); ART.darwinAfar = offer(STAND, afar, 'v', 28, 32, 12);
 
 /* the march. More than max bodies: the first, the last, and the weightiest between, in their order */
 const chosen = (l, max) => { if (l.length <= max) return l.map((_, i) => i); const mid = l.map((q, i) => i).slice(1, -1), w = i => l[i].w ?? 0, flat = mid.every(i => w(i) === w(1)); const best = flat ? Array.from({ length: max - 2 }, (_, k) => mid[round((k + .5) / (max - 2) * mid.length - .5)]) : mid.sort((a, b) => w(b) - w(a) || b - a).slice(0, max - 2).sort((a, b) => a - b); return [0, ...best, l.length - 1]; };

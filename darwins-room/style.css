@@ -81,7 +81,7 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid
 .line.new{animation:in .25s steps(4) both}
 @keyframes in{from{opacity:0;transform:translateX(-8px)}}
 .line.tip{color:var(--gold)}
-.line.pack{order:-1;padding:4px 8px;margin:-2px 0 2px;background:#5a1f2c;color:#ffe9dc}.line.pack.now{background:#a8283a}.act.urge{box-shadow:inset 0 0 0 3px var(--gold),inset 0 -6px 0 #0003}
+.line.pack{padding:3px 8px;margin:-2px 0 1px;background:#5a1f2c;color:#ffe9dc}.line.pack.now{background:#a8283a}.act.urge{box-shadow:inset 0 0 0 3px var(--gold),inset 0 -6px 0 #0003}
 .track i.hunt{background:var(--bad)!important}
 .acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;flex:none}
 .act{background:var(--lift);padding:6px 10px 9px 9px;text-align:left;box-shadow:inset 0 0 0 3px color-mix(in srgb,var(--edge) 55%,transparent),inset 0 -6px 0 #0003;min-height:66px;display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:2px 7px;align-items:center;align-content:center}
@@ -349,7 +349,7 @@ u.up,u.dn{display:inline-block;width:0;height:0;border:6px solid transparent;mar
 .tspace .say p{padding-top:14px}
 .pl[hidden]{display:none}.ban.isle{background:#140f30;top:calc(8px + env(safe-area-inset-top));padding:7px 12px 9px;z-index:3}.ban.isle.low{top:auto;bottom:0}.ban.isle b{font-size:min(34px,8.4vw)}.ban.isle span{font-size:16px}.pl.gate{width:130px;margin-left:-65px;height:104px;margin-top:-88px}.pl.gate span{background:#fff0a0;color:#2a1c10}
 @media(max-aspect-ratio:1/1){[data-screen=end].lift #stage{flex-basis:58dvh!important}}.lift #hero{display:none}
-@media(max-aspect-ratio:1/1) and (min-height:721px){[data-screen=run][data-tut=free] #stage{flex-basis:51dvh}}
+@media(max-aspect-ratio:1/1) and (min-height:721px){[data-screen=run] #stage{flex-basis:54dvh}[data-screen=run][data-tut=free] #stage{flex-basis:51dvh}}
 
 /* the road to a Form: pips that fill, and a flag at the end */
 .way{display:inline-flex;align-items:center;gap:4px;margin-left:auto;flex:none}.way i{width:15px;height:13px;background:#0008;box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--gold) 60%,transparent)}.way i.full{background:var(--gold)}.way i.soon{background:color-mix(in srgb,var(--gold) 55%,transparent);animation:soon .8s steps(2) infinite alternate}.way i.new{animation:pip .5s steps(6) calc(.45s + var(--i)*.25s) both}.way .px-i{margin-left:1px}@keyframes soon{to{background:#0006}}@keyframes pip{0%{background:#0006;transform:none}40%{background:#fff;transform:scale(1.7)}100%{background:var(--gold);transform:none}}

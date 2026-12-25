@@ -690,7 +690,11 @@ function formOk(S, id) { return perkOk(S, FORMS[id].perk) && !(id === 'wind' && 
 /* does the whole promise on the card still fit under what the habit can do? */
 const fits = (S, o) => (S.perks[o.id]?.v || 0) + RARITY[o.rar].m / (PERKS[o.id].min ? RARITY[PERKS[o.id].min].m : 1) <= PERKS[o.id].cap;
 /* rough worth of a card right now: the better of Feed and Breed over the next four turns of the day */
-const gauge = (S, o) => { let n = 0; const C = clone(S); C.chance = null; C.hunt = null; take(C, o); for (let k = 0; k < 4; k++) { n += Math.max(value(C, 'feed'), value(C, 'breed'), value(C, 'hide')); C.turn++; } return n / 4; };
+/* what a card is worth is slow to find out, so it is remembered. think: one more answer for the hand about to be dealt, on a copy; true once all are known */
+const known = new Map(); let thin = Infinity;
+const gauge = (S, o) => { const key = JSON.stringify([S, o]); if (known.has(key)) return known.get(key); if (thin-- <= 0) throw known; if (known.size > 40) known.clear(); const n = measure(S, o); known.set(key, n); return n; };
+const think = (S, q) => { thin = 1; try { offers(clone(S), clone(q)); return true; } catch (e) { if (e !== known) throw e; return false; } finally { thin = Infinity; } };
+const measure = (S, o) => { let n = 0; const C = clone(S); C.chance = null; C.hunt = null; take(C, o); for (let k = 0; k < 4; k++) { n += Math.max(value(C, 'feed'), value(C, 'breed'), value(C, 'hide')); C.turn++; } return n / 4; };
 const mutOk = (S, id) => { const m = MUTS[id]; return (!m.wild || !!S.cards?.includes(id)) && !has(S, id) && !(m.swap && S.parts[m.swap[0]] === m.swap[1]) && !(id === 'giant' && has(S, 'dwarf')) && !(id === 'dwarf' && has(S, 'giant')) && !(id === 'stubbed' && S.lost) && !(grounded(S) && /^(wings|hooks|springs|sixlegs)$/.test(id)) && (!m.if || !!m.if(me(S).t, abil(S, me(S)), S.diet, S.parts)); };
 /* a fusion: the part, taken twice, and the habit. One a run */
 const fused = S => (S.mut || []).find(id => FUSE[id]);
@@ -862,5 +866,5 @@ function ahead(S) {
 /* Hunting pressure on you right now, for intent display. */
 function threats(S, action) { return forecast(S, action || 'feed').eatenBy.filter(e => e.n > .08).sort((a, b) => b.n - a.n); }
 
-globalThis.SIM = { great, spent, release, nutty, BINS, bins, NUTS, nuts, strangers, longest, callers, call, water, WATER, slope, SNOW, stand, stands: () => RULES.STANDS.map(w => w.id), ahead, toward, steps, paths, asks, aim, tide, swims, grand, heir, tale, bodyAt, earn, renew, gifts, isle, friend, home, levelCoats, promises, answer, breaks, bounties, bountyFor, bountyText, bounty, coatsOf, lesson, banned, fused, fusions, trial, wild, score, daily, record, worn, value, gauge, has, mutOk, fuseState, nearFuse, awake, abil, access, opens, tax, slots, LIMIT, SHELL, strike, newRun, step, offers, take, skip, invaders, invade, accept, forecast, threats, grazed, attention, dominion, need, foodCap, heads, me, edge, envOf, exposure, formState, formOk, offerTraits, eats, clone, rnd, TK, buildTraits };
+globalThis.SIM = { great, spent, release, nutty, BINS, bins, NUTS, nuts, strangers, longest, callers, call, water, WATER, slope, SNOW, stand, stands: () => RULES.STANDS.map(w => w.id), ahead, toward, steps, paths, asks, aim, tide, swims, grand, heir, tale, bodyAt, earn, renew, gifts, isle, friend, home, levelCoats, promises, answer, breaks, bounties, bountyFor, bountyText, bounty, coatsOf, lesson, banned, fused, fusions, trial, wild, score, daily, record, worn, value, gauge, has, mutOk, fuseState, nearFuse, awake, abil, access, opens, tax, slots, LIMIT, SHELL, strike, newRun, step, offers, think, take, skip, invaders, invade, accept, forecast, threats, grazed, attention, dominion, need, foodCap, heads, me, edge, envOf, exposure, formState, formOk, offerTraits, eats, clone, rnd, TK, buildTraits };
 })();

@@ -2,7 +2,7 @@
 const { chromium } = require('playwright'), path = require('path'), fs = require('fs');
 (async () => {
   const [w, h, out] = [+process.argv[2] || 390, +process.argv[3] || 844, process.argv[4]], E = process.env, b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] }), errs = [], t0 = Date.now();
-  const p = await b.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 1, hasTouch: true, reducedMotion: E.CALM ? 'reduce' : 'no-preference' }); p.on('pageerror', e => errs.push(e.stack)); if (!E.FONTS) await p.route(/googleapis|gstatic/, r => r.abort());
+  const p = await b.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: +E.DPR || 1, hasTouch: true, reducedMotion: E.CALM ? 'reduce' : 'no-preference' }); p.on('pageerror', e => errs.push(e.stack)); if (!E.FONTS) await p.route(/googleapis|gstatic/, r => r.abort());
   await p.goto('file://' + path.join(__dirname, '../index.html')); if (E.SAVE) { await p.evaluate(s => localStorage.setItem('darwins-room.v1', s), fs.readFileSync(E.SAVE, 'utf8')); await p.reload(); }
   await p.waitForSelector('#new,#how'); if (E.SAVE) { await p.click('#how'); await p.click('#school'); } else await p.click('#new');
   await p.evaluate(() => { const f = GAME.scene.play; GAME.scene.play = function (...a) { const t = f.apply(this, a); globalThis.PLAYED = (globalThis.PLAYED || 0) + t; return t; }; });

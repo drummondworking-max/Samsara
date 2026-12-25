@@ -197,5 +197,22 @@ function tale(S, A, N, G, cam) {
     else { /* a slab of snow lets go of the far peak */ const cx = W * .84 + x0; for (let i = 0; i < 90; i++) { const v = hash(i, k), z = clamp(u * 2.2 - v * .5, 0, 1.2), y = hz * .42 + z * hz * .46; if (z <= 0 || u > .75 + v * .25) continue; const b = 2 + floor(hash(i, 4) * 5 * z); p(i % 3 ? '#f6faff' : '#c4d4f0', cx + (hash(i, 6) - .5) * (6 + z * 40 * V) + sin(z * 5) * 6, y - hash(i, 8) * 9 * z, b, b); } }
   } })[S.biome]?.();
 }
-globalThis.LANDS = { LEAF, deep, tale, shrine, SHRINE, AIR, dress: (S, L, age) => ({ forest, desert, beach, mountain })[S.biome]?.(S, L, age), comet, lighthouse, garland, shafts };
+/* the two bets of the last stand, painted with the player's own animal: backs to a rock with eyes in the dark, or a small line over a hill against the evening */
+function bet(id, G, n) {
+  const W = 84, H = 52, c = canvas(W, H), g = c.getContext('2d'), R = (x, y, w, h, q) => { g.fillStyle = q; g.fillRect(round(x), round(y), w, h); }, one = (k, dir, p, a) => ART.creature(G, { a: a || 'idle', p }, k, { dir }).lit();
+  const fit = (most, tall, dir, p, a) => { let k = tall > 22 ? 1.25 : .84, s = one(k, dir, p, a); for (let i = 0; i < 4 && (s.width > most || s.height > tall); i++) s = one(k *= min(most / s.width, tall / s.height) * .98, dir, p, a); return s; };
+  if (id === 'hold') {
+    R(0, 0, W, H, '#0d0920'); for (let x = 0; x < W; x += 2) { const t = 9 + fbm(x * .09, 3.1) * 16 + abs(x - W / 2) * .34; for (let y = round(t / 2) * 2; y < H - 9; y += 2) { const e = fbm(x * .13 + 7, y * .13); R(x, y, 2, 2, y < t + 2 ? '#7a6ea8' : e > .56 ? '#4c4278' : e > .44 ? '#3a3162' : '#2a2350'); } }
+    for (let y = H - 10; y < H; y += 2) for (let x = 0; x < W; x += 2) { const d = hypot((x - W / 2) / 36, (y - H + 7) / 8); R(x, y, 2, 2, d < .7 ? '#8a6a5c' : d < 1 + hash(x, y) * .15 ? '#54405a' : '#1c1534'); }
+    const s = [0, 1, 2, 3].slice(0, n).map(i => ((q, f) => { if (!f) return q; const o = canvas(q.width, q.height), z = o.getContext('2d'); z.translate(q.width, 0); z.scale(-1, 1); z.drawImage(q, 0, 0); return o; })(fit(n > 2 ? 27 : 34, 28, 1, i * .23), i < n / 2)), gap = n > 1 ? min(17, 52 / n) : 0; s.forEach((q, i) => g.drawImage(q, round(W / 2 + (i - (n - 1) / 2) * gap - q.width / 2), H - 4 - q.height + (i % 2 ? 2 : 0)));
+    for (const [x, y, q] of [[4, 20, 0], [73, 15, 0], [3, 37, 1], [75, 34, 1]]) for (const o of [0, 5]) { R(x + o, y, 3, 2, q ? '#ffd040' : '#ff6a4a'); R(x + o + 1, y, 1, 2, '#2a0c1c'); }
+  } else {
+    ['#2c1c50', '#4a2a68', '#7a3a70', '#b04c68', '#e07a58', '#ffb060', '#ffe08a'].forEach((q, i, l) => { const y = round(H * .7 * i / l.length); R(0, y, W, H, q); if (i) for (let x = 0; x < W; x += 4) R(x + (i & 1) * 2, y - 1, 2, 1, q); });
+    for (let y = -9; y <= 9; y++) { const w = round(sqrt(81 - y * y)); R(62 - w, 30 + y, w * 2, 1, y > 3 ? '#ffd078' : '#fff2b8'); }
+    const top = x => 37 - sin((x + 6) / W * 2.6) * 9 + sin(x * .5) * .5; for (let x = 0; x < W; x += 2) { R(x, round(30 + sin(x * .11 + 1) * 3), 2, H, '#7a3a60'); } for (let x = 0; x < W; x++) { const y = round(top(x)); R(x, y, 1, H, '#241440'); R(x, y, 1, 1, '#f09858'); }
+    for (let i = 0; i < n; i++) { const s = fit(24, 21, 0, i * .27, 'walk'), x = 71 - i * 19 - (4 - n) * 8, q = canvas(s.width, s.height), z = q.getContext('2d'); z.drawImage(s, 0, 0); z.globalCompositeOperation = 'source-in'; z.fillStyle = '#180c30'; z.fillRect(0, 0, s.width, s.height); g.drawImage(q, x - (s.width >> 1), round(top(x)) - s.height + 1); }
+  }
+  return c;
+}
+globalThis.LANDS = { bet, LEAF, deep, tale, shrine, SHRINE, AIR, dress: (S, L, age) => ({ forest, desert, beach, mountain })[S.biome]?.(S, L, age), comet, lighthouse, garland, shafts };
 })();

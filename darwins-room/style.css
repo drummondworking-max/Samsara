@@ -93,15 +93,11 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid
 /* choices */
 .card{display:block;width:100%;flex:none;text-align:left;background:var(--lift);padding:9px 13px 10px;box-shadow:inset 0 0 0 3px color-mix(in srgb,var(--edge) 50%,transparent);font:400 15px/1.32 "Atkinson Hyperlegible",sans-serif}
 .card h3{font-size:23px;line-height:1.15;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 8px}.card h3 em{font-style:normal;font-size:18px;color:var(--dim);white-space:nowrap}
-.card.r1{box-shadow:inset 0 0 0 3px var(--rare)}.card.r1 h3 em{color:var(--rare)}
-.card.r2{box-shadow:inset 0 0 0 3px var(--epic)}.card.r2 h3 em{color:var(--epic)}
-.card.form{background:var(--gold);color:#2a1c10;box-shadow:inset 0 0 0 4px #fff3c0}.card.form em{color:#5a3a14!important}
+
 .card.pic{display:grid;grid-template-columns:84px minmax(0,1fr);gap:12px;align-items:center}.pic canvas{width:84px;height:72px;object-fit:contain;image-rendering:pixelated}
 .tr{display:flex;flex-wrap:wrap;gap:1px 12px;margin-top:1px}.tr b{color:var(--good)}.tr b.neg{color:var(--bad)}
 /* a card on offer: picture first, then what it does */
-.card.up{display:grid;grid-template-columns:62px minmax(0,1fr);gap:11px;align-items:center;animation:deal .32s steps(5) both}.card.up:nth-of-type(2){animation-delay:.07s}.card.up:nth-of-type(3){animation-delay:.14s}
-.card.up>i{display:grid;place-items:center;align-self:stretch;margin:-3px 0 -4px -7px;background:#0004}.card.up>i canvas{width:60px;height:56px;object-fit:contain;image-rendering:pixelated}.card.up>i{overflow:hidden}.card.up>i[data-th]{--at:50% 50%}.card.up>i[data-th] canvas{transform:scale(1.55);transform-origin:var(--at)}.card.up.r1>i{background:color-mix(in srgb,var(--rare) 26%,transparent)}.card.up.r2>i{background:color-mix(in srgb,var(--epic) 30%,transparent)}.card.up.form>i{background:#fff6}
-.card.r1,.card.r2,.card.form{position:relative;overflow:hidden}.card.r1::after,.card.r2::after,.card.form::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 42%,#fff3 42% 48%,transparent 48% 51%,#fff2 51% 53%,transparent 53%) no-repeat;background-size:300% 100%;animation:shine 3.4s steps(26) infinite}
+
 .card.won{animation:won .7s steps(6) both!important;background:var(--gold)!important;color:#2a1c10}.card.won :is(b,em,.good,.toward,.bad){color:#2a1c10!important}.card.lost{animation:lost .3s steps(5) both!important}
 @keyframes deal{from{transform:translateY(26px);opacity:0}}@keyframes shine{0%,30%{background-position:130% 0}100%{background-position:-70% 0}}@keyframes won{0%{transform:scale(1)}20%{transform:scale(1.03);filter:brightness(1.6)}}@keyframes lost{to{transform:translateY(16px);opacity:0}}
 .toward{color:var(--gold);font-size:14px;margin-top:2px}
@@ -150,10 +146,10 @@ input[type=text]{flex:1;width:100%;height:46px;background:#0006;border:0;border-
 .cl{position:sticky;bottom:calc(-18px - env(safe-area-inset-bottom));flex:none;margin:0 -12px;padding:8px 12px calc(14px + env(safe-area-inset-bottom));background:var(--bg)}.close{width:100%}#sheet>div>*{flex:none}
 .tally{display:grid;grid-template-columns:104px minmax(0,1fr) 40px;gap:9px;align-items:center;font-size:15px}
 .tally .bar{height:12px}.tally .num{text-align:right;font-size:21px}
-.unl{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}.unl .card{padding:8px;text-align:center;font-size:14px}.unl canvas{display:block;width:100%;height:54px;object-fit:contain;image-rendering:pixelated}
-@media(max-height:720px){#hero h1{font-size:76px}#hero p{margin-top:16px;font-size:24px}.card{font-size:14px}.card h3{font-size:21px}.card h3 em{font-size:17px}[data-screen=run] #stage{flex-basis:46dvh}.card.up{grid-template-columns:52px minmax(0,1fr)}.card.up>i canvas{width:50px;height:46px}.card.up>i .px-i{width:42px!important;height:39px!important}.card.post{min-height:66px}#panel>h2{font-size:23px!important}#stage{flex-basis:51dvh}[data-screen=create] #stage{flex-basis:38dvh}.act{min-height:52px;padding-block:3px 4px}.act .px-i{width:28px!important;height:26px!important}.act{grid-template-columns:28px minmax(0,1fr) auto}#panel{padding-top:9px;gap:6px}.card{padding-block:7px 8px;line-height:1.26}}
+
+@media(max-height:720px){#hero h1{font-size:76px}#hero p{margin-top:16px;font-size:24px}.card{font-size:14px}.card h3{font-size:21px}.card h3 em{font-size:17px}[data-screen=run] #stage{flex-basis:46dvh}.card.post{min-height:66px}#panel>h2{font-size:23px!important}#stage{flex-basis:51dvh}[data-screen=create] #stage{flex-basis:38dvh}.act{min-height:52px;padding-block:3px 4px}.act .px-i{width:28px!important;height:26px!important}.act{grid-template-columns:28px minmax(0,1fr) auto}#panel{padding-top:9px;gap:6px}.card{padding-block:7px 8px;line-height:1.26}}
 @media(min-aspect-ratio:1/1) and (min-width:760px){#app{flex-direction:row}#app #stage{flex:1 1 auto}#panel{flex:0 0 412px;border-top:0;border-left:4px solid var(--edge);padding:20px}#sheet{place-items:center;padding-block:20px}.parts{flex-wrap:wrap;overflow:visible;margin:0;padding:0}.parts .card{flex:0 0 calc(50% - 4px)}.tabs{flex-wrap:wrap;margin:0;padding:0}#hero h1{font-size:104px}#app[data-screen=title] #panel{flex:0 0 412px;justify-content:center}.card.post{min-height:120px}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}.line.new{animation:none}#floats>b{animation:up 1.5s steps(1) forwards}.ban,#hero h1 span,.card.up,.card.won,.card.lost,.prize i{animation:none!important}#view{transition:none!important}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}.line.new{animation:none}#floats>b{animation:up 1.5s steps(1) forwards}.ban,#hero h1 span,.card.won,.card.lost,.prize i{animation:none!important}#view{transition:none!important}}
 
 .meter{height:28px!important;position:relative}.meter::before{content:"";position:absolute;inset:8px 0 10px;background:#0008}.meter i{position:absolute;left:0;top:8px;height:10px;background:var(--c)}.meter::after{content:"";position:absolute;left:50%;top:5px;width:2px;height:16px;background:#fff}
 /* choices rise over the scene instead of squashing it */
@@ -170,12 +166,11 @@ input[type=text]{flex:1;width:100%;height:46px;background:#0006;border:0;border-
 #floats .mut{color:#d8b4ff;font-size:24px}
 .who2{display:none}
 @media(min-aspect-ratio:1/1) and (min-width:760px) and (min-height:640px){.who2{display:grid;grid-template-columns:1fr 1fr;gap:6px;flex:0 1 auto;min-height:0;overflow:hidden;align-content:start}.who2 h3{grid-column:1/-1;font-size:20px;margin-top:4px}.who2>div{display:grid;grid-template-columns:40px minmax(0,1fr) auto;column-gap:8px;align-items:center;padding:4px 8px;background:var(--lift)}.who2>div>:first-child{grid-row:1/3;max-width:40px;height:auto}.who2 b{font:400 15px/1.1 "Atkinson Hyperlegible",sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.who2 small{grid-column:2/4;font-size:13px;line-height:1.2}}
-.card.up>i>*{grid-area:1/1}.card.up>i>canvas:nth-child(2){animation:swapin 2s steps(1) infinite}@keyframes swapin{0%,34%{opacity:0}35%,100%{opacity:1}}.card.up>i>canvas:first-child:not(:last-child){animation:swapin 2s steps(1) infinite reverse}
+@keyframes swapin{0%,34%{opacity:0}35%,100%{opacity:1}}
 .box.form{justify-content:center;align-items:center;text-align:center;padding:16px;gap:10px;color:var(--dim)}.box.form h2{font-size:30px}.box.form.on{color:var(--ink);box-shadow:inset 0 0 0 3px var(--gold);font-size:18px}.box.form.on h2{color:var(--gold);font-size:42px}
 .ban.grand b{font-size:min(56px,13vw);color:#fff0a0}.ban.grand{animation-duration:2.4s}
 .tallies{display:grid;grid-template-columns:1fr 1fr;gap:6px 16px;flex:none}.tallies .tally{grid-template-columns:auto minmax(20px,1fr) auto}
-@media(prefers-reduced-motion:reduce){.card.up>i>canvas:first-child:not(:last-child){display:none}.card.up>i>canvas:nth-child(2){animation:none}}
-[data-screen=end] .unl canvas{height:42px}[data-screen=end] .unl .card{padding:5px 6px 7px;line-height:1.2}@media(max-aspect-ratio:1/1){[data-screen=end]:has(.unl) #stage{flex-basis:35dvh}}
+
 @media(max-aspect-ratio:1/1) and (min-height:721px){[data-q=arrive] #panel,[data-q=level] #panel{max-height:68dvh}}
 @media(max-aspect-ratio:1/1) and (max-height:720px){[data-q=arrive] #panel{max-height:76dvh}}
 
@@ -188,7 +183,7 @@ input[type=text]{flex:1;width:100%;height:46px;background:#0006;border:0;border-
 .act.try:not(.on){box-shadow:inset 0 0 0 3px var(--gold);animation:try 1.2s steps(4) infinite alternate}.acts[inert] .try{animation:none!important}@keyframes try{to{background:color-mix(in srgb,var(--gold) 26%,var(--lift))}}
 #floats .tag{position:absolute;left:0;top:0;font:400 21px/1 var(--px);padding:3px 8px 5px;background:#120c2ce0;white-space:nowrap}#floats .tag::after{content:"";position:absolute;left:50%;top:100%;margin-left:-4px;border:4px solid transparent;border-top-color:#120c2ce0}
 .how{display:grid;grid-template-columns:28px minmax(0,1fr);gap:11px 14px;align-items:center;font-size:16px;line-height:1.3}.how b{color:var(--gold)}
-.soft .card.r1::after,.soft .card.r2::after,.soft .card.form::after,.soft .chip.dire,.soft .act.try,.soft .track.last>i{animation:none!important}.soft .card.won{animation:none!important}
+.soft .chip.dire,.soft .act.try,.soft .track.last>i{animation:none!important}.soft .card.won{animation:none!important}
 @media(prefers-reduced-motion:reduce){.chip b,.chip.dire,.act.try,.track>i{animation:none!important}}
 #floats .tag.late{animation:late .2s steps(2) 2.3s backwards}@keyframes late{from{opacity:0}}
 .box .prize{width:100%;margin-top:8px}.box .prize .on i{animation-delay:calc(1.3s + var(--i)*.3s)}
@@ -214,25 +209,25 @@ input[type=text]{flex:1;width:100%;height:46px;background:#0006;border:0;border-
 .hold{position:absolute;pointer-events:none;--o:#fff8e0;background:linear-gradient(var(--o),var(--o)) 0 0/14px 4px,linear-gradient(var(--o),var(--o)) 0 0/4px 14px,linear-gradient(var(--o),var(--o)) 100% 0/14px 4px,linear-gradient(var(--o),var(--o)) 100% 0/4px 14px,linear-gradient(var(--o),var(--o)) 0 100%/14px 4px,linear-gradient(var(--o),var(--o)) 0 100%/4px 14px,linear-gradient(var(--o),var(--o)) 100% 100%/14px 4px,linear-gradient(var(--o),var(--o)) 100% 100%/4px 14px;background-repeat:no-repeat;filter:drop-shadow(2px 2px 0 #1a1038);animation:grab .35s steps(5)}.hold b{margin-top:5px}.h.top b,.hold.top b{top:auto;bottom:100%;margin:0 0 5px}
 @keyframes wob{0%{rotate:0deg;translate:0 -5px}20%{rotate:-14deg;translate:0 0}45%{rotate:11deg}70%{rotate:-6deg}100%{rotate:0deg}}@keyframes grab{from{scale:1.25;opacity:0}}@media(prefers-reduced-motion:reduce){.h .px-i,.h:has(b) .px-i,.hold{animation:none}}
 @media(max-aspect-ratio:1/1) and (max-height:720px){[data-screen=create] #panel{gap:5px;padding-top:2px;padding-bottom:calc(8px + env(safe-area-inset-bottom))}[data-screen=create] .foot{gap:5px}[data-screen=create] #hero{padding-top:2px}#name input{height:40px;font-size:32px}[data-screen=create] #hero p{font-size:18px;margin-top:2px}.pt>i{height:72px}.card.pt{padding-bottom:6px;gap:1px}[data-screen=create] .body{gap:5px}[data-screen=create] .row.end .main{font-size:21px;min-height:48px}[data-screen=create] .row.end .b:not(.main){font-size:19px;padding-inline:9px}.said{font-size:14px;line-height:1.25}.sums{font-size:14px;gap:4px}.pats .b{height:66px}}
-@media(max-aspect-ratio:1/1){[data-screen=end] .unl{display:flex;overflow-x:auto;margin:0 -14px;padding:0 14px;scrollbar-width:none}[data-screen=end] .unl .card{flex:0 0 106px}[data-screen=end] #panel{gap:8px}}
+@media(max-aspect-ratio:1/1){[data-screen=end] #panel{gap:8px}}
 .fold summary{display:flex!important;align-items:center;min-height:32px}.fold summary h3{flex:1}.fold summary::after{content:"";width:12px;height:12px;border:solid var(--gold);border-width:0 4px 4px 0;transform:rotate(45deg);margin:0 6px 6px 0}.fold[open] summary::after{transform:rotate(225deg);margin:6px 6px 0 0}.fold p.s+p.s{margin-top:9px}
 .track>i:has(img){z-index:2}
 
 /* the fitting room */
 #fit{position:absolute;left:0;right:0;top:calc(12px + env(safe-area-inset-top));padding:0 16px;text-align:center;font:400 23px/1.1 var(--px);color:var(--ink);text-shadow:0 2px 0 #120c22,2px 0 0 #120c22,-2px 0 0 #120c22,0 -2px 0 #120c22,0 4px 0 #120c22;pointer-events:none;z-index:1;text-wrap:balance}#fit span{display:none}#fit b{font-weight:400;color:var(--gold);display:inline-block;animation:drop .25s steps(4)}
 .pickrow{display:flex;gap:6px}.pickrow .b{flex:0 1 auto;padding-inline:clamp(8px,2.6vw,14px);white-space:nowrap}.pickrow .gold{flex:1 1 auto;background:var(--gold);color:#2a1c10;box-shadow:inset 0 -4px 0 #0003}.pickrow .gold:disabled{background:var(--lift);color:var(--dim)}
-.card.up.on{box-shadow:inset 0 0 0 4px var(--gold)!important;background:color-mix(in srgb,var(--gold) 16%,var(--lift))}.card.up.form.on{background:#fff0b8}
+
 @media(max-aspect-ratio:1/1){[data-q=level] #hud{visibility:hidden}}
 @media(min-aspect-ratio:1/1){#fit{top:74px;font-size:30px}}
 @media(prefers-reduced-motion:reduce){#fit b{animation:none}}
-.card.up>i[data-fit] canvas{transform:scale(1.45)}
-@media(max-aspect-ratio:1/1) and (max-height:720px){.card.up .toward{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}[data-q=level] #panel>h2{display:none}.card.up .tr{gap:0 8px;font-size:13px}#fit span{display:block;color:var(--gold)}}
+
+@media(max-aspect-ratio:1/1) and (max-height:720px){[data-q=level] #panel>h2{display:none}#fit span{display:block;color:var(--gold)}}
 .act strong+b+b{margin-right:4px}.act{column-gap:5px}@media(max-width:400px){.act{grid-template-columns:34px minmax(0,1fr) auto;padding-inline:8px 7px}.act .px-i{width:34px!important;height:auto!important}}
 @media(max-width:370px){.act{grid-template-columns:26px minmax(0,1fr) auto}.act .px-i{width:26px!important}.act strong{font-size:21px}}
 
 /* a mutation: stranger than an upgrade, not as grand as a Form */
-.card.up.mut{background:linear-gradient(100deg,#3a2460,#1f4a58);color:#f6f1ff;box-shadow:inset 0 0 0 3px #b48cf0}.card.up.mut h3 em{color:#8af0d0}.card.up.mut>i{background:radial-gradient(#7affd044,#0000 70%),#1c1038}.card.up.mut.on{background:linear-gradient(100deg,#5a3890,#2a6a78)}.card.up.mut.fuse{background:linear-gradient(100deg,#5a2440,#5a3a1c);box-shadow:inset 0 0 0 3px #ff9a70}.card.up.mut.fuse h3 em{color:#ffd070}
-.card.up.mut>i canvas{animation:warp 1.6s steps(5) infinite alternate}@keyframes warp{from{transform:scale(1.4) skewX(-3deg)}to{transform:scale(1.52) skewX(3deg)}}.soft .card.up.mut>i canvas{animation:none}@media(prefers-reduced-motion:reduce){.card.up.mut>i canvas{animation:none}}
+
+@keyframes warp{from{transform:scale(1.4) skewX(-3deg)}to{transform:scale(1.52) skewX(3deg)}}
 .ban.odd b{color:#d8b4ff;font-size:min(48px,12vw)}.ban.odd span{color:#8af0d0}
 
 /* the end of a run: the march, and what turned it */
@@ -244,7 +239,7 @@ input[type=text]{flex:1;width:100%;height:46px;background:#0006;border:0;border-
 [data-screen=founders] #stage{flex-basis:56dvh;touch-action:pan-y}[data-screen=founders] #hero{padding-top:calc(16px + env(safe-area-inset-top))}[data-screen=founders] #hero h2{font-size:clamp(44px,14vw,72px)}[data-screen=founders] #hero h2.long{font-size:clamp(34px,10vw,60px)}[data-screen=founders] .row.end .b{padding-inline:12px}[data-screen=founders] .row .main{flex:1.3}
 @media(max-aspect-ratio:1/1){[data-screen=end] #stage{flex-basis:32dvh!important}}
 @media(max-aspect-ratio:1/1) and (max-height:720px){[data-screen=founders] #stage{flex-basis:50dvh}#who p{font-size:16px}[data-screen=end] #stage{flex-basis:27dvh!important}[data-screen=end] #hero h2{font-size:40px!important}[data-screen=end] #hero p{font-size:24px}}
-[data-screen=end] .unl{flex:none}
+
 [data-screen=end] #panel>.row.end{box-shadow:0 40px 0 var(--bg)}
 
 /* one thin strip: the same four things, each with its own picture, and the land behind them left to be seen */
@@ -255,8 +250,8 @@ input[type=text]{flex:1;width:100%;height:46px;background:#0006;border:0;border-
 @media(prefers-reduced-motion:reduce){.fresh{animation:none!important}}.soft .fresh{animation:none!important}
 @media(min-aspect-ratio:1/1){.stats .chip.land{max-width:190px}}
 /* a short phone: the march keeps its people and gives up some sky, so what you won is on the first screen */
-@media(max-height:720px) and (max-aspect-ratio:1/1){[data-screen=end] .unl~.unl .card{flex:0 0 auto;width:auto;display:flex;align-items:center;gap:6px;padding:2px 10px 2px 4px;white-space:nowrap}[data-screen=end] .unl~.unl canvas{width:36px;height:32px;margin:0}#panel:has(.unl~.unl) .march canvas{height:88px!important}}
-@media(max-height:700px) and (max-aspect-ratio:1/1){.march canvas{height:104px;object-fit:cover;object-position:bottom}[data-screen=end] .unl .card{padding-top:4px;padding-bottom:4px}[data-screen=end] #panel h3{margin:4px 0}[data-screen=end] #panel p{margin:4px 0}}
+
+@media(max-height:700px) and (max-aspect-ratio:1/1){.march canvas{height:104px;object-fit:cover;object-position:bottom}[data-screen=end] #panel h3{margin:4px 0}[data-screen=end] #panel p{margin:4px 0}}
 /* a chance: its line and its button share one soft light */
 .line.luck{color:#ffeab0}.act.luck:not(.on){box-shadow:inset 0 0 0 3px #ffe8a088;animation:luck 1.6s steps(5) infinite alternate}@keyframes luck{to{box-shadow:inset 0 0 0 3px #ffe8a0}}.acts[inert] .luck,.soft .act.luck{animation:none!important}
 @media(prefers-reduced-motion:reduce){.act.luck{animation:none!important}}
@@ -280,24 +275,23 @@ input[type=text]{flex:1;width:100%;height:46px;background:#0006;border:0;border-
 @media(prefers-reduced-motion:reduce){.look i.on canvas{animation:none}}
 .prizeof{display:grid;place-items:center;width:56px;height:54px;background:radial-gradient(#8fb8a4,#4a7468 70%)}.prizeof canvas{width:46px;height:46px}#tint,#wear{width:56px;height:54px;margin:-3px 0}
 /* the end, a page at a time */
-.gift{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;min-height:0}.gift h2{color:var(--gold);font-size:30px;line-height:1;display:flex;align-items:center;gap:8px}.gift h3{font-size:26px;margin:0!important}.gift .unl{width:auto;align-self:stretch;justify-content:safe center}.gift>.b{min-width:150px;margin-top:4px;flex:none}.gift [aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--gold)}.gift p{margin:4px 0}
+.gift{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;min-height:0}.gift h2{color:var(--gold);font-size:30px;line-height:1;display:flex;align-items:center;gap:8px}.gift h3{font-size:26px;margin:0!important}.gift>.b{min-width:150px;margin-top:4px;flex:none}.gift [aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--gold)}.gift p{margin:4px 0}
 i.big{display:grid;place-items:center;width:100%;flex:1 1 150px;min-height:90px;max-height:210px;background:radial-gradient(#ffd25e3a,transparent 62%)}i.big canvas{height:100%;max-height:200px;min-height:0;width:auto;max-width:210px;object-fit:contain;image-rendering:pixelated;filter:brightness(0)}i.big.on canvas{filter:none;animation:unveil .5s steps(6)}
 .also{display:flex;align-items:center;gap:10px;font-size:15px;color:var(--dim)}.also b{color:var(--ink)}
 .turned>*{animation:pagein .22s steps(4)}@keyframes pagein{from{opacity:0;transform:translateX(24px)}}.turned>.row.end{animation:none}@media(prefers-reduced-motion:reduce){.turned>*,i.big.on canvas{animation:none}}
-.gift.first{gap:14px}.gift.first p{font-size:19px;line-height:1.35;max-width:22em}.gift.first p.s{font-size:16px}.gift.first .prize{align-self:stretch;transform:scale(1.08)}.gift .unl .card{flex:0 0 132px!important;font-size:17px}.gift .unl canvas{height:76px!important;width:auto!important;max-width:110px}
+.gift.first{gap:14px}.gift.first p{font-size:19px;line-height:1.35;max-width:22em}.gift.first p.s{font-size:16px}.gift.first .prize{align-self:stretch;transform:scale(1.08)}
 /* a fusion: the two halves on the card, their colours round its edge, and your animal as it would be */
-.card.up.fuz{grid-template-columns:128px minmax(0,1fr);gap:12px;padding:10px 12px 11px 10px;background:linear-gradient(115deg,color-mix(in srgb,var(--a) 42%,#160c28),#1c1234 48%,color-mix(in srgb,var(--b) 36%,#160c28));box-shadow:none;color:#fff8ee;position:relative;overflow:hidden;animation:fuzin .55s steps(8) both}
-.fuz::before{content:"";position:absolute;inset:0;padding:4px;background:linear-gradient(90deg,var(--a),#fff 25%,var(--b) 50%,#fff 75%,var(--a)) 0/200% 100%;-webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);animation:fuzgo 2.4s steps(24) infinite;pointer-events:none}@keyframes fuzgo{to{background-position:200% 0}}@keyframes fuzin{0%{clip-path:inset(0 50%);filter:brightness(3)}70%{clip-path:inset(0);filter:brightness(1.6)}100%{clip-path:inset(0);filter:none}}
-.card.up.fuz>i{width:128px;height:128px;margin:0;align-self:center;overflow:hidden;background:repeating-conic-gradient(from 0deg at 50% 62%,color-mix(in srgb,var(--b) 34%,#1c1234) 0 15deg,color-mix(in srgb,var(--a) 34%,#1c1234) 15deg 30deg)}.card.up.fuz>i canvas{width:124px;height:122px;transform:none}
-.fuz em{font:400 17px/1 var(--px);color:color-mix(in srgb,var(--b) 55%,#fff)}.card.fuz h3{display:block;font-size:34px;line-height:.95;color:#fff}.fuz p{font-size:15px;line-height:1.28;margin-top:5px}.fuz p.bad{color:#ffa898}.card.up.fuz.on{box-shadow:none;background:linear-gradient(115deg,color-mix(in srgb,var(--a) 66%,#160c28),#2c1c4c 48%,color-mix(in srgb,var(--b) 58%,#160c28))}.fuz.on::before{animation-duration:.9s}
+
+@keyframes fuzgo{to{background-position:200% 0}}@keyframes fuzin{0%{clip-path:inset(0 50%);filter:brightness(3)}70%{clip-path:inset(0);filter:brightness(1.6)}100%{clip-path:inset(0);filter:none}}
+
 .halves{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:5px;position:relative}.half{display:flex;align-items:center;gap:5px;font-size:13px;line-height:1.1;color:#e8dcf0}.half b{font-weight:400}.half i{display:grid;place-items:center;overflow:hidden;flex:none;width:30px;height:30px;background:#0006}.half i canvas{width:44px!important;height:44px!important;image-rendering:pixelated}.half+.half::before{content:"+";font:400 24px/1 var(--px);margin-left:-9px;color:#fff}
-.duo{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:none}.duo .card.up.fuz{display:flex;flex-direction:column;align-items:stretch;gap:5px;padding:9px 9px 10px}.duo .card.up.fuz>i{width:auto;height:104px;align-self:stretch}.duo .card.up.fuz>i canvas{height:100px}.duo .card.fuz h3{font-size:27px}.duo .fuz p{font-size:14px;line-height:1.22}.duo .halves{gap:4px;flex-direction:column}.duo .half+.half::before{display:none}.duo .fuz em{display:none}
+
 @media(max-aspect-ratio:1/1){[data-q=level] #panel.fusing{max-height:74dvh}}
 .halves.meet{flex-wrap:nowrap;justify-content:center;gap:0;height:84px;width:100%}.meet .half{display:block;position:absolute;left:50%;margin-left:-36px;animation:meetl 2s steps(24) both}.meet .half+.half{animation-name:meetr}.meet .half+.half::before,.meet b{display:none}.meet .half i{width:72px;height:72px;box-shadow:0 0 0 3px #fff8}.meet .half i canvas{width:84px!important;height:84px!important}.meet .half .px-i{width:56px!important;height:52px!important}@keyframes meetl{from{transform:translateX(-120px);opacity:0}30%{opacity:1}85%{opacity:1}to{transform:none;opacity:0}}@keyframes meetr{from{transform:translateX(120px);opacity:0}30%{opacity:1}85%{opacity:1}to{transform:none;opacity:0}}
 .ban.fzb{background:linear-gradient(90deg,#0000,color-mix(in srgb,var(--a) 50%,#140c30e8) 22% 50%,color-mix(in srgb,var(--b) 46%,#140c30e8) 78%,#0000);border-block:4px solid var(--a);border-bottom-color:var(--b);padding:9px 14px 12px}.ban.fzb b{font-size:min(64px,15vw);color:#fff;text-shadow:0 4px 0 #140c30,3px 0 0 #140c30,-3px 0 0 #140c30,0 -3px 0 #140c30}.ban.fzb span{font-size:17px;text-shadow:0 2px 0 #140c30}
 .stir{display:grid;grid-template-columns:76px minmax(0,1fr);gap:12px;align-items:center;text-align:left;margin-top:10px;padding:6px 12px 6px 6px;background:#0005;font-size:15px;line-height:1.3;color:var(--dim)}.stir b{color:var(--ink);display:block;font:400 21px/1.1 var(--px)}.stir i{display:grid;place-items:center;width:76px;height:66px;background:radial-gradient(#b48cf066,transparent 70%)}.stir canvas{width:72px;height:62px;object-fit:contain;image-rendering:pixelated;filter:brightness(0) drop-shadow(0 0 0 #b48cf0)}
-.soft .fuz::before{animation:none}@media(prefers-reduced-motion:reduce){.card.up.fuz,.fuz::before{animation:none}.meet .half{animation:none;margin-left:-84px}.meet .half+.half{margin-left:12px}}
-@media(max-aspect-ratio:1/1) and (max-height:720px){.card.up.fuz{grid-template-columns:104px minmax(0,1fr);gap:10px;padding:8px 9px}.card.up.fuz>i{width:104px;height:112px}.card.up.fuz>i canvas{width:102px;height:108px}.card.fuz h3{font-size:28px}.fuz p{font-size:14px;line-height:1.22;margin-top:3px}.duo .card.up.fuz>i{height:74px}.duo .card.up.fuz>i canvas{height:72px;width:100%}.duo .card.fuz h3{font-size:23px}.duo .fuz p{font-size:13px;line-height:1.18}.duo .half i{width:24px;height:24px}}
+@media(prefers-reduced-motion:reduce){.meet .half{animation:none;margin-left:-84px}.meet .half+.half{margin-left:12px}}
+
 /* the field book: tabs on top, one scrolling page, animals as large as they fit */
 #sheet>.book{height:100%;padding:8px 0 0;gap:0;overflow:hidden}.book .tabs.st{margin:0 14px;padding:0;height:48px;box-shadow:inset 0 -4px 0 var(--lift)}.book .st button{flex:1 1 auto;height:48px;padding:0 4px;white-space:nowrap;font-size:21px}#sheet>.book>.page{flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;margin:0 4px;padding:12px 10px 18px;display:flex;flex-direction:column;gap:12px}.page>*{flex:none}.page>h3{margin-top:4px}
 .book .cl{position:static;margin:0 4px 4px;padding:8px 10px calc(10px + env(safe-area-inset-bottom));opacity:.99}
@@ -318,7 +312,7 @@ u.up,u.dn{display:inline-block;width:0;height:0;border:6px solid transparent;mar
 @media(min-aspect-ratio:1/1) and (min-width:760px){#sheet>.book{max-width:720px;max-height:660px}.book .parts{flex-wrap:nowrap;overflow-x:auto;margin:0}}
 /* a newcomer, and a part to keep: large, on a lit ground, like the easel in the creator */
 .card.pic.guest{grid-template-columns:112px minmax(0,1fr);padding:8px 10px 8px 8px;min-height:112px;line-height:1.35}.guest>i{display:grid;place-items:center;height:104px;background:radial-gradient(#8fb8a4,#4a7468 72%)}.guest canvas{width:104px;height:92px}.guest h3{font-size:25px}.guest .tr{gap:0 8px}.guest.dire>i{background:radial-gradient(#ff9a7a,#6a2038 72%)}
-.gift .unl{flex-wrap:nowrap}.gift .unl .card{flex:0 0 150px!important;padding:8px 8px 11px!important}.gift .unl i{display:grid;place-items:center;height:128px;margin-bottom:8px;overflow:hidden;background:radial-gradient(#8fb8a4,#4a7468 72%)}.gift .unl .card canvas{width:120px!important;height:120px!important;max-width:none}.gift .unl b{display:block;font:400 22px/1.1 var(--px)}
+
 @media(max-aspect-ratio:1/1){[data-screen=end]:not(:has(.turned)):has(.gift.first) #stage{flex-basis:52dvh!important}}
 .fine summary::after{content:none!important}.b.deep b{font-weight:400}.fine summary{display:block!important;min-height:44px;padding:11px 0;font-size:17px;line-height:22px;color:var(--gold);cursor:pointer}.fine+.fine{border-top:2px solid #fff2}.fine p{margin:0 0 12px!important}
 /* a first choice is between three, so they may stand large */
@@ -335,7 +329,7 @@ u.up,u.dn{display:inline-block;width:0;height:0;border:6px solid transparent;mar
 .gift.thin{gap:9px;justify-content:space-evenly}.gift.thin .pts,.gift.thin .next{align-self:stretch;text-align:left}@media(max-aspect-ratio:1/1){[data-screen=end]:not(:has(.turned)):has(.gift.thin) #stage{flex-basis:42dvh!important}}@media(max-aspect-ratio:1/1) and (max-height:720px){.fuzed{width:180px;height:140px}.fuzed canvas{width:160px;height:126px}[data-screen=end]:not(:has(.turned)):has(.gift.thin) #stage{flex-basis:36dvh!important}}
 /* what a lost run leaves behind: a claw mark, and knowing who made it */
 .scars{display:flex;gap:1px}.scars i{width:9px;height:18px;background:#ffb48a;clip-path:polygon(66% 0,100% 0,100% 34%,66% 34%,66% 67%,34% 67%,34% 100%,0 100%,0 67%,0 50%,34% 50%,34% 17%,66% 17%)}.post>.scars{position:absolute;right:8px;top:9px;z-index:1;filter:drop-shadow(0 2px 0 #140c24) drop-shadow(1px 0 0 #140c24)}.known{display:flex;align-items:center;gap:8px;color:#ffd0b0}
-.gift .unl{display:flex;justify-content:safe center;gap:8px}
+
 .post>.bill{position:absolute;right:8px;bottom:9px;z-index:1}.coffer{position:absolute;right:8px;top:8px;display:flex;align-items:center;gap:7px;height:44px;padding:0 11px 0 9px;font:400 18px/1 var(--px);color:#ffe9b0;background:#1a1230c0;pointer-events:none}.won3 .sw{flex-basis:44px;width:44px!important;height:40px}
 @media(max-aspect-ratio:1/1) and (max-height:720px){.earned{display:flex;justify-content:space-between}.earned .won3{flex-wrap:wrap;gap:3px 5px;margin-top:3px}.earned .won3 span{flex:1 0 100%;font-size:13px}.earned .won3 .sw{flex-basis:41px;width:41px!important;min-height:0;height:38px}.sws .sw{height:40px;min-height:0}}
 /* Darwin speaks: his bust stands on the box and looks over its edge */
@@ -359,7 +353,7 @@ u.up,u.dn{display:inline-block;width:0;height:0;border:6px solid transparent;mar
 
 /* the road to a Form: pips that fill, and a flag at the end */
 .way{display:inline-flex;align-items:center;gap:4px;margin-left:auto;flex:none}.way i{width:15px;height:13px;background:#0008;box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--gold) 60%,transparent)}.way i.full{background:var(--gold)}.way i.soon{background:color-mix(in srgb,var(--gold) 55%,transparent);animation:soon .8s steps(2) infinite alternate}.way i.new{animation:pip .5s steps(6) calc(.45s + var(--i)*.25s) both}.way .px-i{margin-left:1px}@keyframes soon{to{background:#0006}}@keyframes pip{0%{background:#0006;transform:none}40%{background:#fff;transform:scale(1.7)}100%{background:var(--gold);transform:none}}
-#plan{display:flex;align-items:center;justify-content:center;gap:12px}#plan:has(.way){justify-content:space-between}#plan .way,.onway .way{margin:0}.onway{display:flex;align-items:center;gap:12px;font:400 22px/1 var(--px)}.onway b{font-weight:400}.onway .way i{width:20px;height:16px}
+#plan{display:flex;align-items:center;justify-content:center;gap:12px;white-space:nowrap}#plan #way{min-width:0;display:flex}#plan .way{flex:0 1 auto;min-width:0}#plan .way i{flex:0 1 15px;min-width:7px}#plan:has(.way){justify-content:space-between}#plan .way,.onway .way{margin:0}.onway{display:flex;align-items:center;gap:12px;font:400 22px/1 var(--px)}.onway b{font-weight:400}.onway .way i{width:20px;height:16px}
 .card.road{padding:8px 12px 9px}.card.road h3{display:flex;align-items:center;gap:8px}.card.road>div{color:var(--dim);line-height:1.2}.card.road.on{box-shadow:inset 0 0 0 4px var(--gold)!important;background:color-mix(in srgb,var(--gold) 16%,var(--lift))}.card.road.on>div{color:var(--gold)}.rule{display:grid;flex:none}.rule p{grid-area:1/1;visibility:hidden;font-size:15px;line-height:1.3}.rule p.on{visibility:visible}
 .bets{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:none}.card.bet{display:flex;flex-direction:column;gap:5px;padding:0 0 10px;text-align:left;overflow:hidden}.card.bet>*{padding-inline:10px}.card.bet>i{padding:3px 3px 0}.card.bet>i canvas{display:block;width:100%;height:auto;image-rendering:pixelated}.card.bet h3{font-size:21px;line-height:1.05;display:block}.card.bet div{font-size:15px;line-height:1.28}.card.bet.on{box-shadow:inset 0 0 0 4px var(--gold)!important}[data-q=stand] .bets{margin-top:auto}
 @media(max-aspect-ratio:1/1) and (max-height:720px){.card.bet div{font-size:14px;line-height:1.24}.card.bet h3{font-size:19px}}
@@ -368,3 +362,25 @@ u.up,u.dn{display:inline-block;width:0;height:0;border:6px solid transparent;mar
 .kin{display:grid;grid-template-columns:repeat(5,1fr);gap:8px 4px;width:100%;max-width:340px}.kin i{position:relative;display:grid;place-items:end center;height:48px;font-style:normal}.kin b{position:absolute;right:4px;bottom:-3px;color:var(--gold);font:400 18px/1 var(--px);text-shadow:0 2px #0a1614,2px 0 #0a1614,-2px 0 #0a1614}.kin canvas{width:100%;height:48px;object-fit:contain;object-position:50% 100%;image-rendering:pixelated}.gift:has(.kin){gap:10px;justify-content:safe center}[data-screen=end]:not(:has(.turned)):has(.gift .kin) #stage{flex-basis:44dvh!important}@media(max-height:720px){.kin{gap:5px 4px}.kin i,.kin canvas{height:38px}.gift:has(.kin){gap:7px}}@media(max-height:450px){.kin i,.kin canvas{height:32px}}
 /* the land's own count in the title of the text box */
 .gauge{margin-left:auto;margin-right:12px;display:inline-flex;align-items:center;gap:3px;font:inherit;font-size:.86em;color:var(--dim,#c9d3d8)}.gauge i{width:8px;height:10px;background:#0007;box-shadow:inset 0 0 0 1px #fff4}.gauge i:first-of-type{margin-left:3px}.gauge.water i.on{background:#5cc8f0;box-shadow:inset 0 -3px 0 #2c86c4}.gauge.snow i.on{background:#f2f7ff;box-shadow:inset 0 -3px 0 #a9bbe0}.gauge.dire{color:#ff9a8a}.gauge.dire i.on{background:#ff8a7a;box-shadow:inset 0 -3px 0 #a8343c}.gauge.water.dire i:not(.on){box-shadow:inset 0 0 0 1px #ff8a7a}
+
+/* the change cards: three animals side by side, icons for the odds, the words of the touched one below */
+.tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;flex:none}
+.card.tc{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:3px 4px 8px;text-align:center;overflow:hidden;animation:deal .32s steps(5) both}.tc:nth-child(2){animation-delay:.07s}.tc:nth-child(3){animation-delay:.14s}
+.tc>u{display:flex;justify-content:center;align-items:center;gap:6px;align-self:stretch;margin:0 -1px;height:9px;flex:none;text-decoration:none;background:color-mix(in srgb,var(--edge) 40%,transparent)}
+.tc>i{position:relative;align-self:stretch;flex:none;height:var(--pic,112px);margin:0 -1px;background:radial-gradient(#fff3,#0000 68%),#0003}.tc>i canvas{position:absolute;left:3px;top:3px;image-rendering:pixelated}
+.glint{animation:glint 1.3s steps(1) .5s both}@keyframes glint{0%,100%{opacity:0}12%,40%,68%{opacity:1}26%,54%,82%{opacity:0}}
+.tc h3{display:grid;place-items:center;height:38px;font-size:19px;line-height:.98;flex:none;text-wrap:balance}.fx{display:flex;flex-wrap:wrap;justify-content:center;gap:1px 6px;font:400 20px/20px var(--px)}.fx span{display:inline-flex;align-items:center;gap:1px;white-space:nowrap}.fx b{font-weight:400}.fx .bad{color:#ff9a8c}.fx .px-i{flex:none;margin:0 -1px}
+.tc em{position:absolute;top:13px;line-height:0}.tc .fl{right:5px}.tc .hf{left:5px}
+/* rarity: one diamond, two diamonds, a wave, a row of teeth; colour only says it again */
+.tc>u::before,.tc>u::after{width:5px;height:5px;background:#1a1230;transform:rotate(45deg)}.tc.r1>u::before,.tc.r2>u::before,.tc.r2>u::after{content:""}.tc.r1>u{background:var(--rare)}.tc.r2>u{background:var(--epic)}.tc.r1{box-shadow:inset 0 0 0 3px color-mix(in srgb,var(--rare) 60%,transparent)}.tc.r2{box-shadow:inset 0 0 0 3px color-mix(in srgb,var(--epic) 70%,transparent)}
+.tc.mut>u{background:repeating-linear-gradient(90deg,#8af0d0 0 6px,#b48cf0 6px 12px)}.tc.mut{background:linear-gradient(#3a2460,#1f4a58);box-shadow:inset 0 0 0 3px #b48cf0}.tc.mut>i{background:radial-gradient(#7affd044,#0000 70%),#1c1038}
+.tc.form>u,.tc.fuz>u{background:conic-gradient(from 135deg at 50% 0,#0000 0 90deg,#fff3c0 90deg) 0 0/10px 9px,#1a1230}.tc.form{background:#8a5a1c;box-shadow:inset 0 0 0 3px var(--gold)}.tc.form>i{background:repeating-conic-gradient(from 0deg at 50% 62%,#ffd25e 0 15deg,#ffe9a0 15deg 30deg)}
+.tc.fuz{background:linear-gradient(color-mix(in srgb,var(--a) 42%,#160c28),color-mix(in srgb,var(--b) 36%,#160c28));box-shadow:inset 0 0 0 3px color-mix(in srgb,var(--b) 70%,#fff)}.tc.fuz>i{background:repeating-conic-gradient(from 0deg at 50% 62%,color-mix(in srgb,var(--b) 34%,#1c1234) 0 15deg,color-mix(in srgb,var(--a) 34%,#1c1234) 15deg 30deg)}
+.card.tc.on{box-shadow:inset 0 0 0 4px var(--gold);background:color-mix(in srgb,var(--gold) 22%,var(--lift))}
+/* all four texts lie on one spot, so the page never jumps */
+.below{display:grid;flex:none;font-size:15px;line-height:1.3}.below>div{grid-area:1/1;visibility:hidden;min-width:0}.below>.on{visibility:visible}.below h4{margin:0;display:flex;justify-content:space-between;align-items:baseline;gap:8px;font:400 21px/1.15 var(--px);color:var(--gold)}.below em{font-style:normal;font-size:17px;color:var(--dim);white-space:nowrap}.below p.gold{display:flex;gap:6px;align-items:center;font-size:14px}.below p.gold b{font-weight:400;color:inherit}.below .halves{margin:2px 0 3px}.below .say{margin:0}
+@media(max-aspect-ratio:1/1) and (max-height:720px){.tri{--pic:84px;gap:6px}.tc h3{font-size:18px;height:34px}.below{font-size:14px;line-height:1.24}.below h4{font-size:19px}.below p.gold{font-size:13px}.below .half i{width:22px;height:22px}.fx{font-size:19px;line-height:19px}}
+@media(max-height:480px){[data-q=level] #app #panel,#app[data-q=level] #panel{flex-basis:min(476px,56vw)}.tri{--pic:84px;gap:6px}.tc h3{font-size:18px;height:34px}.below{font-size:14px;line-height:1.24}.below h4{font-size:19px}[data-q=level] #panel{padding:8px 14px;gap:6px}[data-q=level] #panel .b{min-height:44px}#plan{padding-block:4px}}
+@media(prefers-reduced-motion:reduce){.card.tc{animation:none}.glint{animation:none;opacity:.8}}.soft .glint{animation:none;opacity:.8}
+/* the same family where a run gives parts away */
+.gift .tri{align-self:stretch;text-align:center;grid-auto-flow:column}.gift .tri.n1,.gift .tri.n2,.gift .tri.n4{display:flex;justify-content:center;flex-wrap:wrap}.gift .tri .tc{width:auto}.gift .tri:is(.n1,.n2,.n4) .tc{flex:0 0 128px}.gift .tc h3{font-size:19px}.gift .tc>i canvas{position:static;width:100%!important;height:100%!important;object-fit:contain}.gift .below{align-self:stretch;text-align:left;min-height:74px}.gift .below .tr span{margin-right:2px}

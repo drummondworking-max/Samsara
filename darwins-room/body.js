@@ -209,6 +209,7 @@ const mix2 = (a, b, t) => a + (b - a) * t, hypot2 = (a, b) => Math.sqrt(a * a + 
 function feel(mood, B, E) {
   const n = B.n, fat = (...k) => k.forEach((v, i) => n[i][2] *= v); E.sc = { ...E.sc };
   if (mood === 'hungry') { fat(.8, .66, .8, .82, .96); E.dip = 3.4; E.earR = -.75; E.tp = (E.tp || 0) - .8; E.mood = mood; }
+  if (mood === 'parched') { E.dip = 3; E.earR = -.7; E.tp = (E.tp || 0) - .7; E.lick = 1; E.mood = mood; } /* the last swallow is drunk: head low, tongue out */
   if (mood === 'itchy') { E.earR = E.earR ?? -.45; E.mood = mood; }
   if (mood === 'thriving') { fat(1.16, 1.3, 1.2, 1.1, 1.04); E.dip = -1.6; E.tp = (E.tp || 0) + .35; E.sc.ears = (E.sc.ears || 1) * 1.12; E.mood = mood; }
   if (mood === 'wounded') { E.dip = 1.8; E.earR = -.5; E.tp = (E.tp || 0) - .5; E.wink = 1; E.cuts = [214, 30, 50]; const o = E.fore; E.fore = sd => sd > 0 ? [2.6, -Math.min(4.5, B.leg * .55)] : o ? o(sd) : [0, 0]; }
@@ -585,7 +586,7 @@ function creature(G, pose = { a: 'idle', p: 0 }, scale = 1, opt = {}) {
   if (P.feat === 'planet') B.n.forEach((n, i) => { n[0] = (i - 2) * .5; n[1] = -3; n[2] = 8.4; }); if (P.feat === 'gem') B.n.forEach((n, i) => { n[0] *= .3; n[1] = -4; n[2] = 4.6; });
   /* only the pose itself moves in these: tail, ears and arms are drawn once and carried along */
   const p1 = pose.p, p = /^(hop|bite|hurt|eat|air)$/.test(pose.a) ? 0 : p1, spec = ACT[pose.a], own = pose.a === 'quirk' && QUIRK[G.name], mood = opt.mood || G.mood, reign = pose.a === 'call' && !opt.young && REIGN[G.name], blow = /^(bite|brace)$/.test(pose.a) && !opt.young && REIGN[G.name], sig = reign ? reign[0](p1) : blow ? blow[1](pose.a === 'brace' ? 0 : p1 < .1 && !(blow[1](.25)[1].pitch < -.3) ? .25 : p1 < .9 ? .5 : 1) /* braced, arriving (a paw comes down at once), landed and held */ : pose.a === 'call' && !opt.young && G.fam?.step && AIRS[G.fam.main] && !formList(G).length ? AIRS[G.fam.main](p, P, B.leg) : spec ? spec.f(p, P, B.leg, G0) : own ? own[2](p) : null, fam = !yg && !mood && G.fam?.step ? G.fam.main : '', E = { ...sig?.[1] }, a = spec ? spec.as : pose.a === 'quirk' ? 'idle' : pose.a;
-  if (mood) { feel(mood, B, E); G = { ...G, c: G.c.map((c, i) => mood === 'hungry' ? mixc(C(c), [122, 112, 116], .26) : mood === 'thriving' && i < 2 ? vivid(C(c)) : C(c)) }; }
+  if (mood) { feel(mood, B, E); G = { ...G, c: G.c.map((c, i) => mood === 'hungry' || mood === 'parched' ? mixc(C(c), mood === 'hungry' ? [122, 112, 116] : [226, 186, 136], .26) : mood === 'thriving' && i < 2 ? vivid(C(c)) : C(c)) }; }
   if (fam && !sig && GAIT[fam] && /^(walk|idle)$/.test(a)) { const { stride, ...e } = GAIT[fam].e; Object.assign(E, e, a === 'walk' && !(hops(P) && /speed|bite|toxin/.test(fam)) ? { stride } : {}); }
   if (E.cuts) G = { ...G, cuts: E.cuts };
   const at = s => ({ ...AT[s], ...(G.at?.[s] || {}) }), lv = s => show[s] || 0, big = s => tame((1 + .75 * (1 - Math.exp(-.4 * (G.raw ? G.rank.keep.includes(s) ? (G.raw[s] || 0) + (G.last === s ? 1.2 : 0) : Math.min(2.6, G.raw[s] || 0) : lv(s))))) * at(s).s * (G.raw && KEEN[s]?.[G.parts[s]] || 1) * (E.sc?.[s] ?? 1)) * (s === 'ears' ? Math.min(1, 10.5 / B.n[4][2]) : 1);

@@ -30,6 +30,6 @@ No build step: open `darwins-room/index.html`.
 | `darwin.js`, `tutorial.js` | Darwin, the family line and the guided first life |
 | `cards.js` | What a change card shows: gains and every cost as icons, held to the rules by `tools/cards.mjs`; `tools/fits.js` tries every card on the page |
 | `signs.js` | The name of every small picture: a press on one says it, and How to play draws them all. `tools/lines.js` plays whole runs and checks that no line of the text box is cut |
-| `creator.js`, `room.js`, `main.js` | Species creator, Darwin's room, screens, turn loop, saving |
+| `creator.js`, `tries.js`, `room.js`, `main.js` | Species creator, Darwin's room, screens, turn loop, saving |
 | `audio.js` | Generated sound |
 | `tools/` | `balance.sh` and `bots.mjs` (balance bots), `play.js` (plays the real interface) |

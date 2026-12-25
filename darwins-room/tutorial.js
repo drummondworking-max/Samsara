@@ -58,7 +58,7 @@ const LINES = {
 };
 const DEAL = {
   2: [{ say: 'Your young came out different! <b>Tap a card</b> to try the change on.', mood: 'surprised', at: '#panel .card.tc', do: 'use', why: 'Tap a card. Trying costs nothing.' }, { say: 'Look at you. Try the others too, then press <b>Evolve</b> to keep one.', mood: 'pleased', at: '#panel .card.tc, #ev', do: 'use', why: 'A card, or Evolve.' }],
-  5: [{ say: 'Roaming paid off: another change already. <b>Your choice</b>, all of it.', mood: 'pleased', at: '#panel .card.tc, #ev', do: 'use', why: 'A card, then Evolve.' }],
+  5: [{ say: 'Green helps, red costs. <b>Tap a sign</b> and it says its name.', mood: 'pleased', at: '#panel .card.tc, #ev', do: 'use', why: 'A card, then Evolve.' }],
 };
 /* the first real lives: one word about each new thing, once */
 const NOTES = {
@@ -72,6 +72,7 @@ const NOTES = {
   bare: 'An empty larder has a way of <b>emptying the herd</b>. Keep half a turn of food back.',
   plan: 'You keep changing. Into <b>what</b>? Pick a shape, and the cards that lead there will carry a flag.',
   land: 'The green isle is <b>your share of the land</b>. Hold more and rivals study you harder.', wager: 'A wager. It gives and it takes. <b>Walking past</b> is no shame.', event: 'A stranger to these woods. <b>Wipe it out</b> and you win an Epic change.', guest: 'You choose your new neighbour. Whoever comes <b>teaches you something</b>.',
+  signs: 'Green helps, red costs. <b>Tap a sign</b> and it says its name.', half: 'A half circle on a card: <b>half of something new</b>. Tap it, and read what the other half is.',
   form: 'A <b>Form</b>! These are rare, and they change the rules for you.', fusion: 'Two halves make a <b>Fusion</b>. One in a lifetime. I should take it.', bounty: 'A <b>bounty</b> hangs on the map: win that stage in that way for marks.' };
 
 /* ---------- how he says it ---------- */

@@ -353,5 +353,5 @@ u.up,u.dn{display:inline-block;width:0;height:0;border:6px solid transparent;mar
 .box.talk{container-type:size}@container (min-height:150px){.talk .say{grid-template-columns:117px minmax(0,1fr)}.box.talk .say>i{width:117px;height:117px}.box.talk .say>i canvas{width:156px;height:156px;left:-20px}.box.talk .say p{font-size:21px;line-height:1.25;min-height:117px}.box.talk .say p small{font-size:16px}}
 .say[data-mood=pointing] p{padding-left:12px}.box.talk .say[data-mood=pointing] p{padding-left:16px}
 .tspace .say p{padding-top:14px}
-.pl[hidden]{display:none}.ban.isle{background:#140f30;top:calc(8px + env(safe-area-inset-top));padding:7px 12px 9px;z-index:3}.ban.isle b{font-size:min(34px,8.4vw)}.ban.isle span{font-size:16px}.pl.gate{width:130px;margin-left:-65px;height:104px;margin-top:-88px}.pl.gate span{background:#fff0a0;color:#2a1c10}
+.pl[hidden]{display:none}.ban.isle{background:#140f30;top:calc(8px + env(safe-area-inset-top));padding:7px 12px 9px;z-index:3}.ban.isle.low{top:auto;bottom:0}.ban.isle b{font-size:min(34px,8.4vw)}.ban.isle span{font-size:16px}.pl.gate{width:130px;margin-left:-65px;height:104px;margin-top:-88px}.pl.gate span{background:#fff0a0;color:#2a1c10}
 @media(max-aspect-ratio:1/1){[data-screen=end].lift #stage{flex-basis:58dvh!important}}.lift #hero{display:none}

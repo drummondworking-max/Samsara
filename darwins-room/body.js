@@ -938,10 +938,11 @@ function weathered(s, sky) {
   for (let x = 0; x < w; x++) { let y = 0; while (y < h && !A[y * w + x]) y++; while (y < h && A[y * w + x] && lumen(A[y * w + x]) < 32) y++; let i = y * w + x; if (y >= h || y > top - s.h * .3 || !A[i] || eyes.has(A[i])) continue; if (sky === 'rain') { if (x % 3) A[i] = word(mixc([A[i] & 255, A[i] >> 8 & 255, A[i] >> 16 & 255], [206, 230, 255], .45).map(Math.round)); continue; } A[i] = W; if (A[i + w] && lumen(A[i + w]) > 31 && !eyes.has(A[i + w])) A[i + w] = x % 4 ? W : B; }
 }
 
-/* the Unseen are not quite there: their feet thin out into the air, pixel by pixel */
-/* Unseen: the ground shows through it. What stays is a stitched line around it and its eyes, and whatever an earlier Form left on it */
+
+/* Unseen: the ground shows through it. What stays whole is the line around it, its eyes and whatever an earlier Form left on it */
+const VEIL = 116;
 function unseen(s, sign) { const { w, h, eye } = s, A = new Uint32Array(s.A.data.buffer), L = [A, ...[s.N, s.G].filter(Boolean).map(I => new Uint32Array(I.data.buffer))], old = A.slice(), sg = sign.flatMap(c => [c, c.map((v, i) => v * [.7, .64, .72][i])]).map(word), face = i => eye[i] === 2 || eye[i - 1] === 2 || eye[i + 1] === 2 || eye[i - w] === 2 || eye[i + w] === 2, rim = word(C(FORM.ghost.ring)), out = i => !old[i] || old[i] === rim;
-  for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) { const i = y * w + x, v = old[i]; if (!v || face(i) || sg.some(c => gap(c, v) < 700)) continue; const edge = lumen(v) < 32 && (out(i - 1) || out(i + 1) || out(i - w) || out(i + w)), gap5 = (x + y * 3) % 5 > 2; if (v === rim || edge && !gap5) continue; for (const a of L) a[i] = 0; } }
+  for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) { const i = y * w + x, v = old[i]; if (!v || face(i) || sg.some(c => gap(c, v) < 700)) continue; const edge = lumen(v) < 32 && (out(i - 1) || out(i + 1) || out(i - w) || out(i + w)); if (v === rim || edge) continue; /* a breath of its own coat over the ground */ for (const a of L) a[i] = (a[i] & 0xffffff | VEIL << 24) >>> 0; } }
 
 /* One of yours, gone wild: the body is as you left it, but the moon has had it ever since. It is bleached to bone, with a breath of its old colours, and its eyes are blank blue lights. 1 pale; 2 midnight, for a player who is pale */
 const FERAL = [0, [[84, 88, 148], [168, 178, 214], [246, 248, 252]], [[24, 22, 54], [50, 54, 108], [104, 122, 182]]], WISP = [96, 208, 255], HALO = [176, 206, 250];

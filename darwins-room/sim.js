@@ -36,7 +36,7 @@ function abil(S, s) {
 /* The Beach: the tide is out at dawn and by day, in at dusk and at night. Swimmers do not mind it */
 const swims = S => /web|tent/.test(S.parts.legs) || S.parts.tail === 'paddle' || S.parts.body === 'octo', tide = S => S.biome !== 'beach' ? 0 : S.turn % 4 < 2 && S.weather?.id !== 'tide' ? 1 : -1;
 const LIGHT = 4; // heaviest animal the thin branches will hold
-const KN = { sc: 0, scar: .12, few: 12, horn: 2, ash: .6, smoke: 2, price: 5, bark: .85, gaze: 1.5, roast: 2, arms: 1.8, shut: .75, tomb: 4, graze: 1, itch: .12, ageT: 1.5, ageF: .85, ageH: .5, ageB: .93, top: 1.6, tree: .47, twig: .57, shell: .7, lice: .65, past: .85, eat: 0, pack: .6, steep: .5, loud: 1.5, cover: .3, air: .9, up: 2, veil: .25, veilF: .85, lvc: .05, bin: 3, sculpt: .03, crowd: .5, first: 1, learn: 12, learn1: 24, open0: 1.2, open1: 1.2, open2: 1.2, pk0: .65, pk1: .65, run: .25, tire: 3.5, tire0: 2.5, rut: .4, ebb: .1, luck: .42, luckL1: .75, luckL2: .55, shy: 1, keen: 1.6, tick: .3, meat: 1.6, wing: 1.3, path: 2.5, vigil: 1.5, bare: .06, hedge: .7, shoal: 1.25, flood: .5, dune: .9, bin0: .05, odd: .5, vamp: 2, starve: .1, lean: .5, lard: .6, xp0: 4.8, xpr: 2.8, mate: .4, toll0: 1.45, toll1: 3.15, toll2: 1.95, calm: .75, jaw: .2, fert: .09, den: 2, feed: 1.65, breed: .7, hide: .55, roam: .68, para: .7, gap: .7, room: 50, roomL: 3, draw: .025, birth: .118, brd: 1.75, idle: .7, brink: 2, need: 1.7, rare: .4, rmax: 1, rmin: .3, lvb: .03, cap: .65, cap0: .5, r0: .05, r1: 5, tox: 4.3, ptox: .25, follow: .07, evo: 1.4, floor: .08, rest: .4, catch: 10, ...globalThis.KN };
+const KN = { sc: 0, scar: .12, few: 12, horn: 2, ash: .6, smoke: 2, price: 5, bark: .85, gaze: 1.5, roast: 2, arms: 1.8, shut: .75, tomb: 4, graze: 1, itch: .12, ageT: 1.5, ageF: .85, ageH: .5, ageB: .93, top: 1.6, tree: .47, twig: .57, shell: .7, lice: .65, past: .85, eat: 0, pack: .6, steep: .5, loud: 1.5, cover: .3, air: .9, up: 2, veil: .25, veilF: .85, lvc: .05, bin: 3, sculpt: .03, crowd: .5, first: 1, learn: 12, learn1: 24, open0: 1.2, open1: 1.2, open2: 1.2, pk0: .65, pk1: .65, run: .25, tire: 3.5, tire0: 2.5, rut: .4, ebb: .1, luck: .42, luckL1: .75, luckL2: .55, shy: 1, keen: 1.6, tick: .3, meat: 1.6, wing: 1.3, path: 2.5, slip: .2, bury: .25, vigil: 1.5, bare: .06, hedge: .7, shoal: 1.25, flood: .5, dune: .9, bin0: .05, odd: .5, vamp: 2, starve: .1, lean: .5, lard: .6, xp0: 4.8, xpr: 2.8, mate: .4, toll0: 1.45, toll1: 3.15, toll2: 1.95, calm: .75, jaw: .2, fert: .09, den: 2, feed: 1.65, breed: .7, hide: .55, roam: .68, para: .7, gap: .7, room: 50, roomL: 3, draw: .025, birth: .118, brd: 1.75, idle: .7, brink: 2, need: 1.7, rare: .4, rmax: 1, rmin: .3, lvb: .03, cap: .65, cap0: .5, r0: .05, r1: 5, tox: 4.3, ptox: .25, follow: .07, evo: 1.4, floor: .08, rest: .4, catch: 10, ...globalThis.KN };
 const SHELL = 5; // armour at which an animal counts as shelled
 /* 0..1: can a physically get at b? */
 function access(S, a, b, A = a.t, B = b.t) {
@@ -211,7 +211,11 @@ function banned(S, a) {
 /* ---------- one turn ---------- */
 /* what the challenges and bounties count */
 const tally = (d, a, sun, hunt) => { d[a]++; if (sun && (a === 'feed' || a === 'roam')) d.sun++; if (hunt && a !== 'feed') d.ran = (d.ran || 0) + 1; if (sun && a === 'breed') d.early = (d.early || 0) + 1; };
+/* the Mountain's slope: a layer of snow a turn, two in a blizzard. From SNOW[0] layers Roam brings it down on everybody else; with SNOW[1] it comes by itself, on you too.
+   slope(S, action): 0 it holds, 1 you set it off, 2 it falls by itself */
+const SNOW = [3, 5], slope = (S, action) => S.biome !== 'mountain' ? 0 : (S.snow || 0) >= SNOW[1] ? 2 : action === 'roam' && S.snow >= SNOW[0] ? 1 : 0;
 function step(S, action, dry) {
+  const slid = slope(S, banned(S, action) ? 'breed' : action), pack = slid && S.hunt?.at <= S.turn + 1 && S.sp.find(s => s.id === S.hunt.id); if (slid) { for (const s of S.sp) if (s.kind !== 'you' && s.kind !== 'plant' && s.kind !== 'bug') s.pop *= 1 - KN.slip; S.hunt = null; S.snow = -1; }
   /* a strike lands now: would another answer have beaten it? The end screen may ask */
   const beat = !dry && S.did && S.hunt?.at === S.turn ? Object.keys(ACTIONS).filter(a => a !== action && !banned(S, a) && forecast(S, a).hunt?.foiled) : 0;
   const no = banned(S, action); if (no) action = 'breed'; // the buttons never let it come to this
@@ -306,7 +310,8 @@ function step(S, action, dry) {
 
   /* weather on you */
   const ex = form(S, 'weather') ? 0 : exposure(t, env.temp), rawEx = exposure(blank(), env.temp);
-  R.exposure = Math.min(Y.pop * .3, Y.pop * (.026 * ex + env.hurt) * Math.max(.2, 1 - .45 * pk(S, 'burrow')) * (action === 'hide' ? .4 : 1)) * noise() + Y.pop * (cx.lose || 0); if (house) R.exposure = 0;
+  if (slid) { R.slide = slid; R.buried = slid > 1 && action !== 'hide' && !ab.fly ? Y.pop * KN.bury : 0; ev.push({ type: R.buried ? 'bad' : 'good', slide: slid, text: `<b>${slid > 1 ? 'The slope gave way' : 'You set the slope off'}.</b> ${pack ? `${pack.name} was under it: no strike.` : `One in ${Math.round(1 / KN.slip)} of the others is under it.`}` }); }
+  R.exposure = Math.min(Y.pop * .3, Y.pop * (.026 * ex + env.hurt) * Math.max(.2, 1 - .45 * pk(S, 'burrow')) * (action === 'hide' ? .4 : 1)) * noise() + Y.pop * (cx.lose || 0) + (R.buried || 0); if (house) R.exposure = 0;
 
   /* young */
   const brood = action === 'breed' || (action === 'hide' && has(S, 'pouch')), costPer = form(S, 'swarm') ? 0 : (has(S, 'pharaoh') && action === 'breed' ? KN.price : 1) * (1.15 + t.size * .05) * (action === 'breed' ? Math.max(.2, 1 - .3 * pk(S, 'nursery')) : 1);
@@ -370,7 +375,7 @@ function step(S, action, dry) {
   for (const e of R.eatenBy) S.by[e.name] = (S.by[e.name] || 0) + e.n;
   if (S.did) { tally(S.did, action, env.phase < 2, R.hunt); if (S.food < Y.pop * .5) S.did.lean = (S.did.lean || 0) + 1; if (beat?.length && !R.hunt.foiled && R.hunt.n > (S.did.miss?.n || 1.5)) S.did.miss = { name: R.hunt.name, n: R.hunt.n, act: beat.sort((a, b) => a === 'breed' ? 1 : b === 'breed' ? -1 : 0)[0] }; }
   S.born += births; S.kills += kills; S.peak = Math.max(S.peak, R.dom); S.peakPop = Math.max(S.peakPop, Y.pop);
-  S.turn++;
+  S.turn++; if (S.biome === 'mountain') S.snow = Math.min(SNOW[1], (S.snow || 0) + (S.weather?.id === 'blizzard' ? 2 : 1));
   if (R.hunt) { S.hunt = null; ev.unshift(R.hunt.tail ? { type: 'good', text: `The <b>${R.hunt.name.replace(/^The /, '')}</b> pack got your tail and nothing else.` } : R.hunt.foiled ? { type: 'good', text: { feed: `You stood your ground and broke the <b>${R.hunt.name.replace(/^The /, '')}</b> pack. A third of them are gone.`, roam: `You left the <b>${R.hunt.name.replace(/^The /, '')}</b> pack behind. +5 evolution.`, hide: `The <b>${R.hunt.name.replace(/^The /, '')}</b> pack never found you. +5 evolution.`, breed: `The <b>${R.hunt.name.replace(/^The /, '')}</b> pack barely dented your numbers.` }[action] } : { type: 'bad', text: `The <b>${R.hunt.name.replace(/^The /, '')}</b> hunt took ${Math.round(R.hunt.n)} of you.` }); }
   if (took && ch.plants) for (const p of S.sp) if (p.kind === 'plant') p.pop *= ch.plants;
   dues(S, ev);
@@ -821,5 +826,5 @@ function ahead(S) {
 /* Hunting pressure on you right now, for intent display. */
 function threats(S, action) { return forecast(S, action || 'feed').eatenBy.filter(e => e.n > .08).sort((a, b) => b.n - a.n); }
 
-globalThis.SIM = { stand, stands: () => RULES.STANDS.map(w => w.id), ahead, toward, steps, paths, asks, aim, tide, swims, grand, heir, tale, bodyAt, earn, renew, gifts, isle, friend, home, levelCoats, promises, answer, breaks, bounties, bountyFor, bountyText, bounty, coatsOf, lesson, banned, fused, fusions, trial, wild, score, daily, record, worn, value, gauge, has, mutOk, fuseState, nearFuse, awake, abil, access, opens, tax, slots, LIMIT, SHELL, strike, newRun, step, offers, take, skip, invaders, invade, accept, forecast, threats, grazed, attention, dominion, need, foodCap, heads, me, edge, envOf, exposure, formState, formOk, offerTraits, eats, clone, rnd, TK, buildTraits };
+globalThis.SIM = { slope, SNOW, stand, stands: () => RULES.STANDS.map(w => w.id), ahead, toward, steps, paths, asks, aim, tide, swims, grand, heir, tale, bodyAt, earn, renew, gifts, isle, friend, home, levelCoats, promises, answer, breaks, bounties, bountyFor, bountyText, bounty, coatsOf, lesson, banned, fused, fusions, trial, wild, score, daily, record, worn, value, gauge, has, mutOk, fuseState, nearFuse, awake, abil, access, opens, tax, slots, LIMIT, SHELL, strike, newRun, step, offers, take, skip, invaders, invade, accept, forecast, threats, grazed, attention, dominion, need, foodCap, heads, me, edge, envOf, exposure, formState, formOk, offerTraits, eats, clone, rnd, TK, buildTraits };
 })();

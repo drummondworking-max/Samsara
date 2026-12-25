@@ -214,6 +214,7 @@ const GUIDE = [
   ['Walking tree', 'After dark it passes for a tree: hunters catch 15% fewer.'],
   ['Phoenix', 'Until it burns, it raises 40% fewer young on every turn that does not follow a Feed. It rises once a run, deep time and last turn included, and no pack gathers for 5 turns.'],
   ['Pharaoh', 'What the dead leave behind counts for every kind of death.'],
+  ['The Mountain', 'Snow settles on the slope each turn. From the third layer Roam sets it off: one in five of the other animals is buried and no pack strikes. On the fifth it falls alone, and takes one in four of you too, unless you Hide or fly.'],
   ['The Beach', 'At dawn and by day the tide is out: Feed and Roam gather 25% more. At dusk and at night it is in: they gather half, unless you swim (webbed feet, tentacles, paddle tail, Mantle), and hunters catch 10% fewer of you if you Hide or Breed.'],
   ['The City', 'Bins fill at dawn and hardly regrow in between. Street lamps make Hide 2 Stealth weaker all night, except in a blackout. Raccoons steal 15% of stored food each dusk and night, but never buried food.'],
   ['Sculpted bodies', 'Shape is not free. Extra bulk, oversized parts and speed from a slim body or long legs each add about 3% to the food you need, per point.'],

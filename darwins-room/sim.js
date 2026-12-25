@@ -34,9 +34,9 @@ function abil(S, s) {
     crack: t.bite >= 6 ? 1 : t.bite >= 4 && (L.arms === 'pincer' || L.mouth === 'beak') ? 1 : t.bite >= 5 ? .6 : 0 };
 }
 /* The Beach: the tide is out at dawn and by day, in at dusk and at night. Swimmers do not mind it */
-const swims = S => /web|tent/.test(S.parts.legs) || S.parts.tail === 'paddle' || S.parts.body === 'octo', tide = S => S.biome !== 'beach' ? 0 : S.turn % 4 < 2 ? 1 : -1;
+const swims = S => /web|tent/.test(S.parts.legs) || S.parts.tail === 'paddle' || S.parts.body === 'octo', tide = S => S.biome !== 'beach' ? 0 : S.turn % 4 < 2 && S.weather?.id !== 'tide' ? 1 : -1;
 const LIGHT = 4; // heaviest animal the thin branches will hold
-const KN = { sc: 0, scar: .12, few: 12, horn: 2, ash: .6, smoke: 2, price: 5, bark: .85, gaze: 1.5, roast: 2, arms: 1.8, shut: .75, tomb: 4, graze: 1, itch: .12, ageT: 1.5, ageF: .85, ageH: .5, ageB: .93, top: 1.6, tree: .47, twig: .57, shell: .7, lice: .65, past: .85, eat: 0, pack: .6, steep: .5, loud: 1.5, cover: .3, air: .9, up: 2, veil: .25, veilF: .85, lvc: .05, bin: 3, sculpt: .03, crowd: .5, first: 1, learn: 12, learn1: 24, open0: 1.2, open1: 1.2, open2: 1.2, pk0: .65, pk1: .65, run: .25, tire: 3.5, tire0: 2.5, rut: .4, ebb: .1, luck: .42, luckL1: .75, luckL2: .55, shy: 1, keen: 1.6, tick: .3, meat: 1.6, wing: 1.3, shoal: 1.25, flood: .5, dune: .9, bin0: .05, odd: .5, vamp: 2, starve: .1, lean: .5, lard: .6, xp0: 4.8, xpr: 2.8, mate: .4, toll0: 1.45, toll1: 3, toll2: 1.95, calm: .75, jaw: .2, fert: .09, den: 2, feed: 1.65, breed: .7, hide: .55, roam: .68, para: .7, gap: .7, room: 50, roomL: 3, draw: .025, birth: .118, brd: 1.75, idle: .7, brink: 2, need: 1.7, rare: .4, rmax: 1, rmin: .3, lvb: .03, cap: .65, cap0: .5, r0: .05, r1: 5, tox: 4.3, ptox: .25, follow: .07, evo: 1.4, floor: .08, rest: .4, catch: 10, ...globalThis.KN };
+const KN = { sc: 0, scar: .12, few: 12, horn: 2, ash: .6, smoke: 2, price: 5, bark: .85, gaze: 1.5, roast: 2, arms: 1.8, shut: .75, tomb: 4, graze: 1, itch: .12, ageT: 1.5, ageF: .85, ageH: .5, ageB: .93, top: 1.6, tree: .47, twig: .57, shell: .7, lice: .65, past: .85, eat: 0, pack: .6, steep: .5, loud: 1.5, cover: .3, air: .9, up: 2, veil: .25, veilF: .85, lvc: .05, bin: 3, sculpt: .03, crowd: .5, first: 1, learn: 12, learn1: 24, open0: 1.2, open1: 1.2, open2: 1.2, pk0: .65, pk1: .65, run: .25, tire: 3.5, tire0: 2.5, rut: .4, ebb: .1, luck: .42, luckL1: .75, luckL2: .55, shy: 1, keen: 1.6, tick: .3, meat: 1.6, wing: 1.3, path: 2.5, vigil: 1.5, bare: .06, hedge: .7, shoal: 1.25, flood: .5, dune: .9, bin0: .05, odd: .5, vamp: 2, starve: .1, lean: .5, lard: .6, xp0: 4.8, xpr: 2.8, mate: .4, toll0: 1.45, toll1: 3.15, toll2: 1.95, calm: .75, jaw: .2, fert: .09, den: 2, feed: 1.65, breed: .7, hide: .55, roam: .68, para: .7, gap: .7, room: 50, roomL: 3, draw: .025, birth: .118, brd: 1.75, idle: .7, brink: 2, need: 1.7, rare: .4, rmax: 1, rmin: .3, lvb: .03, cap: .65, cap0: .5, r0: .05, r1: 5, tox: 4.3, ptox: .25, follow: .07, evo: 1.4, floor: .08, rest: .4, catch: 10, ...globalThis.KN };
 const SHELL = 5; // armour at which an animal counts as shelled
 /* 0..1: can a physically get at b? */
 function access(S, a, b, A = a.t, B = b.t) {
@@ -170,7 +170,7 @@ function dominion(S) {
   return all ? mass(me(S)) / all : 0;
 }
 /* Extra interest hunters take in you. */
-const lure = (S) => (1 + (1 + .5 * S.tier) * attention(S)) * (S.contest > 0 ? 1.6 : 1);
+const lure = (S) => (1 + (1 + .5 * S.tier) * attention(S)) * (S.contest > 0 ? 1.6 : 1) * (S.vigil > S.turn ? KN.vigil : 1);
 
 function exposure(t, temp) { return Math.max(0, temp - t.heat - 2) + Math.max(0, -temp - t.cold - 2); }
 
@@ -248,12 +248,13 @@ function step(S, action, dry) {
         const herd = Y.pop >= 15 ? Math.max(.4, 1 - .16 * pk(S, 'herd')) : 1;
         n *= herd * Math.max(.4, 1 - .09 * pk(S, 'alarm')) * (a.id === big ? 1 : KN.calm * (action === 'hide' ? has(S, 'medusa') ? KN.gaze : .7 : 1)) * cover * few * (cx.hunt || 1);
         if (form(S, 'wind') && action === 'roam') n *= .5;
+        if (form(S, 'garden')) n *= KN.hedge;
         if (has(S, 'unicorn') && Y.pop > KN.few) n *= KN.horn;
         if (has(S, 'dragon') && fed) n *= KN.smoke;
         if (has(S, 'treant') && env.phase >= 2) n *= KN.bark;
         if ((action === 'hide' || action === 'breed') && tide(S) < 0) n *= KN.dune;
         if (has(S, 'stampede') && action === 'roam' && Y.pop >= 15) n *= .5;
-        if (S.truce?.id === a.id || (a.id === big && has(S, 'unicorn') && Y.pop <= KN.few)) n = 0;
+        if (S.away > S.turn || S.truce?.id === a.id || (a.id === big && has(S, 'unicorn') && Y.pop <= KN.few)) n = 0;
         n *= noise();
         if (n > .02) R.eatenBy.push({ id: a.id, name: a.name, n });
         if (form(S, 'jugger')) take(a, a.pop * .25 * Math.min(1, n * 3));
@@ -321,6 +322,7 @@ function step(S, action, dry) {
   if (ab.fly) { births *= .92; } // eggs have to be light
   if (has(S, 'vampire') && env.phase >= 2) { const n = Math.min(kills * KN.vamp, Y.pop * .15); births += n; R.born += n / (ab.fly ? .92 : 1); }
   if (ab.hoard) { S.cache *= has(S, 'granary') ? 1.08 : .96; const spare = Math.max(0, S.food - foodCap(S)) + (action === 'feed' ? gained * .2 : 0), n = Math.min(spare, Math.max(0, Y.pop * (has(S, 'granary') ? 5 : 2.5) - S.cache)); if (n > 0) { S.cache += n; R.stash += n; } }
+  if (!house && !S.tut && S.turn && S.food + S.cache < Y.pop * .25) { R.bare = Y.pop * KN.bare; R.hunger += R.bare; if (!dry && R.bare >= .5) ev.push({ type: 'bad', text: `<b>The larder is bare.</b> ${Math.round(R.bare)} left to look for food.` }); } // a bare larder: some leave to look for food
   if (has(S, 'pharaoh')) { R.tomb = KN.tomb * (R.eatenBy.reduce((n, e) => n + e.n, 0) + R.parasites + R.hunger + R.exposure); S.food += R.tomb; }
   if (has(S, 'dragon') && action === 'feed') for (const s of S.sp) if (s.kind === 'plant') take(s, s.pop * .2);
   S.food = Math.min(S.food, foodCap(S)); R.food = S.food; R.cache = S.cache;
@@ -392,6 +394,8 @@ function step(S, action, dry) {
   if (heads(S) < 2) { S.over = 'extinct'; return R; }
   if (S.turn >= S.max) { if (!S.deep) { S.over = 'won'; return R; } age(S, ev); }
 
+  if (S.vigil && S.turn >= S.vigil) { S.vigil = 0; Y.pop += 5; const h = S.sp.filter(s => s.kind === 'carn' && s.pop > 1).sort((a, b) => b.pop * b.t.bite - a.pop * a.t.bite)[0]; if (h) h.pop /= 2; ev.push({ type: 'good', text: `<b>They held.</b> Strangers join those who would not run: <b>+5</b>.${h ? ` <b>${h.name}</b> loses half its numbers.` : ''}` }); (R.marks ||= []).push(['They held', `${heads(S)} alive`]); tell(S, 9, 'stand', 'Stood their ground when only a few were left, and held'); }
+  if (heads(S) <= 4 && !S.stand && !S.tut && S.turn < S.max - 4) { S.stand = S.turn; S.queue.push({ q: 'stand' }); }
   if (heads(S) <= 6 && !S.brink) { S.brink = S.turn; S.queue.push({ q: 'level', why: 'Down to a handful, and changed by it', rar: KN.brink }); ev.push({ type: 'good', text: 'So few are left that every survivor counts. <b>An Epic upgrade, once a run.</b>' }); }
   evolve(S, ev);
   if (S.events.length) { const [t0, key] = S.events[0]; if (S.turn === t0 - 3) ev.push({ type: 'omen', text: EVENTS[key].warn, at: t0 }); if (S.turn >= t0) { S.events.shift(); if (!S.sp.some(s => s.name === EVENTS[key].sp.name && s.pop > 0)) { const s = addSp(S, clone(EVENTS[key].sp), TIERS[S.tier].boost); S.queue.push({ q: 'event', key, id: s.id }); } } }
@@ -421,10 +425,11 @@ function trial(S, id) {
 const fusions = M => { const have = Object.keys(M.fused || {}).filter(id => FUSE[id]).length; return { have, of: Object.keys(FUSE).length, coats: ALBUM.filter(a => a.at <= have), next: ALBUM.find(a => a.at > have) || null }; };
 /* the one thing that would have helped most in a run that was lost: { id, text }, or null when it was simply the hunters */
 function lesson(S) {
+  if (S.over === 'extinct' && S.stood === 'walk' && me(S).pop <= 0 && !(S.turn > S.stand)) return { id: 'walk', text: 'You bet everything on the long walk, and lost. It was your last card: the turns before it, when you fell from many to few, are where the run went.' };
   const d = S.did, n = d?.lean || 0; if (!d || S.over !== 'extinct') return null; const q = d.miss;
   if (n >= 5 && n > S.turn * .5) return { id: 'larder', text: `Your larder was nearly empty on ${n} of ${S.turn} turns, and hungry parents have half as many young. Feed before it runs dry.` };
   if (q && q.n >= 4) return { id: 'strike', text: `${q.name} struck and took ${Math.round(q.n)}. ${ACTIONS[q.act].name} would have beaten the pack. The turn before a strike, read what beats it.` };
-  if (S.level >= 4 && !S.forms.length && !fused(S)) return { id: 'plan', text: 'You changed often, but never into a Form. The first card is the one that leads to the nearest.' };
+  if (S.level >= 4 && !S.forms.length && !fused(S)) return { id: 'plan', text: 'You changed often, but never into a Form. Choose one to grow towards, and take the cards with the flag.' };
   if (n >= 5 && n > S.turn * .3) return { id: 'larder', text: `Your larder was nearly empty on ${n} of ${S.turn} turns, and hungry parents have half as many young. Feed before it runs dry.` };
   return null;
 }
@@ -530,6 +535,8 @@ function promises(S) {
     if (d.id === 'rob' && s) add(d.id, 0, `<b>${s.name}</b> knows who robbed it. Next turn it gathers a pack: <b class="bad">+2 Bite</b>.`);
     if (d.id === 'orphans') add(d.id, 0, `Three foundlings go home next turn: <b class="bad">−3</b>.${s ? ` <b>${s.name}</b> gains +2 Senses.` : ''}`);
   }
+  if (S.vigil > S.turn) { const n = S.vigil - S.turn; add('vigil', 1, `<b>Hold out${n > 1 ? ` ${n} more turns` : ' this one turn'}</b>, and 5 strangers join you.`); }
+  if (S.away === S.turn + 1) add('away', 0, 'Hunters find the valley next turn.');
   if (S.truce?.until === S.turn + 1 && of(S.truce.id)) add('truce', 0, `The truce with <b>${of(S.truce.id).name}</b> ends next turn: <b class="bad">half again as many</b>.`);
   return out;
 }
@@ -653,9 +660,23 @@ function fuseState(S, id) { const f = FUSE[id], fits = f.part[1].includes(S.part
 /* the fusion a card would bring closer, if any */
 function nearFuse(S, o) { return fused(S) ? undefined : Object.keys(FUSE).find(id => { const f = FUSE[id], s = fuseState(S, id); return s.fits && !has(S, id) && (o.type === 'part' ? o.slot === f.part[0] && s.n < 2 && (s.n || s.perk) : o.type === 'perk' && (o.id === f.perk || o.id === f.alt) && !s.perk && s.n); }); }
 
+/* THE PLAN. S.plan is the Form the player has chosen to grow towards, '' for none, undefined while they have not been asked.
+   toward: does this card bring that Form nearer. steps: how many ordinary cards it still takes, at the best this body can do */
+const toward = (S, o, f = S.plan) => { const F = FORMS[f]; if (!F || form(S, f)) return false; if (o.type === 'form') return o.id === f; if (o.type === 'perk') return o.id === F.perk && !S.perks[o.id]; if (FUSE[o.id]) return false; const t = me(S).t, tr = offerTraits(S, o); return Object.entries(F.need).some(([k, v]) => t[k] < v && (tr[k] || 0) > 0); };
+function steps(S, f = S.plan) {
+  const F = FORMS[f], t = me(S).t, use = slots(S); if (!F) return 0; let n = S.perks[F.perk] ? 0 : 1;
+  for (const k in F.need) if (t[k] < F.need[k]) { let g = .8; for (const s in S.parts) if (S.dev[s] || use.parts < LIMIT.parts) g = Math.max(g, offerTraits(S, { type: 'part', slot: s, id: S.parts[s], rar: 0 })[k] || 0); n += Math.ceil((F.need[k] - t[k]) / g - .01); }
+  return n;
+}
+/* the two or three directions to choose from: Forms this body can reach, unlike each other, not always the nearest. The same ones for the same run */
+function paths(S) {
+  if (S.forms.length > 1) return []; const g = { rng: S.seed * 13 + S.forms.length * 101 + 5 | 0 }, use = slots(S), L = Object.keys(FORMS).filter(f => formOk(S, f) && !form(S, f) && (S.perks[FORMS[f].perk] || use.perks < LIMIT.perks)).map(f => ({ id: f, steps: steps(S, f) })).filter(q => q.steps && q.steps < 7).map(q => ({ ...q, w: q.steps + rnd(g) * 2 })).sort((a, b) => a.w - b.w), out = [];
+  for (const q of L) if (out.length < 3 && !out.some(o => FORMS[o.id].perk === FORMS[q.id].perk || Object.keys(FORMS[o.id].need).some(k => FORMS[q.id].need[k]))) out.push(q); return out.map(({ id, steps }) => ({ id, steps }));
+}
+const asks = S => S.plan === undefined && S.level > 1 && !S.tut && paths(S).length > 1, aim = (S, id) => { S.plan = id || ''; };
 function offers(S, q) {
   const t = me(S).t, out = [], pool = [];
-  const lead = Object.keys(FORMS).filter(f => formOk(S, f) && !form(S, f)).sort((a, b) => formState(S, b).score - formState(S, a).score).slice(0, 2);
+  const lead = Object.keys(FORMS).filter(f => formOk(S, f) && !form(S, f)).sort((a, b) => (b === S.plan) - (a === S.plan) || formState(S, b).score - formState(S, a).score).slice(0, 2), plan = !!FORMS[S.plan] && lead[0] === S.plan;
   if (S.forms.length < 2) for (const f in FORMS) if (!form(S, f) && formState(S, f).ready) out.push({ type: 'form', id: f });
   out.splice(1);
   if (!out.length && !fused(S)) for (const id of Object.keys(FUSE).filter(id => fuseState(S, id).ready).slice(0, 2)) out.push({ type: 'mut', id, rar: 2 }); // two ready: choose one
@@ -668,6 +689,7 @@ function offers(S, q) {
     pool.push([{ type: 'perk', id }, (.34 + (lead.some(f => FORMS[f].perk === id && !S.perks[id]) ? .65 : 0) + (S.perks[id] ? .2 : 0))]);
   }
   pool.push([{ type: 'grow' }, .7], [{ type: 'acclim' }, .5]);
+  if (plan) for (const p of pool) if (p[0].type !== 'acclim' && toward(S, { rar: 0, ...p[0] })) p[1] *= KN.path;
   let haveP = 0;
   if (due) { const i = pool.findIndex(p => p[0].type === 'perk' && p[0].id === FORMS[due].perk); if (i >= 0) out.push({ ...pool.splice(i, 1)[0][0], rar: Math.max(q.rar || 0, PERKS[FORMS[due].perk].min || 0) }); }
   const draw = () => {
@@ -687,8 +709,8 @@ function offers(S, q) {
   /* no card may dwarf the other two: the weakest is drawn again, then the strongest comes down a rarity */
   const seen = new Map(); if (!q.quick && !out.some(o => o.type === 'form' || FUSE[o.id])) for (let i = 0; i < 7 && out.length === 3; i++) { const v = out.map(o => [o, seen.get(o) ?? (seen.set(o, gauge(S, o)), seen.get(o))]).sort((a, b) => b[1] - a[1]); if (v[0][1] - v[1][1] < KN.run) break;
     if (v[0][0].type === 'mut') { can.splice(can.indexOf(v[0][0].id), 1); if (!can.length) break; out[out.indexOf(v[0][0])] = morph(pick(S, can)); }
-    else if (i < 5 && pool.length) { const w = v[2][0].type === 'mut' || (due && v[2][0].id === FORMS[due].perk) ? v[1][0] : v[2][0]; if (w.type === 'part') haveP--; out.splice(out.indexOf(w), 1); deal(); if (out.length < 3) { out.push(w); break; } } else if (v[0][0].rar > (q.rar || 0) && !(PERKS[v[0][0].id]?.min && v[0][0].type === 'perk') && v[0][0].type !== 'mut') { v[0][0].rar--; seen.delete(v[0][0]); } else break; }
-  { const fit = o => o.type === 'form' || FUSE[o.id] ? 99 : o.type === 'mut' ? -1 : lead.reduce((n, f, i) => n + (o.type === 'perk' ? (FORMS[f].perk === o.id && !S.perks[o.id] ? 3 : 0) : Object.entries(offerTraits(S, o)).reduce((m, [k, v]) => m + (FORMS[f].need[k] > t[k] ? v : 0), 0)) / (i + 1), 0) + o.rar; out.sort((a, b) => fit(b) - fit(a)); } // the card that leads somewhere comes first
+    else if (i < 5 && pool.length) { const keep = o => o.type === 'mut' || (due && o.id === FORMS[due].perk) || (plan && toward(S, o) && out.filter(o => toward(S, o)).length < 2), w = keep(v[2][0]) ? v[1][0] : v[2][0]; if (w.type === 'part') haveP--; out.splice(out.indexOf(w), 1); deal(); if (out.length < 3) { out.push(w); break; } } else if (v[0][0].rar > (q.rar || 0) && !(PERKS[v[0][0].id]?.min && v[0][0].type === 'perk') && v[0][0].type !== 'mut') { v[0][0].rar--; seen.delete(v[0][0]); } else break; }
+  { const fit = o => o.type === 'form' || FUSE[o.id] ? 99 : plan && toward(S, o) ? 50 + o.rar : o.type === 'mut' ? -1 : lead.reduce((n, f, i) => n + (o.type === 'perk' ? (FORMS[f].perk === o.id && !S.perks[o.id] ? 3 : 0) : Object.entries(offerTraits(S, o)).reduce((m, [k, v]) => m + (FORMS[f].need[k] > t[k] ? v : 0), 0)) / (i + 1), 0) + o.rar; out.sort((a, b) => fit(b) - fit(a)); } // the card that leads somewhere comes first
   return out;
 }
 const scale = (t, r) => Object.fromEntries(Object.entries(t).map(([k, v]) => [k, Math.max(1, Math.round(v * RARITY[r].m))]));
@@ -700,7 +722,7 @@ function offerTraits(S, o) {
   return {};
 }
 function take(S, o) {
-  if (o.type === 'form') S.forms.push(o.id);
+  if (o.type === 'form') { S.forms.push(o.id); if (S.plan === o.id) delete S.plan; } // grown into: the next one is a new question
   else if (o.type === 'mut') { const m = MUTS[o.id]; (S.mut ||= []).push(o.id);
     if (m) { S.mutN = (S.mutN || 0) + 1; if (m.t) add(S.bonus, m.t); if (m.lose) S.food *= 1 - m.lose;
       if (m.swap) { S.parts = { ...S.parts, [m.swap[0]]: m.swap[1] }; me(S).look[m.swap[0]] = m.swap[1]; if (S.show) delete S.show[m.swap[0]]; S.diet = PARTS.mouth[S.parts.mouth].diet; } } }
@@ -759,6 +781,13 @@ function drawWager(S) {
   const Y = me(S), ok = WAGERS.filter(w => !S.seen.includes(w.id) && (!w.min || Y.pop >= w.min) && (!w.apex || (S.arrivals.length === 1 && S.arrivals[0] - S.turn > 6)) && (!w.herb || S.diet !== 'carn') && (!w.hunter || (!S.truce && S.sp.some(s => s.kind === 'carn' && s.pop > 1))) && (!w.rival || S.sp.some(s => s.kind === 'omni' && s.pop > 1)) && (!w.need || Object.entries(w.need).every(([k, v]) => Y.t[k] >= v)));
   if (!ok.length) return null; const w = pick(S, ok); S.seen.push(w.id); return w.id;
 }
+/* the last stand. false: nobody arrived */
+function stand(S, id) {
+  const Y = me(S); S.stood = id; if (S.did) S.did.stand = id;
+  if (id === 'hold') { S.vigil = S.turn + 3; return true; }
+  if (rnd(S) < .5) { S.over = 'extinct'; Y.pop = 0; tell(S, 10, 'end', 'The last of them went over the hills, and were never heard of again'); return false; }
+  Y.pop += 3; S.away = S.quiet = S.turn + 3; S.hunt = null; tell(S, 9, 'stand', 'Walked away from everything, and found a valley without hunters'); return true;
+}
 function accept(S, id) {
   const Y = me(S), hunters = S.sp.filter(s => s.kind === 'carn' && s.pop > 0);
   const top = hunters.sort((a, b) => b.t.bite * b.pop - a.t.bite * a.pop)[0];
@@ -784,8 +813,13 @@ function accept(S, id) {
 }
 /* Honest preview: the real rules on a copy, minus the ±12% noise. */
 function forecast(S, action) { return step(clone(S), action, true); }
+/* a strike is one turn off: what meets it best then, and what to do with the turn before. Guesses with other dice than fate will use */
+function ahead(S) {
+  const acts = C => Object.keys(ACTIONS).filter(a => !banned(C, a)), v = r => Math.log(Math.max(.1, r.to)) - (r.food < r.to * .5 ? .3 : 0); let top;
+  for (const now of acts(S)) { const C = clone(S); C.rng = C.rng * 31 + 77 | 0; step(C, now); if (C.over) continue; for (const then of acts(C)) { const n = v(forecast(C, then)); if (!top || n > top.n) top = { now, then, n }; } } return top;
+}
 /* Hunting pressure on you right now, for intent display. */
 function threats(S, action) { return forecast(S, action || 'feed').eatenBy.filter(e => e.n > .08).sort((a, b) => b.n - a.n); }
 
-globalThis.SIM = { tide, swims, grand, heir, tale, bodyAt, earn, renew, gifts, isle, friend, home, levelCoats, promises, answer, breaks, bounties, bountyFor, bountyText, bounty, coatsOf, lesson, banned, fused, fusions, trial, wild, score, daily, record, worn, value, gauge, has, mutOk, fuseState, nearFuse, awake, abil, access, opens, tax, slots, LIMIT, SHELL, strike, newRun, step, offers, take, skip, invaders, invade, accept, forecast, threats, grazed, attention, dominion, need, foodCap, heads, me, edge, envOf, exposure, formState, formOk, offerTraits, eats, clone, rnd, TK, buildTraits };
+globalThis.SIM = { stand, stands: () => RULES.STANDS.map(w => w.id), ahead, toward, steps, paths, asks, aim, tide, swims, grand, heir, tale, bodyAt, earn, renew, gifts, isle, friend, home, levelCoats, promises, answer, breaks, bounties, bountyFor, bountyText, bounty, coatsOf, lesson, banned, fused, fusions, trial, wild, score, daily, record, worn, value, gauge, has, mutOk, fuseState, nearFuse, awake, abil, access, opens, tax, slots, LIMIT, SHELL, strike, newRun, step, offers, take, skip, invaders, invade, accept, forecast, threats, grazed, attention, dominion, need, foodCap, heads, me, edge, envOf, exposure, formState, formOk, offerTraits, eats, clone, rnd, TK, buildTraits };
 })();

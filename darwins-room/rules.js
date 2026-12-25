@@ -177,7 +177,7 @@ const GUIDE = [
   ['Cracking is loud', 'If you can crack shells and shelled prey is about, hunters come half again as hard whenever you Feed. The reward: shelled prey feeds you 60% better than it feeds anyone else.'],
   ['One good defence', 'Speed, Stealth, Armour and Toxin each keep hunters off. The best of them counts in full, the rest for far less, and none is ever perfect. Hunters answer by growing the trait that beats your best one.'],
   ['Hunters follow the herd', 'Above 14 alive, every one of you feeds more hunters. Below 14, fewer of them bother to look. They also press harder as the run goes on, and most of all by the end.'],
-  ['Full larders', 'Young need food, and well-fed parents have more of them, up to 3 turns of food each. Each evolution adds 3% more young.'],
+  ['Full larders', 'Young need food, and well-fed parents have more of them, up to 3 turns of food each. If a turn ends with the larder bare, 6% of you leave to look for food. Each evolution adds 3% more young.'],
   ['Shelled', 'From Armour 5, hunters with less Bite than your Armour catch 30% fewer of you, and their size stops helping them.'],
   ['Unseen', 'From Stealth 7, Hide raises young like a den, and the biome pays 45% less attention to you. The turn after hiding, hunters catch 70% fewer of you whatever you do.'],
   ['Flying', 'You get away from pack hunts on the ground, and those hunters catch 10% fewer of you, but you need 30% more food and raise 8% fewer young.'],

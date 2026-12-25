@@ -26,7 +26,8 @@ No build step: open `darwins-room/index.html`.
 | `data.js`, `rules.js` | All content: parts, clashes, species, biomes, forms, wagers |
 | `sim.js` | The ecosystem. Pure state in, state out |
 | `art.js`, `body.js`, `scene.js` | Generated pixel sprites, 8-way creature rig, lit scene |
-| `props.js`, `city.js`, `lands.js`, `map.js` | Plants, scenery and the island map |
+| `props.js`, `city.js`, `lands.js`, `last.js`, `map.js` | Plants, scenery, the last stage and the island map |
+| `darwin.js`, `tutorial.js` | Darwin, the family line and the guided first life |
 | `creator.js`, `room.js`, `main.js` | Species creator, Darwin's room, screens, turn loop, saving |
 | `audio.js` | Generated sound |
 | `tools/` | `balance.sh` and `bots.mjs` (balance bots), `play.js` (plays the real interface) |

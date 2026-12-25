@@ -33,8 +33,10 @@ function abil(S, s) {
   return { den: you && t.stealth >= 7, fly: wings && !low && (!you || (t.size <= 6 && t.armor <= 6)), wings, leap: !low && L.legs === 'spring', climb: !low && (L.arms === 'claw' || L.legs === 'tent'), dig: L.arms === 'spade', hoard: you && (L.arms === 'spade' || !!S.perks.store),
     crack: t.bite >= 6 ? 1 : t.bite >= 4 && (L.arms === 'pincer' || L.mouth === 'beak') ? 1 : t.bite >= 5 ? .6 : 0 };
 }
+/* The Beach: the tide is out at dawn and by day, in at dusk and at night. Swimmers do not mind it */
+const swims = S => /web|tent/.test(S.parts.legs) || S.parts.tail === 'paddle' || S.parts.body === 'octo', tide = S => S.biome !== 'beach' ? 0 : S.turn % 4 < 2 ? 1 : -1;
 const LIGHT = 4; // heaviest animal the thin branches will hold
-const KN = { sc: 0, scar: .12, few: 12, horn: 2, ash: .6, smoke: 2, price: 5, bark: .85, gaze: 1.5, roast: 2, arms: 1.8, shut: .75, tomb: 4, graze: 1, itch: .12, ageT: 1.5, ageF: .85, ageH: .5, ageB: .93, top: 1.6, tree: .47, twig: .57, shell: .7, lice: .65, past: .85, eat: 0, pack: .6, steep: .5, loud: 1.5, cover: .3, air: .9, up: 2, veil: .25, veilF: .85, lvc: .05, bin: 3, sculpt: .03, crowd: .5, first: 1, learn: 12, learn1: 24, open0: 1.2, open1: 1.2, open2: 1.2, pk0: .65, pk1: .65, run: .25, tire: 3.5, tire0: 2.5, rut: .4, ebb: .1, luck: .42, luckL1: .75, luckL2: .55, shy: 1, keen: 1.6, tick: .3, meat: 1.6, wing: 1.3, bin0: .05, odd: .5, vamp: 2, starve: .1, lean: .5, lard: .6, xp0: 4.8, xpr: 2.8, mate: .4, toll0: 1.45, toll1: 3, toll2: 1.95, calm: .75, jaw: .2, fert: .09, den: 2, feed: 1.65, breed: .7, hide: .55, roam: .68, para: .7, gap: .7, room: 50, roomL: 3, draw: .025, birth: .118, brd: 1.75, idle: .7, brink: 2, need: 1.7, rare: .4, rmax: 1, rmin: .3, lvb: .03, cap: .65, cap0: .5, r0: .05, r1: 5, tox: 4.3, ptox: .25, follow: .07, evo: 1.4, floor: .08, rest: .4, catch: 10, ...globalThis.KN };
+const KN = { sc: 0, scar: .12, few: 12, horn: 2, ash: .6, smoke: 2, price: 5, bark: .85, gaze: 1.5, roast: 2, arms: 1.8, shut: .75, tomb: 4, graze: 1, itch: .12, ageT: 1.5, ageF: .85, ageH: .5, ageB: .93, top: 1.6, tree: .47, twig: .57, shell: .7, lice: .65, past: .85, eat: 0, pack: .6, steep: .5, loud: 1.5, cover: .3, air: .9, up: 2, veil: .25, veilF: .85, lvc: .05, bin: 3, sculpt: .03, crowd: .5, first: 1, learn: 12, learn1: 24, open0: 1.2, open1: 1.2, open2: 1.2, pk0: .65, pk1: .65, run: .25, tire: 3.5, tire0: 2.5, rut: .4, ebb: .1, luck: .42, luckL1: .75, luckL2: .55, shy: 1, keen: 1.6, tick: .3, meat: 1.6, wing: 1.3, shoal: 1.25, flood: .5, dune: .9, bin0: .05, odd: .5, vamp: 2, starve: .1, lean: .5, lard: .6, xp0: 4.8, xpr: 2.8, mate: .4, toll0: 1.45, toll1: 3, toll2: 1.95, calm: .75, jaw: .2, fert: .09, den: 2, feed: 1.65, breed: .7, hide: .55, roam: .68, para: .7, gap: .7, room: 50, roomL: 3, draw: .025, birth: .118, brd: 1.75, idle: .7, brink: 2, need: 1.7, rare: .4, rmax: 1, rmin: .3, lvb: .03, cap: .65, cap0: .5, r0: .05, r1: 5, tox: 4.3, ptox: .25, follow: .07, evo: 1.4, floor: .08, rest: .4, catch: 10, ...globalThis.KN };
 const SHELL = 5; // armour at which an animal counts as shelled
 /* 0..1: can a physically get at b? */
 function access(S, a, b, A = a.t, B = b.t) {
@@ -249,6 +251,7 @@ function step(S, action, dry) {
         if (has(S, 'unicorn') && Y.pop > KN.few) n *= KN.horn;
         if (has(S, 'dragon') && fed) n *= KN.smoke;
         if (has(S, 'treant') && env.phase >= 2) n *= KN.bark;
+        if ((action === 'hide' || action === 'breed') && tide(S) < 0) n *= KN.dune;
         if (has(S, 'stampede') && action === 'roam' && Y.pop >= 15) n *= .5;
         if (S.truce?.id === a.id || (a.id === big && has(S, 'unicorn') && Y.pop <= KN.few)) n = 0;
         n *= noise();
@@ -275,6 +278,7 @@ function step(S, action, dry) {
   const thin = S.diet !== 'carn' && grazed(S) < .5, fresh = thin && action === 'roam'; if (fresh) { rate = Math.max(rate, KN.feed); for (const p of f.parts) if (p[0].kind === 'plant') { f.F += p[1]; p[1] *= 2; } } // eaten bare here, green over there
   rate *= stale * mul(S, env.phase >= 2 ? 'dusk' : 'day') * (action === 'feed' ? mul(S, 'feed') : 1);
   if (env.phase >= 2) rate *= 1 + .22 * pk(S, 'night');
+  { const w = action === 'feed' || action === 'roam' ? tide(S) : 0; if (w > 0) rate *= KN.shoal; else if (w && !swims(S)) rate *= KN.flood; }
   if (pk(S, 'web')) rate *= 1 + .015 * pk(S, 'web') * S.sp.filter(s => s.pop > 1).length;
   const wants = Y.pop * 1.35, sat = f.F / (f.F + wants * YOU[S.diet].half);
   let gained = 0, kills = 0;
@@ -783,5 +787,5 @@ function forecast(S, action) { return step(clone(S), action, true); }
 /* Hunting pressure on you right now, for intent display. */
 function threats(S, action) { return forecast(S, action || 'feed').eatenBy.filter(e => e.n > .08).sort((a, b) => b.n - a.n); }
 
-globalThis.SIM = { grand, heir, tale, bodyAt, earn, renew, gifts, isle, friend, home, levelCoats, promises, answer, breaks, bounties, bountyFor, bountyText, bounty, coatsOf, lesson, banned, fused, fusions, trial, wild, score, daily, record, worn, value, gauge, has, mutOk, fuseState, nearFuse, awake, abil, access, opens, tax, slots, LIMIT, SHELL, strike, newRun, step, offers, take, skip, invaders, invade, accept, forecast, threats, grazed, attention, dominion, need, foodCap, heads, me, edge, envOf, exposure, formState, formOk, offerTraits, eats, clone, rnd, TK, buildTraits };
+globalThis.SIM = { tide, swims, grand, heir, tale, bodyAt, earn, renew, gifts, isle, friend, home, levelCoats, promises, answer, breaks, bounties, bountyFor, bountyText, bounty, coatsOf, lesson, banned, fused, fusions, trial, wild, score, daily, record, worn, value, gauge, has, mutOk, fuseState, nearFuse, awake, abil, access, opens, tax, slots, LIMIT, SHELL, strike, newRun, step, offers, take, skip, invaders, invade, accept, forecast, threats, grazed, attention, dominion, need, foodCap, heads, me, edge, envOf, exposure, formState, formOk, offerTraits, eats, clone, rnd, TK, buildTraits };
 })();

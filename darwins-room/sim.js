@@ -64,7 +64,7 @@ const me = S => S.sp[0];
 const has = (S, id) => !!S.mut?.includes(id), mul = (S, k) => (S.mut || []).reduce((n, id) => n * (MUTS[id]?.[k] || 1), 1); // what mutations multiply
 const heads = S => Math.round(me(S).pop);
 
-function newRun({ biome, tier, parts, coat, name, seed, rerolls = 1, mod = {}, upAdj = 0, body = null, deep = 0, daily = '', cards = [], scars = 0, bounty = null }) {
+function newRun({ biome, tier, parts, coat, name, seed, rerolls = 1, mod = {}, upAdj = 0, body = null, deep = 0, daily = '', cards = [], scars = 0, bounty = null, heirs = null }) {
   const B = BIOMES[biome], T = TIERS[tier];
   const S = { v: 1, seed, rng: seed | 0, biome, tier, turn: 0, max: T.turns, parts, coat, name, diet: PARTS.mouth[parts.mouth].diet,
     lvl: {}, bonus: { ...mod }, upAdj, sculpt: Math.max(0, upAdj) + Math.max(0, mod.speed || 0), body, perks: {}, forms: [], sp: [], id: 0, xp: 0, level: 1, queue: [], food: 0, cache: 0, dev: {}, act: null, streak: 0,
@@ -74,7 +74,8 @@ function newRun({ biome, tier, parts, coat, name, seed, rerolls = 1, mod = {}, u
   if (bounty && !deep && !daily) S.bounty = { ...bounty };
   addSp(S, { name, kind: 'you', pop: T.start, t: blank(), look: { ...parts } });
   S.alt = []; { const g = { rng: seed * 31 + 7 | 0 }, used = new Set(); for (const d of B.alt || []) if (!used.has(d.kind) && rnd(g) < .5) { S.alt.push(d.name); used.add(d.kind); } } // one of each role at most is swapped, by its own dice
-  for (const d of B.start) addSp(S, B.alt?.find(a => a.for === d.name && S.alt.includes(a.name)) || d, T.boost);
+  if (heirs) { S.grand = 1; S.heirs = clone(heirs); }
+  for (const d of B.start) addSp(S, settler(S, B.alt?.find(a => a.for === d.name && S.alt.includes(a.name)) || d), T.boost);
   S.arrivals = B.arrive.map(a => Math.round(a[0] * T.turns));
   S.food = T.start * 1.6;
   sync(S);
@@ -451,7 +452,7 @@ function breaks(S, a) {
 /* every coat a player has earned: challenges, fusions, marks */
 const coatsOf = M => [...Object.keys(M.trials || {}).filter(id => TRIALS[id]).map(id => TRIALS[id].coat), ...fusions(M).coats, ...BOUNTY.coats.filter(c => c.at <= (M.marks || 0)), ...levelCoats(M)];
 /* the coats of the lineage levels and of the stages won */
-const levelCoats = M => [...DATA.GIFTS.slice(0, Math.max(0, (M.lv || 1) - 1)).flat().filter(k => k[0] === '+').map(k => ({ name: k.slice(1), c: DATA.GIFT_COATS[k.slice(1)] })), ...Object.keys(RULES.PRIZES).filter(k => RULES.PRIZES[k].coat && M.medals?.[k]).map(k => RULES.PRIZES[k].coat)], lookAt = id => DATA.GIFTS.findIndex(l => l[0] === '=' + id) + 2;
+const levelCoats = M => [...DATA.GIFTS.slice(0, Math.max(0, (M.lv || 1) - 1)).flat().filter(k => k[0] === '+').map(k => ({ name: k.slice(1), c: DATA.GIFT_COATS[k.slice(1)] })), ...Object.keys(RULES.PRIZES).filter(k => RULES.PRIZES[k].coat && M.medals?.[k]).map(k => RULES.PRIZES[k].coat), ...(M.crown ? [RULES.CROWN] : [])], lookAt = id => DATA.GIFTS.findIndex(l => l[0] === '=' + id) + 2;
 const wild = M => { const n = Object.keys(M.trials || {}).length; return Object.keys(MUTS).filter(k => MUTS[k].wild && MUTS[k].wild <= n); }; // the cards a player has earned
 const score = S => S.turn * 10 + heads(S) * 2 + Math.round(dominion(S) * 100) + (S.over === 'won' ? 100 : 0);
 /* The run of the day, from its date alone: hand it to newRun. Wild cards stay out, so it is the same for everybody. */
@@ -467,16 +468,21 @@ const friend = (M, name) => { const f = FOUNDERS.find(f => f.name === name); ret
 const home = name => { const k = Object.keys(RULES.PRIZES).find(k => RULES.PRIZES[k].founder === name); return k ? { biome: k.slice(0, -1), tier: +k.at(-1) } : null; }; // the stage a founder waits on
 /* a save from before the gifts: the same parts under new level numbers, and every founder already met stays */
 function renew(M) {
+  if (!M.heirs) for (const r of (M.room?.r || []).slice().reverse()) if (r.w && r.g?.parts && BIOMES[r.b]) (M.heirs ||= {})[r.b + r.i] = { name: r.n, diet: PARTS.mouth[r.g.parts.mouth]?.diet || 'omni', parts: r.g.parts, t: TK.map(k => r.g.traits?.[k] || 0), c: r.g.c, pat: r.g.pat || 0, big: r.f || '', at: r.b + r.i };
   if (M.pace) return M; M.pace = 1; if (!(M.runs || M.lv > 1)) return M;
   for (const f of FOUNDERS) if (f.unlock && f.unlock <= M.lv) (M.friends ||= {})[f.name] = 1;
   const top = DATA.GIFTS.length + 1; let lv = M.lv > 24 ? top : 1; for (const k in DATA.WAS) if (DATA.WAS[k] <= M.lv) { const [s, id] = k.split('.'); lv = Math.max(lv, PARTS[s][id].lv); } M.lv = Math.max(M.lv, lv, Math.min(36, Math.floor(M.lv / 3) * 4)); return M;
 }
+/* Who won each stage last, one line each: M.heirs[stage] = { name, diet, parts, t, c, pat, at }. They live on there, and meet you on the last stage once all fifteen are won */
+const heir = S => ({ name: S.name, diet: S.diet, parts: { ...S.parts }, t: TK.map(k => Math.round(me(S).t[k] * 10) / 10), c: S.coat, pat: S.pat || 0, big: S.big || '', at: S.biome + S.tier });
+const grand = M => isle(M).have < isle(M).of ? null : { biome: 'forest', tier: 2, heirs: Object.keys(RULES.PRIZES).map(k => M.heirs?.[k]).filter(Boolean).sort((a, b) => TIERS.length * (+b.at.at(-1) - +a.at.at(-1))) };
 /* The end of a run, booked once: experience, levels, medals, what is new. gain: 100 for any run of 16 turns, less for a shorter one that was lost; a win brings more */
 function earn(M, S) {
-  const won = S.over === 'won', m = won ? 1 | (dominion(S) >= .4 ? 2 : 0) | (S.forms.length ? 4 : 0) : 0, k = S.biome + S.tier, first = won && !M.medals[k], P = first && RULES.PRIZES[k] || {}, bits = [1, 2, 4].filter(q => m & ~(M.medals[k] || 0) & q).length, lv0 = M.lv, had = FOUNDERS.filter(f => friend(M, f.name)), landed = (P.opens || []).filter(b => !M.medals[b + 0]);
+  const won = S.over === 'won', m = won ? 1 | (dominion(S) >= .4 ? 2 : 0) | (S.forms.length ? 4 : 0) : 0, k = S.grand ? 'grand' : S.biome + S.tier, first = won && !S.grand && !M.medals[k], P = first && RULES.PRIZES[k] || {}, bits = S.grand ? 0 : [1, 2, 4].filter(q => m & ~(M.medals[k] || 0) & q).length, lv0 = M.lv, had = FOUNDERS.filter(f => friend(M, f.name)), landed = (P.opens || []).filter(b => !M.medals[b + 0]);
   const gain = won ? 100 + S.tier * 20 + bits * 15 + (bounty(S)?.done ? S.bounty.n * 40 : 0) : Math.round(100 * Math.min(1, S.turn / 16));
-  M.runs++; if (won) { M.wins++; M.medals[k] = (M.medals[k] || 0) | m; } M.xp += gain; while (M.xp >= 100) { M.xp -= 100; M.lv++; }
+  M.runs++; if (won) { M.wins++; if (S.grand) M.crown = (M.crown || 0) + 1; else { M.medals[k] = (M.medals[k] || 0) | m; if (!S.daily) (M.heirs ||= {})[k] = heir(S); } } M.xp += gain; while (M.xp >= 100) { M.xp -= 100; M.lv++; }
   const news = [], paints = []; for (let l = lv0 + 1; l <= M.lv; l++) for (const g of gifts(l)) if (g.slot) news.push([g.slot, g.id, PARTS[g.slot][g.id]]); else if (g.coat) paints.push({ ...g.coat, why: `Lineage level ${l}` });
+  if (S.grand && won && M.crown === 1) paints.push({ ...RULES.CROWN, why: 'For the whole island' });
   if (P.coat) paints.push({ ...P.coat, why: `The first win on ${BIOMES[S.biome].name} ${TIERS[S.tier].name}` });
   const met = S.sp.filter(s => (s.mix || s.alien) && (won || s.pop <= 0)).map(s => s.name), claim = Object.entries(PARTS).flatMap(([s, o]) => Object.entries(o).map(([id, p]) => [s, id, p])).filter(([s, id, p]) => p.from && met.includes(p.from) && !M.claimed[s + '.' + id]);
   return { won, m, gain, news, paints, claim, lands: landed, friends: FOUNDERS.filter(f => friend(M, f.name) && !had.includes(f)).map(f => f.name), ...record(M, S) };
@@ -484,7 +490,7 @@ function earn(M, S) {
 function record(M, S) {
   const had = wild(M), out = { trials: [], cards: [], wears: [], fused: [], coats: [], deep: 0, daily: 0, marks: 0, badges: [] }, wear = id => { if (WEARS[id] && !M.wears?.[id]) { (M.wears ||= {})[id] = 1; out.wears.push(id); } }, of = n => wear(Object.keys(WEARS).find(k => WEARS[k].of === n));
   for (const id in TRIALS) if (!M.trials?.[id] && trial(S, id)?.done) { (M.trials ||= {})[id] = 1; out.trials.push(id); }
-  if (!S.deep && !S.daily) { const k = S.biome + S.tier; if (S.over === 'won') { if (M.falls) delete M.falls[k]; } else if (S.over) { (M.falls ||= {})[k] = Math.min(5, (M.falls[k] || 0) + 1); out.falls = M.falls[k]; } }
+  if (!S.deep && !S.daily && !S.grand) { const k = S.biome + S.tier; if (S.over === 'won') { if (M.falls) delete M.falls[k]; } else if (S.over) { (M.falls ||= {})[k] = Math.min(5, (M.falls[k] || 0) + 1); out.falls = M.falls[k]; } }
   const coats = fusions(M).coats.length; for (const id of S.mut || []) if (FUSE[id] && !M.fused?.[id]) { (M.fused ||= {})[id] = 1; out.fused.push(id); } out.coats = fusions(M).coats.slice(coats);
   out.cards = wild(M).filter(k => !had.includes(k));
   if (bounty(S)?.done) { const b = S.bounty, q = M.board?.key === b.key && M.board.list[b.i], m0 = M.marks || 0; if (!q || !q.done) { if (q) q.done = 1; out.marks = b.n; M.marks = m0 + b.n; out.badges.push(...BOUNTY.coats.filter(c => c.at > m0 && c.at <= M.marks)); } }
@@ -726,10 +732,16 @@ function bodyAt(S, i) {
 function skip(S) { S.food = Math.min(foodCap(S), S.food + me(S).pop * .8); }
 
 /* Invaders: the native and one chimera, one enters. Each teaches you the thing it is best at. */
+/* The last stage: your own past winners live there. An heir takes the place of a native that eats what it eats, with its own body and habits but no more strength than that native had */
+function settler(S, d) {
+  if (!S.heirs || !/herb|carn|omni/.test(d.kind)) return d; const fit = h => h.diet === d.kind || (h.diet === 'omni' || d.kind === 'omni') && !S.heirs.some(q => q.diet === d.kind), i = S.heirs.findIndex(h => fit(h) && !S.sp.some(s => s.name === h.name)); if (i < 0) return d;
+  const h = S.heirs.splice(i, 1)[0], T = Object.fromEntries(TK.map((k, j) => [k, Math.max(0, h.t[j] || 0)])), sum = o => TK.reduce((n, k) => n + Math.max(0, o[k] || 0), 0), f = sum(d.t) / Math.max(1, sum(T)), t = {}; for (const k of TK) if (T[k] * f >= .5) t[k] = Math.round(T[k] * f); t.size = Math.max(1, d.t.size || 1); if (d.kind !== 'herb') t.bite = Math.max(t.bite || 0, Math.min(d.t.bite || 0, 3));
+  return { name: h.name, kind: d.kind, pop: d.pop, t, look: { ...h.parts, c: h.c, pat: h.pat || 0 }, apex: d.apex, gift: d.gift, heir: h.at };
+}
 function invaders(S, n) {
   const here = new Set(S.sp.map(s => s.name)), [nat, ...mix] = BIOMES[S.biome].arrive[n].slice(1).map(d => BIOMES[S.biome].alt?.find(a => a.for === d.name && S.alt?.includes(a.name)) || d).filter(d => !here.has(d.name)), list = [nat, mix.length && pick({ rng: S.seed + n * 7919 | 0 }, mix)].filter(Boolean); // from the seed, so a reloaded save offers the same pair
   let had; return list.map(d => { // two newcomers never bring the same gift
-    d = clone(d); const best = had = Object.entries(d.t).filter(([k]) => k !== had && !['heat', 'cold', 'size', 'immune', 'gut', 'fert'].includes(k)).sort((a, b) => b[1] - a[1])[0][0];
+    d = clone(d); { const h = S.heirs && settler({ ...S, heirs: S.heirs.slice() }, d); if (h && h !== d) d = h; } const best = had = Object.entries(d.t).filter(([k]) => k !== had && !['heat', 'cold', 'size', 'immune', 'gut', 'fert'].includes(k)).sort((a, b) => b[1] - a[1])[0][0];
     d.gift = { [best]: 2 }; if (n === 2) d.gift = { [best]: 3, [S.diet === 'herb' ? 'fert' : 'bite']: 1 };
     return d;
   });
@@ -768,5 +780,5 @@ function forecast(S, action) { return step(clone(S), action, true); }
 /* Hunting pressure on you right now, for intent display. */
 function threats(S, action) { return forecast(S, action || 'feed').eatenBy.filter(e => e.n > .08).sort((a, b) => b.n - a.n); }
 
-globalThis.SIM = { tale, bodyAt, earn, renew, gifts, isle, friend, home, levelCoats, promises, answer, breaks, bounties, bountyFor, bountyText, bounty, coatsOf, lesson, banned, fused, fusions, trial, wild, score, daily, record, worn, value, gauge, has, mutOk, fuseState, nearFuse, awake, abil, access, opens, tax, slots, LIMIT, SHELL, strike, newRun, step, offers, take, skip, invaders, invade, accept, forecast, threats, grazed, attention, dominion, need, foodCap, heads, me, edge, envOf, exposure, formState, formOk, offerTraits, eats, clone, rnd, TK, buildTraits };
+globalThis.SIM = { grand, heir, tale, bodyAt, earn, renew, gifts, isle, friend, home, levelCoats, promises, answer, breaks, bounties, bountyFor, bountyText, bounty, coatsOf, lesson, banned, fused, fusions, trial, wild, score, daily, record, worn, value, gauge, has, mutOk, fuseState, nearFuse, awake, abil, access, opens, tax, slots, LIMIT, SHELL, strike, newRun, step, offers, take, skip, invaders, invade, accept, forecast, threats, grazed, attention, dominion, need, foodCap, heads, me, edge, envOf, exposure, formState, formOk, offerTraits, eats, clone, rnd, TK, buildTraits };
 })();

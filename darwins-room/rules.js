@@ -90,6 +90,8 @@ const PRIZES = {
   forest2: { coat: { name: 'Old oak', c: ['#6a4c34', '#d8c878', '#4c8a3c'] } }, city2: { coat: { name: 'Neon sign', c: ['#302050', '#58f0d0', '#ff4c98'] } }, desert2: { coat: { name: 'Heat haze', c: ['#f0a060', '#ffe8c8', '#7a5ac0'] } },
   beach2: { coat: { name: 'Drowned gold', c: ['#1c6a78', '#ffd860', '#f8f0d8'] } }, mountain2: { coat: { name: 'First light', c: ['#f0b8c8', '#fffaf0', '#5a7ac8'] } },
 };
+/* and what the last stage brings, once all fifteen are won */
+const CROWN = { name: 'The whole island', c: ['#4aa06a', '#ffe9a8', '#3a70c0'] };
 /* Bounties: three a day, each a stage with one condition; the harder ones also say what kind of animal. SIM.bounties(M, day) draws them, SIM.bounty(S) reads one.
    how: most/least as in TRIALS, end: only the last turn counts. who: test(S), and diet if the parts alone decide it. */
 const BOUNTY = {
@@ -211,5 +213,5 @@ const GUIDE = [
   ['Eaten thin', 'When fewer than half the plants are left, food runs short. Roam then finds fresh ground: as much food as Feed, and the plants at home recover. An empty larder halves your young but never stops them.'],
   ['Forms', 'Once your traits are high enough for your first Form, the ability it still needs is always among your next choices. The first card is the one that leads towards your nearest Form.'],
 ];
-globalThis.RULES = { PRIZES, TRIALS, FORMS, WAGERS, GUIDE, MUTS, FUSE, ALBUM, BOUNTY, CHANCES };
+globalThis.RULES = { CROWN, PRIZES, TRIALS, FORMS, WAGERS, GUIDE, MUTS, FUSE, ALBUM, BOUNTY, CHANCES };
 })();

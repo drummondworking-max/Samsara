@@ -75,7 +75,7 @@ function figure(m) {
   /* near arm, and the notebook under it or open in front of him */
   if (m.book) { rows(p, [-12, -11, -10, -9, -8].map((y, j) => [y + Y, 5 + (j >> 1), 13 + (j >> 1)]), [INK, PAGE, PAGE, WHITE], 1, 1); rows(p, [[-7 + Y, 7, 15]], BOOK, 1, 1); } else if (!m.arm2) rows(p, [-10, -9, -8, -7, -6, -5].map(y => [y + Y, -9, -5]), BOOK, 1, 1);
   const X = -3, A = -14 + Y, [a, b] = arm; p.leaf(X, A, X + a * .92, A + b * .92, 2.4, COAT, b > 0 && !m.book ? -1 : 0); p.blob(X + a + 1, A + b, 1.9, 1.8, SKIN); if (m.tip) rows(p, [[A + b - 1, X + a + 2, X + a + 6]], SKIN, 1, 1); if (m.book) { dot(p, X + a + 2, A + b - 4, 1, 4, FINCH[2]); }
-  return p.done(.5, .9, INK);
+  return p.done(.08, .9, INK); /* lit like an animal, not like a bush */
 }
 const kept = new Map(), keep = (k, f) => { if (!kept.has(k)) kept.set(k, f()); return kept.get(k); };
 /* shot: the same picture on a canvas that never changes size, for the page: feet or shoulders always on the same spot */

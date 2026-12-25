@@ -59,7 +59,6 @@ function moon(S, G) { const [x, y] = spot(S), r = round(S.hz * .4), B = bake(r),
 /* ---------- what moves ---------- */
 function live(S, A, N, G, cam, lights, list) {
   const { W, hz, H } = S, V = hz / 100, t = S.calm ? 2 : S.t, dx = round(W / 2 - cam * .3), Y = round(hz + 8 * V), ill = clamp(S.peril || 0, 0, 1), open = S.gate || 0, [mx] = spot(S), y1 = S.sea[1];
-  for (const p of S.plants) if (abs(p.x - .5) < .19 && p.d < .16) p.x = p.x < .5 ? .3 : .7; /* nothing grows in front of the door */
   /* the moon on the water, slowly */
   for (let y = hz + 1; y < y1 - 2; y += 2) { const u = (y - hz) / (y1 - hz), T = floor(t * .9 + hash(y, 1) * 3); for (let i = 0; i < 9; i++) { const k = hash(i * 7 + y, T % 40 + i), w = round((5 + k * 13) * V * (.6 + u * .7)), x = round(mx + (hash(i + y * 3, 9) - .5) * (60 + u * 50) * V + sin(t * .35 + y + i * 2) * 3 - w / 2); if (k < .25 || y < Y + 7 * V && x + w > dx - 19 * V && x < dx + 19 * V) continue; G.fillStyle = ill > .5 ? i & 1 ? '#e0788c' : '#b8587c' : i % 3 ? '#9ca0d4' : '#dcdcf0'; G.fillRect(x, y, w, 1); } }
   /* the door's own light, never quite still */
@@ -68,7 +67,7 @@ function live(S, A, N, G, cam, lights, list) {
   /* its path over the water, and when it opens for them, up the shore */
   const end = mix(y1 - 1, S.yOf(.62), open); for (let y = round(Y + 6 * z); y < end; y += 2) { const u = (y - Y) / (S.yOf(.62) - Y), n = round((5 + u * 30) * z * (.85 + .15 * sin(t * 1.7 + y * .5))); G.fillStyle = y < y1 ? '#d4f0ff' : y >> 1 & 1 ? '#5a88a8' : '#3c6888'; G.globalAlpha = (y < y1 ? .8 * f : open * .5 * (1 - u * .8)); G.fillRect(dx - n, y, n * 2, 1); } G.globalAlpha = 1; G.globalCompositeOperation = 'source-over';
   lights.push([dx, Y - 12 * z, (52 + open * 60) * z, '#cfeaff', .7 * f + open * .4]); if (open > .1) lights.push([dx, S.yOf(.12), 70 * z, '#dff2ff', open * .4]);
-  if (S.sage9) { const q = S.sage9, F = ART.darwinFigure, k = q.k, s = F(k, S.calm ? 0 : floor((S.t - q.t) / F.t(k) * F.n(k))); list.push({ y: S.yOf(-.02), x: round(q.x * W - cam), s: small(s.face(false)) }); }
+  if (S.sage9) { const q = S.sage9, F = ART.darwinFigure, k = q.k, s = F(k, S.calm ? 0 : floor((S.t - q.t) / F.t(k) * F.n(k))); list.push({ y: round(hz + 12 * V), x: round(dx - 21 * V), s: small(s.face(false)) }); }
 }
 /* Darwin by the door is far off: the same figure in single pixels */
 const SMALL = new WeakMap(), small = q => { let s = SMALL.get(q.a); if (s) return s; const f = c => { if (!c) return c; const o = canvas(Math.ceil(q.w / 2), Math.ceil(q.h / 2)), g = o.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(c, 0, 0, q.w / 2, q.h / 2); return o; }; SMALL.set(q.a, s = { ...q, a: f(q.a), n: f(q.n), g: f(q.g), s: f(q.s), ox: q.ox / 2, oy: q.oy / 2, w: Math.ceil(q.w / 2), h: Math.ceil(q.h / 2), u: 1, white: 0, sieve: 0 }); return s; };
@@ -77,15 +76,15 @@ function seeds(S, dt, add) { if (S.calm) return; if (Math.random() < dt * 1.5) a
 
 /* ---------- the ending ----------
    The bar has reached the flag and nobody runs. One after another they walk into the light of the door, are given their colours back, and stand with the last of their line. Whoever never crossed your path comes through the door itself */
-const SEAT = [[.2, .22], [.8, .22], [.15, .74], [.85, .74], [.33, 1], [.68, 1]], PACE = .85;
+const SEAT = [[.22, .2], [.78, .2], [.13, .6], [.87, .6], [.23, 1], [.77, 1]], PACE = .75;
 function home(S) {
   const st = S.S, act = (k, T) => ({ k, t: 0, T }), herd = S.herd(), rest = (st.heirs || []).filter(h => h.parts), was = st.sp.filter(s => s.look?.heir && s.pop > .5), seen = was.filter(s => S.agents.some(a => a.sp === s.id && !a.gone && !a.dead)), kin = [...seen, ...was.filter(s => !seen.includes(s))].slice(0, 6);
   let id = max(...st.sp.map(s => s.id)); const from = rest.slice(0, max(0, 6 - kin.length)).map(h => ({ id: ++id, name: h.name, kind: 'heir', pop: 1, base: 1, t: Object.fromEntries(Object.keys(DATA.TRAITS).map((k, i) => [k, max(0, h.t[i] || 0)])), look: { ...h.parts, c: h.c, pat: h.pat || 0, heir: h.at, was: h.big || '' }, muts: [], hist: [1] }));
   for (const s of from) s.t.size = clamp(s.t.size, 1, 6);
-  S.S = { ...st, sp: [...st.sp, ...from] }; S.perilTo = 0; S.finTo = 0; S.wx = null; S.lot = S.devil = null; S.arena = null; S.marks = []; S.air = S.air.filter(p => p.big || p.glow); S.todTo = Math.ceil(S.tod / 4 + .01) * 4 + .1; S.sage9 = { x: .35, k: 'startle', t: S.t };
+  S.S = { ...st, sp: [...st.sp, ...from] }; S.perilTo = 0; S.finTo = 0; S.wx = null; S.lot = S.devil = null; S.arena = null; S.marks = []; S.air = S.air.filter(p => p.big || p.glow); S.todTo = Math.ceil(S.tod / 4 + .01) * 4 + .1; for (const p of S.plants) if (p.d > .3) p.die = 1; /* room for everyone */ S.sage9 = { k: 'startle', t: S.t };
   const all = [...kin, ...from], lead = [], still = a => Object.assign(a, { st: 'idle', one: null, show: null, busy: 0, prey: 0, v: null, nap: 0, target: 0, marked: 0, stalk: 0, carry: 0, tree: 0, liftTo: 0, hid: 0, morph: null, wait: 60 });
   for (const a of S.agents) { if (a.gone || a.dead) continue; still(a); if (a.kind === 'you') continue; if (kin.some(s => s.id === a.sp) && !lead.some(b => b.sp === a.sp)) { lead.push(a); a.dir = a.x < .5 ? 1 : 3; } else { a.leave = 1; S.go(a, a.x < .5 ? .1 : .9, a.d, .4, 'idle', () => { a.gone = 1; }); } }
-  const walk = (a, x, d, v, f) => { S.go(a, x, d, v, 'idle', f); a.tx = x; a.td = d; }; herd.forEach((a, i, l) => walk(a, .5 + (i - (l.length - 1) / 2) * (l.length > 2 ? .17 : .22), .5 + (i & 1) * .12, .34, () => { a.dir = i ? 3 : 1; a.wait = 60; }));
+  const walk = (a, x, d, v, f) => { S.go(a, x, d, v, 'idle', f); a.tx = x; a.td = d; }; herd.forEach((a, i, l) => walk(a, .5 + (i - (l.length - 1) / 2) * (l.length > 2 ? .15 : .2), .52 + (i & 1) * .1, .34, () => { a.dir = i ? 3 : 1; a.wait = 60; }));
   const swell = () => { if (S.S !== st && S.gate < 1 && S.sage9) { S.gate = min(1, (S.gate || 0) + .08); S.after(.08, swell); } }; S.gate = 0; S.after(.5, swell); S.after(.6, () => S.onSound('relief'));
   all.forEach((s, i) => { const t0 = .9 + i * PACE, out = i >= kin.length, seat = SEAT[i]; let a = lead.find(b => b.sp === s.id);
     S.after(t0, () => { const come = () => { a.dir = 1; a.wait = 60; S.after(.12, () => { /* the light gives them back */
@@ -93,7 +92,7 @@ function home(S) {
       S.said.delete(s.name); S.say(a, s.name.replace(/ II$/, ''), 'home'); S.onVoice(s.id, 'glad'); if (S.sage9) S.sage9 = { ...S.sage9, k: i % 2 ? 'cheer' : 'write', t: S.t };
       S.after(.42, () => walk(a, seat[0], seat[1], .62, () => { a.dir = seat[0] < .5 ? 1 : 3; a.wait = 60; S.mark(a, 'heart', 2); })); }); };
       if (!a || out) { a = S.spawn(s, .5, 0, { dir: 1, wait: 60, st: 'idle', grow: 1 }); a.glow = .5; come(); } else walk(a, .5, .08, .85, come); }); });
-  const T = .9 + all.length * PACE + 1.7; S.after(T - 1.1, () => { S.finTo = 1; if (S.sage9) S.sage9 = { ...S.sage9, k: 'wave', t: S.t }; S.blaze(.16); S.onSound('relief'); for (const a of [...herd, ...S.agents.filter(a => a.home)]) if (a.st === 'idle') a.one = act('triumph', 9); S.party(); }); return max(6, T + 1);
+  const T = .9 + all.length * PACE + 1.5; S.after(T - 1.1, () => { S.finTo = 1; if (S.sage9) S.sage9 = { ...S.sage9, k: 'wave', t: S.t }; S.blaze(.16); S.onSound('relief'); for (const a of [...herd, ...S.agents.filter(a => a.home)]) if (a.st === 'idle') a.one = act('triumph', 9); S.party(); }); return max(6, T + .8);
 }
 /* one of the fifteen in its own colours, for the last page */
 const face = h => ART.creature(ART.wildLook({ name: h.name, kind: 'heir', t: { ...Object.fromEntries(Object.keys(DATA.TRAITS).map(k => [k, 0])), size: 4 }, muts: [], look: { ...h.parts, c: h.c, pat: h.pat || 0, was: h.big || '' } }, 0, 0), { a: 'idle', p: 0 }, .8, { dir: 1 }).lit();

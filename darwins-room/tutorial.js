@@ -62,6 +62,7 @@ const DEAL = {
 };
 /* the first real lives: one word about each new thing, once */
 const NOTES = {
+  kin: 'Look at its face. <b>It was you</b>, once. Call it, and it may remember.',
   stand: 'I have seen <b>four</b> become forty. I have also seen the other thing. Bet, or carry on.',
   bare: 'An empty larder has a way of <b>emptying the herd</b>. Keep half a turn of food back.',
   plan: 'You keep changing. Into <b>what</b>? Pick a shape, and the cards that lead there will carry a flag.',

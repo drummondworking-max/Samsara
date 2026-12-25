@@ -146,7 +146,7 @@ input[type=text]{flex:1;width:100%;height:46px;background:#0006;border:0;border-
 .cl{position:sticky;bottom:calc(-18px - env(safe-area-inset-bottom));flex:none;margin:0 -12px;padding:8px 12px calc(14px + env(safe-area-inset-bottom));background:var(--bg)}.close{width:100%}#sheet>div>*{flex:none}
 .tally{display:grid;grid-template-columns:104px minmax(0,1fr) 40px;gap:9px;align-items:center;font-size:15px}
 .tally .bar{height:12px}.tally .num{text-align:right;font-size:21px}
-.unl{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}.unl .card{padding:8px;text-align:center;font-size:14px}.unl canvas{display:block;width:100%;height:54px;object-fit:contain;image-rendering:pixelated}
+
 @media(max-height:720px){#hero h1{font-size:76px}#hero p{margin-top:16px;font-size:24px}.card{font-size:14px}.card h3{font-size:21px}.card h3 em{font-size:17px}[data-screen=run] #stage{flex-basis:46dvh}.card.post{min-height:66px}#panel>h2{font-size:23px!important}#stage{flex-basis:51dvh}[data-screen=create] #stage{flex-basis:38dvh}.act{min-height:52px;padding-block:3px 4px}.act .px-i{width:28px!important;height:26px!important}.act{grid-template-columns:28px minmax(0,1fr) auto}#panel{padding-top:9px;gap:6px}.card{padding-block:7px 8px;line-height:1.26}}
 @media(min-aspect-ratio:1/1) and (min-width:760px){#app{flex-direction:row}#app #stage{flex:1 1 auto}#panel{flex:0 0 412px;border-top:0;border-left:4px solid var(--edge);padding:20px}#sheet{place-items:center;padding-block:20px}.parts{flex-wrap:wrap;overflow:visible;margin:0;padding:0}.parts .card{flex:0 0 calc(50% - 4px)}.tabs{flex-wrap:wrap;margin:0;padding:0}#hero h1{font-size:104px}#app[data-screen=title] #panel{flex:0 0 412px;justify-content:center}.card.post{min-height:120px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}.line.new{animation:none}#floats>b{animation:up 1.5s steps(1) forwards}.ban,#hero h1 span,.card.won,.card.lost,.prize i{animation:none!important}#view{transition:none!important}}
@@ -171,7 +171,6 @@ input[type=text]{flex:1;width:100%;height:46px;background:#0006;border:0;border-
 .ban.grand b{font-size:min(56px,13vw);color:#fff0a0}.ban.grand{animation-duration:2.4s}
 .tallies{display:grid;grid-template-columns:1fr 1fr;gap:6px 16px;flex:none}.tallies .tally{grid-template-columns:auto minmax(20px,1fr) auto}
 
-[data-screen=end] .unl canvas{height:42px}[data-screen=end] .unl .card{padding:5px 6px 7px;line-height:1.2}@media(max-aspect-ratio:1/1){[data-screen=end]:has(.unl) #stage{flex-basis:35dvh}}
 @media(max-aspect-ratio:1/1) and (min-height:721px){[data-q=arrive] #panel,[data-q=level] #panel{max-height:68dvh}}
 @media(max-aspect-ratio:1/1) and (max-height:720px){[data-q=arrive] #panel{max-height:76dvh}}
 
@@ -210,7 +209,7 @@ input[type=text]{flex:1;width:100%;height:46px;background:#0006;border:0;border-
 .hold{position:absolute;pointer-events:none;--o:#fff8e0;background:linear-gradient(var(--o),var(--o)) 0 0/14px 4px,linear-gradient(var(--o),var(--o)) 0 0/4px 14px,linear-gradient(var(--o),var(--o)) 100% 0/14px 4px,linear-gradient(var(--o),var(--o)) 100% 0/4px 14px,linear-gradient(var(--o),var(--o)) 0 100%/14px 4px,linear-gradient(var(--o),var(--o)) 0 100%/4px 14px,linear-gradient(var(--o),var(--o)) 100% 100%/14px 4px,linear-gradient(var(--o),var(--o)) 100% 100%/4px 14px;background-repeat:no-repeat;filter:drop-shadow(2px 2px 0 #1a1038);animation:grab .35s steps(5)}.hold b{margin-top:5px}.h.top b,.hold.top b{top:auto;bottom:100%;margin:0 0 5px}
 @keyframes wob{0%{rotate:0deg;translate:0 -5px}20%{rotate:-14deg;translate:0 0}45%{rotate:11deg}70%{rotate:-6deg}100%{rotate:0deg}}@keyframes grab{from{scale:1.25;opacity:0}}@media(prefers-reduced-motion:reduce){.h .px-i,.h:has(b) .px-i,.hold{animation:none}}
 @media(max-aspect-ratio:1/1) and (max-height:720px){[data-screen=create] #panel{gap:5px;padding-top:2px;padding-bottom:calc(8px + env(safe-area-inset-bottom))}[data-screen=create] .foot{gap:5px}[data-screen=create] #hero{padding-top:2px}#name input{height:40px;font-size:32px}[data-screen=create] #hero p{font-size:18px;margin-top:2px}.pt>i{height:72px}.card.pt{padding-bottom:6px;gap:1px}[data-screen=create] .body{gap:5px}[data-screen=create] .row.end .main{font-size:21px;min-height:48px}[data-screen=create] .row.end .b:not(.main){font-size:19px;padding-inline:9px}.said{font-size:14px;line-height:1.25}.sums{font-size:14px;gap:4px}.pats .b{height:66px}}
-@media(max-aspect-ratio:1/1){[data-screen=end] .unl{display:flex;overflow-x:auto;margin:0 -14px;padding:0 14px;scrollbar-width:none}[data-screen=end] .unl .card{flex:0 0 106px}[data-screen=end] #panel{gap:8px}}
+@media(max-aspect-ratio:1/1){[data-screen=end] #panel{gap:8px}}
 .fold summary{display:flex!important;align-items:center;min-height:32px}.fold summary h3{flex:1}.fold summary::after{content:"";width:12px;height:12px;border:solid var(--gold);border-width:0 4px 4px 0;transform:rotate(45deg);margin:0 6px 6px 0}.fold[open] summary::after{transform:rotate(225deg);margin:6px 6px 0 0}.fold p.s+p.s{margin-top:9px}
 .track>i:has(img){z-index:2}
 
@@ -240,7 +239,7 @@ input[type=text]{flex:1;width:100%;height:46px;background:#0006;border:0;border-
 [data-screen=founders] #stage{flex-basis:56dvh;touch-action:pan-y}[data-screen=founders] #hero{padding-top:calc(16px + env(safe-area-inset-top))}[data-screen=founders] #hero h2{font-size:clamp(44px,14vw,72px)}[data-screen=founders] #hero h2.long{font-size:clamp(34px,10vw,60px)}[data-screen=founders] .row.end .b{padding-inline:12px}[data-screen=founders] .row .main{flex:1.3}
 @media(max-aspect-ratio:1/1){[data-screen=end] #stage{flex-basis:32dvh!important}}
 @media(max-aspect-ratio:1/1) and (max-height:720px){[data-screen=founders] #stage{flex-basis:50dvh}#who p{font-size:16px}[data-screen=end] #stage{flex-basis:27dvh!important}[data-screen=end] #hero h2{font-size:40px!important}[data-screen=end] #hero p{font-size:24px}}
-[data-screen=end] .unl{flex:none}
+
 [data-screen=end] #panel>.row.end{box-shadow:0 40px 0 var(--bg)}
 
 /* one thin strip: the same four things, each with its own picture, and the land behind them left to be seen */
@@ -251,8 +250,8 @@ input[type=text]{flex:1;width:100%;height:46px;background:#0006;border:0;border-
 @media(prefers-reduced-motion:reduce){.fresh{animation:none!important}}.soft .fresh{animation:none!important}
 @media(min-aspect-ratio:1/1){.stats .chip.land{max-width:190px}}
 /* a short phone: the march keeps its people and gives up some sky, so what you won is on the first screen */
-@media(max-height:720px) and (max-aspect-ratio:1/1){[data-screen=end] .unl~.unl .card{flex:0 0 auto;width:auto;display:flex;align-items:center;gap:6px;padding:2px 10px 2px 4px;white-space:nowrap}[data-screen=end] .unl~.unl canvas{width:36px;height:32px;margin:0}#panel:has(.unl~.unl) .march canvas{height:88px!important}}
-@media(max-height:700px) and (max-aspect-ratio:1/1){.march canvas{height:104px;object-fit:cover;object-position:bottom}[data-screen=end] .unl .card{padding-top:4px;padding-bottom:4px}[data-screen=end] #panel h3{margin:4px 0}[data-screen=end] #panel p{margin:4px 0}}
+
+@media(max-height:700px) and (max-aspect-ratio:1/1){.march canvas{height:104px;object-fit:cover;object-position:bottom}[data-screen=end] #panel h3{margin:4px 0}[data-screen=end] #panel p{margin:4px 0}}
 /* a chance: its line and its button share one soft light */
 .line.luck{color:#ffeab0}.act.luck:not(.on){box-shadow:inset 0 0 0 3px #ffe8a088;animation:luck 1.6s steps(5) infinite alternate}@keyframes luck{to{box-shadow:inset 0 0 0 3px #ffe8a0}}.acts[inert] .luck,.soft .act.luck{animation:none!important}
 @media(prefers-reduced-motion:reduce){.act.luck{animation:none!important}}
@@ -276,11 +275,11 @@ input[type=text]{flex:1;width:100%;height:46px;background:#0006;border:0;border-
 @media(prefers-reduced-motion:reduce){.look i.on canvas{animation:none}}
 .prizeof{display:grid;place-items:center;width:56px;height:54px;background:radial-gradient(#8fb8a4,#4a7468 70%)}.prizeof canvas{width:46px;height:46px}#tint,#wear{width:56px;height:54px;margin:-3px 0}
 /* the end, a page at a time */
-.gift{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;min-height:0}.gift h2{color:var(--gold);font-size:30px;line-height:1;display:flex;align-items:center;gap:8px}.gift h3{font-size:26px;margin:0!important}.gift .unl{width:auto;align-self:stretch;justify-content:safe center}.gift>.b{min-width:150px;margin-top:4px;flex:none}.gift [aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--gold)}.gift p{margin:4px 0}
+.gift{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;min-height:0}.gift h2{color:var(--gold);font-size:30px;line-height:1;display:flex;align-items:center;gap:8px}.gift h3{font-size:26px;margin:0!important}.gift>.b{min-width:150px;margin-top:4px;flex:none}.gift [aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--gold)}.gift p{margin:4px 0}
 i.big{display:grid;place-items:center;width:100%;flex:1 1 150px;min-height:90px;max-height:210px;background:radial-gradient(#ffd25e3a,transparent 62%)}i.big canvas{height:100%;max-height:200px;min-height:0;width:auto;max-width:210px;object-fit:contain;image-rendering:pixelated;filter:brightness(0)}i.big.on canvas{filter:none;animation:unveil .5s steps(6)}
 .also{display:flex;align-items:center;gap:10px;font-size:15px;color:var(--dim)}.also b{color:var(--ink)}
 .turned>*{animation:pagein .22s steps(4)}@keyframes pagein{from{opacity:0;transform:translateX(24px)}}.turned>.row.end{animation:none}@media(prefers-reduced-motion:reduce){.turned>*,i.big.on canvas{animation:none}}
-.gift.first{gap:14px}.gift.first p{font-size:19px;line-height:1.35;max-width:22em}.gift.first p.s{font-size:16px}.gift.first .prize{align-self:stretch;transform:scale(1.08)}.gift .unl .card{flex:0 0 132px!important;font-size:17px}.gift .unl canvas{height:76px!important;width:auto!important;max-width:110px}
+.gift.first{gap:14px}.gift.first p{font-size:19px;line-height:1.35;max-width:22em}.gift.first p.s{font-size:16px}.gift.first .prize{align-self:stretch;transform:scale(1.08)}
 /* a fusion: the two halves on the card, their colours round its edge, and your animal as it would be */
 
 @keyframes fuzgo{to{background-position:200% 0}}@keyframes fuzin{0%{clip-path:inset(0 50%);filter:brightness(3)}70%{clip-path:inset(0);filter:brightness(1.6)}100%{clip-path:inset(0);filter:none}}
@@ -313,7 +312,7 @@ u.up,u.dn{display:inline-block;width:0;height:0;border:6px solid transparent;mar
 @media(min-aspect-ratio:1/1) and (min-width:760px){#sheet>.book{max-width:720px;max-height:660px}.book .parts{flex-wrap:nowrap;overflow-x:auto;margin:0}}
 /* a newcomer, and a part to keep: large, on a lit ground, like the easel in the creator */
 .card.pic.guest{grid-template-columns:112px minmax(0,1fr);padding:8px 10px 8px 8px;min-height:112px;line-height:1.35}.guest>i{display:grid;place-items:center;height:104px;background:radial-gradient(#8fb8a4,#4a7468 72%)}.guest canvas{width:104px;height:92px}.guest h3{font-size:25px}.guest .tr{gap:0 8px}.guest.dire>i{background:radial-gradient(#ff9a7a,#6a2038 72%)}
-.gift .unl{flex-wrap:nowrap}.gift .unl .card{flex:0 0 150px!important;padding:8px 8px 11px!important}.gift .unl i{display:grid;place-items:center;height:128px;margin-bottom:8px;overflow:hidden;background:radial-gradient(#8fb8a4,#4a7468 72%)}.gift .unl .card canvas{width:120px!important;height:120px!important;max-width:none}.gift .unl b{display:block;font:400 22px/1.1 var(--px)}
+
 @media(max-aspect-ratio:1/1){[data-screen=end]:not(:has(.turned)):has(.gift.first) #stage{flex-basis:52dvh!important}}
 .fine summary::after{content:none!important}.b.deep b{font-weight:400}.fine summary{display:block!important;min-height:44px;padding:11px 0;font-size:17px;line-height:22px;color:var(--gold);cursor:pointer}.fine+.fine{border-top:2px solid #fff2}.fine p{margin:0 0 12px!important}
 /* a first choice is between three, so they may stand large */
@@ -330,7 +329,7 @@ u.up,u.dn{display:inline-block;width:0;height:0;border:6px solid transparent;mar
 .gift.thin{gap:9px;justify-content:space-evenly}.gift.thin .pts,.gift.thin .next{align-self:stretch;text-align:left}@media(max-aspect-ratio:1/1){[data-screen=end]:not(:has(.turned)):has(.gift.thin) #stage{flex-basis:42dvh!important}}@media(max-aspect-ratio:1/1) and (max-height:720px){.fuzed{width:180px;height:140px}.fuzed canvas{width:160px;height:126px}[data-screen=end]:not(:has(.turned)):has(.gift.thin) #stage{flex-basis:36dvh!important}}
 /* what a lost run leaves behind: a claw mark, and knowing who made it */
 .scars{display:flex;gap:1px}.scars i{width:9px;height:18px;background:#ffb48a;clip-path:polygon(66% 0,100% 0,100% 34%,66% 34%,66% 67%,34% 67%,34% 100%,0 100%,0 67%,0 50%,34% 50%,34% 17%,66% 17%)}.post>.scars{position:absolute;right:8px;top:9px;z-index:1;filter:drop-shadow(0 2px 0 #140c24) drop-shadow(1px 0 0 #140c24)}.known{display:flex;align-items:center;gap:8px;color:#ffd0b0}
-.gift .unl{display:flex;justify-content:safe center;gap:8px}
+
 .post>.bill{position:absolute;right:8px;bottom:9px;z-index:1}.coffer{position:absolute;right:8px;top:8px;display:flex;align-items:center;gap:7px;height:44px;padding:0 11px 0 9px;font:400 18px/1 var(--px);color:#ffe9b0;background:#1a1230c0;pointer-events:none}.won3 .sw{flex-basis:44px;width:44px!important;height:40px}
 @media(max-aspect-ratio:1/1) and (max-height:720px){.earned{display:flex;justify-content:space-between}.earned .won3{flex-wrap:wrap;gap:3px 5px;margin-top:3px}.earned .won3 span{flex:1 0 100%;font-size:13px}.earned .won3 .sw{flex-basis:41px;width:41px!important;min-height:0;height:38px}.sws .sw{height:40px;min-height:0}}
 /* Darwin speaks: his bust stands on the box and looks over its edge */
@@ -381,3 +380,5 @@ u.up,u.dn{display:inline-block;width:0;height:0;border:6px solid transparent;mar
 @media(max-aspect-ratio:1/1) and (max-height:720px){.tri{--pic:84px;gap:6px}.tc h3{font-size:18px;height:34px}.below{font-size:14px;line-height:1.24}.below h4{font-size:19px}.below p.gold{font-size:13px}.below .half i{width:22px;height:22px}.fx{font-size:19px;line-height:19px}}
 @media(max-height:480px){[data-q=level] #app #panel,#app[data-q=level] #panel{flex-basis:min(476px,56vw)}.tri{--pic:84px;gap:6px}.tc h3{font-size:18px;height:34px}.below{font-size:14px;line-height:1.24}.below h4{font-size:19px}[data-q=level] #panel{padding:8px 14px;gap:6px}[data-q=level] #panel .b{min-height:44px}#plan{padding-block:4px}}
 @media(prefers-reduced-motion:reduce){.card.tc{animation:none}.glint{animation:none;opacity:.8}}.soft .glint{animation:none;opacity:.8}
+/* the same family where a run gives parts away */
+.gift .tri{align-self:stretch;text-align:center;grid-auto-flow:column}.gift .tri.n1,.gift .tri.n2,.gift .tri.n4{display:flex;justify-content:center;flex-wrap:wrap}.gift .tri .tc{width:auto}.gift .tri:is(.n1,.n2,.n4) .tc{flex:0 0 128px}.gift .tc h3{font-size:19px}.gift .tc>i canvas{position:static;width:100%!important;height:100%!important;object-fit:contain}.gift .below{align-self:stretch;text-align:left;min-height:74px}.gift .below .tr span{margin-right:2px}

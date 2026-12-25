@@ -475,7 +475,9 @@ function renew(M) {
 }
 /* Who won each stage last, one line each: M.heirs[stage] = { name, diet, parts, t, c, pat, at }. They live on there, and meet you on the last stage once all fifteen are won */
 const heir = S => ({ name: S.name, diet: S.diet, parts: { ...S.parts }, t: TK.map(k => Math.round(me(S).t[k] * 10) / 10), c: S.coat, pat: S.pat || 0, big: S.big || '', at: S.biome + S.tier });
-const grand = M => isle(M).have < isle(M).of ? null : { biome: 'forest', tier: 2, heirs: Object.keys(RULES.PRIZES).map(k => M.heirs?.[k]).filter(Boolean).sort((a, b) => TIERS.length * (+b.at.at(-1) - +a.at.at(-1))) };
+/* a stage won before winners were remembered is held by a descendant of a founder */
+const heirs = M => { const keys = Object.keys(RULES.PRIZES), used = new Set(keys.map(k => M.heirs?.[k]?.name)), free = [...FOUNDERS.filter(f => !used.has(f.name)), ...FOUNDERS]; return keys.map(k => { if (M.heirs?.[k]) return M.heirs[k]; const f = free.shift(), at = [k.slice(0, -1), +k.at(-1)]; return { ...heir(newRun({ biome: at[0], tier: at[1], parts: { ...f.parts }, coat: [...DATA.COATS[f.hue].c], name: f.name, seed: 1 })), pat: f.pat || 0, old: 1 }; }); };
+const grand = M => isle(M).have < isle(M).of ? null : { biome: 'forest', tier: 2, heirs: heirs(M).sort((a, b) => +b.at.at(-1) - +a.at.at(-1)) };
 /* The end of a run, booked once: experience, levels, medals, what is new. gain: 100 for any run of 16 turns, less for a shorter one that was lost; a win brings more */
 function earn(M, S) {
   const won = S.over === 'won', m = won ? 1 | (dominion(S) >= .4 ? 2 : 0) | (S.forms.length ? 4 : 0) : 0, k = S.grand ? 'grand' : S.biome + S.tier, first = won && !S.grand && !M.medals[k], P = first && RULES.PRIZES[k] || {}, bits = S.grand ? 0 : [1, 2, 4].filter(q => m & ~(M.medals[k] || 0) & q).length, lv0 = M.lv, had = FOUNDERS.filter(f => friend(M, f.name)), landed = (P.opens || []).filter(b => !M.medals[b + 0]);
@@ -734,7 +736,7 @@ function skip(S) { S.food = Math.min(foodCap(S), S.food + me(S).pop * .8); }
 /* Invaders: the native and one chimera, one enters. Each teaches you the thing it is best at. */
 /* The last stage: your own past winners live there. An heir takes the place of a native that eats what it eats, with its own body and habits but no more strength than that native had */
 function settler(S, d) {
-  if (!S.heirs || !/herb|carn|omni/.test(d.kind)) return d; const fit = h => h.diet === d.kind || (h.diet === 'omni' || d.kind === 'omni') && !S.heirs.some(q => q.diet === d.kind), i = S.heirs.findIndex(h => fit(h) && !S.sp.some(s => s.name === h.name)); if (i < 0) return d;
+  if (!S.heirs || !/herb|carn|omni/.test(d.kind)) return d; const free = S.heirs.filter(h => !S.sp.some(s => s.name === h.name)), i = S.heirs.indexOf(free.find(h => h.diet === d.kind) || free.find(h => h.diet === 'omni' || d.kind === 'omni')); if (i < 0) return d;
   const h = S.heirs.splice(i, 1)[0], T = Object.fromEntries(TK.map((k, j) => [k, Math.max(0, h.t[j] || 0)])), sum = o => TK.reduce((n, k) => n + Math.max(0, o[k] || 0), 0), f = sum(d.t) / Math.max(1, sum(T)), t = {}; for (const k of TK) if (T[k] * f >= .5) t[k] = Math.round(T[k] * f); t.size = Math.max(1, d.t.size || 1); if (d.kind !== 'herb') t.bite = Math.max(t.bite || 0, Math.min(d.t.bite || 0, 3));
   return { name: h.name, kind: d.kind, pop: d.pop, t, look: { ...h.parts, c: h.c, pat: h.pat || 0 }, apex: d.apex, gift: d.gift, heir: h.at };
 }

@@ -9,7 +9,7 @@ const TIC = { fert: 'breed', stealth: 'hide', sense: 'eye', gut: 'gut', heat: 's
 const HABIT = { chew: ['feed leaf'], litters: ['breed'], thrift: ['bowl'], store: ['dig', '+'], herd: ['skull', '−'], pack: ['meat'], scav: ['skull meat', ''], seeds: ['leaf', '+'], burrow: ['sun cold'], night: ['moon feed'], groom: ['bug'], alarm: ['skull', '−'], warn: ['toxin', '+'], wander: ['roam grow', '+'], nursery: ['breed bowl', '−'], ambush: ['hide feed', '+'], gorge: ['feed', '+'], kin: ['grow'], web: ['feed'], queen: ['grow', '+'], decoy: ['eye', '−'], bloodt: ['skull', '−'] };
 /* what a mutation, fusion or Form does beyond its traits: 'icons number', gains | costs. no: that is gone now */
 const MORE = {
-  wings: 'fly | feed −33%', hooks: 'tree', spades: 'dig', springs: 'fly meat', grinders: 'both', twohead: 'feed +60% | bowl +20%', giant: '| breed −20%', dwarf: 'bowl −25%, breed +10%', nocturnal: 'moon feed +60% | sun feed −30%', sixlegs: '| bowl +8%', longneck: 'tree', pouch: 'hide breed', glow: 'breed +20%', lantern: 'meat', stubbed: 'skull 0',
+  wings: 'fly | feed −20%', hooks: 'tree', spades: 'dig', springs: 'fly meat', grinders: 'both', twohead: 'feed +60% | bowl +10%', giant: '| breed −20%', dwarf: 'bowl −25%, breed +10%', nocturnal: 'moon feed +60% | sun feed −15%', sixlegs: '| bowl +4%', longneck: 'tree', pouch: 'hide breed', glow: 'breed +35%', lantern: 'meat', stubbed: 'skull 0',
   vampire: 'moon breed', hedgehog: 'armor', granary: 'dig ×2', owl: 'moon eye', siren: 'breed +20%', stampede: 'roam skull −50%', kraken: 'speed meat | speed 1', phoenix: 'fire 8 | breed −40%', snail: 'hide skull 0 | hide breed no, roam no', medusa: 'eye | hide skull', treant: 'sun bowl 0 | moon feed no, moon roam no', pharaoh: 'skull feed +4 | breed bowl ×5', dragon: 'meat | feed skull ×2', unicorn: 'skull 0 | skull ×2',
   jugger: 'armor', swarm: 'breed bowl 0', ghost: 'hide feed', venom: 'toxin skull', apex: 'meat ×2', garden: 'leaf +60%', court: 'moon eye', weather: 'sun cold', wind: 'roam feed', canopy: 'tree', symb: 'bug 0',
 };
@@ -31,13 +31,14 @@ function face(S, o) {
   const { d, op, more } = parts(S, o), good = [], bad = [];
   if (o.type === 'perk') { const [i, s] = HABIT[o.id], n = text(o).match(/([+−]?)(\d[\d.]*%?)/); good.push({ i: i.split(' '), v: n ? (s ?? n[1]) + n[2] : '' }); }
   else if (MORE[o.id] && (o.type === 'mut' || o.type === 'form')) { const [g, b] = MORE[o.id].split('|'); good.push(...read(g)); bad.push(...read(b)); }
+  const du = SIM.duetOf(S, o); if (du) { const [g, b] = du.sign.split('|'); good.push(...read(g)); bad.push(...read(b)); }
   for (const [k, v] of d.slice().sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]))) (v > 0 ? good : bad).push({ i: [trait(k)], v: (v > 0 ? '+' : '') + neg(v), k });
   if (op.ground) bad.push({ i: ['fly'], v: NO }); if (op.fall) bad.push({ i: ['tree'], v: NO }); if (more > 0) bad.push({ i: ['bowl'], v: `+${more}%` });
   return { good, bad };
 }
 function words(S, o) {
-  const { d, op, more } = parts(S, o), t = SIM.me(S).t, P = o.type === 'perk', f = FUSE[o.id];
-  return `${o.type === 'part' || o.type === 'grow' || o.type === 'acclim' ? '' : `<p>${text(o)}</p>`}${d.length ? `<p class="tr">${d.map(([k, v]) => `<span>${TRAITS[k][0]} ${neg(+t[k].toFixed(1))} → <b${v < 0 ? ' class="neg"' : ''}>${neg(+(t[k] + v).toFixed(1))}</b></span>`).join('')}</p>` : ''}${[f?.cost, op.ground && (o.type === 'mut' ? 'You will never fly again.' : 'You will be too heavy to fly.'), op.fall && (o.type === 'mut' ? 'You will never climb again.' : 'You will be too heavy to climb.'), more > 0 && `Each of you needs ${more}% more food.`].filter(Boolean).map(q => `<p class="bad">${q}</p>`).join('')}${op.open.length && !P ? `<p class="good">Opens up ${op.open.join(', ')}</p>` : ''}${op.shut.length ? `<p class="good">Shuts out ${op.shut.join(', ')}</p>` : ''}`;
+  const { d, op, more } = parts(S, o), t = SIM.me(S).t, P = o.type === 'perk', f = FUSE[o.id], du = SIM.duetOf(S, o);
+  return `${o.type === 'part' || o.type === 'grow' || o.type === 'acclim' ? '' : `<p>${text(o)}</p>`}${d.length ? `<p class="tr">${d.map(([k, v]) => `<span>${TRAITS[k][0]} ${neg(+t[k].toFixed(1))} → <b${v < 0 ? ' class="neg"' : ''}>${neg(+(t[k] + v).toFixed(1))}</b></span>`).join('')}</p>` : ''}${du ? `<p class="gold"><b>${du.name}.</b> ${du.text}</p>` : ''}${[f?.cost, du?.cost, op.ground && (o.type === 'mut' ? 'You will never fly again.' : 'You will be too heavy to fly.'), op.fall && (o.type === 'mut' ? 'You will never climb again.' : 'You will be too heavy to climb.'), more > 0 && `Each of you needs ${more}% more food.`].filter(Boolean).map(q => `<p class="bad">${q}</p>`).join('')}${op.open.length && !P ? `<p class="good">Opens up ${op.open.join(', ')}</p>` : ''}${op.shut.length ? `<p class="good">Shuts out ${op.shut.join(', ')}</p>` : ''}`;
 }
 globalThis.CARDS = { face, plain, trait, piece, words, text, HABIT, MORE, NO };
 })();

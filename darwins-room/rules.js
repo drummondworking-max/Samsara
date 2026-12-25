@@ -12,21 +12,21 @@
 /* Mutations remake the body and the way you live: something gained, something given up. At most 3 a run.
    swap changes a part, t adds traits, eat young feed dusk day multiply food needed, births, Feed, food by dusk and night, food by day. if says when it can be offered. */
 const MUTS = {
-  wings:   { name: 'Arms into wings', text: 'You fly. A third of your food is lost on the way up.', swap: ['arms', 'wing'], lose: 1 / 3, if: (t, a) => !a.wings && !a.climb && t.size <= 6 && t.armor <= 6 },
+  wings:   { name: 'Arms into wings', text: 'You fly. A fifth of your food is lost on the way up.', swap: ['arms', 'wing'], lose: 1 / 5, if: (t, a) => !a.wings && !a.climb && t.size <= 6 && t.armor <= 6 },
   hooks:   { name: 'Arms into hooks', text: 'You climb into the treetops while Size is 4 or less.', swap: ['arms', 'claw'], t: { gut: -2 }, if: (t, a) => !a.climb && !a.fly && t.size <= 4 },
-  spades:  { name: 'Arms into spades', text: 'You bury spare food and dig out sleepers. Slower on your feet.', swap: ['arms', 'spade'], t: { speed: -1, gut: 1 }, if: (t, a) => !a.dig && !a.climb && !a.fly && t.speed >= 3 },
+  spades:  { name: 'Arms into spades', text: 'You bury spare food and dig out sleepers. Slower on your feet.', swap: ['arms', 'spade'], t: { speed: -1, gut: 3 }, if: (t, a) => !a.dig && !a.climb && !a.fly && t.speed >= 3 },
   springs: { name: 'Legs into springs', text: 'You leap high enough to catch flying prey. Easier to notice.', swap: ['legs', 'spring'], if: (t, a, d) => !a.leap && !a.fly && d !== 'herb' },
-  sting:   { name: 'A sting in the tail', text: 'A poisoned tail. You lose whatever the old one was good for.', swap: ['tail', 'sting'], t: { toxin: 2 }, if: (t, a, d, p) => p.tail !== 'sting' && p.tail !== 'brush' && t.toxin < 6 },
+  sting:   { name: 'A sting in the tail', text: 'A poisoned tail. You lose whatever the old one was good for.', swap: ['tail', 'sting'], t: { toxin: 4 }, if: (t, a, d, p) => p.tail !== 'sting' && p.tail !== 'brush' && t.toxin < 6 },
   grinders:{ name: 'A taste for anything', text: 'You eat plants and meat now, but plants feed you a little less.', swap: ['mouth', 'mixed'], if: (t, a, d) => d !== 'omni' },
   shed:    { name: 'Shed the armour', text: 'Bare, quick and fertile. Your plates are gone for good.', swap: ['skin', 'hide'], t: { armor: -2, speed: 4, fert: 3 }, if: (t, a, d, p) => t.armor >= 5 && ['plate', 'scale', 'cone', 'coral', 'cactus', 'quill'].includes(p.skin) },
-  twohead: { name: 'Second head', text: 'Two mouths: Feed gathers 60% more. You need 20% more food.', t: { sense: 2 }, feed: 1.6, eat: 1.2 },
+  twohead: { name: 'Second head', text: 'Two mouths: Feed gathers 60% more. You need 10% more food.', t: { sense: 2 }, feed: 1.6, eat: 1.1 },
   giant:   { name: 'Gigantism', text: 'Too big for most hunters. One young in five is never born.', t: { size: 4, bite: 3, armor: 1 }, young: .8, if: (t, a) => !a.fly && !a.climb && t.size <= 7 },
   dwarf:   { name: 'Island dwarf', text: 'You need 25% less food and raise 10% more young. Weaker jaws.', t: { size: -2, bite: -2 }, eat: .75, young: 1.1, if: t => t.size >= 3 && t.bite >= 2 },
-  nocturnal:{ name: 'Gone nocturnal', text: 'Find 60% more food at dusk and night, 30% less by dawn and day.', t: { sense: 1 }, dusk: 1.6, day: .7 },
-  sixlegs: { name: 'Six legs', text: 'You run like nothing else here. Six legs need 8% more food.', t: { speed: 4 }, eat: 1.08, if: (t, a, d, p) => p.legs !== 'tent' && p.legs !== 'crab' },
-  longneck:{ name: 'Long neck', text: 'You reach every treetop and see far. So does everyone looking at you.', t: { sense: 2, stealth: -2 }, reach: 2, if: (t, a, d) => d !== 'carn' && !a.climb && !a.fly && t.size < 7 },
-  pouch:   { name: 'Pouch', text: 'Hide raises as many young as Breed does. A full pouch is slow.', t: { speed: -1, fert: 2 }, if: t => t.speed >= 2 },
-  glow:    { name: 'Glowing skin', text: 'Irresistible: 20% more young. Everything can see you.', t: { stealth: -3 }, young: 1.2, if: t => t.stealth >= 2 },
+  nocturnal:{ name: 'Gone nocturnal', text: 'Find 60% more food at dusk and night, 15% less by dawn and day.', t: { sense: 2 }, dusk: 1.6, day: .85 },
+  sixlegs: { name: 'Six legs', text: 'You run like nothing else here. Six legs need 4% more food.', t: { speed: 5 }, eat: 1.04, if: (t, a, d, p) => p.legs !== 'tent' && p.legs !== 'crab' },
+  longneck:{ name: 'Long neck', text: 'You reach every treetop and see far. So does everyone looking at you.', t: { sense: 3, stealth: -1, gut: 2 }, reach: 2, if: (t, a, d) => d !== 'carn' && !a.climb && !a.fly && t.size < 7 },
+  pouch:   { name: 'Pouch', text: 'Hide raises as many young as Breed does. A full pouch is slow.', t: { speed: -1, fert: 3 }, if: t => t.speed >= 2 },
+  glow:    { name: 'Glowing skin', text: 'Irresistible: 35% more young. Everything can see you.', t: { stealth: -3 }, young: 1.35, if: t => t.stealth >= 2 },
   /* wild cards: they join the deck of a player who has won 3, 6 and 9 challenges. Other ways to live, not better ones */
   lantern: { name: 'A light of your own', wild: 3, text: 'Curious prey swims up to be eaten. Hunters are curious too.', swap: ['ears', 'lure'], t: { stealth: -1 }, if: (t, a, d) => d !== 'herb' && t.stealth >= 2 },
   finery:  { name: 'Overdressed', wild: 6, text: 'A train of feathers. Many young, and no hope of running.', swap: ['tail', 'train'], t: { speed: -2 }, if: t => t.speed >= 3 && t.fert < 7 },
@@ -135,6 +135,15 @@ const FORMS = {
   canopy: { name: 'Treetop Kin', way: 'Up, and out of reach', need: { speed: 7, sense: 4 }, can: 'climb', perk: 'alarm', text: 'For climbers. While you are Size 4 or less, hunters that cannot fly catch far fewer of you, and treetops feed you half as well again.' },
   symb:   { name: 'Symbiont', way: 'The end of ticks', need: { immune: 7 }, perk: 'groom', text: 'Parasites leave you alone and drain your hunters instead.' },
 };
+/* Duets: a Form and one habit that multiply. The habit is dealt more often and as an Epic once the Form is there.
+   on: by action, all: always, dark / light: dusk and night / dawn and day. food: what is found, hunt: what hunters catch, brood: young as if by Breed, join: share of the herd that joins, fewer when it is crowded, eat: food needed, prey: young a kill; sign: as in cards.js */
+const DUETS = [
+  { form: 'canopy', perk: 'seeds', name: 'Orchard keepers', text: 'Roam finds twice as much, and raises as many young as Breed.', cost: 'Feed finds a third less.', sign: 'roam breed, roam feed ×2 | feed −33%', on: { roam: { brood: 1, food: 2 }, feed: { food: .67 } } },
+  { form: 'symb', perk: 'gorge', name: 'Feast of ticks', text: 'You live on ticks: Feed raises as many young as Breed.', cost: 'Hide finds nothing.', sign: 'feed breed | hide feed 0', on: { feed: { brood: 1 }, hide: { food: 0 } } },
+  { form: 'swarm', perk: 'herd', name: 'A river of feet', text: 'Roam finds twice as much, and hunters catch half as many.', cost: 'You need 15% more food.', sign: 'roam feed ×2 | bowl +15%', on: { roam: { food: 2, hunt: .5 } }, all: { eat: 1.15 } },
+  { form: 'apex', perk: 'night', name: 'Night terror', text: 'At dusk and night, each kill raises three young.', cost: 'By dawn and day you find a third less.', sign: 'moon breed | sun feed −33%', dark: { prey: 3 }, light: { food: .67 } },
+  { form: 'jugger', perk: 'burrow', name: 'Walking fortress', text: 'Strays shelter behind you: each turn one joins for every seven of you, fewer in a crowd.', cost: 'Roam evolves you no faster.', sign: 'breed +14% | roam grow no', on: { roam: { slow: 1 } }, all: { join: 1 / 7 } },
+];
 /* Opt-in risk. good/bad are the whole truth: no hidden outcomes. */
 const WAGERS = [
   { id: 'carcass', name: 'Carcass in the open', text: 'A huge meal, in plain sight.', good: '+2 food for each of you. It keeps for 5 turns', bad: 'The strongest hunter gains +2 Senses' },
@@ -214,6 +223,7 @@ const GUIDE = [
   ['Walking tree', 'After dark it passes for a tree: hunters catch 15% fewer.'],
   ['Phoenix', 'Until it burns, it raises 40% fewer young on every turn that does not follow a Feed. It rises once a run, deep time and last turn included, and no pack gathers for 5 turns.'],
   ['Pharaoh', 'What the dead leave behind counts for every kind of death.'],
+  ['Duets', 'Five Forms have a habit they multiply with: Treetop Kin and Seed carrier, Symbiont and Gorge, Living Tide and Herd sense, Apex and Night shift, Juggernaut and Warrens. Each has its price, and the card says both.'],
   ['Great animals', 'From stage II, two runs in three meet the great animal of the land, once. You hear of it a turn ahead, and no pack strikes while it is there. Each brings something, and each has its price.'],
   ['The City', 'The bins fill for six turns and are emptied after the sixth. Just emptied, Feed brings 60% less; full, more than twice as much, and that feast keeps for 5 turns. Just emptied, the streets are quiet: Breed brings 65% more young, else 20% less.'],
   ['The Forest', 'From stage II, a nut ripens each turn, five at most. Breed uses them up: 24% more young for each. Feed eats them: 12% more food for each. With none, both bring 20% less. When five are left lying for a turn, thieves take them.'],
@@ -222,8 +232,8 @@ const GUIDE = [
   ['Water and young', 'With 3 or more swallows after a turn, 7% more young. With all 4 at its start, Breed brings 65% more and drinks one, even at night. Otherwise Breed brings 20% less in the Desert.'],
   ['The Mountain', 'Snow settles on the slope each turn. From the third layer Roam sets it off: one in five of the other animals is buried and no pack strikes. On the fifth it falls alone, and takes one in four of you too, unless you Hide or fly.'],
   ['After the slide', 'The turn after the slope came down, the Mountain is still: Breed brings 65% more young. Otherwise it brings 20% less there.'],
-  ['The Beach', 'At dawn and by day the tide is out: Feed and Roam gather 25% more. At dusk and at night it is in: they gather half, unless you swim (webbed feet, tentacles, paddle tail, Mantle), and hunters catch 10% fewer of you if you Hide or Breed.'],
-  ['Dusk on the Beach', 'When the tide comes in at dusk the beach is empty: Breed brings 65% more young. Otherwise it brings 20% less there.'],
+  ['The Beach', 'At dawn and by day the tide is out: Feed and Roam gather 25% more. At dusk and at night it is in: they gather half and one in ten of you drowns, unless you swim (webbed feet, tentacles, paddle tail, Mantle). Flyers do not drown.'],
+  ['Dusk on the Beach', 'When the tide comes in at dusk the beach is empty: Breed brings 65% more young. Otherwise it brings 20% less there. With the tide in, hunters catch 10% fewer of you if you Hide or Breed.'],
   ['The City', 'Bins fill at dawn and hardly regrow in between. Street lamps make Hide 2 Stealth weaker all night, except in a blackout. Raccoons steal 15% of stored food each dusk and night, but never buried food.'],
   ['Sculpted bodies', 'Shape is not free. Extra bulk, oversized parts and speed from a slim body or long legs each add about 3% to the food you need, per point.'],
   ['Ticks need a crowd', 'Parasites take their full share from 14 of you or more, and down to half from smaller herds. They never take more than three in ten in a turn.'],
@@ -240,5 +250,5 @@ const GREATS = {
   beach: { name: 'Old Galleon', sign: 'lands next turn, and crushes whoever does not hide.', text: 'Old Galleon: <b>Hide,</b> or lose a third. <b>Feed</b> stands firm, for an Epic upgrade.', act: ['hide', 'feed'], on: { hide: {}, feed: { crush: .33, prize: 2 } }, all: { crush: .33 }, bad: 1 },
   mountain: { name: 'Auroray', sign: 'comes next turn: nothing hunts that night. Food for young, now.', text: 'Auroray: nothing hunts, <b>Breed</b> brings 40% more. Dawn: hunters +50%.', act: ['breed'], on: { breed: { hunt: 0, young: 1.4 } }, all: { hunt: 0 }, after: { hunt: 1.5 }, phase: 3 },
 };
-globalThis.RULES = { GREATS, STANDS, CROWN, PRIZES, TRIALS, FORMS, WAGERS, GUIDE, MUTS, FUSE, ALBUM, BOUNTY, CHANCES };
+globalThis.RULES = { DUETS, GREATS, STANDS, CROWN, PRIZES, TRIALS, FORMS, WAGERS, GUIDE, MUTS, FUSE, ALBUM, BOUNTY, CHANCES };
 })();

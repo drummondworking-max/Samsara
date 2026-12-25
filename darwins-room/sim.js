@@ -36,7 +36,7 @@ function abil(S, s) {
 /* The Beach: the tide is out at dawn and by day, in at dusk and at night. Swimmers do not mind it */
 const swims = S => /web|tent/.test(S.parts.legs) || S.parts.tail === 'paddle' || S.parts.body === 'octo', tide = S => S.biome !== 'beach' ? 0 : S.turn % 4 < 2 && S.weather?.id !== 'tide' ? 1 : -1;
 const LIGHT = 4; // heaviest animal the thin branches will hold
-const KN = { sc: 0, scar: .12, few: 12, horn: 2, ash: .6, smoke: 2, price: 5, bark: .85, gaze: 1.5, roast: 2, arms: 1.8, shut: .75, tomb: 4, graze: 1, itch: .12, ageT: 1.5, ageF: .85, ageH: .5, ageB: .93, top: 1.6, tree: .47, twig: .57, shell: .7, lice: .65, past: .85, eat: 0, pack: .6, steep: .5, loud: 1.5, cover: .3, air: .9, up: 2, veil: .25, veilF: .85, lvc: .05, bin: 3, sculpt: .03, crowd: .5, first: 1, learn: 12, learn1: 24, open0: 1.2, open1: 1.2, open2: 1.2, pk0: .65, pk1: .65, run: .25, tire: 3.5, tire0: 2.5, rut: .4, ebb: .1, luck: .42, luckL1: .75, luckL2: .55, shy: 1, keen: 1.6, tick: .3, meat: 1.6, wing: 1.3, path: 2.5, moist: 1.07, thirst: .12, slip: .2, bury: .25, vigil: 1.5, bare: .06, hedge: .7, shoal: 1.25, flood: .5, dune: .9, bin0: .05, odd: .5, vamp: 2, starve: .1, lean: .5, lard: .6, xp0: 4.8, xpr: 2.8, mate: .4, toll0: 1.45, toll1: 3.15, toll2: 1.95, calm: .75, jaw: .2, fert: .09, den: 2, feed: 1.65, breed: .7, hide: .55, roam: .68, para: .7, gap: .7, room: 50, roomL: 3, draw: .025, birth: .118, brd: 1.75, idle: .7, brink: 2, need: 1.7, rare: .4, rmax: 1, rmin: .3, lvb: .03, cap: .65, cap0: .5, r0: .05, r1: 5, tox: 4.3, ptox: .25, follow: .07, evo: 1.4, floor: .08, rest: .4, catch: 10, ...globalThis.KN };
+const KN = { sc: 0, scar: .12, few: 12, horn: 2, ash: .6, smoke: 2, price: 5, bark: .85, gaze: 1.5, roast: 2, arms: 1.8, shut: .75, tomb: 4, graze: 1, itch: .12, ageT: 1.5, ageF: .85, ageH: .5, ageB: .93, top: 1.6, tree: .47, twig: .57, shell: .7, lice: .65, past: .85, eat: 0, pack: .6, steep: .5, loud: 1.5, cover: .3, air: .9, up: 2, veil: .25, veilF: .85, lvc: .05, bin: 3, sculpt: .03, crowd: .5, first: 1, learn: 12, learn1: 24, open0: 1.2, open1: 1.2, open2: 1.2, pk0: .65, pk1: .65, run: .25, tire: 3.5, tire0: 2.5, rut: .4, ebb: .1, luck: .42, luckL1: .75, luckL2: .55, shy: 1, keen: 1.6, tick: .3, meat: 1.6, wing: 1.3, path: 2.5, long: 1.5, longB: 3, longY: .4, guest: 1, moist: 1.07, thirst: .12, slip: .2, bury: .25, vigil: 1.5, bare: .06, hedge: .7, shoal: 1.25, flood: .5, dune: .9, bin0: .05, odd: .5, vamp: 2, starve: .1, lean: .5, lard: .6, xp0: 4.8, xpr: 2.8, mate: .4, toll0: 1.45, toll1: 3.15, toll2: 1.95, calm: .75, jaw: .2, fert: .09, den: 2, feed: 1.65, breed: .7, hide: .55, roam: .68, para: .7, gap: .7, room: 50, roomL: 3, draw: .025, birth: .118, brd: 1.75, idle: .7, brink: 2, need: 1.7, rare: .4, rmax: 1, rmin: .3, lvb: .03, cap: .65, cap0: .5, r0: .05, r1: 5, tox: 4.3, ptox: .25, follow: .07, evo: 1.4, floor: .08, rest: .4, catch: 10, ...globalThis.KN };
 const SHELL = 5; // armour at which an animal counts as shelled
 /* 0..1: can a physically get at b? */
 function access(S, a, b, A = a.t, B = b.t) {
@@ -170,7 +170,11 @@ function dominion(S) {
   return all ? mass(me(S)) / all : 0;
 }
 /* Extra interest hunters take in you. */
-const lure = (S) => (1 + (1 + .5 * S.tier) * attention(S)) * (S.contest > 0 ? 1.6 : 1) * (S.vigil > S.turn ? KN.vigil : 1);
+/* the last stage's last third. strangers: the heirs who hunt and do not know you yet. Every fourth turn from 33 on one of them can be called; the last four turns are the longest night, when all others press at once */
+const strangers = S => S.grand ? S.sp.filter(s => s.look?.heir && s.kind !== 'herb' && !s.friend && s.pop > 1) : [], longest = S => !!S.grand && S.turn >= S.max - 4;
+const callers = S => { const F = Object.fromEntries(forecast(S, 'feed').eatenBy.map(e => [e.id, e.n])); return strangers(S).sort((a, b) => (F[b.id] || 0) - (F[a.id] || 0) || b.t.bite * b.pop - a.t.bite * a.pop).slice(0, 3); };
+function call(S, id) { const s = S.sp.find(s => s.id === id); if (!s?.look?.heir || s.friend) return; s.friend = 1; s.plan = null; S.food = Math.max(0, S.food - me(S).pop * KN.guest); if (S.hunt?.id === id) S.hunt = null; tell(S, 8, 'call' + id, `${s.name} remembered, and stopped hunting`); }
+const lure = (S) => (1 + (1 + .5 * S.tier) * attention(S)) * (S.contest > 0 ? 1.6 : 1) * (S.vigil > S.turn ? KN.vigil : 1) * (longest(S) ? KN.longB + KN.long * strangers(S).length : 1);
 
 function exposure(t, temp) { return Math.max(0, temp - t.heat - 2) + Math.max(0, -temp - t.cold - 2); }
 
@@ -260,7 +264,7 @@ function step(S, action, dry) {
         if (has(S, 'treant') && env.phase >= 2) n *= KN.bark;
         if ((action === 'hide' || action === 'breed') && tide(S) < 0) n *= KN.dune;
         if (has(S, 'stampede') && action === 'roam' && Y.pop >= 15) n *= .5;
-        if (S.away > S.turn || S.truce?.id === a.id || (a.id === big && has(S, 'unicorn') && Y.pop <= KN.few)) n = 0;
+        if (a.friend || S.away > S.turn || S.truce?.id === a.id || (a.id === big && has(S, 'unicorn') && Y.pop <= KN.few)) n = 0;
         n *= noise();
         if (n > .02) R.eatenBy.push({ id: a.id, name: a.name, n });
         if (form(S, 'jugger')) take(a, a.pop * .25 * Math.min(1, n * 3));
@@ -321,6 +325,7 @@ function step(S, action, dry) {
   const room = clamp(1.15 - Y.pop / (KN.room + KN.roomL * S.level), .1, 1);
   let births = Y.pop * KN.birth * (1 + KN.lvb * S.level) * Math.max(.3, 1 + KN.fert * t.fert) * (1 + .1 * pk(S, 'litters')) * (brood ? KN.brd * (has(S, 'siren') ? 1.2 : stale) * (action === 'breed' ? 1 + .08 * pk(S, 'nursery') : 1) : action === 'hide' ? (ab.den ? KN.den * stale : .75) : KN.idle) * room;
   births *= KN.lard + (1.56 - KN.lard) / 3 * Math.min(3, S.food / Math.max(1, Y.pop)); // full larders, big litters
+  if (longest(S)) births *= KN.longY;
   if (wet > 2) births *= KN.moist;
   if (form(S, 'weather') && rawEx > 1) births *= 2;
   if (Y.pop < 4.5) births *= KN.mate; // too few to find a mate: a lost run ends soon
@@ -404,6 +409,7 @@ function step(S, action, dry) {
   if (S.turn >= S.max) { if (!S.deep) { S.over = 'won'; return R; } age(S, ev); }
 
   if (S.vigil && S.turn >= S.vigil) { S.vigil = 0; Y.pop += 5; const h = S.sp.filter(s => s.kind === 'carn' && s.pop > 1).sort((a, b) => b.pop * b.t.bite - a.pop * a.t.bite)[0]; if (h) h.pop /= 2; ev.push({ type: 'good', text: `<b>They held.</b> Strangers join those who would not run: <b>+5</b>.${h ? ` <b>${h.name}</b> loses half its numbers.` : ''}` }); (R.marks ||= []).push(['They held', `${heads(S)} alive`]); tell(S, 9, 'stand', 'Stood their ground when only a few were left, and held'); }
+  if (S.grand && S.turn >= S.max - 16 && S.turn < S.max - 4 && S.turn % 4 === 0 && strangers(S).length) S.queue.push({ q: 'kin' });
   if (heads(S) <= 4 && !S.stand && !S.tut && S.turn < S.max - 4) { S.stand = S.turn; S.queue.push({ q: 'stand' }); }
   if (heads(S) <= 6 && !S.brink) { S.brink = S.turn; S.queue.push({ q: 'level', why: 'Down to a handful, and changed by it', rar: KN.brink }); ev.push({ type: 'good', text: 'So few are left that every survivor counts. <b>An Epic upgrade, once a run.</b>' }); }
   evolve(S, ev);
@@ -545,6 +551,7 @@ function promises(S) {
     if (d.id === 'orphans') add(d.id, 0, `Three foundlings go home next turn: <b class="bad">−3</b>.${s ? ` <b>${s.name}</b> gains +2 Senses.` : ''}`);
   }
   if (S.vigil > S.turn) { const n = S.vigil - S.turn; add('vigil', 1, `<b>Hold out${n > 1 ? ` ${n} more turns` : ' this one turn'}</b>, and 5 strangers join you.`); }
+  if (S.grand && S.turn === S.max - 5) { const n = strangers(S).length; add('night', 0, `<b>The longest night</b> begins next turn: 4 turns, few young, and ${n ? `<b class="bad">${n} who do not know you yet</b>, all at once` : 'nobody left who does not know you'}.`); }
   if (S.away === S.turn + 1) add('away', 0, 'Hunters find the valley next turn.');
   if (S.truce?.until === S.turn + 1 && of(S.truce.id)) add('truce', 0, `The truce with <b>${of(S.truce.id).name}</b> ends next turn: <b class="bad">half again as many</b>.`);
   return out;
@@ -830,5 +837,5 @@ function ahead(S) {
 /* Hunting pressure on you right now, for intent display. */
 function threats(S, action) { return forecast(S, action || 'feed').eatenBy.filter(e => e.n > .08).sort((a, b) => b.n - a.n); }
 
-globalThis.SIM = { water, WATER, slope, SNOW, stand, stands: () => RULES.STANDS.map(w => w.id), ahead, toward, steps, paths, asks, aim, tide, swims, grand, heir, tale, bodyAt, earn, renew, gifts, isle, friend, home, levelCoats, promises, answer, breaks, bounties, bountyFor, bountyText, bounty, coatsOf, lesson, banned, fused, fusions, trial, wild, score, daily, record, worn, value, gauge, has, mutOk, fuseState, nearFuse, awake, abil, access, opens, tax, slots, LIMIT, SHELL, strike, newRun, step, offers, take, skip, invaders, invade, accept, forecast, threats, grazed, attention, dominion, need, foodCap, heads, me, edge, envOf, exposure, formState, formOk, offerTraits, eats, clone, rnd, TK, buildTraits };
+globalThis.SIM = { strangers, longest, callers, call, water, WATER, slope, SNOW, stand, stands: () => RULES.STANDS.map(w => w.id), ahead, toward, steps, paths, asks, aim, tide, swims, grand, heir, tale, bodyAt, earn, renew, gifts, isle, friend, home, levelCoats, promises, answer, breaks, bounties, bountyFor, bountyText, bounty, coatsOf, lesson, banned, fused, fusions, trial, wild, score, daily, record, worn, value, gauge, has, mutOk, fuseState, nearFuse, awake, abil, access, opens, tax, slots, LIMIT, SHELL, strike, newRun, step, offers, take, skip, invaders, invade, accept, forecast, threats, grazed, attention, dominion, need, foodCap, heads, me, edge, envOf, exposure, formState, formOk, offerTraits, eats, clone, rnd, TK, buildTraits };
 })();

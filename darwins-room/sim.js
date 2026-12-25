@@ -326,7 +326,9 @@ function step(S, action, dry) {
   const ex = form(S, 'weather') ? 0 : exposure(t, env.temp), rawEx = exposure(blank(), env.temp);
   const wet = water(S) < 0 ? -1 : drink(S, action); if (wet >= 0) { R.water = wet; R.thirst = wet || house ? 0 : Y.pop * KN.thirst; if (R.thirst >= .5) ev.push({ type: 'bad', text: `<b>No water.</b> ${Math.round(R.thirst)} lost to thirst. <b>Roam</b> finds the waterhole.` }); }
   if (slid) { R.slide = slid; R.buried = slid > 1 && action !== 'hide' && !ab.fly ? Y.pop * KN.bury : 0; ev.push({ type: R.buried ? 'bad' : 'good', slide: slid, text: `<b>${slid > 1 ? 'The slope gave way' : 'You set the slope off'}.</b> ${pack ? `${pack.name} was under it: no strike.` : `One in ${Math.round(1 / KN.slip)} of the others is under it.`}` }); }
-  R.exposure = Math.min(Y.pop * .3, Y.pop * (.026 * ex + env.hurt) * Math.max(.2, 1 - .45 * pk(S, 'burrow')) * (action === 'hide' ? .4 : 1)) * noise() + Y.pop * (cx.lose || 0) + (R.buried || 0) + (R.thirst || 0); if (house) R.exposure = 0;
+  const bare = Math.min(Y.pop * .3, Y.pop * (.026 * ex + env.hurt) * Math.max(.2, 1 - .45 * pk(S, 'burrow')) * (action === 'hide' ? .4 : 1)) * noise();
+  R.storm = env.hurt && !house ? bare * env.hurt / (.026 * ex + env.hurt) : 0; R.flood = house ? 0 : Y.pop * (cx.lose || 0); if (R.storm) R.sky = S.weather?.id || ''; // counted in exposure, and by name
+  R.exposure = bare + R.flood + (R.buried || 0) + (R.thirst || 0); if (house) R.exposure = 0;
 
   /* young */
   const brood = action === 'breed' || (action === 'hide' && has(S, 'pouch')), costPer = form(S, 'swarm') ? 0 : (has(S, 'pharaoh') && action === 'breed' ? KN.price : 1) * (1.15 + t.size * .05) * (action === 'breed' ? Math.max(.2, 1 - .3 * pk(S, 'nursery')) : 1);

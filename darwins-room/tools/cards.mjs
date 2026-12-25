@@ -1,8 +1,8 @@
 // Every change card in the data, held to three rules: node tools/cards.mjs
-// 1. each cost, known from the rules and not from the card, stands on the card in red; 2. no number without an icon; 3. each number on the card is also in the words below it.
+// 0. every sign on it has a name; 1. each cost, known from the rules and not from the card, stands on the card in red; 2. no number without an icon; 3. each number on the card is also in the words below it.
 import { BUILDS } from './bots.mjs';
 import vm from 'vm'; import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url';
-vm.runInThisContext(fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), '../cards.js'), 'utf8'), 'cards.js');
+for (const f of ['signs.js', 'cards.js']) vm.runInThisContext(fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), '../' + f), 'utf8'), f);
 const { PARTS, PERKS, ORDER } = DATA, { MUTS, FUSE, FORMS } = RULES, bad = new Map(), fail = (k, m) => bad.set(k + ' ' + m, 1), plain = s => s.replace(/<[^>]+>/g, ' '), TIC = { fert: 'breed', stealth: 'hide', sense: 'eye', heat: 'sun' }; let n = 0, most = [0, ''], costs = new Set();
 const cards = (function* () { for (const s in PARTS) for (const id in PARTS[s]) for (const rar of [0, 1, 2]) yield { type: 'part', slot: s, id, rar }; for (const id in PERKS) for (const rar of [0, 1, 2]) if (rar >= (PERKS[id].min || 0)) yield { type: 'perk', id, rar }; for (const rar of [0, 1, 2]) { yield { type: 'grow', rar }; for (const k of ['heat', 'cold']) yield { type: 'acclim', k, rar }; } for (const id in MUTS) yield { type: 'mut', id, rar: 1 }; for (const id in FUSE) yield { type: 'mut', id, rar: 2 }; for (const id in FORMS) yield { type: 'form', id }; });
 let i = 0; for (const b in BUILDS) for (const high of [0, 5]) for (const o of cards()) {
@@ -12,7 +12,7 @@ let i = 0; for (const b in BUILDS) for (const high of [0, 5]) for (const o of ca
   for (const k of SIM.TK) if (B.t[k] < A.t[k] - .05 && !(o.type === 'mut' && FUSE[o.id])) { costs.add(name + k); if (!F.bad.some(q => q.k === k)) fail(name, `hides a loss of ${k}: ${A.t[k]} to ${B.t[k]}`); }
   const a = SIM.abil(S, A), z = SIM.abil(C, B); for (const [k, ic] of [['fly', 'fly'], ['climb', 'tree']]) if (a[k] && !z[k] && !red.includes(`${ic} no`)) fail(name, `hides that it can no longer ${k}`);
   for (const [k, sign] of [['eat', 1], ['young', -1], ['feed', -1], ['day', -1], ['dusk', -1]]) { const v = MUTS[o.id]?.[k]; if (v && (v - 1) * sign > 0 && !red.some(q => q.includes(Math.round(Math.abs(v - 1) * 100) + '%'))) fail(name, `hides ${k} ${v}`); } if (MUTS[o.id]?.lose && !red.length) fail(name, 'hides food lost'); if (FUSE[o.id]?.cost && !F.bad.length) fail(name, 'hides its price');
-  for (const q of [...F.good, ...F.bad]) { if (!q.i[0]) fail(name, `has a bare ${q.v}`); const d = /\d[\d.]*/.exec(q.v)?.[0]; if (d && !q.k && !w.includes(d) && !(o.type === 'mut' || o.type === 'form')) fail(name, `says ${q.v} and the words do not`); }
+  for (const q of [...F.good, ...F.bad]) { for (const k of q.i) if (!SIGNS.NAME[k]) fail(name, `has the sign ${k}, which has no name in signs.js`); if (!q.i[0]) fail(name, `has a bare ${q.v}`); const d = /\d[\d.]*/.exec(q.v)?.[0]; if (d && !q.k && !w.includes(d) && !(o.type === 'mut' || o.type === 'form')) fail(name, `says ${q.v} and the words do not`); }
   if (F.bad.length > most[0]) most = [F.bad.length, name]; if (!F.good.length && !F.bad.length) fail(name, 'says nothing');
 }
 console.log(`${n} cards looked at, ${costs.size} kinds of loss. Most costs on one card: ${most.join(', ')}`); for (const m of [...bad.keys()].slice(0, 40)) console.log('FAIL', m); console.log(bad.size ? `${bad.size} problems` : 'every cost is on its card'); process.exitCode = bad.size ? 1 : 0;

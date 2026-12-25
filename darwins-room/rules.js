@@ -47,7 +47,7 @@ const CHANCES = {
   scent:   { name: 'A strange scent', act: ['roam'], text: '<b>Roam</b> after it: +5 evolution.', xp: 5, left: 1, won: 'It led somewhere new.' },
   prowl:   { name: 'Something large, close by', act: ['hide'], text: '<b>Hide</b> and it passes. Otherwise hunters come 80% harder.', hunt: .4, other: { hunt: 1.8 }, left: 1, won: 'It passed.' },
   den:     { name: 'A dry old den', act: ['hide'], text: '<b>Hide:</b> 60% more young and half the parasites.', young: 1.6, ticks: .5, left: 2, won: 'You slept well. Mostly slept.', gone: 'moved into the den you left', rival: 'omni' },
-  flood:   { name: 'The dens are flooded', act: ['hide'], text: '<b>Hide</b> costs you 15% now. Mud keeps ticks off everywhere else: half as many.', lose: .15, other: { ticks: .5 }, left: 2, bad: 1, won: 'It was as wet as it looked.' },
+  flood:   { name: 'The dens are flooded', act: ['hide'], text: '<b>Hide</b> costs you 15% now. Anything else: half the ticks.', lose: .15, other: { ticks: .5 }, left: 2, bad: 1, won: 'It was as wet as it looked.' },
   mast:    { name: 'Acorns everywhere', act: ['feed', 'roam'], text: '<b>Feed or Roam:</b> +0.7 food each.', food: .7, in: 'forest', diet: 'herb omni', left: 1, won: 'Cheeks full.' },
   fog:     { name: 'Fog between the trees', act: ['roam', 'breed'], text: '<b>Roam or Breed:</b> hunters catch half as many.', hunt: .5, in: 'forest', left: 1, won: 'Nobody saw a thing.' },
   crate:   { name: 'The market is closing', act: ['roam'], text: '<b>Roam:</b> +1.4 food each, if you hurry.', food: 1.4, in: 'city', left: 1, won: 'You cleared the stalls.', gone: 'cleared the stalls', rival: 'omni', phase: 2 },

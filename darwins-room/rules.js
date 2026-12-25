@@ -156,8 +156,8 @@ const WAGERS = [
 ];
 /* The last stand: offered once a run, the first time 4 or fewer are left. Either the run turns, or it ends well */
 const STANDS = [
-  { id: 'hold', name: 'Here, and no further', text: 'Backs to the wall, young in the middle.', good: 'Hold out 3 turns and strangers join you: +5. The strongest hunter loses half its numbers', bad: 'Until then hunters press 50% harder' },
-  { id: 'walk', name: 'The long walk', text: 'They say there is a valley over the hills.', good: '3 join you on the way, and nothing hunts you for 3 turns', bad: 'One walk in two is never heard of again' },
+  { id: 'hold', name: 'No further', text: 'Backs to the wall, young in the middle.', good: 'Hold 3 turns: 5 join you, and the strongest hunter is halved', bad: 'Until then they press 50% harder' },
+  { id: 'walk', name: 'The long walk', text: 'They say there is a valley over the hills.', good: '3 join you, and nothing hunts you for 3 turns', bad: 'One walk in two is the end of you' },
 ];
 /* Challenges: one per founder, won by surviving a run your own way. of: the founder. tier: the least stage (0 is I). in: the only biome that counts.
    most: v(S) may never go above it. least: v(S) has to reach it. SIM.trial(S, id) reads them; c is the coat it brings. */

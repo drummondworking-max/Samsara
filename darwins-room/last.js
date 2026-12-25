@@ -77,10 +77,10 @@ function seeds(S, dt, add) { if (S.calm) return; if (Math.random() < dt * 1.5) a
 
 /* ---------- the ending ----------
    The bar has reached the flag and nobody runs. One after another they walk into the light of the door, are given their colours back, and stand with the last of their line. Whoever never crossed your path comes through the door itself */
-const SEAT = [[.22, .2], [.78, .2], [.13, .6], [.87, .6], [.23, 1], [.77, 1]], PACE = .75;
+const SEAT = [[.22, .2], [.78, .2], [.13, .6], [.87, .6], [.5, 1]], PACE = .75;
 function home(S) {
-  const st = S.S, act = (k, T) => ({ k, t: 0, T }), herd = S.herd(), rest = (st.heirs || []).filter(h => h.parts), was = st.sp.filter(s => s.look?.heir && s.pop > .5), seen = was.filter(s => S.agents.some(a => a.sp === s.id && !a.gone && !a.dead)), kin = [...seen, ...was.filter(s => !seen.includes(s))].slice(0, 6);
-  let id = max(...st.sp.map(s => s.id)); const from = rest.slice(0, max(0, 6 - kin.length)).map(h => ({ id: ++id, name: h.name, kind: 'heir', pop: 1, base: 1, t: Object.fromEntries(Object.keys(DATA.TRAITS).map((k, i) => [k, max(0, h.t[i] || 0)])), look: { ...h.parts, c: h.c, pat: h.pat || 0, heir: h.at, was: h.big || '' }, muts: [], hist: [1] }));
+  const st = S.S, act = (k, T) => ({ k, t: 0, T }), herd = S.herd(), rest = (st.heirs || []).filter(h => h.parts), was = st.sp.filter(s => s.look?.heir && s.pop > .5), seen = was.filter(s => S.agents.some(a => a.sp === s.id && !a.gone && !a.dead)), kin = [...seen, ...was.filter(s => !seen.includes(s))].slice(0, 5);
+  let id = max(...st.sp.map(s => s.id)); const from = rest.slice(0, max(0, 5 - kin.length)).map(h => ({ id: ++id, name: h.name, kind: 'heir', pop: 1, base: 1, t: Object.fromEntries(Object.keys(DATA.TRAITS).map((k, i) => [k, max(0, h.t[i] || 0)])), look: { ...h.parts, c: h.c, pat: h.pat || 0, heir: h.at, was: h.big || '' }, muts: [], hist: [1] }));
   for (const s of from) s.t.size = clamp(s.t.size, 1, 6);
   S.S = { ...st, sp: [...st.sp, ...from] }; S.perilTo = 0; S.finTo = 0; S.wx = null; S.lot = S.devil = null; S.arena = null; S.marks = []; S.air = S.air.filter(p => p.big || p.glow); S.todTo = Math.ceil(S.tod / 4 + .01) * 4 + .1; for (const p of S.plants) if (p.d > .3) p.die = 1; /* room for everyone */ S.sage9 = { k: 'startle', t: S.t };
   const all = [...kin, ...from], lead = [], still = a => Object.assign(a, { st: 'idle', one: null, show: null, busy: 0, prey: 0, v: null, nap: 0, target: 0, marked: 0, stalk: 0, carry: 0, tree: 0, liftTo: 0, hid: 0, morph: null, wait: 60 });

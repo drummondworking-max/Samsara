@@ -470,7 +470,7 @@ function fusions(root) {
   const shut = () => { AUDIO.play('tap'); removeEventListener('keydown', key, true); e.remove(); }, key = q => { if (q.key === 'Escape') { q.stopImmediatePropagation(); shut(); } }; addEventListener('keydown', key, true); e.querySelector('#fx').onclick = shut; e.querySelector('#fx').focus({ preventScroll: true });
 }
 /* the door to that wall hangs in The Room's own header */
-const study = () => { ROOM.open(swap); const r = document.getElementById('room'), t = r?.querySelector('.rt'); if (!t) return; r.querySelector('.fus')?.remove(); let b = t.querySelector('.fu'); if (!b) { b = document.createElement('button'); b.className = 'wb fu'; b.textContent = 'Fusions'; t.insertBefore(b, t.lastElementChild); } b.onclick = () => { AUDIO.play('tap'); fusions(r); }; };
+const study = () => { const q = beacon(); ROOM.open(swap, q && { at: q.at, b: q.b, G: CREATOR.genome(someone()), go: () => swap(() => { ROOM.close(); island(); }) }); const r = document.getElementById('room'), t = r?.querySelector('.rt'); if (!t) return; r.querySelector('.fus')?.remove(); let b = t.querySelector('.fu'); if (!b) { b = document.createElement('button'); b.className = 'wb fu'; b.textContent = 'Fusions'; t.insertBefore(b, t.lastElementChild); } b.onclick = () => { AUDIO.play('tap'); fusions(r); }; };
 /* fusions on their way: at least one half begun, nearest first. left: steps still to take */
 const stirring = () => Object.keys(FUSE).map(id => ({ id, ...SIM.fuseState(S, id) })).filter(q => q.fits && !S.mut?.includes(q.id) && (q.n || q.perk)).map(q => ({ ...q, left: 2 - q.n + !q.perk })).sort((a, b) => a.left - b.left);
 const missing = q => [q.n < 2 ? `${PARTS[fpart(q.id)][S.parts[fpart(q.id)]].name}${q.n ? ' once more' : ' twice'}` : '', q.perk ? '' : PERKS[FUSE[q.id].perk].name].filter(Boolean).join(' and ');
@@ -643,13 +643,13 @@ function end() {
   panel.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { if (!b.classList.contains('on')) { AUDIO.play('tap'); $('#keep').disabled = false; panel.querySelectorAll('[data-c]').forEach(q => { q.classList.toggle('on', q === b); q.setAttribute('aria-pressed', q === b); }); panel.querySelectorAll('.below>div').forEach((e, j) => e.classList.toggle('on', j === +b.dataset.c + 1)); $('#keep').onclick = () => b.click(); return; } AUDIO.play('take'); const n = claim[b.dataset.c]; M.claimed[n[0] + '.' + n[1]] = 1; result.took = PARTS[n[0]][n[1]].name; end(); }); if (more) return; const fin = f => () => { AUDIO.play('tap'); swap(() => { S = null; result = null; save(); f(); }); }; $('#ed').onclick = fin(founders); $('#ag').onclick = fin(won && view.daily ? begin : won ? () => { const q = beacon(); view = { biome: q && q.b !== 'door' ? q.b : view.biome, tier: 0, door: q?.b === 'door' ? 1 : 0 }; stages(); } : begin); /* the next stage is where the light stands */
 }
 function settle() {
-  ROOM.raised(S); const out = { S, ...SIM.earn(M, S) }, k = S.biome + S.tier; if (!S.deep && !S.daily && S.over !== 'won') { const was = M.far?.[k] || 0; if (S.turn > was) { (M.far ||= {})[k] = S.turn; out.far = { was }; } } return out;
+  ROOM.raised(S); const out = { S, ...S.over === 'won' ? { note: ROOM.hang(PHOTO.note(S, album().steps)) } : {}, ...SIM.earn(M, S) }, k = S.biome + S.tier; if (!S.deep && !S.daily && S.over !== 'won') { const was = M.far?.[k] || 0; if (S.turn > was) { (M.far ||= {})[k] = S.turn; out.far = { was }; } } return out;
 }
 
 /* the picture of a won run: painted behind the party, a slice at a time, and it develops on the last page */
 function family() {
-  const R = result, up = () => { const b = $('#fam'); if (!b || !R.photo || result !== R) return; const c = ART.canvas(R.photo.width, R.photo.height); c.getContext('2d').drawImage(R.photo, 0, 0); b.firstChild.replaceChildren(c); b.disabled = false; b.onclick = () => { AUDIO.play('tap'); PHOTO.open(R.photo, `${S.name}, from first ancestor to last descendant. ${PHOTO.title(S)}. Turn ${PHOTO.line(S).t}: ${PHOTO.line(S).text}.`); }; };
-  if (R.photo) return up(); if (R.shoot) return; R.shoot = 1; const run = S, steps = album().steps.slice(), go = function* () { R.photo = yield* PHOTO.take(scene, run, steps); up(); }; setTimeout(() => { if (result === R) easel = go(); }, scene.calm ? 300 : 2600);
+  const R = result, up = () => { const b = $('#fam'); if (!b || !R.photo || result !== R) return; const c = ART.canvas(R.photo.width, R.photo.height); c.getContext('2d').drawImage(R.photo, 0, 0); b.firstChild.replaceChildren(c); b.disabled = false; b.onclick = () => { AUDIO.play('tap'); PHOTO.open(R.photo, PHOTO.says(R.note)); }; };
+  if (R.photo) return up(); if (R.shoot) return; R.shoot = 1; const go = function* () { R.photo = yield* PHOTO.take(scene, R.note); ROOM.print?.(R.note, R.photo); up(); }; setTimeout(() => { if (result === R) easel = go(); }, scene.calm ? 300 : 2600);
 }
 
 /* ---------- go ---------- */

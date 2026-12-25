@@ -15,7 +15,7 @@ Works on desktop (fullscreen) and phone. Progress is saved in your browser.
 
 *Evolve, Survive, Reproduce, Reboot*
 
-A second, separate game in this repository: a turn-based nature roguelike for phones. Sculpt a species from parts, release it into a forest, desert, beach or mountain, and keep it alive while every rival evolves in answer to it.
+A second, separate game in this repository: a turn-based nature roguelike for phones. Sculpt a species from parts, release it into a forest, city, desert, beach or mountain, and keep it alive while every rival evolves in answer to it.
 
 **Play:** https://drummondworking-max.github.io/Samsara/darwins-room/ (once merged to the published branch)
 
@@ -26,5 +26,7 @@ No build step: open `darwins-room/index.html`.
 | `data.js`, `rules.js` | All content: parts, clashes, species, biomes, forms, wagers |
 | `sim.js` | The ecosystem. Pure state in, state out |
 | `art.js`, `body.js`, `scene.js` | Generated pixel sprites, 8-way creature rig, lit scene |
-| `creator.js`, `main.js` | Species creator, screens, turn loop, saving |
+| `props.js`, `city.js`, `lands.js`, `map.js` | Plants, scenery and the island map |
+| `creator.js`, `room.js`, `main.js` | Species creator, Darwin's room, screens, turn loop, saving |
+| `audio.js` | Generated sound |
 | `tools/` | `balance.sh` and `bots.mjs` (balance bots), `play.js` (plays the real interface) |

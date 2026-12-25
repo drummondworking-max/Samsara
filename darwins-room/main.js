@@ -240,6 +240,7 @@ function coming(F) {
   if (S.scars && !S.turn) o.unshift(line(sym('good'), `You have lost here before, and learned: hunters and parasites take <b class="good">${S.scars * 12}% less</b>.`));
   /* until a stage II is won: the two things a beginner loses it by */
   if (green() && !novice() && S.turn < S.max - 4) { const p = SIM.me(S).pop, f = F.breed; if (S.food < p * .5) o.unshift(line(sym('alert'), '<b>The larder is nearly empty.</b> Half as many young until you <b>Feed.</b>')); else if (f.food < f.to * .5) o.unshift(line(sym('alert'), 'Breed now and the larder is empty: the next litter will be small.')); }
+  for (const q of SIM.promises(S)) o.unshift(line(sym(q.good ? 'good' : 'alert'), q.text));
   if (S.next) o.push(line(sym(WICO[S.next.id]), `<b>${WEATHER[S.next.id].name}</b> in ${S.next.at - S.turn}: ${WEATHER[S.next.id].line.replace(/^./, c => c.toLowerCase())}`)); if (S.weather && !last?.events.some(e => e.type === 'weather' && e.id === S.weather.id)) o.push(line(sym(WICO[S.weather.id]), `<b>${WEATHER[S.weather.id].name}</b>, ${S.weather.left} more. ${WEATHER[S.weather.id].line}`));
   { const q = !novice() && stirring()[0]; if (q && q.left === 1) o.push(line(sym('form'), `One step from <b>${FUSE[q.id].name}</b>: ${missing(q)}.`)); }
   if (S.arrivals[0] - S.turn <= 3 && S.arrivals.length) o.push(line(sym('alert'), `A newcomer in ${Math.max(1, S.arrivals[0] - S.turn)}. You choose who.`)); if (S.events[0] && S.events[0][0] - S.turn <= 3) o.push(line(sym('alert'), `${EVENTS[S.events[0][1]].warn}: ${Math.max(1, S.events[0][0] - S.turn)}`));

@@ -484,6 +484,18 @@ function luck(S, took, ev) {
     if (q.bad ? inn > out - 3 && inn < out + 1 : inn > out - KN.shy && inn < out + KN.keen) { S.lately = [...(S.lately || []), id].slice(-4); return; } S.chance = null; }
 }
 /* what you agreed to earlier comes due */
+/* what will come due when this turn ends, said a turn ahead because no button counts it: [{ id, good, text }] */
+function promises(S) {
+  const of = id => S.sp.find(s => s.id === id && s.pop > 0), out = [], add = (id, good, text) => out.push({ id, good, text });
+  for (const d of (S.due || []).filter(d => d.at === S.turn + 1)) { const s = of(d.sp);
+    if (d.id === 'spare') add(d.id, 1, 'The family you fed returns next turn: <b class="good">+7</b>.');
+    if (d.id === 'sow') add(d.id, 1, 'The seeds you buried come up next turn: <b class="good">twice the plants</b>.');
+    if (d.id === 'rob' && s) add(d.id, 0, `<b>${s.name}</b> knows who robbed it. Next turn it gathers a pack: <b class="bad">+2 Bite</b>.`);
+    if (d.id === 'orphans') add(d.id, 0, `Three foundlings go home next turn: <b class="bad">−3</b>.${s ? ` <b>${s.name}</b> gains +2 Senses.` : ''}`);
+  }
+  if (S.truce?.until === S.turn + 1 && of(S.truce.id)) add('truce', 0, `The truce with <b>${of(S.truce.id).name}</b> ends next turn: <b class="bad">half again as many</b>.`);
+  return out;
+}
 function dues(S, ev) {
   if (S.truce && S.turn >= S.truce.until) { const s = S.sp.find(s => s.id === S.truce.id); S.truce = null; if (s?.pop > 0) { s.pop *= 1.5; ev.push({ type: 'bad', text: `The truce is over. <b>${s.name}</b> is back, half again as many.` }); } }
   for (const d of (S.due || []).filter(d => S.turn >= d.at)) { const s = S.sp.find(s => s.id === d.sp), live = s?.pop > 0;
@@ -706,5 +718,5 @@ function forecast(S, action) { return step(clone(S), action, true); }
 /* Hunting pressure on you right now, for intent display. */
 function threats(S, action) { return forecast(S, action || 'feed').eatenBy.filter(e => e.n > .08).sort((a, b) => b.n - a.n); }
 
-globalThis.SIM = { answer, breaks, bounties, bountyFor, bountyText, bounty, coatsOf, lesson, banned, fused, fusions, trial, wild, score, daily, record, worn, value, gauge, has, mutOk, fuseState, nearFuse, awake, abil, access, opens, tax, slots, LIMIT, SHELL, strike, newRun, step, offers, take, skip, invaders, invade, accept, forecast, threats, grazed, attention, dominion, need, foodCap, heads, me, edge, envOf, exposure, formState, formOk, offerTraits, eats, clone, rnd, TK, buildTraits };
+globalThis.SIM = { promises, answer, breaks, bounties, bountyFor, bountyText, bounty, coatsOf, lesson, banned, fused, fusions, trial, wild, score, daily, record, worn, value, gauge, has, mutOk, fuseState, nearFuse, awake, abil, access, opens, tax, slots, LIMIT, SHELL, strike, newRun, step, offers, take, skip, invaders, invade, accept, forecast, threats, grazed, attention, dominion, need, foodCap, heads, me, edge, envOf, exposure, formState, formOk, offerTraits, eats, clone, rnd, TK, buildTraits };
 })();

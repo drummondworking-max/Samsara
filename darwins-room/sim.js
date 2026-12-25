@@ -425,10 +425,11 @@ function trial(S, id) {
 const fusions = M => { const have = Object.keys(M.fused || {}).filter(id => FUSE[id]).length; return { have, of: Object.keys(FUSE).length, coats: ALBUM.filter(a => a.at <= have), next: ALBUM.find(a => a.at > have) || null }; };
 /* the one thing that would have helped most in a run that was lost: { id, text }, or null when it was simply the hunters */
 function lesson(S) {
+  if (S.over === 'extinct' && S.stood === 'walk' && me(S).pop <= 0 && !(S.turn > S.stand)) return { id: 'walk', text: 'You bet everything on the long walk, and lost. It was your last card: the turns before it, when you fell from many to few, are where the run went.' };
   const d = S.did, n = d?.lean || 0; if (!d || S.over !== 'extinct') return null; const q = d.miss;
   if (n >= 5 && n > S.turn * .5) return { id: 'larder', text: `Your larder was nearly empty on ${n} of ${S.turn} turns, and hungry parents have half as many young. Feed before it runs dry.` };
   if (q && q.n >= 4) return { id: 'strike', text: `${q.name} struck and took ${Math.round(q.n)}. ${ACTIONS[q.act].name} would have beaten the pack. The turn before a strike, read what beats it.` };
-  if (S.level >= 4 && !S.forms.length && !fused(S)) return { id: 'plan', text: 'You changed often, but never into a Form. The first card is the one that leads to the nearest.' };
+  if (S.level >= 4 && !S.forms.length && !fused(S)) return { id: 'plan', text: 'You changed often, but never into a Form. Choose one to grow towards, and take the cards with the flag.' };
   if (n >= 5 && n > S.turn * .3) return { id: 'larder', text: `Your larder was nearly empty on ${n} of ${S.turn} turns, and hungry parents have half as many young. Feed before it runs dry.` };
   return null;
 }

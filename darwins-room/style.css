@@ -398,3 +398,4 @@ u.up,u.dn{display:inline-block;width:0;height:0;border:6px solid transparent;mar
 .teach>i:has(.px-i+.px-i){display:grid;grid-template-columns:repeat(2,28px);gap:6px;place-content:center}
 @media(min-width:500px){.signs{grid-template-columns:repeat(6,minmax(0,1fr))}}
 .act{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}#tell p b+br+b{font:inherit;font-weight:700}
+.stats .chip{pointer-events:auto}.strip1>.trial:first-child{flex:1}

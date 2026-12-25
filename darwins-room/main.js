@@ -274,7 +274,7 @@ function head() {
 function stakes() {
   const n = SIM.heads(S), now = S.over ? 0 : n <= 6 ? 2 : S.food / upkeep() < 1 ? 1 : 0, left = S.deep ? 99 : S.max - S.turn; if (!S.over) { if (dire === 2 && now !== 2) { scene.relief(1); banner('Back from the brink', '', 'evo'); } else if (dire === 1 && !now) scene.relief(); }
   dire = now; const near = S.over || !S.hunt ? 0 : S.hunt.at === S.turn ? 2 : S.hunt.at === S.turn + 1 ? 1 : 0; scene.stalk(near, S.hunt?.id); if (near === 2 && struck !== S.turn) { struck = S.turn; banner(by(S.hunt.id)?.apex ? `${by(S.hunt.id).name} strikes` : 'The pack strikes', '', 'dire'); AUDIO.play('omen'); }
-  scene.perilTo = [0, .45, 1][now]; scene.finTo = S.over || left > (S.tut ? 1 : 5) ? 0 : (6 - left) / 5; AUDIO.push(scene.finTo); AUDIO.pack(near); AUDIO.deep(S.deep ? 1 + (S.age || 0) : 0);
+  scene.perilTo = [0, .45, 1][now]; scene.finTo = S.over || left > (S.tut ? 1 : 5) ? 0 : (6 - left) / 5; AUDIO.push(scene.finTo); AUDIO.pack(near); AUDIO.deep(S.deep ? 1 + (S.age || 0) : 0); AUDIO.tier(S.tier || 0);
 }
 
 /* ---------- the text box ---------- */
@@ -626,7 +626,7 @@ stage.addEventListener('click', e => { if (screen !== 'run' || e.target.closest(
 function march(cv, steps, lost) { const q = ART.lineage(steps, 195, { height: 76, biome: S.biome, lost }); cv.width = q.width; cv.height = q.height; cv.getContext('2d').drawImage(q, 0, 0); return steps.map((_, i) => q.at[q.of.indexOf(i)]); } /* a line of long bodies shows fewer: no place, no label */
 const show4 = () => { const l = album().steps, mid = l.slice(1, -1); const best = mid.slice().sort((a, b) => b.w - a.w || a.t - b.t).slice(0, 5); return [l[0], ...mid.filter(q => best.includes(q)), ...(l.length > 1 ? [l.at(-1)] : [])]; };
 function end() {
-  app.dataset.q = ''; busy = false; scene.finTo = scene.fin = 0; AUDIO.push(0); AUDIO.pack(0); AUDIO.deep(0);
+  app.dataset.q = ''; busy = false; scene.finTo = scene.fin = 0; AUDIO.push(0); AUDIO.pack(0); AUDIO.deep(0); AUDIO.tier(0);
   if (!result || result.S !== S) result = settle(); const { won, m, gain, news, claim } = result, k = view.biome + view.tier; const page = result.page || 0; if (!result.seen && !result.rang) AUDIO.play(won ? 'win' : 'lose'); save();
   const D0 = Object.entries({ Hunters: S.deaths.hunted, Parasites: S.deaths.parasites, Weather: S.deaths.exposure, Hunger: S.deaths.hunger }).sort((a, b) => b[1] - a[1]), max = Math.max(1, D0[0][1]), top = Object.entries(S.by).sort((a, b) => b[1] - a[1])[0];
   const tip = { Hunters: `${top ? top[0] + ' did the most damage. ' : ''}Beat its Speed or Stealth, or Hide when it comes.`, Parasites: 'Parasites took the most. Immunity, or a turn of Roam, shakes them off.', Weather: `The weather took the most. Fur for cold, scales for heat. You are warned three turns ahead.`, Hunger: 'Hunger took the most. Keep a turn of food in store before you Breed.' }[D0[0][0]];

@@ -214,6 +214,8 @@ const GUIDE = [
   ['Walking tree', 'After dark it passes for a tree: hunters catch 15% fewer.'],
   ['Phoenix', 'Until it burns, it raises 40% fewer young on every turn that does not follow a Feed. It rises once a run, deep time and last turn included, and no pack gathers for 5 turns.'],
   ['Pharaoh', 'What the dead leave behind counts for every kind of death.'],
+  ['The City', 'The bins fill for six turns and are emptied after the sixth. Just emptied, Feed brings 60% less; full, more than twice as much, and that feast keeps for 5 turns: the larder holds twice as much.'],
+  ['The Forest', 'From stage II, a nut ripens each turn, five at most. Breed uses them all up: 16% more young for each. Feed eats them all: 16% more food for each. With none, both bring 15% less. When five are left lying for a turn, thieves take them.'],
   ['The longest night', 'The last stage only. From turn 32 on, every fourth turn, you may call one heir who hunts you: 1 food from each of you, and it never hunts you again. In the last 4 turns the rest press all at once, and few young are born.'],
   ['The Desert', 'You carry 4 swallows of water. A turn at dawn or by day drinks one, unless you Hide. Roam fills up; whoever cannot Roam drinks dew at dawn. With 3 or more, 7% more young. With none, 12% of you die a turn.'],
   ['The Mountain', 'Snow settles on the slope each turn. From the third layer Roam sets it off: one in five of the other animals is buried and no pack strikes. On the fifth it falls alone, and takes one in four of you too, unless you Hide or fly.'],

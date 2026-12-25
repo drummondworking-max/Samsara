@@ -371,7 +371,6 @@ u.up,u.dn{display:inline-block;width:0;height:0;border:6px solid transparent;mar
 .card.tc{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:3px 4px 8px;text-align:center;overflow:hidden;animation:deal .32s steps(5) both}.tc:nth-child(2){animation-delay:.07s}.tc:nth-child(3){animation-delay:.14s}
 .tc>u{display:flex;justify-content:center;align-items:center;gap:6px;align-self:stretch;margin:0 -1px;height:9px;flex:none;text-decoration:none;background:color-mix(in srgb,var(--edge) 40%,transparent)}
 .tc>i{position:relative;align-self:stretch;flex:none;height:var(--pic,112px);margin:0 -1px;background:radial-gradient(#fff3,#0000 68%),#0003}.tc>i canvas{position:absolute;left:3px;top:3px;image-rendering:pixelated}
-@keyframes up{to{bottom:calc(var(--px9)*14)}}
 .glint{animation:glint 1.3s steps(1) .5s both}@keyframes glint{0%,100%{opacity:0}12%,40%,68%{opacity:1}26%,54%,82%{opacity:0}}
 .tc h3{display:grid;place-items:center;height:38px;font-size:19px;line-height:.98;flex:none;text-wrap:balance}.fx{display:flex;flex-wrap:wrap;justify-content:center;gap:1px 6px;font:400 20px/20px var(--px)}.fx span{display:inline-flex;align-items:center;gap:1px;white-space:nowrap}.fx b{font-weight:400}.fx .bad{color:#ff9a8c}.fx .px-i{flex:none;margin:0 -1px}
 .tc em{position:absolute;top:13px;line-height:0}.tc .fl{right:5px}.tc .hf{left:5px}
@@ -385,9 +384,7 @@ u.up,u.dn{display:inline-block;width:0;height:0;border:6px solid transparent;mar
 .below{display:grid;flex:none;font-size:15px;line-height:1.3}.below>div{grid-area:1/1;visibility:hidden;min-width:0}.below>.on{visibility:visible}.below h4{margin:0;display:flex;justify-content:space-between;align-items:baseline;gap:8px;font:400 21px/1.15 var(--px);color:var(--gold)}.below em{font-style:normal;font-size:17px;color:var(--dim);white-space:nowrap}.below p.gold{display:flex;gap:6px;align-items:center;font-size:14px}.below p.gold b{font-weight:400;color:inherit}.below .halves{margin:2px 0 3px}.below .say{margin:0}
 @media(max-aspect-ratio:1/1) and (max-height:720px){.tri{--pic:84px;gap:6px}.tc h3{font-size:18px;height:34px}.below{font-size:14px;line-height:1.24}.below h4{font-size:19px}.below p.gold{font-size:13px}.below .half i{width:22px;height:22px}.fx{font-size:19px;line-height:19px}}
 @media(max-height:480px){[data-q=level] #app #panel,#app[data-q=level] #panel{flex-basis:min(476px,56vw)}.tri{--pic:84px;gap:6px}.tc h3{font-size:18px;height:34px}.below{font-size:14px;line-height:1.24}.below h4{font-size:19px}[data-q=level] #panel{padding:8px 14px;gap:6px}[data-q=level] #panel .b{min-height:44px}#plan{padding-block:4px}}
-@media(prefers-reduced-motion:reduce){.card.tc{animation:none}@keyframes up{to{bottom:calc(var(--px9)*14)}}
-.glint{animation:none;opacity:.8}}.soft @keyframes up{to{bottom:calc(var(--px9)*14)}}
-.glint{animation:none;opacity:.8}
+@media(prefers-reduced-motion:reduce){.card.tc{animation:none}.glint{animation:none;opacity:.8}}.soft .glint{animation:none;opacity:.8}
 /* the same family where a run gives parts away */
 .gift .tri{align-self:stretch;text-align:center;grid-auto-flow:column}.gift .tri.n1,.gift .tri.n2,.gift .tri.n4{display:flex;justify-content:center;flex-wrap:wrap}.gift .tri .tc{width:auto}.gift .tri:is(.n1,.n2,.n4) .tc{flex:0 0 128px}.gift .tc h3{font-size:19px}.gift .tc>i canvas{position:static;width:100%!important;height:100%!important;object-fit:contain}.gift .below{align-self:stretch;text-align:left;min-height:74px}.gift .below .tr span{margin-right:2px}
 
@@ -468,9 +465,8 @@ u.up,u.dn{display:inline-block;width:0;height:0;border:6px solid transparent;mar
 /* the first choice: three eggs. The one that is tapped shakes, cracks, and its hat lands on what was inside */
 #nest{position:absolute;inset:0;pointer-events:none}#nest button{position:absolute;pointer-events:auto;transform:translate(-50%,-100%);min-width:56px;min-height:64px;padding:0;overflow:visible}#nest canvas{display:block;image-rendering:pixelated}#nest button::before{content:"";position:absolute;left:4%;right:4%;bottom:calc(var(--px9)*-2);height:calc(var(--px9)*5);background:#1a103860}#nest button>canvas{position:relative;transform-origin:50% 100%;animation:rock 2.7s steps(1) calc(var(--i)*.6s) infinite}
 @keyframes rock{0%,72%,100%{rotate:0deg}76%,88%{rotate:-7deg}82%,94%{rotate:7deg}}#nest button.shake>canvas{animation:rock2 .22s steps(1) infinite}@keyframes rock2{0%{rotate:-9deg}50%{rotate:9deg}}#nest[data-on] button>canvas{animation-play-state:paused}#nest[data-on] button.shake>canvas{animation-play-state:running}
-#nest .cub{position:absolute;left:50%;bottom:0;animation:up .3s steps(4) .1s both;width:0;height:0;z-index:1}#nest .cub canvas{position:absolute}#nest button>.cap{position:absolute;left:0;top:0;z-index:2;animation:cap .55s cubic-bezier(.3,.2,.6,1) forwards!important}@keyframes cap{0%{translate:0 0;rotate:0deg}45%{translate:calc(var(--x)*.6) -130px;rotate:200deg}100%{translate:var(--x) calc(100% + var(--y));rotate:352deg}}#nest .cub+canvas{z-index:2}
-@keyframes up{to{bottom:calc(var(--px9)*14)}}
-.glint{animation:glint .5s steps(2) 6}@keyframes glint{50%{box-shadow:0 0 0 3px var(--gold)}}
-@media(prefers-reduced-motion:reduce){#nest button>canvas,@keyframes up{to{bottom:calc(var(--px9)*14)}}
-.glint{animation:none}#nest button>.cap{animation-duration:1ms!important}}
+#nest .cub{position:absolute;left:50%;bottom:0;animation:hatchup .3s steps(4) .1s both;width:0;height:0;z-index:1}#nest .cub canvas{position:absolute}#nest button>.cap{position:absolute;left:0;top:0;z-index:2;animation:cap .55s cubic-bezier(.3,.2,.6,1) forwards!important}@keyframes cap{0%{translate:0 0;rotate:0deg}45%{translate:calc(var(--x)*.6) -130px;rotate:200deg}100%{translate:var(--x) calc(100% + var(--y));rotate:352deg}}#nest .cub+canvas{z-index:2}
+@keyframes hatchup{to{bottom:calc(var(--px9)*14)}}
+.heed{animation:heed .5s steps(2) 6}@keyframes heed{50%{box-shadow:0 0 0 3px var(--gold)}}
+@media(prefers-reduced-motion:reduce){#nest button>canvas,.heed{animation:none}#nest button>.cap{animation-duration:1ms!important}}
 .tspace .say p:has(small){font-size:15px;line-height:1.2;padding-top:10px}.tspace .say p:has(small) small{font-size:13px;margin:0}

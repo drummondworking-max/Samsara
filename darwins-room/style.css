@@ -352,3 +352,4 @@ u.up,u.dn{display:inline-block;width:0;height:0;border:6px solid transparent;mar
 @media(max-aspect-ratio:1/1) and (max-height:720px){[data-screen=run][data-tut=on] #stage{flex-basis:43dvh}.say p{font-size:16px;line-height:1.27}}
 .box.talk{container-type:size}@container (min-height:150px){.talk .say{grid-template-columns:117px minmax(0,1fr)}.box.talk .say>i{width:117px;height:117px}.box.talk .say>i canvas{width:156px;height:156px;left:-20px}.box.talk .say p{font-size:21px;line-height:1.25;min-height:117px}.box.talk .say p small{font-size:16px}}
 .say[data-mood=pointing] p{padding-left:12px}.box.talk .say[data-mood=pointing] p{padding-left:16px}
+.tspace .say p{padding-top:14px}

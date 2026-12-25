@@ -35,17 +35,13 @@ function after(S, R) {
 /* say: at most 90 characters. at: what is lit. do: 'tap' the lit thing itself, or 'use' the real button in it. free: nothing is held back */
 const LINES = {
   0: S => [
-    { say: `There you are. ${cap(num(SIM.heads(S)))} Tufflets, all of them optimists. <b>Tap yours.</b>`, mood: 'pleased', at: '@gold', do: 'tap' },
-    { say: 'This is food. Every animal eats, every single turn. <b>Tap the plant.</b>', mood: 'speaking', at: '@good', do: 'tap' },
-    { say: 'And this is a Duskfang. To it, <b>you</b> are the food. <b>Tap it</b>, politely.', mood: 'worried', at: '@bad', do: 'tap' },
-    { say: 'Eat first, worry later. <b>Feed</b> fills your larder.', mood: 'pointing', at: '[data-a=feed]', do: 'use', why: 'First Feed. The rest can wait.' }],
+    { say: `${cap(num(SIM.heads(S)))} of you, all optimists. And that is a Duskfang. <b>Tap it</b>, politely.`, mood: 'worried', at: '@bad', do: 'tap', act: 'roar' },
+    { say: 'To it, <b>you</b> are lunch. Eat first, worry later: <b>Feed</b>.', mood: 'pointing', at: '[data-a=feed]', do: 'use', why: 'First Feed. The rest can wait.' }],
   1: () => [
-    { say: 'Your larder. Each gold bar is one turn of food. <b>Tap it.</b>', mood: 'speaking', at: '.chip.food', do: 'tap' },
-    { say: 'Now turn food into young. Read the button, then <b>Breed</b>.', mood: 'pointing', at: '[data-a=breed]', do: 'use', why: 'First Breed. You can afford it.' }],
+    { say: 'Each gold bar is one turn of food. Turn some into young: <b>Breed</b>.', mood: 'pointing', at: '[data-a=breed]', do: 'use', glint: '.chip.food', why: 'First Breed. You can afford it.' }],
   2: S => [
-    { say: `${S.vow > 0 ? `It said ${S.vow} more, and ${S.vow} more came.` : 'It came out just as the button said.'} <b>Buttons keep their word</b>, give or take one.`, mood: 'pleased', at: '.chip', do: 'tap', why: 'Tap the heart.' },
-    { say: 'A skull! A pack is gathering. It strikes <b>next</b> turn. <b>Tap the skull.</b>', mood: 'surprised', at: '.track img[src]', skull: 1, do: 'tap' },
-    { say: 'You always get one turn of warning. Use it: <b>Feed</b> while you can.', mood: 'thinking', at: '[data-a=feed]', do: 'use', why: 'They strike next turn. Eat now.' }],
+    { say: 'A skull! A pack strikes <b>next</b> turn. You always get one turn of warning. <b>Tap it.</b>', mood: 'surprised', at: '.track img[src]', skull: 1, do: 'tap' },
+    { say: `<b>Buttons keep their word</b>, give or take one. Now <b>Feed</b> while you can.`, mood: 'thinking', glint: '.chip', at: '[data-a=feed]', do: 'use', why: 'They strike next turn. Eat now.' }],
   3: (S, F) => [
     { say: `They are here. In the open they would take ${num(Math.max(1, Math.round(F.feed.hunt?.n || 0)))} of you. <b>Hide!</b>`, mood: 'surprised', at: '[data-a=hide]', do: 'use', why: 'Not in the open. Hide!' }],
   4: S => [
@@ -108,17 +104,21 @@ let last = 0; function frame(t) {
   if (deal) { const ev = X.panel.querySelector('#ev'), e = ev && !ev.disabled ? ev : X.panel.querySelector('.card.tc'), c = e.getBoundingClientRect(), z = e === ev ? c.right - 70 : c.right - 20, low = e === ev ? Math.min(c.bottom, innerHeight - 8) - 30 : c.top + 62, /* beside the first animal: no number may be under the hand */ bob = calm() ? 0 : [0, 3, 6, 3][(t / 170 | 0) % 4]; hand.hidden = false; hand.style.transform = `translate(${Math.round(z)}px,${Math.round(low + bob)}px)`; return; }
   hand.hidden = false; const below = box[3] + 34 < innerHeight && !(b && box[3] < b.top && box[3] + 40 > b.top && q.do === 'use'), x = clamp((box[0] + box[2]) / 2 - 8, 4, innerWidth - 44), y = below ? box[3] - 12 : box[1] - 38, bob = calm() ? 0 : [0, 3, 6, 3][(t / 170 | 0) % 4]; hand.style.transform = `translate(${Math.round(x)}px,${Math.round(below ? y + bob : y - bob)}px)${below ? '' : ' scaleY(-1)'}`;
 }
-function step() { at++; met = null; if (at >= steps.length) return hush(); AUDIO.play('tap'); X.mark(at); paint(); }
+/* the hunter answers a polite tap in its own way */
+const ACTS = { roar: a => { const s = X.scene; a.wait = 1.6; a.one = { k: 'call', t: 0, T: 1, n: 6 }; s.onVoice(a.sp, 'alarm'); s.after(.18, () => { if (!calm()) s.shake = 3; s.jump(s.herd(), 9); for (const b of s.herd()) s.mark(b, 'alert', .8); }); } };
+function step() { const q0 = st(); if (q0?.act && met?.a) ACTS[q0.act](met.a); at++; met = null; if (at >= steps.length) return hush(); AUDIO.play('tap'); X.mark(at); paint(); }
 function paint() {
-  const q = st(); if (!q) return; const host = X.panel.querySelector('.tspace') || X.panel.querySelector('.box .feed'); if (!host) return hush();
+  const q = st(); document.querySelectorAll('.glint').forEach(e => e.classList.remove('glint')); if (!q) return; if (q.glint) document.querySelector(q.glint)?.classList.add('glint'); const host = X.panel.querySelector('.tspace') || X.panel.querySelector('.box .feed'); if (!host) return hush();
   X.app.dataset.tut = q.free ? 'free' : 'on'; const d = markup(q.say, q.mood);
   if (host.classList.contains('feed')) { host.parentNode.classList.toggle('talk', !q.free); if (q.free) { host.querySelector('.say')?.remove(); host.insertAdjacentHTML('afterbegin', d); } else { host.innerHTML = d; } host.scrollTop = 0; } else host.innerHTML = d; wakeAll(host);
   X.panel.querySelectorAll('.taught').forEach(e => e.classList.remove('taught')); X.panel.querySelectorAll('.act').forEach(e => { const mine = q.free || q.at[0] !== '@' && e.matches(q.at); e.classList.toggle('taught', mine && !q.free); e.setAttribute('aria-disabled', !mine); });
   if (q.free) { root.hidden = true; on = false; return; } hole.setAttribute('aria-label', plain(q.say)); if (q.do === 'tap') { hole.hidden = false; hole.focus({ preventScroll: true }); } if (!raf) raf = requestAnimationFrame(frame);
 }
 function begin(l, from = 0) { steps = l; at = l[from] ? from : 0; met = null; box = null; drawn = ''; on = l.length > 0; if (on) { q0(); paint(); } }
-const q0 = () => { steps.forEach(q => { q.lost = 0; }); };
-function hush() { on = false; steps = []; met = null; root.hidden = true; hand.hidden = hole.hidden = true; if (X) { delete X.app.dataset.tut; X.panel.querySelectorAll('.box.talk').forEach(e => e.classList.remove('talk')); } cancelAnimationFrame(raf); raf = 0; clearTimeout(timer); }
+const q0 = () => { steps.forEach(q => { q.lost = 0; }); if (steps[at]?.act) setTimeout(clear, 0); };
+/* whoever is introduced stands alone */
+const clear = () => { const s = X.scene, a = X.tags().find(t => t.e.classList.contains('bad'))?.a; if (!a) return; a.wait = Math.max(a.wait || 0, 6); for (const b of s.agents) if (b !== a && b.kind !== 'you' && !b.gone && !b.busy && Math.abs(b.x - a.x) < .3) { if (s.t < 2) b.x = a.x < .5 ? .84 : .16; else s.go(b, a.x < .5 ? .84 : .16, b.d, .9, 'idle'); } };
+function hush() { document.querySelectorAll('.glint').forEach(e => e.classList.remove('glint')); on = false; steps = []; met = null; root.hidden = true; hand.hidden = hole.hidden = true; if (X) { delete X.app.dataset.tut; X.panel.querySelectorAll('.box.talk').forEach(e => e.classList.remove('talk')); } cancelAnimationFrame(raf); raf = 0; clearTimeout(timer); }
 /* a tap on the wrong thing is answered, never obeyed */
 function nudge() { const q = st(), e = X.panel.querySelector('.say'); if (!q || !e) return; AUDIO.play('miss'); let w = e.querySelector('small'); if (!w) { w = el('small'); e.querySelector('p').append(w); } w.textContent = q.why || 'Tap where the hand points.'; if (!calm()) { for (const o of [e, hand]) { o.classList.remove('no'); void o.offsetWidth; o.classList.add('no'); } } }
 addEventListener('click', e => {

@@ -181,7 +181,7 @@ const GUIDE = [
   ['Shelled', 'From Armour 5, hunters with less Bite than your Armour catch 30% fewer of you, and their size stops helping them.'],
   ['Unseen', 'From Stealth 7, Hide raises young like a den, and the biome pays 45% less attention to you. The turn after hiding, hunters catch 70% fewer of you whatever you do.'],
   ['Flying', 'You get away from pack hunts on the ground, and those hunters catch 10% fewer of you, but you need 30% more food and raise 8% fewer young.'],
-  ['Hard-won', 'Each evolution makes hunters and parasites take about 5% less of you. II and III start gently, but by turn 12 they take almost twice as many on II as on I, and a third more on III, which has more of them.'],
+  ['Hard-won', 'Each evolution makes hunters and parasites take about 5% less of you. II and III start gently. On II it builds until turn 24, to twice as many as on I; on III until turn 12, to a third more.'],
   ['Learned the hard way', 'Each time you lose a stage, hunters and parasites take 12% less of the next ones to try it, up to five times. A win there starts the count again. Not in deep time or the daily run.'],
   ['First turns', 'In the first six turns hunters take at most a third of your herd in one turn, and at most a fifth if you hide.'],
   ['Variety pays', 'An action works 15% less well the second turn in a row, 30% the third, 45% from the fourth. Hide then feeds less, Breed raises fewer, Feed gathers less, Roam teaches less.'],

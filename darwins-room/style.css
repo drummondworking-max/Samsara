@@ -64,7 +64,7 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid
 #floats .born{color:#a8f59a}#floats .loss{color:#ff7a70;font-size:38px}#floats .food{color:#ffe07a;font-size:24px}#floats .calm{color:#fff;font-size:24px}
 .ban{position:absolute;z-index:1;left:0;right:0;top:calc(66px + env(safe-area-inset-top));padding:6px 14px 9px;text-align:center;background:#140f30d0;border-block:3px solid var(--gold);animation:ban 2.6s steps(24) both}
 .ban b{display:block;font:400 38px/1 var(--px);color:var(--gold)}.ban span{display:block;font-size:15px;line-height:1.3;margin-top:3px}
-.ban.dire{border-color:var(--bad)}.ban.dire b{color:var(--bad)}.ban.evo{animation-duration:1.7s;background:none;border:0;text-shadow:0 2px 0 #140c30,2px 0 0 #140c30,-2px 0 0 #140c30,0 -2px 0 #140c30}
+.ban.low{top:auto;bottom:0}.ban.dire{border-color:var(--bad)}.ban.dire b{color:var(--bad)}.ban.evo{animation-duration:1.7s;background:none;border:0;text-shadow:0 2px 0 #140c30,2px 0 0 #140c30,-2px 0 0 #140c30,0 -2px 0 #140c30}
 @keyframes ban{0%{clip-path:inset(50% 0)}9%,88%{clip-path:inset(0)}100%{clip-path:inset(50% 0)}}
 @keyframes up{0%{transform:translate(-50%,-40%)}14%{transform:translate(-50%,-60%)}72%{opacity:1}100%{transform:translate(-50%,-110%);opacity:0}}
 .tools{position:absolute;right:8px;bottom:8px;display:flex;gap:6px}

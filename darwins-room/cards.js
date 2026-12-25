@@ -22,6 +22,8 @@ function parts(S, o) {
   for (const t of [tr, tx]) for (const k in t) d[k] = (d[k] || 0) + t[k]; const more = said || !was ? 0 : Math.round((eats(after(S, o)) / was - 1) * 100);
   return { d: Object.entries(d).filter(e => e[1]).map(([k, v]) => [k, +v.toFixed(1)]), op, more };
 }
+/* a mutation, fusion or Form by itself, as The Room keeps it: no animal, so only what is true for every one */
+const plain = id => { const [g, b] = (MORE[id] || '').split('|'), t = Object.entries((MUTS[id] || FUSE[id] || FORMS[id])?.t || {}), f = s => t.filter(e => e[1] * s > 0).map(([k, v]) => ({ i: [trait(k)], v: (v > 0 ? '+' : '') + neg(v), k })); return { good: [...read(g), ...f(1)], bad: [...read(b), ...f(-1)] }; };
 /* a part by itself, as it comes in the creator */
 const piece = (slot, id) => { const L = Object.entries(DATA.PARTS[slot][id].t).filter(e => e[1]).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])), f = s => L.filter(e => e[1] * s > 0).map(([k, v]) => ({ i: [trait(k)], v: (v > 0 ? '+' : '') + neg(v), k })); return { good: f(1), bad: f(-1) }; };
 const text = o => { if (o.type !== 'perk') return (o.type === 'form' ? FORMS[o.id] : FUSE[o.id] || MUTS[o.id])?.text || ''; const P = PERKS[o.id], R = DATA.RARITY, m = R[o.rar].m / (P.min ? R[P.min].m : 1); return P.text((x, d = 0) => +(x * m).toFixed(d)); };
@@ -37,5 +39,5 @@ function words(S, o) {
   const { d, op, more } = parts(S, o), t = SIM.me(S).t, P = o.type === 'perk', f = FUSE[o.id];
   return `${o.type === 'part' || o.type === 'grow' || o.type === 'acclim' ? '' : `<p>${text(o)}</p>`}${d.length ? `<p class="tr">${d.map(([k, v]) => `<span>${TRAITS[k][0]} ${neg(+t[k].toFixed(1))} → <b${v < 0 ? ' class="neg"' : ''}>${neg(+(t[k] + v).toFixed(1))}</b></span>`).join('')}</p>` : ''}${[f?.cost, op.ground && (o.type === 'mut' ? 'You will never fly again.' : 'You will be too heavy to fly.'), op.fall && (o.type === 'mut' ? 'You will never climb again.' : 'You will be too heavy to climb.'), more > 0 && `Each of you needs ${more}% more food.`].filter(Boolean).map(q => `<p class="bad">${q}</p>`).join('')}${op.open.length && !P ? `<p class="good">Opens up ${op.open.join(', ')}</p>` : ''}${op.shut.length ? `<p class="good">Shuts out ${op.shut.join(', ')}</p>` : ''}`;
 }
-globalThis.CARDS = { face, piece, words, text, HABIT, MORE, NO };
+globalThis.CARDS = { face, plain, trait, piece, words, text, HABIT, MORE, NO };
 })();

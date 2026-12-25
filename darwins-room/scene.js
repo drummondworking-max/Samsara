@@ -499,6 +499,8 @@ class Scene {
     if (!old) for (const b of this.agents) if (!b.gone && !b.dead && !b.perch && !b.nap && b !== a) { const s = b.x < .5 ? -1 : 1; b.busy = 0; this.go(b, .5 + s * .38, clamp((y - 10 - this.yOf(0)) / this.deep() * (.2 + Math.random() * .7), 0, .8), .5, 'idle', () => { b.dir = s < 0 ? 0 : 4; b.wait = 6; }); } }
   suit(h) { h.y = h.low / this.css - 13; h.k = 1.9; const s = this.big(h, h.list[0], 0); h.k = clamp(1.9 * Math.min((h.y - 44 / this.css) * (h.far ? .56 : .8) / (s.h * 2), this.W * (h.far ? .4 : .56) / (s.w * 2)), 1.05, 2.5 * Math.max(1, 1.6 / this.css)); }
   big(h, G, f) { G.hid ||= ++Scene.n; return this.spr(`h${G.hid}.${h.k.toFixed(2)}.${f}`, () => creature(G, { a: 'idle', p: f / 6 }, bodyScale(this.S.sp[0].t.size) * h.k, { dir: 1 })); }
+  /* the solid part of an animal in its picture: left, top, right, bottom in px */
+  extent(s) { const u = s.up || 1, w = s.w, h = s.h, d = s.A.data; let a = w, b = h, c = 0, e = 0; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3]) { if (x < a) a = x; if (x > c) c = x; if (y < b) b = y; if (y > e) e = y; } return [a * u, b * u, (c + 1) * u, (e + 1) * u]; }
   /* what is new on b, compared with a, when both stand on the same spot: how much of the animal, where, and its outline */
   delta(a, b) {
     const A = a.A.data, B = b.A.data, W = b.w, H = b.h, u = b.up || 1, m = new Uint8Array(W * H), dx = Math.round(a.ox - b.ox), dy = Math.round(a.oy - b.oy + ((a.ground || 0) - (b.ground || 0)) / u); let all = 0, n = 0, x0 = W, y0 = H, x1 = 0, y1 = 0;

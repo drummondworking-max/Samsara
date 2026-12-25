@@ -83,6 +83,13 @@ const ALBUM = [
   { at: 9, name: 'Test tube', c: ['#3ac8a0', '#e0fff0', '#d048a0'] },
   { at: 14, name: 'All of the above', c: ['#f4c840', '#fff4d8', '#7a3ad0'] },
 ];
+/* The island: what the first win on each stage brings. opens: lands, founder: a name, coat: { name, c } */
+const PRIZES = {
+  forest0: { opens: ['city', 'desert'] }, city0: { founder: 'Pockets' }, desert0: { founder: 'Dolmer', opens: ['beach'] }, beach0: { founder: 'Wicklet', opens: ['mountain'] }, mountain0: { founder: 'Waddock' },
+  forest1: { founder: 'Bibbet' }, city1: { founder: 'Grumbo' }, desert1: { founder: 'Nettock' }, mountain1: { founder: 'Flittern' }, beach1: { coat: { name: 'Low tide', c: ['#4a9ab0', '#f8e8c0', '#e86a50'] } },
+  forest2: { coat: { name: 'Old oak', c: ['#6a4c34', '#d8c878', '#4c8a3c'] } }, city2: { coat: { name: 'Neon sign', c: ['#302050', '#58f0d0', '#ff4c98'] } }, desert2: { coat: { name: 'Heat haze', c: ['#f0a060', '#ffe8c8', '#7a5ac0'] } },
+  beach2: { coat: { name: 'Drowned gold', c: ['#1c6a78', '#ffd860', '#f8f0d8'] } }, mountain2: { coat: { name: 'First light', c: ['#f0b8c8', '#fffaf0', '#5a7ac8'] } },
+};
 /* Bounties: three a day, each a stage with one condition; the harder ones also say what kind of animal. SIM.bounties(M, day) draws them, SIM.bounty(S) reads one.
    how: most/least as in TRIALS, end: only the last turn counts. who: test(S), and diet if the parts alone decide it. */
 const BOUNTY = {
@@ -180,7 +187,9 @@ const GUIDE = [
   ['Down to a handful', 'The first time 6 or fewer are left, the survivors change: an Epic upgrade, once a run. Below 5, too few find a mate and young come at 40% the rate.'],
   ['Chances', 'On one turn in three, and late in II and III on every second or more, something nearby suits one action. The buttons count it in. It favours what you did least lately, and may lead to another.'],
   ['Challenges', 'Each founder has one. Win it with that founder’s starting parts; paint and shape are up to you. Each brings a coat and something to wear, and every third one a new mutation for the deck.'],
-  ['Things to wear', 'They change nothing but your looks. Two come at lineage levels 3 and 6, one for each challenge, one after 3 daily runs and one for reaching age 2 of deep time.'],
+  ['Things to wear', 'They change nothing but your looks. Two come with lineage levels 8 and 28, one for each challenge, one after 3 daily runs and one for reaching age 2 of deep time.'],
+  ['Lineage levels', 'Every run brings one, won or lost, as long as it lasts 16 turns. Wins on II and III, medals and bounties bring more. Each level brings something named: a part, a coat or something to wear.'],
+  ['The island', 'The first win on each of the fifteen stages brings something of its own: a new land, a new founder or a coat. The map says what. A little body room comes with every fourth lineage level.'],
   ['Bounties', 'Three a day, once you have won a stage II. Survive the stage and do what it asks; some ask for a kind of animal, which counts at the end. Try as often as you like until midnight.'],
   ['Marks', 'Bounties pay 1, 2 or 3 marks, and each mark brings 40 experience. New coats come at 5, 15, 35 and 70 marks.'],
   ['Daily run', 'One animal, one place and one string of luck a day, the same for everybody. Your best score of the day counts: 10 a turn, 2 for each of you alive, 1 for each percent of the land, and 100 for surviving.'],
@@ -202,5 +211,5 @@ const GUIDE = [
   ['Eaten thin', 'When fewer than half the plants are left, food runs short. Roam then finds fresh ground: as much food as Feed, and the plants at home recover. An empty larder halves your young but never stops them.'],
   ['Forms', 'Once your traits are high enough for your first Form, the ability it still needs is always among your next choices. The first card is the one that leads towards your nearest Form.'],
 ];
-globalThis.RULES = { TRIALS, FORMS, WAGERS, GUIDE, MUTS, FUSE, ALBUM, BOUNTY, CHANCES };
+globalThis.RULES = { PRIZES, TRIALS, FORMS, WAGERS, GUIDE, MUTS, FUSE, ALBUM, BOUNTY, CHANCES };
 })();

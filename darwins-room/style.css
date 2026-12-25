@@ -473,3 +473,4 @@ u.up,u.dn{display:inline-block;width:0;height:0;border:6px solid transparent;mar
 .glint{animation:glint .5s steps(2) 6}@keyframes glint{50%{box-shadow:0 0 0 3px var(--gold)}}
 @media(prefers-reduced-motion:reduce){#nest button>canvas,@keyframes up{to{bottom:calc(var(--px9)*14)}}
 .glint{animation:none}#nest button>.cap{animation-duration:1ms!important}}
+.tspace .say p:has(small){font-size:15px;line-height:1.2;padding-top:10px}.tspace .say p:has(small) small{font-size:13px;margin:0}

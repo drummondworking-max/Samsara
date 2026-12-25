@@ -238,7 +238,7 @@ function step(S, action, dry) {
   const no = banned(S, action); if (no) action = 'breed'; // the buttons never let it come to this
   const Y = me(S), env = envOf(S, action), ev = [], R = { action, from: Y.pop, born: 0, eatenBy: [], ate: [], exposure: 0, parasites: 0, hunger: 0, events: ev, temp: env.temp, phase: env.phase }, house = action === 'hide' && has(S, 'snail'); if (no) R.no = no;
   const cover = action !== 'hide' && S.act === 'hide' && Y.t.stealth >= 7 ? form(S, 'ghost') ? KN.veil : KN.cover : 1, few = (KN['toll' + S.tier] - Math.max(0, KN['toll' + S.tier] - KN['open' + S.tier]) * Math.max(0, 1 - S.turn / (S.tier === 1 ? KN.learn1 : KN.learn))) / (1 + KN.lvc * (S.level - 1)) * KN.ageT ** (S.age || 0) * (1 - KN.scar * Math.min(5, S.scars || KN.sc)), ch = S.chance && CHANCES[S.chance.id], took = !!ch && ch.act.includes(action), cx = (took ? ch : ch?.other) || {}; // out of hiding unseen; and every evolution makes you harder to hunt
-  const gx = boon(S, action), here = great(S) === 0; if (here) R.great = S.biome;
+  const gx = boon(S, action), here = great(S) === 0; if (here) { R.great = S.biome; R.nuts = Math.max(0, nuts(S)); }
   const fed = S.act === 'feed'; S.streak = S.act === action ? Math.min(3, S.streak + 1) : 0; S.act = action;
   for (const k in S.ema) S.ema[k] += ((k === action ? 1 : 0) - S.ema[k]) * KN.ebb;
   const stale = 1 - tired(S, action); // the same thing again, or most of the time, works less well
@@ -348,7 +348,7 @@ function step(S, action, dry) {
   if (wet > 2) births *= KN.moist;
   if (form(S, 'weather') && rawEx > 1) births *= 2;
   if (Y.pop < 4.5) births *= KN.mate; // too few to find a mate: a lost run ends soon
-  births = Math.max(0, births) * KN.ageB ** (S.age || 0) * mul(S, 'young') * (has(S, 'phoenix') && !S.ash && !fed ? KN.ash : 1) * (cx.young || 1) * (house ? 0 : 1) * noise();
+  births = Math.max(0, births) * KN.ageB ** (S.age || 0) * mul(S, 'young') * (has(S, 'phoenix') && !S.ash && !fed ? KN.ash : 1) * (cx.young || 1) * (gx.young || 1) * (house ? 0 : 1) * noise();
   if (costPer) births = Math.min(births, Math.max(S.food / costPer, births * KN.lean));
   S.food = Math.max(0, S.food - births * costPer); R.born = births;
   if (cx.join) { births += Y.pop * cx.join; R.born += Y.pop * cx.join; }
@@ -403,11 +403,11 @@ function step(S, action, dry) {
   for (const e of R.eatenBy) S.by[e.name] = (S.by[e.name] || 0) + e.n;
   if (S.did) { tally(S.did, action, env.phase < 2, R.hunt); if (S.food < Y.pop * .5) S.did.lean = (S.did.lean || 0) + 1; if (beat?.length && !R.hunt.foiled && R.hunt.n > (S.did.miss?.n || 1.5)) S.did.miss = { name: R.hunt.name, n: R.hunt.n, act: beat.sort((a, b) => a === 'breed' ? 1 : b === 'breed' ? -1 : 0)[0] }; }
   S.born += births; S.kills += kills; S.peak = Math.max(S.peak, R.dom); S.peakPop = Math.max(S.peakPop, Y.pop);
-  { const n = nuts(S); if (n >= 0) { S.nuts = action === 'breed' || action === 'feed' ? 0 : n >= NUTS ? 0 : n + 1; if (n >= NUTS && !S.nuts && action !== 'breed' && action !== 'feed') ev.push({ type: 'bad', text: '<b>Thieves in the night:</b> the nuts are gone.' }); } }
+  { const n = nuts(S); if (n >= 0) { S.nuts = action === 'breed' || action === 'feed' || gx.nut ? 0 : n >= NUTS ? 0 : n + 1; if (n >= NUTS && !S.nuts && action !== 'breed' && action !== 'feed' && !gx.nut) ev.push({ type: 'bad', text: '<b>Thieves in the night:</b> the nuts are gone.' }); } }
   S.turn++; if (wet >= 0) S.water = wet; if (S.biome === 'mountain') S.snow = Math.min(SNOW[1], (S.snow || 0) + (S.weather?.id === 'blizzard' ? 2 : 1));
   if (R.hunt) { S.hunt = null; ev.unshift(R.hunt.tail ? { type: 'good', text: `The <b>${R.hunt.name.replace(/^The /, '')}</b> pack got your tail and nothing else.` } : R.hunt.foiled ? { type: 'good', text: { feed: `You stood your ground and broke the <b>${R.hunt.name.replace(/^The /, '')}</b> pack. A third of them are gone.`, roam: `You left the <b>${R.hunt.name.replace(/^The /, '')}</b> pack behind. +5 evolution.`, hide: `The <b>${R.hunt.name.replace(/^The /, '')}</b> pack never found you. +5 evolution.`, breed: `The <b>${R.hunt.name.replace(/^The /, '')}</b> pack barely dented your numbers.` }[action] } : { type: 'bad', text: `The <b>${R.hunt.name.replace(/^The /, '')}</b> hunt took ${Math.round(R.hunt.n)} of you.` }); }
   if (took && ch.plants) for (const p of S.sp) if (p.kind === 'plant') p.pop *= ch.plants;
-  if (here) { if (GREATS[S.biome].clear && S.nuts) S.nuts = 0; if (gx.prize && heads(S) > 1) S.queue.push({ q: 'level', why: 'You stood your ground against Old Galleon', rar: gx.prize }); }
+  if (here && gx.prize && heads(S) > 1) S.queue.push({ q: 'level', why: 'You stood your ground against Old Galleon', rar: gx.prize });
   dues(S, ev);
   stalk(S, ev);
   wait(S); luck(S, took, ev);

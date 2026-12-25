@@ -231,11 +231,11 @@ const GUIDE = [
 /* The great animals, one to a land: on II and III, at most once a run, in two runs of three, announced a turn ahead. Each gives and each has its price.
    on: what holds for one action, all: for every action, after: for the turn that follows. food a head, nut: food a head for each ripe nut, hunt/young: times, keep: share of the larder kept, crush: share of you lost, prize: rarity of an upgrade */
 const GREATS = {
-  forest: { name: 'Oakenhart', sign: 'comes by next turn, shedding nuts. Those you have left count too.', text: '<b>Roam</b> after it for food, more for each ripe nut. Hunters follow too.', act: ['roam'], on: { roam: { food: .6, nut: .3, hunt: 1.5 } }, clear: 1 },
-  city: { name: 'Tramapede', sign: 'stops here next turn. It carries you, but not your larder.', text: '<b>Roam</b> boards it: no hunter reaches you, but half your food stays.', act: ['roam'], on: { roam: { hunt: 0, keep: .5, xp: 3 } } },
-  desert: { name: 'Dromedune', sign: 'brings water next turn. Everyone will be there.', text: 'Water full, for hunters too: they come 60% harder. <b>Hide</b> keeps away, and dry.', act: ['breed', 'roam'], on: { hide: { dry: 1 } }, all: { hunt: 1.6, food: .3, wet: 1 } },
-  beach: { name: 'Old Galleon', sign: 'lands next turn, and crushes whoever does not hide.', text: '<b>Hide,</b> or lose a third. <b>Feed</b> stands your ground for an Epic upgrade.', act: ['hide', 'feed'], on: { hide: {}, feed: { crush: .33, prize: 2 } }, all: { crush: .33 }, bad: 1 },
-  mountain: { name: 'Auroray', sign: 'comes next turn: nothing hunts that night. Food for young, now.', text: 'Nothing hunts tonight. At dawn they are hungry, and come 50% harder.', act: ['breed'], all: { hunt: 0 }, after: { hunt: 1.5 }, phase: 3 },
+  forest: { name: 'Oakenhart', sign: 'comes by next turn. Nuts you have left will count.', text: '<b>Roam</b> after Oakenhart for food, more for each ripe nut. Hunters follow.', act: ['roam'], on: { roam: { food: .6, nut: .3, hunt: 1.5 } } },
+  city: { name: 'Tramapede', sign: 'stops here next turn. It carries you, but not your larder.', text: '<b>Roam</b> boards Tramapede: no hunter reaches you, half your food stays.', act: ['roam'], on: { roam: { hunt: 0, keep: .5, xp: 3 } } },
+  desert: { name: 'Dromedune', sign: 'brings water next turn. Everyone will be there.', text: 'Dromedune: water for all, and hunters 60% harder. <b>Hide</b> keeps away, dry.', act: ['breed', 'roam'], on: { hide: { dry: 1 } }, all: { hunt: 1.6, food: .3, wet: 1 } },
+  beach: { name: 'Old Galleon', sign: 'lands next turn, and crushes whoever does not hide.', text: 'Old Galleon: <b>Hide,</b> or lose a third. <b>Feed</b> stands firm, for an Epic upgrade.', act: ['hide', 'feed'], on: { hide: {}, feed: { crush: .33, prize: 2 } }, all: { crush: .33 }, bad: 1 },
+  mountain: { name: 'Auroray', sign: 'comes next turn: nothing hunts that night. Food for young, now.', text: 'Auroray: nothing hunts, <b>Breed</b> brings 40% more. Dawn: hunters +50%.', act: ['breed'], on: { breed: { hunt: 0, young: 1.4 } }, all: { hunt: 0 }, after: { hunt: 1.5 }, phase: 3 },
 };
 globalThis.RULES = { GREATS, STANDS, CROWN, PRIZES, TRIALS, FORMS, WAGERS, GUIDE, MUTS, FUSE, ALBUM, BOUNTY, CHANCES };
 })();

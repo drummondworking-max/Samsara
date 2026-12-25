@@ -4,11 +4,12 @@
 (() => {
 const { canvas, clamp, hex, mixc } = ART, { round, abs, max, min, sin, floor } = Math, INK = '#140c24';
 const PIC = { fruit: ['...s.', '.aab.', 'awaab', 'aaaab', 'aaabb', '.abb.'], meat: ['..aa..', '.awab.', '.aabb.', '..bb..', '...e..', '..ee..'], star: ['...a...', '..awa..', 'aawwaaa', '.aaaaa.', '..aaa..', '.aa.aa.', '.b...b.'], heart: ['.aa.aa.', 'awaaaab', 'aaaaaab', '.aaaab.', '..aab..', '...b...'], drop: ['..a..', '..a..', '.aaa.', 'awaab', 'aaaab', '.abb.'] };
-const HUE = { meat: { a: '#e8685a', b: '#a83a4a', w: '#ffc0a8', e: '#fff4dc' }, star: { a: '#7ad4ff', b: '#4a8ae0', w: '#f4fcff' }, heart: { a: '#ff7aa8', b: '#d0487e', w: '#ffe0ec' }, drop: { a: '#58b8f4', b: '#2c74c8', w: '#f0fcff' } };
+PIC.nut = ['..e..', 'bbbbb', 'bcbcb', 'aawaa', 'awaaa', '.aaa.', '..a..'];
+const HUE = { nut: { a: '#e0a050', w: '#ffe2a0', b: '#8a5230', c: '#a8683c', e: '#8a5230' }, meat: { a: '#e8685a', b: '#a83a4a', w: '#ffc0a8', e: '#fff4dc' }, star: { a: '#7ad4ff', b: '#4a8ae0', w: '#f4fcff' }, heart: { a: '#ff7aa8', b: '#d0487e', w: '#ffe0ec' }, drop: { a: '#58b8f4', b: '#2c74c8', w: '#f0fcff' } };
 const kept = new Map(), keep = (k, f) => { let q = kept.get(k); if (!q) { if (kept.size > 90) kept.clear(); kept.set(k, q = f()); } return q; };
 /* drawn in pixels of two, like the animals, with their black line */
 function sheet(W, H, cell, glow) { const a = canvas(W * 2, H * 2), n = canvas(W * 2, H * 2), s = canvas(W * 2, H * 2), A = a.getContext('2d'), N = n.getContext('2d'), S = s.getContext('2d'); N.fillStyle = 'rgb(128,92,26)'; S.fillStyle = '#000'; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const c = cell(x, y); if (!c) continue; A.fillStyle = c; for (const g of [A, N, S]) g.fillRect(x * 2, y * 2, 2, 2); } return { a, n, s, g: glow ? a : null, w: W * 2, h: H * 2, ox: W, oy: H * 2, u: 2, foot: 0 }; }
-const pic = (k, c) => keep(k + c, () => { const P = PIC[k], w = P[0].length, h = P.length, C = HUE[k] || { a: c, b: '#' + mixc(hex(c), [60, 20, 70], .42).map(v => round(v).toString(16).padStart(2, '0')).join(''), w: '#fff6e0', s: '#4a7a3a' }, at = (x, y) => (P[y] || '')[x] > '.' ? P[y][x] : 0; return sheet(w + 2, h + 2, (X, Y) => { const x = X - 1, y = Y - 1, q = at(x, y); return q ? C[q] : at(x - 1, y) || at(x + 1, y) || at(x, y - 1) || at(x, y + 1) ? INK : 0; }, k !== 'fruit' && k !== 'meat'); });
+const pic = (k, c) => keep(k + c, () => { const P = PIC[k], w = P[0].length, h = P.length, C = HUE[k] || { a: c, b: '#' + mixc(hex(c), [60, 20, 70], .42).map(v => round(v).toString(16).padStart(2, '0')).join(''), w: '#fff6e0', s: '#4a7a3a' }, at = (x, y) => (P[y] || '')[x] > '.' ? P[y][x] : 0; return sheet(w + 2, h + 2, (X, Y) => { const x = X - 1, y = Y - 1, q = at(x, y); return q ? C[q] : at(x - 1, y) || at(x + 1, y) || at(x, y - 1) || at(x, y + 1) ? INK : 0; }, !/fruit|meat|nut/.test(k)); });
 /* what each land hides an animal under. Whoever digs is under its own earth */
 const CLOTH = { forest: ['#8cc84c', '#d0f07c', '#4a9450', '#fff0a0'], desert: ['#dc9c58', '#f6cc86', '#ac6844', 0], beach: ['#e6c088', '#fbe6b4', '#b88c64', '#ff8a6a'], mountain: ['#d4e0f6', '#ffffff', '#98a8d4', 0], earth: ['#8a6048', '#b48660', '#5c3c3c', 0], grand: ['#4a8a90', '#7cc4b0', '#33607a', '#e8f8ff'], surf: ['#3a8cc0', '#e8fbff', '#2a5c98', '#a8e4f4'] };
 const cover = (kind, w, h) => keep(kind + w + '.' + h, () => {
@@ -60,5 +61,5 @@ function list(S, L, cx, lights) {
   for (const o of L) if (o.a?.cover) o.up = (o.up || 0) + round(o.a.cover.k * (o.a.cover.h || 0)); /* only the head looks out */
   for (const q of S.finds) if (q.t >= 0) { L.push({ y: S.yOf(q.d) + (q.by || q.rise ? 6 : 1), x: cx(q.x), s: pic(q.k, q.c || ''), up: q.z, noShadow: q.z > 30 }); if (q.k === 'star' && lights.length < 9) lights.push([cx(q.x), S.yOf(q.d) - q.z - 5, 18, '#8ad8ff', .7]); }
 }
-globalThis.ACTS = { sheet, toss, begin, feed, eat, meal, breed, alone, hide, roam, tick, list, rustle, pic, cover };
+globalThis.ACTS = { sheet, toss, take, begin, feed, eat, meal, breed, alone, hide, roam, tick, list, rustle, pic, cover };
 })();

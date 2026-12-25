@@ -1,6 +1,8 @@
 /* Darwin's Room: the old naturalist himself, who explains things. Drawn with the same brush as the plants.
    ART.darwin(mood, frame) → Sprite, a bust of about 40 by 40 pixels for a speech bubble. moods: ART.darwin.moods
    ART.darwinFigure(pose, frame) → Sprite standing on y = 0, looking right; .face(true) looks left. poses: ART.darwinFigure.poses
+   ART.lineage(bodies, width, { height, biome, lost, frame, max }) → canvas: a family walking in a row, small to large, first ancestor to last descendant.
+     bodies: genomes as ART.now gives them, or album steps { G, w }. canvas.at holds where each stands, in percent, canvas.of which of the list it is
    .n(key) is the number of frames, .t(key) the seconds one loop takes. Sprites are kept, so asking again costs nothing */
 {
 const { round, abs, sqrt, ceil } = Math, INK = [24, 16, 40], P = h => ART.hex(h), ramp = (...l) => l.map(P);
@@ -80,4 +82,21 @@ const kept = new Map(), keep = (k, f) => { if (!kept.has(k)) kept.set(k, f()); r
 const offer = (T, make, id, W, H, ox) => { const go = (k, i = 0) => { if (!T[k]) k = 'idle'; const n = T[k].f.length; i = ((i | 0) % n + n) % n; return keep(id + k + i, () => make(T[k].f[i])); }; go.n = k => (T[k] || T.idle).f.length; go.t = k => (T[k] || T.idle).t; go.shot = (k, i) => { const s = go(k, i), l = s.lit(), c = ART.canvas(W, H); c.getContext('2d').drawImage(l, round(ox - s.ox + .5), H - l.height); return c; }; return go; };
 ART.darwin = offer(MOOD, bust, 'b', 52, 52, 21); ART.darwin.moods = Object.keys(MOOD);
 ART.darwinFigure = offer(STAND, figure, 'f', 40, 48, 18); ART.darwinFigure.poses = Object.keys(STAND);
+
+/* the march. More than max bodies: the first, the last, and the weightiest between, in their order */
+const chosen = (l, max) => { if (l.length <= max) return l.map((_, i) => i); const mid = l.map((q, i) => i).slice(1, -1), w = i => l[i].w ?? 0, flat = mid.every(i => w(i) === w(1)); const best = flat ? Array.from({ length: max - 2 }, (_, k) => mid[round((k + .5) / (max - 2) * mid.length - .5)]) : mid.sort((a, b) => w(b) - w(a) || b - a).slice(0, max - 2).sort((a, b) => a - b); return [0, ...best, l.length - 1]; };
+const LANDS = { forest: ['#5fa050', '#3f7a44', '#2c5a3c'], city: ['#8c84a4', '#6c6484', '#4c4668'], desert: ['#e89a60', '#c87848', '#96503e'], beach: ['#f6dca0', '#e0b880', '#b08860'], mountain: ['#eef4ff', '#c0d0f0', '#8898c8'] };
+ART.lineage = (bodies, width = 195, { height = 72, biome, lost = 0, frame = 0, max = 7 } = {}) => {
+  const of = chosen(bodies, max), L = of.map(i => bodies[i].G || bodies[i]), n = L.length, cv = ART.canvas(width, height), g = cv.getContext('2d'), foot = height - 9, room = foot - 5;
+  /* everyone is measured first, then drawn at the size of its place in the row: one step taller each time, whatever its build */
+  const bake = (G, i, z) => ART.creature(G, { a: 'walk', p: (i * .37 + frame / 8) % 1 }, z, { dir: 0 }).lit(), one = L.map((G, i) => bake(G, i, 1)), top = Math.min(room, width * (n < 3 ? .32 : .27)), goal = i => top * (n < 2 ? 1 : .4 + .6 * (i / (n - 1)) ** 1.1);
+  const z = L.map((_, i) => goal(i) / Math.max(one[i].height, one[i].width * .72)); let P; for (let t = 0, k = 1; t < 3; t++) { const Q = P || one.map((l, i) => ({ width: l.width * z[i], height: l.height * z[i] })), w = Q.reduce((q, l) => q + l.width, 0), h = Math.max(...Q.map(l => l.height)); if (P && w <= width * 1.02 && h <= room) break; k *= Math.min(1, width * .97 / w, room / h); P = L.map((G, i) => bake(G, i, Math.max(.36, Math.min(2.2, z[i] * k)))); }
+  const sum = P.reduce((q, l) => q + l.width, 0), gap = (width - sum) / (n + 1), at = []; let x = gap; for (const l of P) { at.push(x + l.width / 2); x += l.width + gap; }
+  if (biome) { const G = LANDS[biome] || LANDS.forest, sky = lost ? ['#1a1838', '#2a2450', '#443060', '#644064'] : ['#34245c', '#6a3470', '#b84c68', '#f08a50'], R = Math.min(24, room * .42 | 0), sx = Math.min(round(at[n - 1]), width - R - 3);
+    for (let y = 0; y < foot; y++) for (let x = 0; x < width; x++) { g.fillStyle = sky[Math.max(0, Math.min(3, Math.floor(y / foot * 3.4 + ((x & 1) * 2 + (y & 1) * 3 + (x >> 1 & 1)) / 9 - .3)))]; g.fillRect(x, y, 1, 1); }
+    g.fillStyle = lost ? '#8a88b8' : '#ffd890'; for (let y = -R; y <= R; y++) { const w = round(sqrt(R * R - y * y)), Y = foot - R - 3 + y; if (Y < foot && (y < 4 || y % 4)) g.fillRect(sx - w, Y, w * 2, 1); }
+    g.fillStyle = G[1]; g.fillRect(0, foot - 2, width, height); g.fillStyle = G[0]; g.fillRect(0, foot - 2, width, 1); g.fillStyle = G[2]; for (let i = 0; i < width; i++) if ((i * 7 + (i >> 3) * 5) % 11 < 4) g.fillRect(i, foot + 3 + i * 13 % 5, 3, 1); }
+  P.forEach((l, i) => { const X = round(at[i] - l.width / 2), Y = foot + 2 - l.height; g.fillStyle = '#0005'; g.fillRect(X + round(l.width * .14), foot, round(l.width * .72), 2);
+    if (lost && i === n - 1) { const o = ART.canvas(l.width, l.height), q = o.getContext('2d'); q.drawImage(l, 0, 0); for (let y = 0; y < l.height; y++) for (let x = 0; x < l.width; x++) if ((x * 7 + y * 13 + x * y % 5) % 9 < 8 * (1 - x / l.width) ** 1.3) q.clearRect(x, y, 1, 1); g.drawImage(o, X, Y); } else g.drawImage(l, X, Y); });
+  cv.at = at.map(x => x / width * 100); cv.of = of; return cv; };
 }

@@ -123,17 +123,17 @@ const BOUNTY = {
 };
 /* A form needs a trait at a threshold plus one habit. Both halves are shown to the player from turn one. */
 const FORMS = {
-  jugger: { name: 'Juggernaut', need: { armor: 10 }, perk: 'alarm', text: 'Hunters that bite you break their teeth: each one loses up to 25% of its numbers every turn it tries.' },
-  swarm:  { name: 'Living Tide', need: { fert: 9 }, perk: 'litters', text: 'Young cost no food at all.' },
-  ghost:  { name: 'Unseen', need: { stealth: 10 }, perk: 'ambush', text: 'Hide feeds you better than Roam does, no pack hunt finds you there, and the turn after hiding hunters catch 75% fewer of you.' },
-  venom:  { name: 'Death Blossom', need: { toxin: 8 }, perk: 'warn', text: 'Whatever eats one of you dies of it.' },
-  apex:   { name: 'Apex', need: { bite: 11 }, perk: 'pack', text: 'You can hunt prey of any size, and kills count double as food. No hunter dares gather a pack against you.' },
-  garden: { name: 'Gardener', need: { gut: 9 }, perk: 'seeds', text: 'Plants can never be grazed below 40%, and feed you 60% better.' },
-  court:  { name: 'Night Court', need: { sense: 10 }, perk: 'night', text: 'Nothing can hunt you at night.' },
-  weather:{ name: 'Stormborn', need: { heat: 5, cold: 5 }, perk: 'burrow', text: 'Heat and cold cannot kill you. In dangerous weather, twice as many are born.' },
-  wind:   { name: 'Windrunner', need: { speed: 11 }, perk: 'wander', text: 'Roam feeds you as well as Feed does, and halves hunting losses.' },
-  canopy: { name: 'Treetop Kin', need: { speed: 7, sense: 4 }, can: 'climb', perk: 'alarm', text: 'For climbers. While you are Size 4 or less, hunters that cannot fly catch far fewer of you, and treetops feed you half as well again.' },
-  symb:   { name: 'Symbiont', need: { immune: 7 }, perk: 'groom', text: 'Parasites leave you alone and drain your hunters instead.' },
+  jugger: { name: 'Juggernaut', way: 'Slow, and hard to kill', need: { armor: 10 }, perk: 'alarm', text: 'Hunters that bite you break their teeth: each one loses up to 25% of its numbers every turn it tries.' },
+  swarm:  { name: 'Living Tide', way: 'More young than anyone can eat', need: { fert: 9 }, perk: 'litters', text: 'Young cost no food at all.' },
+  ghost:  { name: 'Unseen', way: 'Safest where nobody looks', need: { stealth: 10 }, perk: 'ambush', text: 'Hide feeds you better than Roam does, no pack hunt finds you there, and the turn after hiding hunters catch 75% fewer of you.' },
+  venom:  { name: 'Death Blossom', way: 'Regretted by whoever bites', need: { toxin: 8 }, perk: 'warn', text: 'Whatever eats one of you dies of it.' },
+  apex:   { name: 'Apex', way: 'Mighty at the end, in danger until then', need: { bite: 11 }, perk: 'pack', text: 'You can hunt prey of any size, and kills count double as food. No hunter dares gather a pack against you.' },
+  garden: { name: 'Gardener', way: 'A full larder and a quiet life', need: { gut: 9 }, perk: 'seeds', text: 'Plants can never be grazed below 40% and feed you 60% better. Among them, hunters catch 30% fewer of you.' },
+  court:  { name: 'Night Court', way: 'Sees everything, sleeps well', need: { sense: 10 }, perk: 'night', text: 'Nothing can hunt you at night.' },
+  weather:{ name: 'Stormborn', way: 'A long road, then storms are good news', need: { heat: 5, cold: 5 }, perk: 'burrow', text: 'Heat and cold cannot kill you. In dangerous weather, twice as many are born.' },
+  wind:   { name: 'Windrunner', way: 'A short road, taken fast', need: { speed: 11 }, perk: 'wander', text: 'Roam feeds you as well as Feed does, and halves hunting losses.' },
+  canopy: { name: 'Treetop Kin', way: 'Up, and out of reach', need: { speed: 7, sense: 4 }, can: 'climb', perk: 'alarm', text: 'For climbers. While you are Size 4 or less, hunters that cannot fly catch far fewer of you, and treetops feed you half as well again.' },
+  symb:   { name: 'Symbiont', way: 'The end of ticks', need: { immune: 7 }, perk: 'groom', text: 'Parasites leave you alone and drain your hunters instead.' },
 };
 /* Opt-in risk. good/bad are the whole truth: no hidden outcomes. */
 const WAGERS = [
@@ -193,6 +193,7 @@ const GUIDE = [
   ['Lineage levels', 'Every run brings one, won or lost, as long as it lasts 16 turns. Wins on II and III, medals and bounties bring more. Each level brings something named: a part, a coat or something to wear.'],
   ['The island', 'The first win on each of the fifteen stages brings something of its own: a new land, a new founder or a coat. The map says what. A little body room comes with every fourth lineage level.'],
   ['The island is full', 'Win all fifteen stages and one more opens in the Forest: 48 turns among the last winners of your stages. They keep their bodies and strong points, but are only as strong as the natives they replace.'],
+  ['A plan', 'From the second change on you may pick a Form to grow towards. Cards on the way come more often, stand first and carry a flag. The others are as good as ever, and you can change the plan at any change.'],
   ['Bounties', 'Three a day, once you have won a stage II. Survive the stage and do what it asks; some ask for a kind of animal, which counts at the end. Try as often as you like until midnight.'],
   ['Marks', 'Bounties pay 1, 2 or 3 marks, and each mark brings 40 experience. New coats come at 5, 15, 35 and 70 marks.'],
   ['Daily run', 'One animal, one place and one string of luck a day, the same for everybody. Your best score of the day counts: 10 a turn, 2 for each of you alive, 1 for each percent of the land, and 100 for surviving.'],

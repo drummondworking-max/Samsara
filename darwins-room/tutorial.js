@@ -62,6 +62,7 @@ const DEAL = {
 };
 /* the first real lives: one word about each new thing, once */
 const NOTES = {
+  plan: 'You keep changing. Into <b>what</b>? Pick a shape, and the cards that lead there will carry a flag.',
   land: 'The green isle is <b>your share of the land</b>. Hold more and rivals study you harder.', wager: 'A wager. It gives and it takes. <b>Walking past</b> is no shame.', event: 'A stranger to these woods. <b>Wipe it out</b> and you win an Epic change.', guest: 'You choose your new neighbour. Whoever comes <b>teaches you something</b>.',
   form: 'A <b>Form</b>! These are rare, and they change the rules for you.', fusion: 'Two halves make a <b>Fusion</b>. One in a lifetime. I should take it.', bounty: 'A <b>bounty</b> hangs on the map: win that stage in that way for marks.' };
 

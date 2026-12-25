@@ -32,7 +32,7 @@ function* take(scene, Q) {
   const hz = still.hz, from = hz + (H - hz) * (Q.g ? .22 : Q.b === 'beach' ? .3 : .1), to = 332;
   /* large steps get larger: the first is small and far, the last fills the front */
   for (let i = 0; i < n; i++) { const u = n < 2 ? 1 : i / (n - 1), x = W * WAY[n][i], y = round(from + (to - from) * u ** 1.35), hi = 26 + 94 * u ** 1.25, G = L[i], left = n < 2 || i === n - 1 ? x > W * .55 : WAY[n][i + 1] < WAY[n][i], pose = i === n - 1 ? { a: 'idle', p: .15 } : { a: 'walk', p: i * .37 % 1 };
-    const one = ART.creature(G, pose, 1, { dir: 1 }).lit(), z = clamp(min(hi / one.height, hi * 1.15 / one.width), .3, 7), b = turn(ART.creature(G, pose, z, { dir: 1 }).lit(), left), X = clamp(round(x - b.width / 2), 3, max(3, W - b.width - 3)), r = b.width * .42;
+    const one = ART.creature(G, pose, 1, { dir: 1 }).lit(); yield; const z = clamp(min(hi / one.height, hi * 1.15 / one.width), .3, 7), b = turn(ART.creature(G, pose, z, { dir: 1 }).lit(), left); yield; const X = clamp(round(x - b.width / 2), 3, max(3, W - b.width - 3)), r = b.width * .42;
     g.fillStyle = '#140c2466'; for (let j = -3 - round(4 * u); j <= 3 + round(4 * u); j++) { const w = round(r * Math.sqrt(max(0, 1 - (j / (4 + 4 * u)) ** 2))); g.fillRect(round(X + b.width / 2 - w), y - 2 + j, w * 2, 1); }
     g.drawImage(b, X, y - b.height + 1); yield; }
   const wall = canvas(W, H); wall.getContext('2d').drawImage(c, 0, 0); /* without words, for the frame in The Room */
@@ -40,8 +40,8 @@ function* take(scene, Q) {
   const B = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]; g.fillStyle = '#140c24'; for (let y = 320; y < H; y++) for (let x = 0; x < W; x++) if ((y - 320) / 34 > (B[(x >> 1 & 3) + (y >> 1 & 3) * 4] + .5) / 16) g.fillRect(x, y, 1, 1); yield;
   const o = canvas(W * 2, H * 2), p = o.getContext('2d'); p.imageSmoothingEnabled = false; p.drawImage(c, 0, 0, W * 2, H * 2); yield;
   const z = [60, 45, 30].find(z => wide(Q.n, z) <= W - 14) || 28, top = z > 45 ? 18 : 26, t = canvas(W, 80), a = t.getContext('2d'); put(a, Q.n, 4, z, [[0, '#fff4d8'], [.42, '#ffd25e'], [.62, '#f09a3c']], 2, '#a83c30'); p.drawImage(t, 0, top * 2 - 8, W * 2, 160);
-  const sub = Q.h, k = [40, 36, 30].find(z => wide(sub, z) <= W * 2 - 24) || 26; put(p, sub, (top + z * .98) * 2, k, '#ffffff', 2);
-  const T = wrap(Q.x, 36, W * 2 - 40).slice(0, 3), y0 = 800 - T.length * 34; put(p, `Turn ${Q.t}`, y0 - 38, 36, '#ffd25e'); T.forEach((l, i) => put(p, l, y0 + i * 34, 36, '#fff4dc')); put(p, 'Darwin’s Room', 812, 26, '#9a8cc0', 1); o.wall = wall; return o;
+  yield; const sub = Q.h, k = [40, 36, 30].find(z => wide(sub, z) <= W * 2 - 24) || 26; put(p, sub, (top + z * .98) * 2, k, '#ffffff', 2);
+  const T = wrap(Q.x, 36, W * 2 - 40).slice(0, 3), y0 = 800 - T.length * 34; yield; put(p, `Turn ${Q.t}`, y0 - 38, 36, '#ffd25e'); T.forEach((l, i) => put(p, l, y0 + i * 34, 36, '#fff4dc')); put(p, 'Darwin’s Room', 812, 26, '#9a8cc0', 1); o.wall = wall; return o;
 }
 const says = Q => `${Q.n}, from first ancestor to last descendant. ${Q.h}. Turn ${Q.t}: ${Q.x}.`;
 const large = c => { const o = canvas(c.width * UP, c.height * UP), g = o.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(c, 0, 0, o.width, o.height); return o.toDataURL(); };

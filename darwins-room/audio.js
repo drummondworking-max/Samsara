@@ -58,6 +58,9 @@ const FX = {
   /* what is rare may be heard: a breath drawn in, a long climb that stops short, then a bell of two, a bell of five over a deep one, and the day */
   hush: () => { hiss(0, .36, 700, 3200, .12, 'bandpass', 1.6, .3); tone(330, 0, .34, 'sine', .06, 1.5, dst, .26); }, swell: () => { hiss(0, 1.25, 300, 2600, .14, 'bandpass', 1.2, 1.1); for (const f of [220, 330, 440]) tone(f, 0, 1.2, 'triangle', .05, 2, dst, 1); },
   rare: () => { run([587, 880, 1175], .07, .6, .11, BELL); pluck(1760, .22, .8, .05, BELL); }, epic: () => { deep(98, 0, .5, .26); run([392, 587, 784, 988, 1175, 1568], .055, 1, .1, BELL); for (const f of [196, 294, 392]) tone(f, 0, 1.2, 'triangle', .06, 0, dst, .02); },
+  /* the turn of the hour, far off and soft */
+  morn: () => { for (let i = 0; i < 7; i++) { const f = 2100 + Math.random() * 900, t = i * .17 + Math.random() * .1; tone(f, t, .07, 'sine', .022, 1.35); tone(f * 1.2, t + .08, .06, 'sine', .016, .8); } }, gulls: () => { for (const [t, f] of [[0, 1250], [.34, 1180], [1.1, 1380]]) tone(f, t, .24, 'triangle', .026, .66); }, geese: () => { for (const t of [0, .5, .95, 1.8]) tone(420 + Math.random() * 60, t, .16, 'triangle', .035, 1.25); },
+  howl: () => { tone(330, 1.1, .5, 'sine', .05, 1.6); tone(528, 1.55, 2.2, 'sine', .05, .8); tone(396, 2.2, 1.8, 'sine', .025, .82); }, whale: () => { tone(120, .1, 1.6, 'sine', .07, 1.5); hiss(1.5, 1, 1500, 500, .07, 'bandpass', 1); },
   dawn: () => { deep(98, 0, .9, .3); for (const f of [196, 247, 294, 392]) tone(f, 0, 2.2, 'triangle', .05, 0, dst, .05); run([392, 494, 587, 784, 988, 1175], .11, 1.2, .11, BELL); },
   fused: () => { deep(110, 0, .6, .3); hiss(0, .5, 2600, 400, .2); for (const f of [220, 330, 440]) tone(f, 0, 1.7, 'triangle', .06, 0, dst, .02); run([440, 659, 880, 1109, 1319], .07, 1.1, .1, BELL); },
 };

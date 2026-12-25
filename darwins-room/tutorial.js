@@ -7,8 +7,8 @@ const NUM = ['none', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eig
 
 /* ---------- the arranged life ---------- */
 const BUTTONS = [['feed'], ['feed', 'breed'], ['feed', 'breed'], ['feed', 'breed', 'hide'], ['feed', 'breed', 'hide', 'roam']];
-const CARDS = { 2: [{ type: 'part', slot: 'legs', id: 'paw', rar: 1 }, { type: 'part', slot: 'tail', id: 'stub', rar: 1 }, { type: 'part', slot: 'skin', id: 'fur', rar: 1 }], 5: [{ type: 'part', slot: 'ears', id: 'nub', rar: 1 }, { type: 'grow', rar: 1 }, { type: 'perk', id: 'alarm', rar: 1 }] };
-const PACK = [6, 6, 5, 9, 4, 5, 5, 4]; // how many hunters there are each turn: enough to matter, never enough to end it
+const CARDS = { 2: [{ type: 'part', slot: 'legs', id: 'paw', rar: 1 }, { type: 'part', slot: 'tail', id: 'brush', rar: 1 }, { type: 'part', slot: 'skin', id: 'fur', rar: 1 }], 5: [{ type: 'part', slot: 'ears', id: 'nub', rar: 1 }, { type: 'grow', rar: 1 }, { type: 'perk', id: 'alarm', rar: 1 }] };
+const PACK = [6, 6, 2, 16, 4, 5, 5, 4]; // how many hunters there are each turn: few at dusk so that Feed gains, many at night so that Hide is plainly the best button on it
 function make(d) {
   const S = SIM.newRun({ biome: 'forest', tier: 0, parts: { ...d.parts }, coat: [...d.c], name: d.name, seed: SEED, rerolls: 0, body: d.body });
   S.sp = S.sp.filter(s => s.kind === 'you' || s.kind === 'plant' || s.name === FOE || s.name === 'Bramblebuck');
@@ -43,7 +43,7 @@ const LINES = {
     { say: 'Your larder. Each gold bar is one turn of food. <b>Tap it.</b>', mood: 'speaking', at: '.chip.food', do: 'tap' },
     { say: 'Now turn food into young. Read the button, then <b>Breed</b>.', mood: 'pointing', at: '[data-a=breed]', do: 'use', why: 'First Breed. You can afford it.' }],
   2: S => [
-    { say: `${S.vow > 0 ? `It said ${S.vow} more, and ${S.vow} more came.` : 'It came out just as the button said.'} <b>Buttons here never lie.</b>`, mood: 'pleased', at: '.chip', do: 'tap', why: 'Tap the heart: that is how many you are.' },
+    { say: `${S.vow > 0 ? `It said ${S.vow} more, and ${S.vow} more came.` : 'It came out just as the button said.'} <b>Buttons keep their word</b>, give or take one.`, mood: 'pleased', at: '.chip', do: 'tap', why: 'Tap the heart: that is how many you are.' },
     { say: 'A skull! A pack is gathering. It strikes <b>next</b> turn. <b>Tap the skull.</b>', mood: 'surprised', at: '.track img[src]', skull: 1, do: 'tap' },
     { say: 'You always get one turn of warning. Use it: <b>Feed</b> while you can.', mood: 'thinking', at: '[data-a=feed]', do: 'use', why: 'They strike next turn. Eat now.' }],
   3: (S, F) => [

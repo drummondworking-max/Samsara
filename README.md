@@ -25,7 +25,7 @@ No build step: open `darwins-room/index.html`.
 | --- | --- |
 | `data.js`, `rules.js` | All content: parts, clashes, species, biomes, forms, wagers |
 | `sim.js` | The ecosystem. Pure state in, state out |
-| `art.js`, `body.js`, `scene.js`, `acts.js` | Generated pixel sprites, 8-way creature rig, lit scene, the four actions on stage |
+| `art.js`, `body.js`, `scene.js`, `acts.js`, `elements.js` | Generated pixel sprites, 8-way creature rig, lit scene, the four actions and the avalanche on stage |
 | `props.js`, `city.js`, `lands.js`, `last.js`, `map.js` | Plants, scenery, the last stage and the island map |
 | `darwin.js`, `tutorial.js` | Darwin, the family line and the guided first life |
 | `cards.js` | What a change card shows: gains and every cost as icons, held to the rules by `tools/cards.mjs`; `tools/fits.js` tries every card on the page |

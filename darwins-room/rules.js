@@ -214,6 +214,7 @@ const GUIDE = [
   ['Walking tree', 'After dark it passes for a tree: hunters catch 15% fewer.'],
   ['Phoenix', 'Until it burns, it raises 40% fewer young on every turn that does not follow a Feed. It rises once a run, deep time and last turn included, and no pack gathers for 5 turns.'],
   ['Pharaoh', 'What the dead leave behind counts for every kind of death.'],
+  ['Great animals', 'From stage II, two runs in three meet the great animal of the land, once. You hear of it a turn ahead, and no pack strikes while it is there. Each brings something, and each has its price.'],
   ['The City', 'The bins fill for six turns and are emptied after the sixth. Just emptied, Feed brings 60% less; full, more than twice as much, and that feast keeps for 5 turns: the larder holds twice as much.'],
   ['The Forest', 'From stage II, a nut ripens each turn, five at most. Breed uses them all up: 16% more young for each. Feed eats them all: 16% more food for each. With none, both bring 15% less. When five are left lying for a turn, thieves take them.'],
   ['The longest night', 'The last stage only. From turn 32 on, every fourth turn, you may call one heir who hunts you: 1 food from each of you, and it never hunts you again. In the last 4 turns the rest press all at once, and few young are born.'],
@@ -227,5 +228,14 @@ const GUIDE = [
   ['Eaten thin', 'When fewer than half the plants are left, food runs short. Roam then finds fresh ground: as much food as Feed, and the plants at home recover. An empty larder halves your young but never stops them.'],
   ['Forms', 'Once your traits are high enough for your first Form, the ability it still needs is always among your next choices. The first card is the one that leads towards your nearest Form.'],
 ];
-globalThis.RULES = { STANDS, CROWN, PRIZES, TRIALS, FORMS, WAGERS, GUIDE, MUTS, FUSE, ALBUM, BOUNTY, CHANCES };
+/* The great animals, one to a land: on II and III, at most once a run, in two runs of three, announced a turn ahead. Each gives and each has its price.
+   on: what holds for one action, all: for every action, after: for the turn that follows. food a head, nut: food a head for each ripe nut, hunt/young: times, keep: share of the larder kept, crush: share of you lost, prize: rarity of an upgrade */
+const GREATS = {
+  forest: { name: 'Oakenhart', sign: 'comes by next turn, shedding nuts. Those you have left count too.', text: '<b>Roam</b> after it for food, more for each ripe nut. Hunters follow too.', act: ['roam'], on: { roam: { food: .6, nut: .3, hunt: 1.5 } }, clear: 1 },
+  city: { name: 'Tramapede', sign: 'stops here next turn. It carries you, but not your larder.', text: '<b>Roam</b> boards it: no hunter reaches you, but half your food stays.', act: ['roam'], on: { roam: { hunt: 0, keep: .5, xp: 3 } } },
+  desert: { name: 'Dromedune', sign: 'brings water next turn. Everyone will be there.', text: 'Water full, for hunters too: they come 60% harder. <b>Hide</b> keeps away, and dry.', act: ['breed', 'roam'], on: { hide: { dry: 1 } }, all: { hunt: 1.6, food: .3, wet: 1 } },
+  beach: { name: 'Old Galleon', sign: 'lands next turn, and crushes whoever does not hide.', text: '<b>Hide,</b> or lose a third. <b>Feed</b> stands your ground for an Epic upgrade.', act: ['hide', 'feed'], on: { hide: {}, feed: { crush: .33, prize: 2 } }, all: { crush: .33 }, bad: 1 },
+  mountain: { name: 'Auroray', sign: 'comes next turn: nothing hunts that night. Food for young, now.', text: 'Nothing hunts tonight. At dawn they are hungry, and come 50% harder.', act: ['breed'], all: { hunt: 0 }, after: { hunt: 1.5 }, phase: 3 },
+};
+globalThis.RULES = { GREATS, STANDS, CROWN, PRIZES, TRIALS, FORMS, WAGERS, GUIDE, MUTS, FUSE, ALBUM, BOUNTY, CHANCES };
 })();

@@ -330,7 +330,7 @@ const BIOMES = {
     start: [
       S('Prickly hare', 'plant', 85, { armor: 4, size: 3, fert: 1 }, { plant: 'hare', c: ['#3f8a68', '#8ac890', '#ff6a9a'] }, { mix: 'Cactus × hare' }),
       S('Ghost agave', 'plant', 80, { armor: 3, toxin: 1, fert: 2 }, { plant: 'agave', c: ['#6aa8a0', '#c8e8d0', '#e8b050'] }),
-      S('Rustbrush', 'plant', 80, { toxin: 3, fert: 3 }, { plant: 'shrub', c: ['#a8683a', '#e0a858', '#f8d878'] }),
+      S('Rustbrush', 'plant', 80, { toxin: 3, fert: 3 }, { plant: 'shrub', c: ['#c04c30', '#f49a4c', '#ffe48c'] }),
       S('Ember locust', 'bug', 50, { speed: 4, fert: 3 }, { bug: 'moth', kin: 'locust', c: ['#e8743a', '#ffd080', '#8a2a1a'] }),
       S('Glass scarab', 'bug', 40, { armor: 5, fert: 2 }, { bug: 'beetle', kin: 'scarab', c: ['#3aa8a0', '#c0fff0', '#1a4a58'] }, { helps: 1 }),
       S('Dune jerrit', 'herb', 20, { size: 1, speed: 5, sense: 3, fert: 3, stealth: 2, heat: 3, gut: 1, bite: 2 }, g('puff', 'molar', 'wide', 'fan', 'spring', 'fore', 'fur', 'whip', ['#d8804e', '#ffe6c8', '#8c4650'], 0, { ears: { s: 1.5 } }, { feat: 'egg' }), { mix: 'Ostrich egg × jerboa' }),
@@ -357,7 +357,7 @@ const BIOMES = {
     start: [
       S('Bird of paradise', 'plant', 80, { armor: 1, size: 1, fert: 3 }, { plant: 'para', c: ['#3f8a58', '#a0d870', '#ff9a2c'] }, { mix: 'Lily × crane' }),
       S('Tasselpalm', 'plant', 80, { armor: 3, size: 4, fert: 1 }, { plant: 'palmlet', c: ['#5aa850', '#b8e070', '#e8a850'] }),
-      S('Tidekelp', 'plant', 75, { toxin: 2, fert: 4 }, { plant: 'kelp', c: ['#6a7a30', '#b8b850', '#e8e090'] }),
+      S('Tidekelp', 'plant', 75, { toxin: 2, fert: 4 }, { plant: 'kelp', c: ['#1f7f78', '#7ce0a4', '#ffd45c'] }),
       S('Foamfly', 'bug', 50, { speed: 4, fert: 3 }, { bug: 'moth', kin: 'midge', c: ['#a0d8e8', '#ffffff', '#4a88b0'] }, { helps: 1 }),
       S('Sandhopper', 'bug', 45, { armor: 2, speed: 2, fert: 3 }, { bug: 'beetle', kin: 'bucket', c: ['#f0b088', '#ffe0d0', '#a04a5a'] }, { mix: 'Toy bucket × sandhopper' }),
       S('Pebbleback', 'herb', 14, { size: 4, armor: 6, gut: 2, bite: 2, heat: 1, detox: 1 }, g('puff', 'beak', 'bead', 'none', 'web', 'fore', 'hide', 'stub', ['#4aa6a2', '#f0e8c0', '#2a5a70'], 0, 0, { feat: 'cairn' })),

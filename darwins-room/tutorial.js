@@ -62,6 +62,7 @@ const DEAL = {
 };
 /* the first real lives: one word about each new thing, once */
 const NOTES = {
+  stand: 'I have seen <b>four</b> become forty. I have also seen the other thing. Bet, or carry on.',
   bare: 'An empty larder has a way of <b>emptying the herd</b>. Keep half a turn of food back.',
   plan: 'You keep changing. Into <b>what</b>? Pick a shape, and the cards that lead there will carry a flag.',
   land: 'The green isle is <b>your share of the land</b>. Hold more and rivals study you harder.', wager: 'A wager. It gives and it takes. <b>Walking past</b> is no shame.', event: 'A stranger to these woods. <b>Wipe it out</b> and you win an Epic change.', guest: 'You choose your new neighbour. Whoever comes <b>teaches you something</b>.',

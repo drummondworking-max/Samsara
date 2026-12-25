@@ -46,6 +46,7 @@ export function play(bot, cfg) {
     while (!S.over && S.queue.length) { const q = S.queue.shift();
       if (q.q === 'level') { if (SIM.asks(S)) SIM.aim(S, B.plan ? B.plan(S, SIM.paths(S)) : ''); let o; while (!(o = B.pick(S, SIM.offers(S, q)))) S.rr--; SIM.take(S, o); }
       else if (q.q === 'arrive') { const l = SIM.invaders(S, q.n); SIM.invade(S, l[R() * l.length | 0]); }
+      else if (q.q === 'stand') { const k = B.stand ? B.stand(S) : 'hold'; if (k) SIM.stand(S, k); }
       else if (q.q === 'event') rep.ev = (rep.ev || 0) + 1;
       else { S.wid = q.id; if (B.wager(S)) SIM.accept(S, q.id); } }
   }

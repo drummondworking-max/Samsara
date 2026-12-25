@@ -54,7 +54,7 @@ const CHANCES = {
   bins:    { name: 'Bins put out early', act: ['feed'], text: '<b>Feed:</b> +1.2 food each, under a street lamp: hunters 50% harder.', food: 1.2, hunt: 1.5, in: 'city', left: 1, won: 'Three courses and a pizza box.' },
   oasis:   { name: 'Rain in the distance', act: ['roam'], text: '<b>Roam</b> to it: +1 food each, and your plants grow by a fifth.', food: 1, plants: 1.2, in: 'desert', left: 2, won: 'You drank until you sloshed.' },
   shade:   { name: 'One good patch of shade', act: ['hide', 'breed'], text: '<b>Hide or Breed:</b> 30% more young.', young: 1.3, in: 'desert', left: 1, won: 'Worth lying down for.', gone: 'took the shade', rival: 'herb' },
-  tidepool:{ name: 'Low tide', act: ['roam'], text: '<b>Roam:</b> +1 food each, +2 evolution, before it turns.', food: 1, xp: 2, in: 'beach', left: 1, won: 'You cleaned out the rock pools.', after: 'wrack' },
+  tidepool:{ name: 'Low tide', act: ['roam'], text: '<b>Roam:</b> +1 food each, +2 evolution, before it turns.', food: 1, xp: 2, in: 'beach', if: S => S.turn % 4 < 2 && S.weather?.id !== 'tide', left: 1, won: 'You cleaned out the rock pools.', after: 'wrack' },
   wrack:   { name: 'Seaweed on the tide line', act: ['breed', 'hide'], text: '<b>Breed or Hide</b> in it: 30% more young.', young: 1.3, in: 'beach', left: 1, won: 'Damp, salty, warm.' },
   meltpool:{ name: 'A sudden thaw', act: ['breed'], text: '<b>Breed:</b> 30% more young. The melt also feeds you: +0.5 food each.', young: 1.3, food: .5, in: 'mountain', left: 1, won: 'Born into sunshine.', after: 'slush' },
   slush:   { name: 'Bare ground under the snow', act: ['feed', 'roam'], text: '<b>Feed or Roam:</b> +0.8 food each.', food: .8, in: 'mountain', left: 1, won: 'Last year\'s grass, this year\'s dinner.' },
@@ -154,6 +154,11 @@ const WAGERS = [
   { id: 'sow', name: 'Sow, do not eat', text: 'Bury the best seeds instead of eating them.', good: 'In 5 turns the plants double', bad: 'It costs 1 food from each of you now', herb: 1 },
   { id: 'orphans', name: 'Foundlings', text: 'Young of a hunter, left behind. They play with yours.', good: '+5 population now', bad: 'In 6 turns 3 of them leave, and their kind gains +2 Senses', hunter: 1 },
 ];
+/* The last stand: offered once a run, the first time 4 or fewer are left. Either the run turns, or it ends well */
+const STANDS = [
+  { id: 'hold', name: 'Here, and no further', text: 'Backs to the wall, young in the middle.', good: 'Hold out 3 turns and strangers join you: +5. The strongest hunter loses half its numbers', bad: 'Until then hunters press 50% harder' },
+  { id: 'walk', name: 'The long walk', text: 'They say there is a valley over the hills.', good: '3 join you on the way, and nothing hunts you for 3 turns', bad: 'One walk in two is never heard of again' },
+];
 /* Challenges: one per founder, won by surviving a run your own way. of: the founder. tier: the least stage (0 is I). in: the only biome that counts.
    most: v(S) may never go above it. least: v(S) has to reach it. SIM.trial(S, id) reads them; c is the coat it brings. */
 const TRIALS = {
@@ -186,6 +191,7 @@ const GUIDE = [
   ['First turns', 'In the first six turns hunters take at most a third of your herd in one turn, and at most a fifth if you hide.'],
   ['Variety pays', 'An action works 15% less well the second turn in a row, 30% the third, 45% from the fourth. Hide then feeds less, Breed raises fewer, Feed gathers less, Roam teaches less.'],
   ['Worn out', 'An action that fills over two in five of your last ten turns or so wears further. This builds up over 12 turns, is milder on stage I, and waits until you know all four actions.'],
+  ['The last stand', 'The first time 4 or fewer are left, once a run, you may bet everything: hold out 3 turns against hunters that press 50% harder, or walk away, which one time in two nobody survives. Not in the last 4 turns.'],
   ['Down to a handful', 'The first time 6 or fewer are left, the survivors change: an Epic upgrade, once a run. Below 5, too few find a mate and young come at 40% the rate.'],
   ['Chances', 'On one turn in three, and late in II and III on every second or more, something nearby suits one action. The buttons count it in. It favours what you did least lately, and may lead to another.'],
   ['Challenges', 'Each founder has one, shown from your first win on II. Win it with that founder’s starting parts; paint and shape are up to you. Each brings a coat and something to wear, and every third one a new mutation for the deck.'],
@@ -216,5 +222,5 @@ const GUIDE = [
   ['Eaten thin', 'When fewer than half the plants are left, food runs short. Roam then finds fresh ground: as much food as Feed, and the plants at home recover. An empty larder halves your young but never stops them.'],
   ['Forms', 'Once your traits are high enough for your first Form, the ability it still needs is always among your next choices. The first card is the one that leads towards your nearest Form.'],
 ];
-globalThis.RULES = { CROWN, PRIZES, TRIALS, FORMS, WAGERS, GUIDE, MUTS, FUSE, ALBUM, BOUNTY, CHANCES };
+globalThis.RULES = { STANDS, CROWN, PRIZES, TRIALS, FORMS, WAGERS, GUIDE, MUTS, FUSE, ALBUM, BOUNTY, CHANCES };
 })();

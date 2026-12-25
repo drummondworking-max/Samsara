@@ -419,5 +419,5 @@ const stage = s => { const u = s.pop / Math.max(1, s.base), h = s.hist || [], wa
 /* which drawing a plant shows at time t (seconds); near: somebody is close enough to be snapped at. Ordinary plants have one */
 const plantFrame = (kind, t, seed = 0, near) => { if (kind === 'bin' ? !near : !CHIMERA.includes(kind)) return 0; const q = (t + hash(seed, 3) * 9) % 9; const w = (t + seed * .37) % 2.6; return near ? w < .5 ? 2 : w < .95 ? 3 : 0 : q < .16 || (q > 4 && q < 4.16) ? 1 : (q > 6 && q < 6.45) || (q > 6.7 && q < 7.1) ? 2 : 0; };
 
-globalThis.ART = { stage, plantFrame, Paint, bornWith, Forge, Sprite, cel, skinFn, toxic, C, plant, PLANS, AT, PATS, spine, surf, bodyScale, canvas, hex, toHex, mixc, mix, clamp, hash, vnoise, fbm, rng };
+globalThis.ART = { stage, plantFrame, Paint, bornWith, Forge, Sprite, cel, shade, skinFn, toxic, C, plant, PLANS, AT, PATS, spine, surf, bodyScale, canvas, hex, toHex, mixc, mix, clamp, hash, vnoise, fbm, rng };
 })();

@@ -1,0 +1,42 @@
+/* The music, for those who cannot listen: renders minutes of it offline, writes WAV files and measures them.
+   node tools/tune.js [root] [outdir] [seconds] [filter]
+   lufs    loudness overall            step   largest change between two neighbouring half seconds of the smoothed level, dB
+   2-5k    share of what is heard      worst  the harshest half second, dB under the whole
+   n/s     notes begun a second        gap    longest time without a new note
+   clash   share of the time in which two notes a semitone (or a major seventh) apart both ring loud
+   again   when four bars of the tune first come back exactly; "kin" how much of the tune is made of three-note turns heard before
+   late    how unevenly the notes fall against a strict beat, ms */
+const { chromium } = require('playwright'), path = require('path'), fs = require('fs');
+(async () => {
+  const root = process.argv[2] || path.join(__dirname, '..'), dir = process.argv[3], sec = +process.argv[4] || 120, only = process.argv[5] ? new RegExp(process.argv[5]) : /./;
+  const b = await chromium.launch(), p = await b.newPage(); p.on('pageerror', e => console.log(e.stack)); await p.goto('about:blank'); if (dir) fs.mkdirSync(dir, { recursive: true });
+  let src = fs.readFileSync(path.join(root, 'audio.js'), 'utf8').replace("ac.state !== 'running'", "ac.state !== 'running' && !ac.startRendering").replace(/(function tone\(f, t, len, type = 'square', vol = \.06, slide = 0, to = dst[^{]*\{)/, "$1 globalThis.NOTES?.push([ac.currentTime + t + (globalThis.LAG?.() || 0), f, len, vol, slide]);").replace('globalThis.AUDIO = {', "globalThis.LAG = () => typeof lag === 'undefined' ? 0 : lag; globalThis.AUDIO = {");
+  await p.addScriptTag({ content: src });
+  const sets = []; for (const l of ['forest', 'city', 'desert', 'beach', 'mountain']) for (const [n, o] of [['day', {}], ['night', { night: 1 }], ['II', { tier: 1 }], ['III', { tier: 2 }], ['pack', { pack: 1 }], ['last turns', { push: 1 }]]) sets.push([l + ' ' + n, { l, ...o }]);
+  sets.push(['forest rain', { l: 'forest', weather: 'rain' }], ['forest gale', { l: 'forest', weather: 'gale' }], ['deep 1', { l: 'forest', deep: 1 }], ['deep 4', { l: 'forest', deep: 4 }], ['forest to danger', { l: 'forest', turn: 1 }]);
+  for (const [name, o] of sets) { if (!only.test(name)) continue;
+    const r = await p.evaluate(async ({ o, sec, wav }) => {
+      const R = 22050; let s = 7; Math.random = () => { s = (s * 16807) % 2147483647; return s / 2147483647; }; globalThis.NOTES = []; globalThis.TUNE = [];
+      const c = new OfflineAudioContext(1, R * sec, R), set = q => { AUDIO.biome(q.l); AUDIO.night(q.night || 0); AUDIO.push(q.push || 0); AUDIO.pack(q.pack || 0); AUDIO.weather(q.weather || null); AUDIO.deep(q.deep || 0); AUDIO.tier?.(q.tier || 0); };
+      AUDIO.make(c); AUDIO.restart?.(); set(o); let t = 0, J = 1; const rnd = () => (J = J * 48271 % 2147483647) / 2147483647, back = [];
+      while (t < sec - .2) { const dt = rnd() < .02 ? .06 : .0167, T = Math.round(t * R / 128) * 128 / R, k = t; if (T !== back.at(-1)) { back.push(T); const f = () => { if (o.turn) { const u = k / sec; AUDIO.pack(u > .25 && u < .5 ? 2 : 0); AUDIO.push(u > .75 ? 1 : 0); AUDIO.night(u > .5 && u < .75 ? 1 : 0); } AUDIO.music(dt); }; if (!T) f(); else c.suspend(T).then(() => { f(); c.resume(); }); } t += dt; }
+      const d = (await c.startRendering()).getChannelData(0);
+      const filt = async l => { const c = new OfflineAudioContext(1, d.length, R), q = c.createBuffer(1, d.length, R); q.copyToChannel(d, 0); const n = c.createBufferSource(); n.buffer = q; let e = n; for (const [type, f, Q, g] of l) { const z = c.createBiquadFilter(); z.type = type; z.frequency.value = f; z.Q.value = Q; if (g) z.gain.value = g; e.connect(z); e = z; } e.connect(c.destination); n.start(); return (await c.startRendering()).getChannelData(0); };
+      const K = [['highshelf', 1500, 0, 4], ['highpass', 38, .5]], db = x => 10 * Math.log10(x + 1e-12), win = (d, w, h) => { const o = []; for (let i = 0; i + w <= d.length; i += h) { let e = 0; for (let j = i; j < i + w; j++) e += d[j] * d[j]; o.push(e / w); } return o; }, mean = l => l.reduce((a, b) => a + b, 0) / l.length;
+      const k = await filt(K), hs = await filt([...K, ['highpass', 2000, -3], ['highpass', 2000, -3], ['lowpass', 5000, -3], ['lowpass', 5000, -3]]), W = R * 2 | 0, lv = win(k, W, R >> 1).map(db), tot = mean(win(k, R >> 1, R >> 1)), har = win(hs, R >> 1, R >> 1); let step = 0; for (let i = 3; i < lv.length; i++) step = Math.max(step, Math.abs(lv[i] - lv[i - 1]));
+      /* fundamentals that carry a tune: partials of one stroke share their moment */
+      const N = NOTES.filter(n => n[1] < 2400 && n[3] > .0055 && n[0] < sec).sort((a, b) => a[0] - b[0]), strokes = []; for (const n of N) { const q = strokes.at(-1); if (q && Math.abs(q[0].t - n[0]) < .004) q.push({ t: n[0], f: n[1], l: n[2], v: n[3] }); else strokes.push([{ t: n[0], f: n[1], l: n[2], v: n[3] }]); }
+      const midi = f => 69 + 12 * Math.log2(f / 440), G = .05, M = Math.ceil(sec / G), at = Array.from({ length: M }, () => []); for (const n of N) if (n[4] === 0 || n[4] === undefined) for (let i = Math.max(0, n[0] / G | 0); i < M && i * G < n[0] + n[2]; i++) { const u = (i * G - n[0]) / n[2], v = n[3] * (.0002 / n[3]) ** Math.max(0, u); if (v > .005) at[i].push([midi(n[1]), v]); }
+      let clash = 0; for (const l of at) { let q = 0; for (let i = 0; i < l.length && !q; i++) for (let j = 0; j < i; j++) { const x = Math.abs(l[i][0] - l[j][0]); if ((Math.abs(x - 1) < .3 || Math.abs(x - 11) < .3) && Math.min(l[i][1], l[j][1]) > .5 * Math.max(l[i][1], l[j][1])) { q = 1; break; } } clash += q; }
+      /* the tune: the highest note of each stroke that is not a partial: named by the tool when the code says so, else the loudest above the root */
+      const tune = (TUNE.length ? TUNE : strokes.map(q => { const l = q.filter(n => n.f > 330 && n.f < 1300 && n.v > .015); return l.length ? { t: q[0].t, f: Math.min(...l.map(n => n.f)) } : 0; }).filter(Boolean)).filter(n => n.t < sec), iv = tune.map(n => Math.round(midi(n.f))), seen = new Set(); let kin = 0; for (let i = 2; i < iv.length; i++) { const z = iv.slice(i - 2, i + 1).join(); if (seen.has(z)) kin++; seen.add(z); }
+      let again = 0; const L = 10; for (let j = L; j + L < iv.length && !again; j++) for (let i = 0; i + L <= j; i++) { let ok = 1; for (let q = 0; q < L && ok; q++) ok = iv[i + q] === iv[j + q]; if (ok) { again = tune[j].t - tune[i].t; break; } }
+      const on = strokes.map(q => q[0].t).filter((t, i, l) => !i || t - l[i - 1] > .03), gaps = on.map((t, i) => i ? t - on[i - 1] : 0); 
+      /* evenness: how far each gap is from a whole number of the shortest beat */
+      let beat = 0, best = 9; for (let q = .2; q < .7; q += .0005) { const e = mean(gaps.slice(1).filter(g => g < 3).map(g => Math.abs(g - Math.round(g / q) * q) / q)); if (e < best - .004) { best = e; beat = q; } }
+      let w = ''; if (wav) { const u = new Uint8Array(d.length * 2), z = new DataView(u.buffer); d.forEach((x, i) => z.setInt16(i * 2, Math.max(-1, Math.min(1, x * 3)) * 32767, true)); for (let i = 0; i < u.length; i += 32768) w += String.fromCharCode(...u.subarray(i, i + 32768)); w = btoa(w); }
+      return { row: ['lufs', (-.7 + db(tot)).toFixed(1), 'step', step.toFixed(1), '2-5k', (100 * mean(har) / tot).toFixed(1) + '%', 'worst', (db(Math.max(...har)) - db(tot)).toFixed(0), 'n/s', (on.length / sec).toFixed(1), 'gap', Math.max(...gaps).toFixed(1), 'clash', (100 * clash / M).toFixed(1) + '%', 'tune', tune.length, 'again', again ? again.toFixed(0) + 's' : 'never', 'kin', (100 * kin / Math.max(1, iv.length)).toFixed(0) + '%', 'late', (best * beat * 1000).toFixed(1)].join(' '), w, lv, tune: tune.map(n => [n.t, midi(n.f)]) };
+    }, { o, sec, wav: !!dir }); console.log(name.padEnd(18), r.row);
+    if (dir) { const q = Buffer.from(r.w, 'base64'), h = Buffer.alloc(44), R = 22050; h.write('RIFF', 0); h.writeUInt32LE(36 + q.length, 4); h.write('WAVEfmt ', 8); h.writeUInt32LE(16, 16); h.writeUInt16LE(1, 20); h.writeUInt16LE(1, 22); h.writeUInt32LE(R, 24); h.writeUInt32LE(R * 2, 28); h.writeUInt16LE(2, 32); h.writeUInt16LE(16, 34); h.write('data', 36); h.writeUInt32LE(q.length, 40); const f = path.join(dir, name.replace(/ /g, '-')); fs.writeFileSync(f + '.wav', Buffer.concat([h, q])); fs.writeFileSync(f + '.json', JSON.stringify({ lv: r.lv, tune: r.tune })); } }
+  await b.close();
+})();

@@ -47,7 +47,7 @@ function wheel(b, w, B, V, r) {
 }
 /* III: the tallest of them gave way, and leans on the rest */
 function leaning(b, w, B, V, r) {
-  const X = 20 + (w - 40) * .38, h = Math.round(74 * V), W2 = Math.round(15 * V), k = .34, fl = Math.max(5, Math.round(7 * V)), c = hex('#565a8c'), hi = hex('#f0d8a8'), lo = hex('#2c2650'), end = q => h - (2 + (q + W2) * .55 + (Math.floor((q + 90) / 4) % 2) * 4) * V;
+  const X = 20 + (w - 40) * .38, h = Math.round(79 * V), W2 = Math.round(21 * V), k = .34, fl = Math.max(5, Math.round(7 * V)), c = hex('#565a8c'), hi = hex('#f0d8a8'), lo = hex('#2c2650'), end = q => h - (2 + (q + W2) * .55 + (Math.floor((q + 90) / 4) % 2) * 4) * V;
   for (let q = -W2; q <= W2; q++) for (let y = 0; y < end(q); y++) { const f = y % fl, win = f > 1 && f < fl - 1 && (q + W2) % 6 > 2 && q < W2 - 2; b.box(X + y * k + q, B - y, 1, 1, q < -W2 + 2 ? hi : win ? hash(y / fl | 0, (q + W2) / 6 | 0) > .25 ? '#1c1836' : '#86a4cc' : q > W2 * .5 ? lo : c, q / W2 * .7, -.2); if (y + 1 >= end(q)) b.box(X + y * k + q, B - y - 1, 1, 1, hi, 0, -.9); }
   for (const q of [-.5, .1, .4]) b.line(X + h * .82 * k + q * W2, B - h * .8, X + h * k + q * W2 + 4, B - h * (.99 - q * .25), '#8a4a40'); /* bare iron where it broke */
   for (const [u, q, l] of [[.62, -.7, 20], [.45, .5, 14]]) for (let j = 0; j < l * V; j++) b.box(X + h * u * k + q * W2 + sin(j * .3) * 1.2, B - h * u + j, j % 4 ? 1 : 3, 1, j % 4 ? '#4a8048' : '#7ab050');

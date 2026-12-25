@@ -114,7 +114,7 @@ const ACT = {
 /* yours step to the front and to its sides, so that both are seen whole */
 const way = (S, g) => { if (g.id === 'mountain') return; const l = S.herd().filter(a => S.free(a) && !(a.lift > 6)), n = l.length; l.sort((a, b) => a.x - b.x).forEach((a, i) => S.go(a, n < 2 ? (g.x < .5 ? .72 : .28) : .2 + .6 * i / (n - 1), .8 + (i & 1) * .12, .8, 'idle', () => { a.dir = a.x < g.x ? 7 : 5; a.wait = 1.5; })); };
 function enter(S, g, ph, o) { g.ph = ph; g.t = 0; Object.assign(g.o, o); const id = g.id;
-  if (ph === 'come') { thin(S); S.onSound(id === 'beach' ? 'omen' : 'level'); S.after(.4, () => look(S, g.x)); way(S, g); if (id === 'beach') for (const a of S.herd()) S.mark(a, 'alert', 1); }
+  if (ph === 'come') { thin(S); S.onSound('g ' + id); S.after(.4, () => look(S, g.x)); way(S, g); if (id === 'beach') for (const a of S.herd()) S.mark(a, 'alert', 1); }
   if (ph === 'act') { look(S, g.x); ACT[id](S, g, g.o); }
   if (ph === 'go') { if (id === 'beach' && (!g.o.act || g.o.act === 'feed')) S.after(.25, () => { S.prize = { x: .5, d: .22, t: S.t, turn: S.S?.turn }; S.onSound('relief'); }); if (g.on) S.after(.42, () => g.on.forEach((a, i) => { if (a.dead) return; a.x = g.side > 0 ? 1.06 : -.06; a.d = .3 + i * .2; a.lift = 0; S.after(i * .1, () => { a.hid = 0; a.busy = 0; ELEM.leap(S, a, ...(a.home || [.5, .5]), 0, .34, () => { a.st = 'idle'; a.wait = .8; a.hop = 1; }); }); })); } }
 /* the one thing the rest of the game calls */

@@ -162,7 +162,7 @@ input[type=text]{flex:1;width:100%;height:46px;background:#0006;border:0;border-
 .chart{flex:none;display:block;width:100%;height:84px;background:#0005}.axis{flex:none;display:flex;justify-content:space-between;font-size:13px;color:var(--dim);margin-top:-8px}
 .facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 8px}.facts b{display:block;font-size:27px;line-height:1}.facts span{font-size:13px;line-height:1.2;color:var(--dim);display:block}
 .tally.t2{grid-template-columns:62px 40px minmax(0,1fr)}
-.pick2{display:grid;grid-template-columns:1fr 72px 72px;gap:8px;align-items:center}.pick2 .on{background:var(--gold);color:#241638}
+.pick2{display:grid;grid-template-columns:1fr 72px 72px;gap:8px;align-items:center}.pick2.dial{grid-template-columns:1fr repeat(3,66px)}.pick2.dial .b{padding-inline:4px}.pick2 .on{background:var(--gold);color:#241638}
 #floats .mut{color:#d8b4ff;font-size:24px}
 #floats .you{color:#ff6a62} /* because of you */
 .who2{display:none}
@@ -371,6 +371,7 @@ u.up,u.dn{display:inline-block;width:0;height:0;border:6px solid transparent;mar
 .card.tc{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:3px 4px 8px;text-align:center;overflow:hidden;animation:deal .32s steps(5) both}.tc:nth-child(2){animation-delay:.07s}.tc:nth-child(3){animation-delay:.14s}
 .tc>u{display:flex;justify-content:center;align-items:center;gap:6px;align-self:stretch;margin:0 -1px;height:9px;flex:none;text-decoration:none;background:color-mix(in srgb,var(--edge) 40%,transparent)}
 .tc>i{position:relative;align-self:stretch;flex:none;height:var(--pic,112px);margin:0 -1px;background:radial-gradient(#fff3,#0000 68%),#0003}.tc>i canvas{position:absolute;left:3px;top:3px;image-rendering:pixelated}
+@keyframes up{to{bottom:calc(var(--px9)*14)}}
 .glint{animation:glint 1.3s steps(1) .5s both}@keyframes glint{0%,100%{opacity:0}12%,40%,68%{opacity:1}26%,54%,82%{opacity:0}}
 .tc h3{display:grid;place-items:center;height:38px;font-size:19px;line-height:.98;flex:none;text-wrap:balance}.fx{display:flex;flex-wrap:wrap;justify-content:center;gap:1px 6px;font:400 20px/20px var(--px)}.fx span{display:inline-flex;align-items:center;gap:1px;white-space:nowrap}.fx b{font-weight:400}.fx .bad{color:#ff9a8c}.fx .px-i{flex:none;margin:0 -1px}
 .tc em{position:absolute;top:13px;line-height:0}.tc .fl{right:5px}.tc .hf{left:5px}
@@ -384,7 +385,9 @@ u.up,u.dn{display:inline-block;width:0;height:0;border:6px solid transparent;mar
 .below{display:grid;flex:none;font-size:15px;line-height:1.3}.below>div{grid-area:1/1;visibility:hidden;min-width:0}.below>.on{visibility:visible}.below h4{margin:0;display:flex;justify-content:space-between;align-items:baseline;gap:8px;font:400 21px/1.15 var(--px);color:var(--gold)}.below em{font-style:normal;font-size:17px;color:var(--dim);white-space:nowrap}.below p.gold{display:flex;gap:6px;align-items:center;font-size:14px}.below p.gold b{font-weight:400;color:inherit}.below .halves{margin:2px 0 3px}.below .say{margin:0}
 @media(max-aspect-ratio:1/1) and (max-height:720px){.tri{--pic:84px;gap:6px}.tc h3{font-size:18px;height:34px}.below{font-size:14px;line-height:1.24}.below h4{font-size:19px}.below p.gold{font-size:13px}.below .half i{width:22px;height:22px}.fx{font-size:19px;line-height:19px}}
 @media(max-height:480px){[data-q=level] #app #panel,#app[data-q=level] #panel{flex-basis:min(476px,56vw)}.tri{--pic:84px;gap:6px}.tc h3{font-size:18px;height:34px}.below{font-size:14px;line-height:1.24}.below h4{font-size:19px}[data-q=level] #panel{padding:8px 14px;gap:6px}[data-q=level] #panel .b{min-height:44px}#plan{padding-block:4px}}
-@media(prefers-reduced-motion:reduce){.card.tc{animation:none}.glint{animation:none;opacity:.8}}.soft .glint{animation:none;opacity:.8}
+@media(prefers-reduced-motion:reduce){.card.tc{animation:none}@keyframes up{to{bottom:calc(var(--px9)*14)}}
+.glint{animation:none;opacity:.8}}.soft @keyframes up{to{bottom:calc(var(--px9)*14)}}
+.glint{animation:none;opacity:.8}
 /* the same family where a run gives parts away */
 .gift .tri{align-self:stretch;text-align:center;grid-auto-flow:column}.gift .tri.n1,.gift .tri.n2,.gift .tri.n4{display:flex;justify-content:center;flex-wrap:wrap}.gift .tri .tc{width:auto}.gift .tri:is(.n1,.n2,.n4) .tc{flex:0 0 128px}.gift .tc h3{font-size:19px}.gift .tc>i canvas{position:static;width:100%!important;height:100%!important;object-fit:contain}.gift .below{align-self:stretch;text-align:left;min-height:74px}.gift .below .tr span{margin-right:2px}
 
@@ -461,3 +464,13 @@ u.up,u.dn{display:inline-block;width:0;height:0;border:6px solid transparent;mar
 @media(min-aspect-ratio:1/1) and (min-width:760px) and (max-height:520px){[data-screen=create] #panel{padding:4px 16px 10px;gap:5px}[data-screen=create] .tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;flex:none}[data-screen=create] .parts{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;touch-action:pan-x;margin:0 -16px;padding:0 16px 2px}[data-screen=create] .card.pt{flex:0 0 auto;min-width:112px;gap:1px;padding-bottom:5px}[data-screen=create] .pt>i{height:74px}[data-screen=create] .said{order:0;position:static;min-height:0;padding:0;font-size:14px;line-height:1.25}[data-screen=create] .body{gap:4px}[data-screen=create] .row.end .b{min-height:44px;padding-block:4px}[data-screen=create] .foot{gap:4px}}
 @media(prefers-reduced-motion:reduce){#pop{animation:none}}
 [data-screen=create] .body:has(.earned) .said{order:-1;color:var(--gold)}
+
+/* the first choice: three eggs. The one that is tapped shakes, cracks, and its hat lands on what was inside */
+#nest{position:absolute;inset:0;pointer-events:none}#nest button{position:absolute;pointer-events:auto;transform:translate(-50%,-100%);min-width:56px;min-height:64px;padding:0;overflow:visible}#nest canvas{display:block;image-rendering:pixelated}#nest button::before{content:"";position:absolute;left:4%;right:4%;bottom:calc(var(--px9)*-2);height:calc(var(--px9)*5);background:#1a103860}#nest button>canvas{position:relative;transform-origin:50% 100%;animation:rock 2.7s steps(1) calc(var(--i)*.6s) infinite}
+@keyframes rock{0%,72%,100%{rotate:0deg}76%,88%{rotate:-7deg}82%,94%{rotate:7deg}}#nest button.shake>canvas{animation:rock2 .22s steps(1) infinite}@keyframes rock2{0%{rotate:-9deg}50%{rotate:9deg}}#nest[data-on] button>canvas{animation-play-state:paused}#nest[data-on] button.shake>canvas{animation-play-state:running}
+#nest .cub{position:absolute;left:50%;bottom:0;animation:up .3s steps(4) .1s both;width:0;height:0;z-index:1}#nest .cub canvas{position:absolute}#nest button>.cap{position:absolute;left:0;top:0;z-index:2;animation:cap .55s cubic-bezier(.3,.2,.6,1) forwards!important}@keyframes cap{0%{translate:0 0;rotate:0deg}45%{translate:calc(var(--x)*.6) -130px;rotate:200deg}100%{translate:var(--x) calc(100% + var(--y));rotate:352deg}}#nest .cub+canvas{z-index:2}
+@keyframes up{to{bottom:calc(var(--px9)*14)}}
+.glint{animation:glint .5s steps(2) 6}@keyframes glint{50%{box-shadow:0 0 0 3px var(--gold)}}
+@media(prefers-reduced-motion:reduce){#nest button>canvas,@keyframes up{to{bottom:calc(var(--px9)*14)}}
+.glint{animation:none}#nest button>.cap{animation-duration:1ms!important}}
+.tspace .say p:has(small){font-size:15px;line-height:1.2;padding-top:10px}.tspace .say p:has(small) small{font-size:13px;margin:0}

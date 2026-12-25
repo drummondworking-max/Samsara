@@ -1,0 +1,127 @@
+/* Darwin's Room: the first life. Eight turns with Darwin at your side, learned by doing.
+   The rules are the real ones (sim.js); only the herd, the hour of the hunt and the cards are arranged, so every lesson really happens.
+   main.js calls: make() a run, ready(S) before a turn, steer(S, a) before a step, after(S, R) behind it, turn()/cards() to speak, hush() to fall silent. */
+(() => {
+const MAX = 8, SEED = 30, FOE = 'Duskfang', clamp = (x, a, b) => Math.min(b, Math.max(a, x)), foe = S => S.sp.find(s => s.name === FOE), you = S => S.sp[0], plain = s => s.replace(/<[^>]+>/g, '');
+const NUM = ['none', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen'], num = n => NUM[n] || String(n), cap = s => s[0].toUpperCase() + s.slice(1);
+
+/* ---------- the arranged life ---------- */
+const BUTTONS = [['feed'], ['feed', 'breed'], ['feed', 'breed'], ['feed', 'breed', 'hide'], ['feed', 'breed', 'hide', 'roam']];
+const CARDS = { 2: [{ type: 'part', slot: 'legs', id: 'paw', rar: 1 }, { type: 'part', slot: 'tail', id: 'stub', rar: 1 }, { type: 'part', slot: 'skin', id: 'fur', rar: 1 }], 5: [{ type: 'part', slot: 'ears', id: 'nub', rar: 1 }, { type: 'grow', rar: 1 }, { type: 'perk', id: 'alarm', rar: 1 }] };
+const PACK = [6, 6, 5, 9, 4, 5, 5, 4]; // how many hunters there are each turn: enough to matter, never enough to end it
+function make(d) {
+  const S = SIM.newRun({ biome: 'forest', tier: 0, parts: { ...d.parts }, coat: [...d.c], name: d.name, seed: SEED, rerolls: 0, body: d.body });
+  S.sp = S.sp.filter(s => s.kind === 'you' || s.kind === 'plant' || s.name === FOE || s.name === 'Bramblebuck');
+  Object.assign(S, { tut: 1, max: MAX, arrivals: [], events: [], nextWeather: 99, nextWager: 99, nextHunt: 99, miles: [.25, .4, .55], brink: -1, rr: 0, picks: 0, at: SIM.clone(d.at), pat: d.pat }); ready(S); return S;
+}
+/* nothing may happen that was not planned, and everything planned must */
+function ready(S) {
+  const t = S.turn, f = foe(S); S.known = BUTTONS[Math.min(t, 4)].slice(); S.chance = null; S.hunt = null; S.weather = S.next = null; if (f) { f.pop = PACK[t] ?? 4; f.evo = 0; } for (const s of S.sp) if (s.kind !== 'you') { s.evo = 0; s.plan = null; }
+  if (t === 1) S.xp = Math.max(S.xp, SIM.need(S) - 6); if (t === 4) S.xp = SIM.need(S) - 8.6; if (t === 2 || t === 3) S.xp = Math.min(S.xp, 5); if (t > 4) S.xp = Math.min(S.xp, 4);
+  if (f && (t === 2 || t === 3)) S.hunt = { id: f.id, at: 3 };
+  if (f && t === 5) f.plan = { trait: S.last === 'legs' || S.last === 'tail' ? 'speed' : 'sense', amt: 2, vs: 0, left: 1 };
+}
+/* a promise is kept to the letter: of all the dice, the ones that do what the button said */
+function steer(S, a) {
+  const F = SIM.forecast(S, a), n = x => Math.round(x), p = you(S).pop; let best = 1e9, seed = S.rng;
+  for (let i = 0; i < 40 && best; i++) { const C = SIM.clone(S); C.rng = SEED * 977 + i * 7919 + S.turn; const r0 = C.rng; SIM.step(C, a); const e = Math.abs(n(you(C).pop) - n(p) - n(F.to) + n(p)) * 3 + Math.abs(n(C.food) - n(F.food)) + (C.over === 'extinct' ? 99 : 0); if (e < best) { best = e; seed = r0; } } S.rng = seed; S.vow = n(F.to) - n(p);
+}
+function after(S, R) {
+  const Y = you(S); if (Y.pop < 5) Y.pop = 5; if (S.food < Y.pop) S.food = Y.pop; if (S.over !== 'won') S.over = null; S.lvl0 = S.level; S.queue = [];
+  if (S.over) return; if (CARDS[S.turn]) { S.xp = 0; S.queue = [{ q: 'level' }]; S.pend = SIM.clone(CARDS[S.turn]); } ready(S);
+}
+
+/* ---------- what he says ---------- */
+/* say: at most 90 characters. at: what is lit. do: 'tap' the lit thing itself, or 'use' the real button in it. free: nothing is held back */
+const LINES = {
+  0: S => [
+    { say: `There you are. ${cap(num(SIM.heads(S)))} Tufflets, all of them optimists. <b>Tap yours.</b>`, mood: 'pleased', at: '@gold', do: 'tap' },
+    { say: 'This is food. Every animal eats, every single turn. <b>Tap the plant.</b>', mood: 'speaking', at: '@good', do: 'tap' },
+    { say: 'And this is a Duskfang. To it, <b>you</b> are the food. <b>Tap it</b>, politely.', mood: 'worried', at: '@bad', do: 'tap' },
+    { say: 'Eat first, worry later. <b>Feed</b> fills your larder.', mood: 'pointing', at: '[data-a=feed]', do: 'use', why: 'First Feed. The rest can wait.' }],
+  1: () => [
+    { say: 'Your larder. Each gold bar is one turn of food. <b>Tap it.</b>', mood: 'speaking', at: '.chip.food', do: 'tap' },
+    { say: 'Now turn food into young. Read the button, then <b>Breed</b>.', mood: 'pointing', at: '[data-a=breed]', do: 'use', why: 'First Breed. You can afford it.' }],
+  2: S => [
+    { say: `${S.vow > 0 ? `It said ${S.vow} more, and ${S.vow} more came.` : 'It came out just as the button said.'} <b>Buttons here never lie.</b>`, mood: 'pleased', at: '.chip', do: 'tap', why: 'Tap the heart: that is how many you are.' },
+    { say: 'A skull! A pack is gathering. It strikes <b>next</b> turn. <b>Tap the skull.</b>', mood: 'surprised', at: '.track img[src]', skull: 1, do: 'tap' },
+    { say: 'You always get one turn of warning. Use it: <b>Feed</b> while you can.', mood: 'thinking', at: '[data-a=feed]', do: 'use', why: 'They strike next turn. Eat now.' }],
+  3: (S, F) => [
+    { say: `They are here. In the open they would take ${num(Math.max(1, Math.round(F.feed.hunt?.n || 0)))} of you. <b>Hide!</b>`, mood: 'surprised', at: '[data-a=hide]', do: 'use', why: 'Not in the open. Hide!' }],
+  4: S => [
+    { say: 'Gone home hungry. <b>Roam</b> evolves you twice as fast, but out there you have no cover.', mood: 'pleased', at: '[data-a=roam]', do: 'use', why: 'Roam, while they lick their wounds.' }],
+  5: S => { const f = foe(S), a = f?.plan && SIM.answer(S, f, f.plan.trait); return [
+    { say: `You changed, so it changes: <b>${a ? a[0] : 'longer legs'}</b>, because of you. <b>Tap the Duskfang.</b>`, mood: 'thinking', at: '@bad', do: 'tap' },
+    { say: 'That is the whole game. Now <b>your turn</b>: any button. I shall only watch.', mood: 'idle', free: 1 }]; },
+  6: () => [{ say: 'Two turns to the flag. Get there with <b>two of you alive</b> and your kind endures.', mood: 'speaking', free: 1 }],
+  7: () => [{ say: 'The last night. Read your buttons, and choose well.', mood: 'thinking', free: 1 }],
+};
+const DEAL = {
+  2: [{ say: 'Your young came out different! <b>Tap a card</b> to try the change on.', mood: 'surprised', at: '#panel .card.up', do: 'use', why: 'Tap a card. Trying costs nothing.' }, { say: 'Look at you. Try the others too, then press <b>Evolve</b> to keep one.', mood: 'pleased', at: '#panel .card.up, #ev', do: 'use', why: 'A card, or Evolve.' }],
+  5: [{ say: 'Roaming paid off: another change already. <b>Your choice</b>, all of it.', mood: 'pleased', at: '#panel .card.up, #ev', do: 'use', why: 'A card, then Evolve.' }],
+};
+/* the first real lives: one word about each new thing, once */
+const NOTES = {
+  land: 'The green isle is <b>your share of the land</b>. Hold more and rivals study you harder.', wager: 'A wager. It gives and it takes. <b>Walking past</b> is no shame.', event: 'A stranger to these woods. <b>Wipe it out</b> and you win an Epic change.', guest: 'You choose your new neighbour. Whoever comes <b>teaches you something</b>.',
+  form: 'A <b>Form</b>! These are rare, and they change the rules for you.', fusion: 'Two halves make a <b>Fusion</b>. One in a lifetime. I should take it.', bounty: 'A <b>bounty</b> hangs on the map: win that stage in that way for marks.' };
+
+/* ---------- how he says it ---------- */
+let X = null, steps = [], at = 0, on = false, raf = 0, box = null, drawn = '', timer = 0, met = null; const calm = () => X.scene.calm;
+const el = (tag, cls) => Object.assign(document.createElement(tag), { className: cls || '' }), root = el('div'), dim = document.createElement('canvas'), hand = document.createElement('canvas'), hole = el('button', 'hole');
+root.id = 'tutor'; root.hidden = true; dim.setAttribute('aria-hidden', 'true'); hand.setAttribute('aria-hidden', 'true'); hand.className = 'hand'; root.append(dim, hole, hand);
+{ const M = ['...kk.......', '..kwwk......', '..kwwk......', '..kwwk......', '..kwwkk.....', '..kwwkwkk...', '..kwwkwkwkk.', 'kkkwwkwkwkwk', 'kwkwwwwwwkwk', 'kwwwwwwwwwwk', '.kwwwwwwwwwk', '.kwwwwwwwwsk', '..kwwwwwwsk.', '..kswwwwssk.', '...kkkkkkk..', '...krrrrrk..', '...kkkkkkk..'], P = { k: '#1a1230', w: '#fff8e8', s: '#d8c8d8', r: '#ff5a5a' }; hand.width = 12; hand.height = 17; const g = hand.getContext('2d'); M.forEach((r, y) => [...r].forEach((c, x) => { if (P[c]) { g.fillStyle = P[c]; g.fillRect(x, y, 1, 1); } })); }
+/* his face, two frames a mood; the mouth moves while the words appear */
+const face = (i, mood) => { const put = (m, f) => { const c = ART.darwin.shot(m, f), o = i.firstChild, k = m + f; if (i.dataset.f === k) return; i.dataset.f = k; const n = document.createElement('canvas'); n.width = c.width; n.height = c.height; n.getContext('2d').drawImage(c, 0, 0); o ? o.replaceWith(n) : i.append(n); }; put(mood, 0); return put; };
+const markup = (html, mood, cls = '') => `<div class="say ${cls}" data-mood="${mood}"><i aria-hidden="true"></i><p aria-live="polite">${html}</p></div>`;
+/* words arrive quickly, one after another, in a space already set aside for them */
+function wake(e) {
+  if (!e || e.dataset.up) return; e.dataset.up = 1; const i = e.querySelector('i'), p = e.querySelector('p'), mood = e.dataset.mood, put = face(i, mood); if (calm()) return;
+  const w = document.createTreeWalker(p, NodeFilter.SHOW_TEXT), T = []; while (w.nextNode()) T.push(w.currentNode); const l = []; for (const t of T) { const f = document.createDocumentFragment(); for (const q of t.data.split(/(?<= )/)) { const s = el('span'); s.textContent = q; s.style.opacity = 0; l.push(s); f.append(s); } t.replaceWith(f); }
+  let n = 0, k = 0; const go = () => { if (!e.isConnected) return; if (n < l.length) { l[n++].style.opacity = 1; put(mood, n >> 1 & 1); if (n % 3 === 1) AUDIO.play('talk'); setTimeout(go, 48); } else { const still = mood === 'surprised' || mood === 'pleased' ? mood : mood === 'speaking' ? 'idle' : mood; k++; const blink = k % 14 === 13; blink ? put('idle', 1) : put(still, 0); setTimeout(go, blink ? 150 : 260); } }; setTimeout(go, 60);
+}
+const wakeAll = r => r.querySelectorAll('.say').forEach(wake);
+const st = () => on ? steps[at] : null;
+/* where the light falls, in css pixels */
+function spot() {
+  const q = st(); if (!q || q.free) return null; let r = null; const add = (x, y, X2, Y2) => { r = r ? [Math.min(r[0], x), Math.min(r[1], y), Math.max(r[2], X2), Math.max(r[3], Y2)] : [x, y, X2, Y2]; };
+  if (q.at[0] === '@') { const t = met || (met = X.tags().find(t => t.e.classList.contains(q.at.slice(1)))); if (!t) return null; const s = X.stage.getBoundingClientRect(), k = X.scene.css, a = t.a, L = a.last; if (a.sp !== undefined && L && !a.dead) { add(s.left + L.x * k, s.top + L.y * k, s.left + (L.x + L.s.w) * k, s.top + (L.y + L.s.h) * k); if (a.st === 'idle') a.wait = Math.max(a.wait || 0, 1.5); } else { const p = X.scene.pos(a); add(s.left + p[0] * k - 38, s.top + p[1] * k - 74, s.left + p[0] * k + 38, s.top + p[1] * k + 8); } if (!t.e.hidden) { const b = t.e.getBoundingClientRect(); add(b.left, b.top, b.right, b.bottom + 4); } const w = X.app.getBoundingClientRect(); r = [Math.max(r[0], s.left), Math.max(r[1], s.top), Math.min(r[2], s.right), Math.min(r[3], s.bottom)]; if (r[2] - r[0] < 50) r[2] = r[0] + 50; }
+  else { let l = [...document.querySelectorAll(q.at)]; if (q.skull) l = l.slice(0, 1).map(e => e.closest('i')); else if (q.at === '.chip') l = l.slice(0, 1); for (const e of l) { const b = e.getBoundingClientRect(); if (b.width) { const p = X.panel.contains(e) ? X.panel.getBoundingClientRect() : null; add(b.left, p ? Math.max(b.top, p.top) : b.top, b.right, p ? Math.min(b.bottom, p.bottom) : b.bottom); } } if (q.skull && r) r = [r[0] - 8, r[1] - 4, r[2] + 8, r[3] + 26]; }
+  if (!r) return null; const g = 8; r = [r[0] - g, r[1] - g, r[2] + g, r[3] + g]; const x = Math.max(0, 44 - (r[2] - r[0])) / 2, y = Math.max(0, 44 - (r[3] - r[1])) / 2; return [r[0] - x, r[1] - y, r[2] + x, r[3] + y];
+}
+/* the dark is one canvas of large pixels with two windows in it: what matters, and Darwin */
+const PX = 4, cut = (g, r, soft) => { const [a, b, c, d] = r.map((v, i) => Math.round(v / PX)); g.clearRect(a + 1, b, c - a - 2, d - b); g.clearRect(a, b + 1, c - a, d - b - 2); if (!soft) return; g.fillStyle = '#ffd25e'; const w = c - a, h = d - b; g.fillRect(a + 2, b - 1, w - 4, 1); g.fillRect(a + 2, d, w - 4, 1); g.fillRect(a - 1, b + 2, 1, h - 4); g.fillRect(c, b + 2, 1, h - 4); g.fillRect(a, b, 1, 1); g.fillRect(a + 1, b, 1, 1); g.fillRect(a, b + 1, 1, 1); g.fillRect(c - 1, b, 1, 1); g.fillRect(c - 2, b, 1, 1); g.fillRect(c - 1, b + 1, 1, 1); g.fillRect(a, d - 1, 1, 1); g.fillRect(a + 1, d - 1, 1, 1); g.fillRect(a, d - 2, 1, 1); g.fillRect(c - 1, d - 1, 1, 1); g.fillRect(c - 2, d - 1, 1, 1); g.fillRect(c - 1, d - 2, 1, 1); };
+let last = 0; function frame(t) {
+  raf = 0; const q = st(); if (!q || q.free) return; raf = requestAnimationFrame(frame); if (t - last < 30) return; last = t; if (!X.sheet.hidden) { root.hidden = true; return; } root.hidden = false;
+  const r = spot(), s = X.panel.querySelector('.box.talk, .say'); if (!r) { hole.hidden = hand.hidden = true; if (q.at[0] === '@' && ++q.lost > 40) q.do === 'tap' && step(); return; } q.lost = 0; box = !box || calm() ? r : box.map((v, i) => Math.abs(r[i] - v) < 3 ? r[i] : v + (r[i] - v) * .34);
+  const deal = /card/.test(q.at), W = Math.ceil(innerWidth / PX), H = Math.ceil(innerHeight / PX), b = s?.getBoundingClientRect(), k = [W, H, ...box.map(v => Math.round(v / PX)), b && b.top | 0, b && b.bottom | 0].join(); if (k !== drawn) { drawn = k; if (dim.width !== W || dim.height !== H) { dim.width = W; dim.height = H; } const g = dim.getContext('2d'); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, W, H); g.fillStyle = '#0a082098'; const P = X.panel.getBoundingClientRect(), far = q.do === 'tap'; /* a lesson in the scene dims everything else; one on a button leaves the scene its light */ if (!deal) g.fillRect(far ? 0 : P.left / PX | 0, far ? 0 : P.top / PX | 0, W, H); if (b) { const f = s.querySelector('i')?.getBoundingClientRect(); cut(g, [b.left - 4, Math.min(b.top, f ? f.bottom - 100 : b.top) - 4, b.right + 4, b.bottom + 4]); } if (!deal) cut(g, box, 1); }
+  hole.hidden = q.do !== 'tap'; if (!hole.hidden) hole.style.cssText = `left:${box[0]}px;top:${box[1]}px;width:${box[2] - box[0]}px;height:${box[3] - box[1]}px`;
+  if (deal) { const ev = X.panel.querySelector('#ev'), e = ev && !ev.disabled ? ev : X.panel.querySelector('.card.up'), c = e.getBoundingClientRect(), z = e === ev ? c.right - 70 : c.left + 30, bob = calm() ? 0 : [0, 3, 6, 3][(t / 170 | 0) % 4]; hand.hidden = false; hand.style.transform = `translate(${Math.round(z)}px,${Math.round(Math.min(c.bottom, innerHeight - 8) - 30 + bob)}px)`; return; }
+  hand.hidden = false; const below = box[3] + 34 < innerHeight && !(b && box[3] < b.top && box[3] + 40 > b.top && q.do === 'use'), x = clamp((box[0] + box[2]) / 2 - 8, 4, innerWidth - 44), y = below ? box[3] - 12 : box[1] - 38, bob = calm() ? 0 : [0, 3, 6, 3][(t / 170 | 0) % 4]; hand.style.transform = `translate(${Math.round(x)}px,${Math.round(below ? y + bob : y - bob)}px)${below ? '' : ' scaleY(-1)'}`;
+}
+function step() { at++; met = null; if (at >= steps.length) return hush(); AUDIO.play('tap'); X.mark(at); paint(); }
+function paint() {
+  const q = st(); if (!q) return; const host = X.panel.querySelector('.tspace') || X.panel.querySelector('.box .feed'); if (!host) return hush();
+  X.app.dataset.tut = q.free ? 'free' : 'on'; const d = markup(q.say, q.mood);
+  if (host.classList.contains('feed')) { host.parentNode.classList.toggle('talk', !q.free); if (q.free) { host.querySelector('.say')?.remove(); host.insertAdjacentHTML('afterbegin', d); } else { host.innerHTML = d; } host.scrollTop = 0; } else host.innerHTML = d; wakeAll(host);
+  X.panel.querySelectorAll('.taught').forEach(e => e.classList.remove('taught')); X.panel.querySelectorAll('.act').forEach(e => { const mine = q.free || q.at[0] !== '@' && e.matches(q.at); e.classList.toggle('taught', mine && !q.free); e.setAttribute('aria-disabled', !mine); });
+  if (q.free) { root.hidden = true; on = false; return; } hole.setAttribute('aria-label', plain(q.say)); if (q.do === 'tap') { hole.hidden = false; hole.focus({ preventScroll: true }); } if (!raf) raf = requestAnimationFrame(frame);
+}
+function begin(l, from = 0) { steps = l; at = l[from] ? from : 0; met = null; box = null; drawn = ''; on = l.length > 0; if (on) { q0(); paint(); } }
+const q0 = () => { steps.forEach(q => { q.lost = 0; }); };
+function hush() { on = false; steps = []; met = null; root.hidden = true; hand.hidden = hole.hidden = true; if (X) { delete X.app.dataset.tut; X.panel.querySelectorAll('.box.talk').forEach(e => e.classList.remove('talk')); } cancelAnimationFrame(raf); raf = 0; clearTimeout(timer); }
+/* a tap on the wrong thing is answered, never obeyed */
+function nudge() { const q = st(), e = X.panel.querySelector('.say'); if (!q || !e) return; AUDIO.play('miss'); let w = e.querySelector('small'); if (!w) { w = el('small'); e.querySelector('p').append(w); } w.textContent = q.why || 'Tap where the hand points.'; if (!calm()) { for (const o of [e, hand]) { o.classList.remove('no'); void o.offsetWidth; o.classList.add('no'); } } }
+addEventListener('click', e => {
+  if (!on || !X) return; const q = st(), t = e.target; if (!q || q.free || !X.sheet.hidden && X.sheet.contains(t) || t.closest?.('.skip')) return; if (t === hole) return;
+  if (q.do === 'use' && t.closest?.(q.at)) { if (steps[at + 1]) setTimeout(() => { if (st() === q) { at++; paint(); } }, 0); return; }
+  e.stopImmediatePropagation(); e.preventDefault(); nudge();
+}, true);
+hole.onclick = () => { const q = st(); if (q?.do === 'tap') step(); };
+
+globalThis.TUTOR = {
+  MAX, LINES, DEAL, NOTES, make, ready, steer, after, hush, markup, wake: wakeAll,
+  join(x) { X = x; document.body.append(root); },
+  turn(S, F) { hush(); begin((LINES[S.turn] || (() => []))(S, F), S.beat?.[0] === S.turn ? S.beat[1] : 0); /* a reload goes on where it was */ }, cards(S) { hush(); begin(DEAL[S.turn] || []); },
+  get step() { return steps[at] || null; }, get on() { return on; },
+};
+})();

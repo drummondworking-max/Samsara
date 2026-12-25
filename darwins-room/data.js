@@ -125,9 +125,9 @@ const budget = lv => 9 + Math.min(9, Math.floor(lv / 4));
 const spent = parts => Object.keys(parts).reduce((n, s) => n + PARTS[s][parts[s]].cost, 0);
 
 const FOUNDERS = [
-  { name: 'Tufflet', diet: 'herb', line: 'A nervous puff that out-breeds its problems', parts: { body: 'puff', mouth: 'molar', eyes: 'bead', ears: 'nub', legs: 'paw', arms: 'fore', skin: 'fur', tail: 'stub' }, hue: 0, pat: 'socks', at: { tail: { s: 1.8 }, ears: { s: 1.15 } } },
-  { name: 'Skerrit', diet: 'omni', line: 'Low, scaled, and usually behind you in the queue', parts: { body: 'slink', mouth: 'mixed', eyes: 'bead', ears: 'nub', legs: 'paw', arms: 'fore', skin: 'scale', tail: 'stub' }, hue: 1, pat: 'back', at: { ears: { s: .9 }, mouth: { s: 1.15 }, tail: { s: 1.35 }, eyes: { s: 1.15 } } },
-  { name: 'Vesk', diet: 'carn', line: 'A small hunter with a large opinion of itself', parts: { body: 'lope', mouth: 'fang', eyes: 'bead', ears: 'nub', legs: 'paw', arms: 'fore', skin: 'hide', tail: 'stub' }, hue: 2, pat: 'mask', at: { ears: { s: 1.35 }, tail: { s: 1.6 }, mouth: { s: 1.12 } } },
+  { name: 'Tufflet', diet: 'herb', line: 'A nervous puff that out-breeds its problems', parts: { body: 'puff', mouth: 'molar', eyes: 'bead', ears: 'nub', legs: 'paw', arms: 'fore', skin: 'fur', tail: 'stub' }, hue: 0, pat: 'socks', at: { sig: 'tuft', tail: { s: 1.8 }, ears: { s: 1.15 } } },
+  { name: 'Skerrit', diet: 'omni', line: 'Low, scaled, and usually behind you in the queue', parts: { body: 'slink', mouth: 'mixed', eyes: 'bead', ears: 'nub', legs: 'paw', arms: 'fore', skin: 'scale', tail: 'stub' }, hue: 1, pat: 'back', at: { sig: 'newt', ears: { s: .9 }, mouth: { s: 1.15 }, tail: { s: 1.35 }, eyes: { s: 1.15 } } },
+  { name: 'Vesk', diet: 'carn', line: 'A small hunter with a large opinion of itself', parts: { body: 'lope', mouth: 'fang', eyes: 'bead', ears: 'nub', legs: 'paw', arms: 'fore', skin: 'hide', tail: 'stub' }, hue: 2, pat: 'none', at: { sig: 'cub', ears: { s: 1.6 }, tail: { s: 1.6 }, mouth: { s: 1.12 } }, shape: { n: [[-10, 0, 4.6], [-4, 0, 4.6], [3, -1, 5.5], [7.6, -6.6, 3.4], [12, -10.8, 4.7]], leg: 8 } },
   /* unlock: the level they came at before each was tied to a stage (PRIZES in rules.js); only old saves need it */
   { name: 'Pockets', diet: 'omni', unlock: 4, line: 'Clean paws, black mask, no conscience', parts: { body: 'puff', mouth: 'mixed', eyes: 'wide', ears: 'nub', legs: 'paw', arms: 'fore', skin: 'fur', tail: 'brush' }, hue: 10, pat: 'bandit', at: { tail: { s: 1.3 }, ears: { s: 1.2 } } },
   { name: 'Bibbet', diet: 'omni', unlock: 8, line: 'All ears and branches. Finds the ground overrated', parts: { body: 'puff', mouth: 'mixed', eyes: 'wide', ears: 'fan', legs: 'paw', arms: 'claw', skin: 'hide', tail: 'brush' }, hue: 15, pat: 'belt', at: { tail: { s: 1.5 }, ears: { s: 1.15 } } },
@@ -135,7 +135,7 @@ const FOUNDERS = [
   { name: 'Nettock', diet: 'herb', unlock: 11, line: 'A pincushion from the wrong side of the hedge', parts: { body: 'puff', mouth: 'molar', eyes: 'bead', ears: 'nub', legs: 'paw', arms: 'fore', skin: 'quill', tail: 'stub' }, hue: 16, pat: 'none', at: { ears: { s: .8 }, tail: { s: .8 } }, shape: { n: [[-7, 2, 5.4], [-3, 0, 7.4], [2, 1, 6.2], [6, 1.6, 4.4], [10, 2, 4]], leg: 2.4 } },
   { name: 'Waddock', diet: 'omni', unlock: 12, line: 'Dressed for a wedding, walks like the end of one', parts: { body: 'strut', mouth: 'beak', eyes: 'bead', ears: 'nub', legs: 'web', arms: 'fore', skin: 'feather', tail: 'stub' }, hue: 17, at: { ears: { s: .8 }, tail: { s: .8 } }, shape: { n: [[-3, 2.4, 7.4], [-1, 0, 8.4], [1.4, -5, 7.2], [2.6, -10.5, 5.6], [3.8, -14.6, 5]], leg: 2.6 } },
   { name: 'Dolmer', diet: 'omni', unlock: 13, line: 'Buries its dinner, then itself', parts: { body: 'hunch', mouth: 'mixed', eyes: 'bead', ears: 'nub', legs: 'paw', arms: 'spade', skin: 'plate', tail: 'stub' }, hue: 12, at: { arms: { s: 1.3 } } },
-  { name: 'Flittern', diet: 'carn', unlock: 16, line: 'A small night flier, mostly ears and nerve', parts: { body: 'strut', mouth: 'fang', eyes: 'wide', ears: 'tall', legs: 'paw', arms: 'wing', skin: 'fur', tail: 'stub' }, hue: 6, at: { ears: { s: 1.4 }, arms: { s: 1.1 } } },
+  { name: 'Flittern', diet: 'carn', unlock: 16, line: 'A small night flier, mostly ears and nerve', parts: { body: 'strut', mouth: 'fang', eyes: 'wide', ears: 'tall', legs: 'paw', arms: 'wing', skin: 'fur', tail: 'stub' }, hue: 6, at: { sig: 'bat', ears: { s: 1.4 }, arms: { s: 1.1 } }, shape: { n: [[-7, 2.4, 4], [-2, 2, 6.6], [2, -2.6, 5.8], [4, -8, 3.4], [7, -11.4, 4.7]], leg: 8 } },
   { name: 'Wicklet', diet: 'carn', unlock: 19, line: 'Long, wet, and brings its own light', parts: { body: 'slink', mouth: 'fang', eyes: 'bead', ears: 'lure', legs: 'paw', arms: 'fore', skin: 'hide', tail: 'paddle' }, hue: 18, at: { tail: { s: 1.3 }, ears: { s: 1.4, x: 1, y: -1 }, mouth: { s: .8 } }, shape: { n: [[-18, 1, 3.6], [-7, 1, 4.6], [5, .6, 4.8], [12, -.6, 4.2], [18, -2, 4.6]], leg: 2.2 } },
 ];
 /* What each lineage level brings, from level 2 on: early ones two parts, later ones a single thing with a name. +coat and =look are not parts */
@@ -330,7 +330,7 @@ const BIOMES = {
     start: [
       S('Prickly hare', 'plant', 85, { armor: 4, size: 3, fert: 1 }, { plant: 'hare', c: ['#3f8a68', '#8ac890', '#ff6a9a'] }, { mix: 'Cactus × hare' }),
       S('Ghost agave', 'plant', 80, { armor: 3, toxin: 1, fert: 2 }, { plant: 'agave', c: ['#6aa8a0', '#c8e8d0', '#e8b050'] }),
-      S('Rustbrush', 'plant', 80, { toxin: 3, fert: 3 }, { plant: 'shrub', c: ['#a8683a', '#e0a858', '#f8d878'] }),
+      S('Rustbrush', 'plant', 80, { toxin: 3, fert: 3 }, { plant: 'shrub', c: ['#c04c30', '#f49a4c', '#ffe48c'] }),
       S('Ember locust', 'bug', 50, { speed: 4, fert: 3 }, { bug: 'moth', kin: 'locust', c: ['#e8743a', '#ffd080', '#8a2a1a'] }),
       S('Glass scarab', 'bug', 40, { armor: 5, fert: 2 }, { bug: 'beetle', kin: 'scarab', c: ['#3aa8a0', '#c0fff0', '#1a4a58'] }, { helps: 1 }),
       S('Dune jerrit', 'herb', 20, { size: 1, speed: 5, sense: 3, fert: 3, stealth: 2, heat: 3, gut: 1, bite: 2 }, g('puff', 'molar', 'wide', 'fan', 'spring', 'fore', 'fur', 'whip', ['#d8804e', '#ffe6c8', '#8c4650'], 0, { ears: { s: 1.5 } }, { feat: 'egg' }), { mix: 'Ostrich egg × jerboa' }),
@@ -357,7 +357,7 @@ const BIOMES = {
     start: [
       S('Bird of paradise', 'plant', 80, { armor: 1, size: 1, fert: 3 }, { plant: 'para', c: ['#3f8a58', '#a0d870', '#ff9a2c'] }, { mix: 'Lily × crane' }),
       S('Tasselpalm', 'plant', 80, { armor: 3, size: 4, fert: 1 }, { plant: 'palmlet', c: ['#5aa850', '#b8e070', '#e8a850'] }),
-      S('Tidekelp', 'plant', 75, { toxin: 2, fert: 4 }, { plant: 'kelp', c: ['#6a7a30', '#b8b850', '#e8e090'] }),
+      S('Tidekelp', 'plant', 75, { toxin: 2, fert: 4 }, { plant: 'kelp', c: ['#1f7f78', '#7ce0a4', '#ffd45c'] }),
       S('Foamfly', 'bug', 50, { speed: 4, fert: 3 }, { bug: 'moth', kin: 'midge', c: ['#a0d8e8', '#ffffff', '#4a88b0'] }, { helps: 1 }),
       S('Sandhopper', 'bug', 45, { armor: 2, speed: 2, fert: 3 }, { bug: 'beetle', kin: 'bucket', c: ['#f0b088', '#ffe0d0', '#a04a5a'] }, { mix: 'Toy bucket × sandhopper' }),
       S('Pebbleback', 'herb', 14, { size: 4, armor: 6, gut: 2, bite: 2, heat: 1, detox: 1 }, g('puff', 'beak', 'bead', 'none', 'web', 'fore', 'hide', 'stub', ['#4aa6a2', '#f0e8c0', '#2a5a70'], 0, 0, { feat: 'cairn' })),

@@ -16,7 +16,7 @@ const TRAITS = {
   fert:   ['Fertility', '9% more young each turn. Young also depend on food in store: a full larder more than doubles a hungry one'],
 };
 
-/* ---- Parts. t = traits, up = what one upgrade level adds, cost = upkeep, lv = lineage level that unlocks it ---- */
+/* ---- Parts. t = traits, up = what one upgrade level adds, cost = upkeep, lv = lineage level that unlocks it (from 2 on, GIFTS below has the last word) ---- */
 const P = (name, lv, cost, t, upName, up, note, extra) => ({ name, lv, cost, t, upName, up, note, ...extra });
 const PARTS = {
   body: {
@@ -121,14 +121,14 @@ const HEAVY = 'Too heavy to fly with', CLASH = [
   ['tail.train tail.fan', 'arms.spade', 'Will not fit down a burrow with'],
 ];
 function clash(parts, slot, id) { const k = slot + '.' + id; for (const [a, b, why] of CLASH) for (const [m, n] of [[a, b], [b, a]]) if (m.split(' ').includes(k)) { const hit = n.split(' ').find(x => { const [s, i] = x.split('.'); return s !== slot && parts[s] === i; }); if (hit) { const [s, i] = hit.split('.'); return `${why} ${PARTS[s][i].name.toLowerCase()}`; } } return ''; }
-const budget = lv => 9 + Math.min(9, Math.floor(lv / 3));
+const budget = lv => 9 + Math.min(9, Math.floor(lv / 4));
 const spent = parts => Object.keys(parts).reduce((n, s) => n + PARTS[s][parts[s]].cost, 0);
 
 const FOUNDERS = [
   { name: 'Tufflet', diet: 'herb', line: 'A nervous puff that out-breeds its problems', parts: { body: 'puff', mouth: 'molar', eyes: 'bead', ears: 'nub', legs: 'paw', arms: 'fore', skin: 'fur', tail: 'stub' }, hue: 0, pat: 'socks', at: { tail: { s: 1.8 }, ears: { s: 1.15 } } },
   { name: 'Skerrit', diet: 'omni', line: 'Low, scaled, and usually behind you in the queue', parts: { body: 'slink', mouth: 'mixed', eyes: 'bead', ears: 'nub', legs: 'paw', arms: 'fore', skin: 'scale', tail: 'stub' }, hue: 1, pat: 'back', at: { ears: { s: .9 }, mouth: { s: 1.15 }, tail: { s: 1.35 }, eyes: { s: 1.15 } } },
   { name: 'Vesk', diet: 'carn', line: 'A small hunter with a large opinion of itself', parts: { body: 'lope', mouth: 'fang', eyes: 'bead', ears: 'nub', legs: 'paw', arms: 'fore', skin: 'hide', tail: 'stub' }, hue: 2, pat: 'mask', at: { ears: { s: 1.35 }, tail: { s: 1.6 }, mouth: { s: 1.12 } } },
-  /* unlock: the level they are offered from */
+  /* unlock: the level they came at before each was tied to a stage (PRIZES in rules.js); only old saves need it */
   { name: 'Pockets', diet: 'omni', unlock: 4, line: 'Clean paws, black mask, no conscience', parts: { body: 'puff', mouth: 'mixed', eyes: 'wide', ears: 'nub', legs: 'paw', arms: 'fore', skin: 'fur', tail: 'brush' }, hue: 10, pat: 'bandit', at: { tail: { s: 1.3 }, ears: { s: 1.2 } } },
   { name: 'Bibbet', diet: 'omni', unlock: 8, line: 'All ears and branches. Finds the ground overrated', parts: { body: 'puff', mouth: 'mixed', eyes: 'wide', ears: 'fan', legs: 'paw', arms: 'claw', skin: 'hide', tail: 'brush' }, hue: 15, pat: 'belt', at: { tail: { s: 1.5 }, ears: { s: 1.15 } } },
   { name: 'Grumbo', diet: 'omni', unlock: 9, line: 'Climbs for its lunch and argues with it after', parts: { body: 'ape', mouth: 'mixed', eyes: 'bead', ears: 'nub', legs: 'paw', arms: 'claw', skin: 'hide', tail: 'stub' }, hue: 13, at: { mouth: { s: .75 }, tail: { s: .6 } } },
@@ -138,6 +138,14 @@ const FOUNDERS = [
   { name: 'Flittern', diet: 'carn', unlock: 16, line: 'A small night flier, mostly ears and nerve', parts: { body: 'strut', mouth: 'fang', eyes: 'wide', ears: 'tall', legs: 'paw', arms: 'wing', skin: 'fur', tail: 'stub' }, hue: 6, at: { ears: { s: 1.4 }, arms: { s: 1.1 } } },
   { name: 'Wicklet', diet: 'carn', unlock: 19, line: 'Long, wet, and brings its own light', parts: { body: 'slink', mouth: 'fang', eyes: 'bead', ears: 'lure', legs: 'paw', arms: 'fore', skin: 'hide', tail: 'paddle' }, hue: 18, at: { tail: { s: 1.3 }, ears: { s: 1.4, x: 1, y: -1 }, mouth: { s: .8 } }, shape: { n: [[-18, 1, 3.6], [-7, 1, 4.6], [5, .6, 4.8], [12, -.6, 4.2], [18, -2, 4.6]], leg: 2.2 } },
 ];
+/* What each lineage level brings, from level 2 on: early ones two parts, later ones a single thing with a name. +coat and =look are not parts */
+const GIFTS = `ears.tall tail.brush|arms.claw eyes.wide|legs.hoof tail.whip|mouth.beak arms.spade|body.hunch skin.feather|eyes.hunter mouth.tongue|=picnic|body.ape|ears.fan|legs.spring|+Marmalade|tail.paddle|mouth.tusk|ears.gill|legs.web|skin.quill|+Storm cloud|body.strut|tail.club|mouth.star|arms.wing|ears.antler|+Raspberry|skin.plate|eyes.comp|mouth.saber|=plan|legs.stilt|+Mint tin|ears.feeler|ears.lure|skin.slick|+Ink stain|mouth.sieve|arms.scythe|+Custard|eyes.third|tail.fan|+Pistachio|body.titan|+Old copper|+Heather|+Tar and feathers|+Beetroot|+Toast|+River stone|+Sour cherry|+Moonmilk|+Sunday best`.split('|').map(s => s[0] === '+' ? [s] : s.split(' ')), GIFT_COATS = {
+  Marmalade: ['#f08a2c', '#ffe0a0', '#8a2c34'], 'Storm cloud': ['#5c6a86', '#d8e4ec', '#f4d04c'], Raspberry: ['#c42c5c', '#ffd0d8', '#3c6a40'], 'Mint tin': ['#7cd8b8', '#f4fff4', '#b83a3a'], 'Ink stain': ['#2a2c5c', '#e8e0c8', '#5a8ad8'],
+  Custard: ['#f4d870', '#fffbe0', '#b0603c'], Pistachio: ['#a4c878', '#fbf0d8', '#8c4a6c'], 'Old copper': ['#b4643c', '#8cd0b8', '#4a2830'], Heather: ['#a888c0', '#f0e8d0', '#4c6a54'], 'Tar and feathers': ['#28242c', '#f8f4ec', '#c8503c'],
+  Beetroot: ['#7a2048', '#f0b8c0', '#5a8a3c'], Toast: ['#c8843c', '#ffecc0', '#5a3020'], 'River stone': ['#7c8c8c', '#e8f0e0', '#3c6a9a'], 'Sour cherry': ['#a01830', '#f8f0c8', '#2c4a30'], Moonmilk: ['#dcdcf4', '#ffffff', '#8a78c0'], 'Sunday best': ['#24304c', '#fff8f0', '#e85878'],
+}, WAS = {};
+/* old saves keep every part: WAS holds the level each came at before */
+GIFTS.forEach((l, i) => l.forEach(k => { const [s, id] = k.split('.'); if (id) { WAS[k] = PARTS[s][id].lv; PARTS[s][id].lv = i + 2; } }));
 /* base, belly, accent */
 const COATS = [
   { name: 'Apricot', lv: 1, c: ['#d4622e', '#fff0c8', '#5a2434'] },
@@ -424,5 +432,5 @@ const TIERS = [
 const WHEN = {'Lamp moth': 'night', 'Drain roach': 'night', 'Statuedove': 'day', 'Pineapigeon': 'day', 'Signal fox': 'night', 'Bin bandit': 'night', 'Coconoon': 'night', 'The Commuter': 'day', 'Bananape': 'day', 'Taxigator': 'night', 'Gilt moth': 'night', 'Rotweevil': 'day', 'Bramblebuck': 'day', 'Duskfang': 'night', 'Snufflemaw': 'day', 'Gloamwing': 'night', 'Briar King': 'day', 'Ember locust': 'day', 'Glass scarab': 'night', 'Dune jerrit': 'night', 'Sandwhip': 'night', 'Kettle skink': 'day', 'Sunstalker': 'day', 'Mirage wyrm': 'day', 'Foamfly': 'day', 'Sandhopper': 'night', 'Pebbleback': 'day', 'Reef stoat': 'night', 'Gull warden': 'day', 'Brinejaw': 'night', 'Drowned queen': 'night', 'Frostmidge': 'day', 'Pikling': 'day', 'Whitefoot': 'night', 'Raven duke': 'day', 'Talus wolf': 'night', 'Avalanche': 'day', 'Toadstool': 'night', 'Crabapple': 'day', 'Lunawolf': 'night', 'Pavobear': 'day', 'Sunflowl': 'day', 'Scorvulture': 'day', 'Jellyhart': 'night', 'Lobstrich': 'day', 'Kraquila': 'day', 'Ramshell': 'day', 'Pinegolin': 'night', 'Mantoth': 'day'};
 for (const b of ORDER) BIOMES[b].alt = (BIOMES[b].alt || []).map(a => a.sp ? { ...a.sp, for: a.for } : a); // stand-ins read like any other native, plus who they stand in for
 for (const d of [...Object.values(M), ...ORDER.flatMap(b => [...BIOMES[b].start, ...(BIOMES[b].alt || []), ...BIOMES[b].arrive.flatMap(a => a.slice(1))])]) if (WHEN[d.name]) d.when = WHEN[d.name];
-globalThis.DATA = { clash, budget, spent, TRAITS, PARTS, SLOTS, FOUNDERS, COATS, WEARS, DIETS, PERKS, RARITY, ACTIONS, BIOMES, ORDER, WEATHER, PHASES, TIERS, CHIMERAS: M, EVENTS };
+globalThis.DATA = { GIFTS, GIFT_COATS, WAS, clash, budget, spent, TRAITS, PARTS, SLOTS, FOUNDERS, COATS, WEARS, DIETS, PERKS, RARITY, ACTIONS, BIOMES, ORDER, WEATHER, PHASES, TIERS, CHIMERAS: M, EVENTS };
 })();

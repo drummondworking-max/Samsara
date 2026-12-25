@@ -54,7 +54,7 @@ const CHANCES = {
   bins:    { name: 'Bins put out early', act: ['feed'], text: '<b>Feed:</b> +1.2 food each, under a street lamp: hunters 50% harder.', food: 1.2, hunt: 1.5, in: 'city', left: 1, won: 'Three courses and a pizza box.' },
   oasis:   { name: 'Rain in the distance', act: ['roam'], text: '<b>Roam</b> to it: +1 food each, and your plants grow by a fifth.', food: 1, plants: 1.2, in: 'desert', left: 2, won: 'You drank until you sloshed.' },
   shade:   { name: 'One good patch of shade', act: ['hide', 'breed'], text: '<b>Hide or Breed:</b> 30% more young.', young: 1.3, in: 'desert', left: 1, won: 'Worth lying down for.', gone: 'took the shade', rival: 'herb' },
-  tidepool:{ name: 'Low tide', act: ['roam'], text: '<b>Roam:</b> +1 food each, +2 evolution, before it turns.', food: 1, xp: 2, in: 'beach', left: 1, won: 'You cleaned out the rock pools.', after: 'wrack' },
+  tidepool:{ name: 'Low tide', act: ['roam'], text: '<b>Roam:</b> +1 food each, +2 evolution, before it turns.', food: 1, xp: 2, in: 'beach', if: S => S.turn % 4 < 2 && S.weather?.id !== 'tide', left: 1, won: 'You cleaned out the rock pools.', after: 'wrack' },
   wrack:   { name: 'Seaweed on the tide line', act: ['breed', 'hide'], text: '<b>Breed or Hide</b> in it: 30% more young.', young: 1.3, in: 'beach', left: 1, won: 'Damp, salty, warm.' },
   meltpool:{ name: 'A sudden thaw', act: ['breed'], text: '<b>Breed:</b> 30% more young. The melt also feeds you: +0.5 food each.', young: 1.3, food: .5, in: 'mountain', left: 1, won: 'Born into sunshine.', after: 'slush' },
   slush:   { name: 'Bare ground under the snow', act: ['feed', 'roam'], text: '<b>Feed or Roam:</b> +0.8 food each.', food: .8, in: 'mountain', left: 1, won: 'Last year\'s grass, this year\'s dinner.' },
@@ -123,17 +123,17 @@ const BOUNTY = {
 };
 /* A form needs a trait at a threshold plus one habit. Both halves are shown to the player from turn one. */
 const FORMS = {
-  jugger: { name: 'Juggernaut', need: { armor: 10 }, perk: 'alarm', text: 'Hunters that bite you break their teeth: each one loses up to 25% of its numbers every turn it tries.' },
-  swarm:  { name: 'Living Tide', need: { fert: 9 }, perk: 'litters', text: 'Young cost no food at all.' },
-  ghost:  { name: 'Unseen', need: { stealth: 10 }, perk: 'ambush', text: 'Hide feeds you better than Roam does, no pack hunt finds you there, and the turn after hiding hunters catch 75% fewer of you.' },
-  venom:  { name: 'Death Blossom', need: { toxin: 8 }, perk: 'warn', text: 'Whatever eats one of you dies of it.' },
-  apex:   { name: 'Apex', need: { bite: 11 }, perk: 'pack', text: 'You can hunt prey of any size, and kills count double as food. No hunter dares gather a pack against you.' },
-  garden: { name: 'Gardener', need: { gut: 9 }, perk: 'seeds', text: 'Plants can never be grazed below 40%, and feed you 60% better.' },
-  court:  { name: 'Night Court', need: { sense: 10 }, perk: 'night', text: 'Nothing can hunt you at night.' },
-  weather:{ name: 'Stormborn', need: { heat: 5, cold: 5 }, perk: 'burrow', text: 'Heat and cold cannot kill you. In dangerous weather, twice as many are born.' },
-  wind:   { name: 'Windrunner', need: { speed: 11 }, perk: 'wander', text: 'Roam feeds you as well as Feed does, and halves hunting losses.' },
-  canopy: { name: 'Treetop Kin', need: { speed: 7, sense: 4 }, can: 'climb', perk: 'alarm', text: 'For climbers. While you are Size 4 or less, hunters that cannot fly catch far fewer of you, and treetops feed you half as well again.' },
-  symb:   { name: 'Symbiont', need: { immune: 7 }, perk: 'groom', text: 'Parasites leave you alone and drain your hunters instead.' },
+  jugger: { name: 'Juggernaut', way: 'Slow, and hard to kill', need: { armor: 10 }, perk: 'alarm', text: 'Hunters that bite you break their teeth: each one loses up to 25% of its numbers every turn it tries.' },
+  swarm:  { name: 'Living Tide', way: 'More young than anyone can eat', need: { fert: 9 }, perk: 'litters', text: 'Young cost no food at all.' },
+  ghost:  { name: 'Unseen', way: 'Safest where nobody looks', need: { stealth: 10 }, perk: 'ambush', text: 'Hide feeds you better than Roam does, no pack hunt finds you there, and the turn after hiding hunters catch 75% fewer of you.' },
+  venom:  { name: 'Death Blossom', way: 'Regretted by whoever bites', need: { toxin: 8 }, perk: 'warn', text: 'Whatever eats one of you dies of it.' },
+  apex:   { name: 'Apex', way: 'Mighty at the end, in danger until then', need: { bite: 11 }, perk: 'pack', text: 'You can hunt prey of any size, and kills count double as food. No hunter dares gather a pack against you.' },
+  garden: { name: 'Gardener', way: 'A full larder and a quiet life', need: { gut: 9 }, perk: 'seeds', text: 'Plants can never be grazed below 40% and feed you 60% better. Among them, hunters catch 30% fewer of you.' },
+  court:  { name: 'Night Court', way: 'Sees everything, sleeps well', need: { sense: 10 }, perk: 'night', text: 'Nothing can hunt you at night.' },
+  weather:{ name: 'Stormborn', way: 'A long road, then storms are good news', need: { heat: 5, cold: 5 }, perk: 'burrow', text: 'Heat and cold cannot kill you. In dangerous weather, twice as many are born.' },
+  wind:   { name: 'Windrunner', way: 'A short road, taken fast', need: { speed: 11 }, perk: 'wander', text: 'Roam feeds you as well as Feed does, and halves hunting losses.' },
+  canopy: { name: 'Treetop Kin', way: 'Up, and out of reach', need: { speed: 7, sense: 4 }, can: 'climb', perk: 'alarm', text: 'For climbers. While you are Size 4 or less, hunters that cannot fly catch far fewer of you, and treetops feed you half as well again.' },
+  symb:   { name: 'Symbiont', way: 'The end of ticks', need: { immune: 7 }, perk: 'groom', text: 'Parasites leave you alone and drain your hunters instead.' },
 };
 /* Opt-in risk. good/bad are the whole truth: no hidden outcomes. */
 const WAGERS = [
@@ -153,6 +153,11 @@ const WAGERS = [
   { id: 'truce', name: 'An uneasy truce', text: 'The strongest hunter is full, for now.', good: 'It leaves you alone for 6 turns', bad: 'Then it comes back half again as many', hunter: 1 },
   { id: 'sow', name: 'Sow, do not eat', text: 'Bury the best seeds instead of eating them.', good: 'In 5 turns the plants double', bad: 'It costs 1 food from each of you now', herb: 1 },
   { id: 'orphans', name: 'Foundlings', text: 'Young of a hunter, left behind. They play with yours.', good: '+5 population now', bad: 'In 6 turns 3 of them leave, and their kind gains +2 Senses', hunter: 1 },
+];
+/* The last stand: offered once a run, the first time 4 or fewer are left. Either the run turns, or it ends well */
+const STANDS = [
+  { id: 'hold', name: 'Here, and no further', text: 'Backs to the wall, young in the middle.', good: 'Hold out 3 turns and strangers join you: +5. The strongest hunter loses half its numbers', bad: 'Until then hunters press 50% harder' },
+  { id: 'walk', name: 'The long walk', text: 'They say there is a valley over the hills.', good: '3 join you on the way, and nothing hunts you for 3 turns', bad: 'One walk in two is never heard of again' },
 ];
 /* Challenges: one per founder, won by surviving a run your own way. of: the founder. tier: the least stage (0 is I). in: the only biome that counts.
    most: v(S) may never go above it. least: v(S) has to reach it. SIM.trial(S, id) reads them; c is the coat it brings. */
@@ -177,7 +182,7 @@ const GUIDE = [
   ['Cracking is loud', 'If you can crack shells and shelled prey is about, hunters come half again as hard whenever you Feed. The reward: shelled prey feeds you 60% better than it feeds anyone else.'],
   ['One good defence', 'Speed, Stealth, Armour and Toxin each keep hunters off. The best of them counts in full, the rest for far less, and none is ever perfect. Hunters answer by growing the trait that beats your best one.'],
   ['Hunters follow the herd', 'Above 14 alive, every one of you feeds more hunters. Below 14, fewer of them bother to look. They also press harder as the run goes on, and most of all by the end.'],
-  ['Full larders', 'Young need food, and well-fed parents have more of them, up to 3 turns of food each. Each evolution adds 3% more young.'],
+  ['Full larders', 'Young need food, and well-fed parents have more of them, up to 3 turns of food each. If a turn ends with the larder bare, 6% of you leave to look for food. Each evolution adds 3% more young.'],
   ['Shelled', 'From Armour 5, hunters with less Bite than your Armour catch 30% fewer of you, and their size stops helping them.'],
   ['Unseen', 'From Stealth 7, Hide raises young like a den, and the biome pays 45% less attention to you. The turn after hiding, hunters catch 70% fewer of you whatever you do.'],
   ['Flying', 'You get away from pack hunts on the ground, and those hunters catch 10% fewer of you, but you need 30% more food and raise 8% fewer young.'],
@@ -186,6 +191,7 @@ const GUIDE = [
   ['First turns', 'In the first six turns hunters take at most a third of your herd in one turn, and at most a fifth if you hide.'],
   ['Variety pays', 'An action works 15% less well the second turn in a row, 30% the third, 45% from the fourth. Hide then feeds less, Breed raises fewer, Feed gathers less, Roam teaches less.'],
   ['Worn out', 'An action that fills over two in five of your last ten turns or so wears further. This builds up over 12 turns, is milder on stage I, and waits until you know all four actions.'],
+  ['The last stand', 'The first time 4 or fewer are left, once a run, you may bet everything: hold out 3 turns against hunters that press 50% harder, or walk away, which one time in two nobody survives. Not in the last 4 turns.'],
   ['Down to a handful', 'The first time 6 or fewer are left, the survivors change: an Epic upgrade, once a run. Below 5, too few find a mate and young come at 40% the rate.'],
   ['Chances', 'On one turn in three, and late in II and III on every second or more, something nearby suits one action. The buttons count it in. It favours what you did least lately, and may lead to another.'],
   ['Challenges', 'Each founder has one, shown from your first win on II. Win it with that founder’s starting parts; paint and shape are up to you. Each brings a coat and something to wear, and every third one a new mutation for the deck.'],
@@ -193,6 +199,7 @@ const GUIDE = [
   ['Lineage levels', 'Every run brings one, won or lost, as long as it lasts 16 turns. Wins on II and III, medals and bounties bring more. Each level brings something named: a part, a coat or something to wear.'],
   ['The island', 'The first win on each of the fifteen stages brings something of its own: a new land, a new founder or a coat. The map says what. A little body room comes with every fourth lineage level.'],
   ['The island is full', 'Win all fifteen stages and one more opens in the Forest: 48 turns among the last winners of your stages. They keep their bodies and strong points, but are only as strong as the natives they replace.'],
+  ['A plan', 'From the second change on you may pick a Form to grow towards. Cards on the way come more often, stand first and carry a flag. The others are as good as ever, and you can change the plan at any change.'],
   ['Bounties', 'Three a day, once you have won a stage II. Survive the stage and do what it asks; some ask for a kind of animal, which counts at the end. Try as often as you like until midnight.'],
   ['Marks', 'Bounties pay 1, 2 or 3 marks, and each mark brings 40 experience. New coats come at 5, 15, 35 and 70 marks.'],
   ['Daily run', 'One animal, one place and one string of luck a day, the same for everybody. Your best score of the day counts: 10 a turn, 2 for each of you alive, 1 for each percent of the land, and 100 for surviving.'],
@@ -215,5 +222,5 @@ const GUIDE = [
   ['Eaten thin', 'When fewer than half the plants are left, food runs short. Roam then finds fresh ground: as much food as Feed, and the plants at home recover. An empty larder halves your young but never stops them.'],
   ['Forms', 'Once your traits are high enough for your first Form, the ability it still needs is always among your next choices. The first card is the one that leads towards your nearest Form.'],
 ];
-globalThis.RULES = { CROWN, PRIZES, TRIALS, FORMS, WAGERS, GUIDE, MUTS, FUSE, ALBUM, BOUNTY, CHANCES };
+globalThis.RULES = { STANDS, CROWN, PRIZES, TRIALS, FORMS, WAGERS, GUIDE, MUTS, FUSE, ALBUM, BOUNTY, CHANCES };
 })();

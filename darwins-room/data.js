@@ -415,7 +415,7 @@ const WEATHER = {
   heat:    { name: 'Heat dome',   line: 'Dangerous heat',                    temp: 4, grow: .6 },
   sand:    { name: 'Sandstorm',   line: 'Nobody can see',                    grow: .8, sense: -3, hurt: .02 },
   drought: { name: 'Drought',     line: 'Nothing grows',                     temp: 2, grow: .15 },
-  tide:    { name: 'King tide',   line: 'The shore floods',                  temp: -1, grow: .5, hurt: .035 },
+  tide:    { name: 'King tide',   line: 'The sea stays in, day and night',   temp: -1, grow: .5, hurt: .02 },
   redtide: { name: 'Red tide',    line: 'Plants turn poisonous',             grow: .8, toxin: 4 },
   gale:    { name: 'Gale',        line: 'Wind chill, and scent is useless',  temp: -3, sense: -2, grow: .8 },
   smog:    { name: 'Smog',        line: 'Everything edible turns bitter',    grow: .7, toxin: 3, sense: -2 },

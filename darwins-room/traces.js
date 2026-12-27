@@ -57,5 +57,5 @@ function list(S, L, cx) {
   else if (R.home) L.push({ y, z: y - 30, x: cx(x), s: home(S.biome, R.home), noShadow: 1 });
   const r = S.raise, u = r ? S.t - r.t : 0; if (r && !r.down && u > .62) { const k = (u - .62) / (LAND9 - .62); L.push({ y: y + 1, z: y - 29, x: cx(x) + round((1 - k) * 10), s: piece(S.biome), up: round((1 - k * k) * 74) + (R.home ? SIZE[R.home][1] : 0), noShadow: 1 }); }
 }
-globalThis.TRACES = { read, back, list };
+globalThis.TRACES = { read, back, list, flat };
 })();

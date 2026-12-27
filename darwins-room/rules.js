@@ -233,7 +233,7 @@ const TRIALS = {
 const GUIDE = [
   ['Pack hunts', 'One hunter gathers, then strikes the turn after next. Hide sets your Stealth against its Senses, and diggers hide best. Roam sets Speed against Speed; flyers and climbers escape those that cannot follow.'],
   ['Standing up to a pack', 'Feed stands its ground: the best of your Armour, Toxin and Bite against their Bite. Breed relies on numbers and Fertility alone.'],
-  ['Waves', 'On II and III hunters and ticks rest between strikes: grow then. A strike takes a third of you and 2 more even if you beat it, later up to 65 more. From 12 of you on, the best answer costs half at most, hunger and all, unless they remember it.'],
+  ['Waves', 'On II and III hunters and ticks rest between strikes: grow then. A strike takes a third of you and 2 more even if you beat it, later up to 65 more. The best answer costs half at most, seven in ten if you are 6 to 11, unless they remember it.'],
   ['The hard time', 'Late on II, twice on III, told 7 turns ahead. Pass it with 5 food for each of the first 20 of you and 3 for each more (2 each are eaten), or with the trait it names. Pass: an Epic upgrade, a fifth more of you. Fail: lose seven in ten and 2.'],
   ['Before a hard time', 'Your larder holds twice as much, and one upgrade in three raises the trait you lack. No pack strikes that turn or the one before, and on the day nobody hunts you. The turn after, all hunt twice as hard.'],
   ['They remember', 'On II and III, meeting a pack with 30 or more brings 3 evolution, but packs remember your last two answers there. Repeat one: it costs 60% or more, 75% on III. Under 12 they forget.'],

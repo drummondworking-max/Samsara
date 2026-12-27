@@ -11,7 +11,7 @@ export const util = (S, r, X = { xp: .22 }) => { // what a thoughtful player wei
 };
 /* A founder as the game really starts it: the sculpted shape changes traits and food, so the bare parts are not the same animal. */
 export const born = f => { if (!globalThis.CREATOR) { const U = new Proxy(function () {}, { get: (t, k) => k === Symbol.toPrimitive ? () => 0 : U, apply: () => U, construct: () => U, set: () => true }), had = globalThis.document; globalThis.document = U; globalThis.addEventListener ||= () => {}; for (const q of ['art.js', 'body.js', 'creator.js']) vm.runInThisContext(fs.readFileSync(path.join(dir, q), 'utf8'), q); globalThis.document = had; }
-  const D = CREATOR.fresh(typeof f === 'string' ? FOUNDERS.find(q => q.name === f) : f), sh = CREATOR.shapeTraits(D); return { parts: D.parts, name: D.name, coat: D.c, mod: sh.t, upAdj: sh.up, body: D.body }; };
+  const D = CREATOR.fresh(typeof f === 'string' ? FOUNDERS.find(q => q.name === f) : f), sh = CREATOR.shapeTraits(D); return { parts: D.parts, name: D.name, coat: D.c, at: D.at, pat: D.pat /* looks only: the rules never read them */, mod: sh.t, upAdj: sh.up, body: D.body }; };
 /* One starting body per niche, plus a jack of all trades. */
 export const BUILDS = {
   climber: { body: 'lope', mouth: 'molar', eyes: 'wide', ears: 'nub', legs: 'paw', arms: 'claw', skin: 'fur', tail: 'stub' },
@@ -41,7 +41,7 @@ BOTS.careful = { ...BOTS.good, act: S => { const K = ['feed', 'breed', 'hide', '
 const goal = S => S.goal ||= Object.keys(RULES.FORMS).filter(f => SIM.formOk(S, f)).sort((a, b) => SIM.formState(S, b).score - SIM.formState(S, a).score)[0];
 BOTS.aim = { ...BOTS.good, pick: (S, os) => { const f = RULES.FORMS[goal(S)], t = SIM.me(S).t, v = os.map(o => { const tr = SIM.offerTraits(S, o); return [o, o.type === 'form' ? 99 : o.type === 'perk' ? (o.id === f.perk && !S.perks[o.id] ? 9 : 0) : Object.entries(f.need).reduce((n, [k, x]) => n + Math.max(0, Math.min(tr[k] || 0, x - t[k])), 0)]; }).sort((a, b) => b[1] - a[1]); if (!v[0][1] && S.rr > 0) return null; return v[0][1] ? v[0][0] : BOTS.good.pick(S, os); } };
 export function play(bot, cfg) {
-  const S = SIM.newRun({ ...cfg, seed: R() * 2 ** 31 | 0 }), B = BOTS[bot]; S.rr = S.diet === 'omni' ? 4 : 2; S.tag = cfg.tag; let rep = {}, trace = [];
+  const S = SIM.newRun({ ...cfg, seed: R() * 2 ** 31 | 0 }), B = BOTS[bot]; S.rr = S.diet === 'omni' ? 4 : 2; S.tag = cfg.tag; if (cfg.at) { S.at = SIM.clone(cfg.at); S.pat = cfg.pat; } let rep = {}, trace = [];
   while (!S.over) {
     const a = B.act(S); rep[a] = (rep[a] || 0) + 1; const r = SIM.step(S, a); trace.push([a, r]);
     while (!S.over && S.queue.length) { const q = S.queue.shift();

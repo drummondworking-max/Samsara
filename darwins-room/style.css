@@ -551,3 +551,6 @@ u.up,u.dn{display:inline-block;width:0;height:0;border:6px solid transparent;mar
 /* the hand under the eggs */
 #nest button>canvas.hand9{position:absolute;left:50%;top:calc(100% - 6px);width:36px;z-index:3;animation:hand9 .8s steps(1) infinite,hand9in .01s 1.1s both}#nest[data-on] .hand9{display:none}@keyframes hand9{0%{translate:0 0}50%{translate:0 5px}}@keyframes hand9in{from{opacity:0}}
 @media(prefers-reduced-motion:reduce){#nest button>canvas.hand9{animation:none}}
+/* the verdict of a strike */
+.toll9{position:absolute;transform:translate(-50%,-50%);text-align:center;font:400 40px/1 var(--px);color:#fff;white-space:nowrap;animation:toll9 .22s steps(4);text-shadow:0 3px 0 #140c30,3px 0 0 #140c30,-3px 0 0 #140c30,0 -3px 0 #140c30}.toll9 b{display:block;font-weight:400;font-size:54px;color:#ffb0a4}.toll9.hit b{font-size:84px;color:#ff6a5a}.toll9 span{display:block;font-size:24px;line-height:1.25;margin-top:2px}.toll9.beaten span{font-size:30px;color:var(--gold)}.toll9.beaten b{font-size:38px}@keyframes toll9{from{scale:1.6;opacity:0}}
+@media(prefers-reduced-motion:reduce){.toll9{animation:none}}

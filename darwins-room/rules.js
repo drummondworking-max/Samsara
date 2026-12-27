@@ -92,6 +92,19 @@ const PRIZES = {
 };
 /* Deeds: counted over every run, won or lost. Each number reached is a step, and the steps bring by turns a part of an animal you have met (kept for the next run that has none to offer) and a coat.
    per: about how much one run adds, to say which is nearest. M.deeds = { packs, born, deal, up, forms: { id: 1 }, got: steps so far, owed: parts still to be handed over } */
+/* what Darwin asks for once `COMMISSION.from` stages are won, one after another. Judged at the end of any run of `turns` or more, won or lost: the animal as it is then, and how it lived. Pays experience, his remark and a jar for the Room. Rules only: earn() does not book them before there is a page that says so. Judged by SIM.asked and SIM.isIt */
+const COMMISSION = { from: 10, turns: 16, xp: 100, list: [
+  { id: 'dove',   ask: 'Something that flies, eats plants and has never hidden.', is: 'hide', can: 'fly', diet: 'herb', v: S => !S.did.hide, say: 'It let me draw it for an hour. I have never known a bird so vain.' },
+  { id: 'badger', ask: 'A hunter that digs, and was never more than 20.', is: 'peak', can: 'dig', diet: 'carn', v: S => S.peakPop < 20.5, say: 'One hole, one family, no visitors. I understand it perfectly.' },
+  { id: 'knight', ask: 'A climber with Armour 8 or more.', can: 'climb', v: (S, t) => t.armor >= 8, say: 'It fell on my hat. The hat is lost, the animal is not.' },
+  { id: 'miser',  ask: 'A hoarder that eats meat and plants, and never said yes to a wager.', can: 'hoard', diet: 'omni', v: S => !S.did.deal, say: 'It would not trade me one nut. Not for any price.' },
+  { id: 'ox',     ask: 'An eater of plants with a Bite of 10.', diet: 'herb', v: (S, t) => t.bite >= 10, say: 'It has never bitten anything. Everything seems to know that it could.' },
+  { id: 'wasp',   ask: 'A flyer with Toxin 8 or more.', can: 'fly', v: (S, t) => t.toxin >= 8, say: 'I held it for a moment. My left hand sends its regards.' },
+  { id: 'owl',    ask: 'A hunter that has bred only at dusk and night.', diet: 'carn', v: S => S.did.breed > 0 && !S.did.early, say: 'I sat up nine nights to see it. It sat up to see me.' },
+  { id: 'monk',   ask: 'A digger that has never used Roam.', can: 'dig', v: S => !S.did.roam, say: 'It has seen six yards of the world and thinks well of them.' },
+  { id: 'hare',   ask: 'Something with Speed 16 that cannot fly.', cannot: 'fly', v: (S, t) => t.speed >= 16, say: 'My drawing shows a hill. It was in front of the hill when I began.' },
+  { id: 'odd',    ask: 'Any Form, and not one mutation.', v: S => S.forms.length && !(S.mut || []).length, say: 'I shall have to write another book.' },
+] };
 const DEEDS = {
   packs: { unit: ['pack beaten', 'packs beaten'], at: [5, 20, 45, 80], per: 3 },
   born:  { unit: ['young born', 'young born'], at: [1000, 2500, 4500, 7000], per: 230 },
@@ -107,12 +120,12 @@ const DEED_COATS = [
 const CROWN = { name: 'The whole island', c: ['#4aa06a', '#ffe9a8', '#3a70c0'] };
 /* Bounties: three a day, each a stage with one condition; the harder ones also say what kind of animal. SIM.bounties(M, day) draws them, SIM.bounty(S) reads one.
    how: most/least as in TRIALS, end: only the last turn counts. who: test(S), and diet if the parts alone decide it. */
-/* danger by choice, on stages already won: up to three before a run. Each win pays `xp` more experience, and the first upgrades, one for each dare, are Rare or better; with three the first is Epic */
+/* danger by choice, on stages already won: up to three before a run. A goal a dare gives away (`is` = the dare's `frees`) or makes impossible (`not`: these dares together) is not set for that run. Each win pays DAREXP more experience, and the first upgrades, one for each dare, are Rare or better; with three the first is Epic */
 const DARES = {
   twin:  { name: 'Twin packs', text: 'Behind every pack comes a second.' },
-  bare:  { name: 'Open ground', text: 'There is nowhere to hide.', no: 'Nowhere to hide' },
+  bare:  { name: 'Open ground', text: 'There is nowhere to hide.', no: 'Nowhere to hide', frees: 'hide' },
   turn:  { name: 'Restless', text: 'Never the same action twice running.', no: 'Not twice running' },
-  small: { name: 'Small herd', text: 'Never more than 20. The others move on.', most: 20 },
+  small: { name: 'Small herd', text: 'Never more than 20. The others move on.', most: 20, frees: 'peak' },
   habit: { name: 'Set in your ways', text: 'Two habits, not four.' },
 };
 const BOUNTY = {
@@ -120,8 +133,8 @@ const BOUNTY = {
     still: { text: 'Roam 4 times at most', most: 4, v: S => S.did.roam, unit: 'roamed' },
     lean:  { text: 'Feed 5 times at most', most: 5, v: S => S.did.feed, unit: 'fed' },
     few:   { text: 'Breed 8 times at most', most: 8, v: S => S.did.breed, unit: 'bred' },
-    open:  { text: 'Hide 3 times at most', most: 3, v: S => S.did.hide, unit: 'hidden' },
-    small: { text: 'Never be more than 20', most: 20, v: S => Math.round(S.peakPop), unit: 'at most' },
+    open:  { text: 'Hide 3 times at most', is: 'hide', most: 3, v: S => S.did.hide, unit: 'hidden' },
+    small: { text: 'Never be more than 20', is: 'peak', most: 20, v: S => Math.round(S.peakPop), unit: 'at most' },
     crowd: { text: 'End with 20 or more', least: 20, end: 1, v: S => Math.round(S.sp[0].pop), unit: 'alive' },
     fuse:  { text: 'Become a fusion', least: 1, v: S => S.mut.filter(m => FUSE[m]).length, unit: 'fused' },
     deals: { text: 'Say yes to 5 wagers', least: 5, v: S => S.did.deal, unit: 'wagers' },
@@ -204,7 +217,7 @@ const STANDS = [
 /* Challenges: one per founder, won by surviving a run your own way. of: the founder. tier: the least stage (0 is I). in: the only biome that counts.
    most: v(S) may never go above it. least: v(S) has to reach it. SIM.trial(S, id) reads them; c is the coat it brings. */
 const TRIALS = {
-  tufflet:  { of: 'Tufflet', name: 'Nothing to hide', text: 'Survive stage II and use Hide 3 times at most.', tier: 1, most: 3, v: S => S.did.hide, unit: 'hidden', coat: { name: 'Brave face', c: ['#f4e6d0', '#ffffff', '#e0503c'] } },
+  tufflet:  { of: 'Tufflet', name: 'Nothing to hide', text: 'Survive stage II and use Hide 3 times at most.', is: 'hide', tier: 1, most: 3, v: S => S.did.hide, unit: 'hidden', coat: { name: 'Brave face', c: ['#f4e6d0', '#ffffff', '#e0503c'] } },
   skerrit:  { of: 'Skerrit', name: 'Table manners', text: 'Survive stage II without ever using Feed.', tier: 1, most: 0, v: S => S.did.feed, unit: 'fed', coat: { name: 'Thin air', c: ['#c8e4e0', '#f4fff8', '#4a8a94'] } },
   vesk:     { of: 'Vesk', name: 'Lone hunter', text: 'Survive stage II and use Breed 6 times at most.', tier: 1, most: 6, v: S => S.did.breed, unit: 'bred', coat: { name: 'Lone hunter', c: ['#3a3448', '#c8b8a8', '#d8483c'] } },
   pockets:  { of: 'Pockets', name: 'Yes to everything', text: 'Survive stage II and say yes to 6 wagers.', tier: 1, least: 6, v: S => S.did.deal, unit: 'wagers', coat: { name: 'Card table', c: ['#2f6a4c', '#e8e0c0', '#8a2440'] } },
@@ -213,14 +226,14 @@ const TRIALS = {
   nettock:  { of: 'Nettock', name: 'Stand still', text: 'Survive stage II. Meet every pack strike but one with Feed.', tier: 1, most: 1, v: S => S.did.ran || 0, unit: 'dodged', coat: { name: 'Rose hip', c: ['#a82c3c', '#f8c8b0', '#3a5a34'] } },
   waddock:  { of: 'Waddock', name: 'The long walk', text: 'Survive Mountain II and Roam on 16 turns.', tier: 1, in: 'mountain', least: 16, v: S => S.did.roam, unit: 'roamed', coat: { name: 'Snow blind', c: ['#e8f0ff', '#ffffff', '#f0a040'] } },
   dolmer:   { of: 'Dolmer', name: 'Quiet by day', text: 'Survive stage II and Breed only at dusk and night.', tier: 1, most: 0, v: S => S.did.early || 0, unit: 'bred by day', coat: { name: 'Truffle', c: ['#4a3830', '#c8a880', '#e8d8b8'] } },
-  flittern: { of: 'Flittern', name: 'Night shift', text: 'Survive stage II. At dawn and by day, only Hide or Breed.', tier: 1, most: 0, v: S => S.did.sun, unit: 'daylight trips', coat: { name: 'Blackout', c: ['#1c1838', '#6a5ab0', '#ffe070'] } },
+  flittern: { of: 'Flittern', name: 'Night shift', text: 'Survive stage II. At dawn and by day, only Hide or Breed.', not: ['bare', 'turn'], tier: 1, most: 0, v: S => S.did.sun, unit: 'daylight trips', coat: { name: 'Blackout', c: ['#1c1838', '#6a5ab0', '#ffe070'] } },
   wicklet:  { of: 'Wicklet', name: 'A small flame', text: 'Survive stage II and never be more than 18.', tier: 1, most: 18, v: S => Math.round(S.peakPop), unit: 'at most', coat: { name: 'Candlelight', c: ['#5a2c50', '#ffd890', '#ff8a3c'] } },
 };
 /* Every rule that is not written on a card, for the help screen. */
 const GUIDE = [
   ['Pack hunts', 'One hunter gathers, then strikes the turn after next. Hide sets your Stealth against its Senses, and diggers hide best. Roam sets Speed against Speed; flyers and climbers escape those that cannot follow.'],
   ['Standing up to a pack', 'Feed stands its ground: the best of your Armour, Toxin and Bite against their Bite. Breed relies on numbers and Fertility alone.'],
-  ['Waves', 'On II and III hunters and ticks rest between strikes: grow then. A strike takes a third of you and 2 more even if you beat it, later up to 65 more. If you are 12 or more, the best answer costs half at most, unless they remember it.'],
+  ['Waves', 'On II and III hunters and ticks rest between strikes: grow then. A strike takes a third of you and 2 more even if you beat it, later up to 65 more. From 12 of you on, the best answer costs half at most, hunger and all, unless they remember it.'],
   ['The hard time', 'Late on II, twice on III, told 7 turns ahead. Pass it with 5 food for each of the first 20 of you and 3 for each more (2 each are eaten), or with the trait it names. Pass: an Epic upgrade, a fifth more of you. Fail: lose seven in ten and 2.'],
   ['Before a hard time', 'Your larder holds twice as much, and one upgrade in three raises the trait you lack. No pack strikes that turn or the one before, and on the day nobody hunts you. The turn after, all hunt twice as hard.'],
   ['They remember', 'On II and III, meeting a pack with 30 or more brings 3 evolution, but packs remember your last two answers there. Repeat one: it costs 60% or more, 75% on III. Under 12 they forget.'],
@@ -248,7 +261,7 @@ const GUIDE = [
   ['Things to wear', 'They change nothing but your looks. Two come with lineage levels 8 and 28, one for each challenge, one after 3 daily runs and one for reaching age 2 of deep time.'],
   ['Lineage levels', 'Every run brings one, won or lost, as long as it lasts 16 turns. Wins on II and III, medals and bounties bring more. Each level brings something named: a part, a coat or something to wear.'],
   ['Deeds', 'Packs beaten, young born, wagers taken, upgrades and new Forms count over all runs, won or lost. Each step brings a part of an animal you have met or a coat, by turns. Tap what comes next to see them.'],
-  ['Dares', 'On a stage you have won, take up to three before you start. A win pays 40 more experience for each. For each, one of your first upgrades is Rare or better; with three, the first is Epic.'],
+  ['Dares', 'On a stage you have won, take up to three before you start. A win pays 40 more experience for each. For each, one of your first upgrades is Rare or better; with three, the first is Epic. A challenge or bounty that a dare gives away does not count.'],
   ['It remembers you', 'On II and III, the hunter that took most of a lost run learns against its best defence: +2 the next time there, until you win. Come as something else, or beat its pack twice in one run: a Rare upgrade.'],
   ['The island', 'The first win on each of the fifteen stages brings something of its own: a new land, a new founder or a coat. The map says what. A little body room comes with every fourth lineage level.'],
   ['The island is full', 'Win all fifteen stages and one more opens in the Forest: 48 turns among the last winners of your stages. They keep their bodies and strong points, but are only as strong as the natives they replace.'],
@@ -297,5 +310,5 @@ const GREATS = {
   mountain: { name: 'Auroray', sign: 'comes next turn: nothing hunts that night. Food for young, now.', text: 'Auroray: nothing hunts, <b>Breed</b> brings 40% more. Dawn: hunters +50%.', act: ['breed'], on: { breed: { hunt: 0, young: 1.4 } }, all: { hunt: 0 }, after: { hunt: 1.5 }, phase: 3 },
 };
 const DAREXP = 40;
-globalThis.RULES = { DARES, DAREXP, DEEDS, DEED_COATS, HARD, DUETS, GREATS, STANDS, CROWN, PRIZES, TRIALS, FORMS, WAGERS, GUIDE, MUTS, FUSE, ALBUM, BOUNTY, CHANCES };
+globalThis.RULES = { COMMISSION, DARES, DAREXP, DEEDS, DEED_COATS, HARD, DUETS, GREATS, STANDS, CROWN, PRIZES, TRIALS, FORMS, WAGERS, GUIDE, MUTS, FUSE, ALBUM, BOUNTY, CHANCES };
 })();

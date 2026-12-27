@@ -1,7 +1,7 @@
 /* Darwin's Room: the ecosystem. Pure state in, state out; no DOM. State is plain JSON so it can be cloned and saved. */
 (() => {
 const { TRAITS, PARTS, PERKS, RARITY, ACTIONS, BIOMES, ORDER, WEATHER, TIERS, EVENTS, FOUNDERS, WEARS } = DATA;
-const { FORMS, WAGERS, MUTS, FUSE, ALBUM, BOUNTY, CHANCES, TRIALS, GREATS, DUETS, HARD, DEEDS, DEED_COATS, DARES } = RULES;
+const { FORMS, WAGERS, MUTS, FUSE, ALBUM, BOUNTY, CHANCES, TRIALS, GREATS, DUETS, HARD, DEEDS, DEED_COATS, DARES, COMMISSION } = RULES;
 const TK = Object.keys(TRAITS);
 const clamp = (x, a, b) => x < a ? a : x > b ? b : x;
 const clone = o => { if (!o || typeof o !== 'object') return o; if (Array.isArray(o)) { const n = o.length, c = new Array(n); for (let i = 0; i < n; i++) c[i] = clone(o[i]); return c; } const c = {}; for (const k in o) { const v = o[k]; if (v !== undefined) c[k] = v && typeof v === 'object' ? clone(v) : v; } return c; }; // plain data only; several times as fast as going through JSON
@@ -320,7 +320,7 @@ function step(S, action, dry) {
   /* fairness: hunters and parasites together can never take more than 50% in a turn, or 65% when a pack hunt lands */
   { const most = Y.pop * KN.tick; if (R.parasites > most) { loss.set(Y, loss.get(Y) - R.parasites + most); R.parasites = most; } } // ticks weaken a herd, they do not wipe it out
   if (S.turn < 6) { const h = R.eatenBy.reduce((n, e) => n + e.n, 0), most = Y.pop * (action === 'hide' ? .2 : 1 / 3); if (h > most) { loss.set(Y, loss.get(Y) - h + most); for (const e of R.eatenBy) e.n *= most / h; } } // the first strikes teach, they do not end the run
-  const hunted = R.eatenBy.reduce((n, e) => n + e.n, 0), cap = Y.pop * (big < 0 ? KN.cap0 : !S.tier ? .65 : Y.pop >= KN.many && suits(S, big, env).includes(action) ? wise(S, action) ? KN['wise' + S.tier] : KN.half : KN.cap), tot = hunted + R.parasites;
+  const suited = big >= 0 && S.tier && Y.pop >= KN.many && suits(S, big, env).includes(action), hunted = R.eatenBy.reduce((n, e) => n + e.n, 0), cap = Y.pop * (big < 0 ? KN.cap0 : !S.tier ? .65 : suited ? wise(S, action) ? KN['wise' + S.tier] : KN.half : KN.cap), tot = hunted + R.parasites;
   if (tot > cap) { const k = cap / tot; for (const e of R.eatenBy) e.n *= k; R.parasites *= k; loss.set(Y, cap); }
 
   /* you feed */
@@ -417,6 +417,7 @@ function step(S, action, dry) {
     }
   }
   const huntedFinal = R.eatenBy.reduce((n, e) => n + e.n, 0);
+  if (suited) { const own = R.hunger + R.exposure, k = own && clamp((cap - huntedFinal - R.parasites) / own, 0, 1); if (k < 1) { R.hunger *= k; R.exposure *= k; } } // for the best answer the cap holds for everything, hunger and weather too
   Y.pop = Math.max(0, Y.pop + births - huntedFinal - R.parasites - R.hunger - R.exposure);
   if (heads(S) < 2 && has(S, 'phoenix') && !S.ash) { S.ash = 1; Y.pop = 8; S.food = Math.max(S.food, 16); S.quiet = S.turn + 5; S.hunt = big < 0 ? null : S.hunt; R.rise = 1; R.food = S.food; ev.push({ type: 'good', rise: 1, text: '<b>Out of the ashes, eight of you.</b> Once is all there is.' }); }
   if (dare(S, 'small') && Y.pop > DARES.small.most) { const n = Math.round(Y.pop) - DARES.small.most; Y.pop = DARES.small.most; if (n) ev.push({ type: 'calm', text: `<b>${n}</b> ${n > 1 ? 'move' : 'moves'} on: ${DARES.small.most} is all you dared.` }); }
@@ -498,8 +499,13 @@ function age(S, ev) {
   ev.unshift({ type: 'bad', age: S.age, text: `<b>Age ${S.age} of deep time.</b> Every hunter gains 1 ${n}, and they take half as much again. Food is 15% scarcer, litters 7% smaller.` });
 }
 /* How a challenge stands: { have, need, most, lost, done }. lost: it cannot be won any more in this run. done only once the run is won. */
+/* a goal that a dare of this run gives away, or that they make impossible, is not one */
+const freed = (S, q) => !!S.dares && ((!!q.is && S.dares.some(k => DARES[k]?.frees === q.is)) || (!!q.not && q.not.every(k => dare(S, k))));
+/* Darwin's commission: the one he waits for, or null; and whether this run's animal is it */
+const asked = M => Object.keys(M.medals || {}).filter(k => M.medals[k]).length < COMMISSION.from ? null : COMMISSION.list.find(q => !M.asked?.[q.id]) || null;
+const isIt = (S, q) => { const Y = me(S), a = abil(S, Y); return !!S.did && S.turn >= COMMISSION.turns && !freed(S, q) && (!q.can || !!a[q.can]) && (!q.cannot || !a[q.cannot]) && (!q.diet || S.diet === q.diet) && !!q.v(S, Y.t); };
 function trial(S, id) {
-  const q = TRIALS[id]; if (!S.did || S.first !== q.of) return null;
+  const q = TRIALS[id]; if (!S.did || S.first !== q.of || freed(S, q)) return null;
   const have = q.v(S), cap = q.most !== undefined, lost = S.deep || S.tier < q.tier || (q.in && S.biome !== q.in) || (cap && have > q.most) || S.over === 'extinct';
   return { have, need: cap ? q.most : q.least, most: cap, lost: !!lost, done: !lost && S.over === 'won' && (cap || have >= q.least) };
 }
@@ -532,7 +538,7 @@ const bountyFor = (M, key, biome, tier) => { const B = bounties(M, key), i = B ?
 const bountyText = q => `${BOUNTY.how[q.how].text}${q.who ? `, as ${BOUNTY.who[q.who].name}` : ''}`;
 /* How the bounty of this run stands: as trial(), and who: are you the animal it asks for? */
 function bounty(S) {
-  const b = S.bounty, q = b && BOUNTY.how[b.how], w = b && BOUNTY.who[b.who]; if (!q) return null; if (!S.mut) S.mut = [];
+  const b = S.bounty, q = b && BOUNTY.how[b.how], w = b && BOUNTY.who[b.who]; if (!q || freed(S, q)) return null; if (!S.mut) S.mut = [];
   const have = q.v(S), cap = q.most !== undefined, who = !w || !!w.test(S, abil(S, me(S))), lost = (cap && have > q.most) || S.over === 'extinct';
   return { have, need: cap ? q.most : q.least, most: cap, end: !!q.end, unit: q.unit, who, as: w ? w.name : '', text: bountyText(b), n: b.n, lost, done: !lost && who && S.over === 'won' && (cap || have >= q.least) };
 }
@@ -939,5 +945,5 @@ function ahead(S) {
 /* Hunting pressure on you right now, for intent display. */
 function threats(S, action) { return forecast(S, action || 'feed').eatenBy.filter(e => e.n > .08).sort((a, b) => b.n - a.n); }
 
-globalThis.SIM = { dare, daresAt, COUNTER, deeds, nextDeed, toKeep, wise, hard, think, duets, duetOf, spell, great, spent, release, nutty, BINS, bins, NUTS, nuts, strangers, longest, callers, call, water, WATER, slope, SNOW, stand, stands: () => RULES.STANDS.map(w => w.id), ahead, toward, steps, paths, asks, aim, tide, swims, grand, heir, tale, bodyAt, earn, renew, gifts, isle, friend, home, levelCoats, promises, answer, breaks, bounties, bountyFor, bountyText, bounty, coatsOf, lesson, banned, fused, fusions, trial, wild, score, daily, record, worn, value, gauge, has, mutOk, fuseState, nearFuse, awake, abil, access, opens, tax, slots, LIMIT, SHELL, strike, newRun, step, offers, take, skip, invaders, invade, accept, forecast, threats, grazed, attention, dominion, need, foodCap, heads, me, edge, envOf, exposure, formState, formOk, offerTraits, eats, clone, rnd, TK, buildTraits };
+globalThis.SIM = { freed, asked, isIt, dare, daresAt, COUNTER, deeds, nextDeed, toKeep, wise, hard, think, duets, duetOf, spell, great, spent, release, nutty, BINS, bins, NUTS, nuts, strangers, longest, callers, call, water, WATER, slope, SNOW, stand, stands: () => RULES.STANDS.map(w => w.id), ahead, toward, steps, paths, asks, aim, tide, swims, grand, heir, tale, bodyAt, earn, renew, gifts, isle, friend, home, levelCoats, promises, answer, breaks, bounties, bountyFor, bountyText, bounty, coatsOf, lesson, banned, fused, fusions, trial, wild, score, daily, record, worn, value, gauge, has, mutOk, fuseState, nearFuse, awake, abil, access, opens, tax, slots, LIMIT, SHELL, strike, newRun, step, offers, take, skip, invaders, invade, accept, forecast, threats, grazed, attention, dominion, need, foodCap, heads, me, edge, envOf, exposure, formState, formOk, offerTraits, eats, clone, rnd, TK, buildTraits };
 })();

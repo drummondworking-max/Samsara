@@ -95,15 +95,15 @@ const PRIZES = {
 /* what Darwin asks for once `COMMISSION.from` stages are won, one after another. Judged at the end of any run of `turns` or more, won or lost: the animal as it is then, and how it lived. Pays experience, his remark and a jar for the Room. Rules only: earn() does not book them before there is a page that says so. Judged by SIM.asked and SIM.isIt */
 const COMMISSION = { from: 10, turns: 16, xp: 100, list: [
   { id: 'dove',   ask: 'Something that flies, eats plants and has never hidden.', is: 'hide', can: 'fly', diet: 'herb', v: S => !S.did.hide, say: 'It let me draw it for an hour. I have never known a bird so vain.' },
-  { id: 'badger', ask: 'A hunter that digs, and was never more than 15.', is: 'peak', can: 'dig', diet: 'carn', v: S => S.peakPop < 15.5, say: 'One hole, one family, no visitors. I understand it perfectly.' },
+  { id: 'badger', ask: 'A hunter that digs, and was never more than 20.', is: 'peak', can: 'dig', diet: 'carn', v: S => S.peakPop < 20.5, say: 'One hole, one family, no visitors. I understand it perfectly.' },
   { id: 'knight', ask: 'A climber with Armour 8 or more.', can: 'climb', v: (S, t) => t.armor >= 8, say: 'It fell on my hat. The hat is lost, the animal is not.' },
   { id: 'miser',  ask: 'A hoarder that eats meat and plants, and never said yes to a wager.', can: 'hoard', diet: 'omni', v: S => !S.did.deal, say: 'It would not trade me one nut. Not for any price.' },
   { id: 'ox',     ask: 'An eater of plants with a Bite of 10.', diet: 'herb', v: (S, t) => t.bite >= 10, say: 'It has never bitten anything. Everything seems to know that it could.' },
   { id: 'wasp',   ask: 'A flyer with Toxin 8 or more.', can: 'fly', v: (S, t) => t.toxin >= 8, say: 'I held it for a moment. My left hand sends its regards.' },
   { id: 'owl',    ask: 'A hunter that has bred only at dusk and night.', diet: 'carn', v: S => S.did.breed > 0 && !S.did.early, say: 'I sat up nine nights to see it. It sat up to see me.' },
   { id: 'monk',   ask: 'A digger that has never used Roam.', can: 'dig', v: S => !S.did.roam, say: 'It has seen six yards of the world and thinks well of them.' },
-  { id: 'hare',   ask: 'Something with Speed 12 that cannot fly.', cannot: 'fly', v: (S, t) => t.speed >= 12, say: 'My drawing shows a hill. It was in front of the hill when I began.' },
-  { id: 'odd',    ask: 'Any Form, with a mutation or fusion on top.', v: S => S.forms.length && (S.mut || []).length, say: 'I shall have to write another book.' },
+  { id: 'hare',   ask: 'Something with Speed 16 that cannot fly.', cannot: 'fly', v: (S, t) => t.speed >= 16, say: 'My drawing shows a hill. It was in front of the hill when I began.' },
+  { id: 'odd',    ask: 'Any Form, and not one mutation.', v: S => S.forms.length && !(S.mut || []).length, say: 'I shall have to write another book.' },
 ] };
 const DEEDS = {
   packs: { unit: ['pack beaten', 'packs beaten'], at: [5, 20, 45, 80], per: 3 },
@@ -227,7 +227,7 @@ const TRIALS = {
   waddock:  { of: 'Waddock', name: 'The long walk', text: 'Survive Mountain II and Roam on 16 turns.', tier: 1, in: 'mountain', least: 16, v: S => S.did.roam, unit: 'roamed', coat: { name: 'Snow blind', c: ['#e8f0ff', '#ffffff', '#f0a040'] } },
   dolmer:   { of: 'Dolmer', name: 'Quiet by day', text: 'Survive stage II and Breed only at dusk and night.', tier: 1, most: 0, v: S => S.did.early || 0, unit: 'bred by day', coat: { name: 'Truffle', c: ['#4a3830', '#c8a880', '#e8d8b8'] } },
   flittern: { of: 'Flittern', name: 'Night shift', text: 'Survive stage II. At dawn and by day, only Hide or Breed.', not: ['bare', 'turn'], tier: 1, most: 0, v: S => S.did.sun, unit: 'daylight trips', coat: { name: 'Blackout', c: ['#1c1838', '#6a5ab0', '#ffe070'] } },
-  wicklet:  { of: 'Wicklet', name: 'A small flame', text: 'Survive stage II and never be more than 18.', is: 'peak', tier: 1, most: 18, v: S => Math.round(S.peakPop), unit: 'at most', coat: { name: 'Candlelight', c: ['#5a2c50', '#ffd890', '#ff8a3c'] } },
+  wicklet:  { of: 'Wicklet', name: 'A small flame', text: 'Survive stage II and never be more than 18.', tier: 1, most: 18, v: S => Math.round(S.peakPop), unit: 'at most', coat: { name: 'Candlelight', c: ['#5a2c50', '#ffd890', '#ff8a3c'] } },
 };
 /* Every rule that is not written on a card, for the help screen. */
 const GUIDE = [

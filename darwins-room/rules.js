@@ -146,6 +146,8 @@ const DUETS = [
 ];
 /* Opt-in risk. good/bad are the whole truth: no hidden outcomes. */
 const WAGERS = [
+  /* once a run, from turn 12 of II and III, for a herd that has been under 10 for five turns. band: who joins, how many it takes, in how many turns */
+  { id: 'band', name: 'The lost ones', text: 'Ten of your kind, scattered long ago, stand at the edge.', good: '+10 population now. Be 12 or more in 3 turns, for an Epic upgrade', bad: 'They eat half the larder. Fewer than 12 then, and half of you leave', band: [10, 12, 3] },
   { id: 'carcass', name: 'Carcass in the open', text: 'A huge meal, in plain sight.', good: '+2 food for each of you. It keeps for 5 turns', bad: 'The strongest hunter gains +2 Senses' },
   { id: 'contest', name: 'Contested ground', text: 'Hold the best land in the biome.', good: 'An Epic upgrade after 3 turns, if at least 10 of you hold it', bad: 'Hunters come for you 60% harder until then', min: 10 },
   { id: 'fever', name: 'Fever grove', text: 'The sick who recover never sicken again.', good: '+3 Immunity, +1 Detox', bad: 'Lose a fifth of your population now' },
@@ -200,6 +202,7 @@ const GUIDE = [
   ['First turns', 'In the first six turns hunters take at most a third of your herd in one turn, and at most a fifth if you hide.'],
   ['Variety pays', 'An action works 15% less well the second turn in a row, 30% the third, 45% from the fourth. Hide then feeds less, Breed raises fewer, Feed gathers less, Roam teaches less.'],
   ['Worn out', 'An action that fills over two in five of your last ten turns or so wears further. This builds up over 12 turns, is milder on stage I, and waits until you know all four actions.'],
+  ['The lost ones', 'From turn 12 of II and III, a herd under 10 for five turns may take in ten strangers, once a run. They eat half the larder. Be 12 or more in 3 turns for an Epic upgrade, or half of you leave.'],
   ['The last stand', 'The first time 4 or fewer are left, once a run, you may bet everything: hold out 3 turns against hunters that press 50% harder, or walk away, which one time in two nobody survives. Not in the last 4 turns. Once that is spent and 3 or fewer are left, you may let them go: it earns as much as playing on.'],
   ['Down to a handful', 'The first time 6 or fewer are left, the survivors change: an Epic upgrade, once a run. Below 5, too few find a mate and young come at 40% the rate.'],
   ['Chances', 'On one turn in three, and late in II and III on every second or more, something nearby suits one action. The buttons count it in. It favours what you did least lately, and may lead to another.'],

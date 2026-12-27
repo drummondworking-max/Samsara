@@ -438,6 +438,9 @@ function step(S, action, dry) {
   if (heads(S) < 2) { S.over = 'extinct'; return R; }
   if (S.turn >= S.max) { if (!S.deep) { S.over = 'won'; return R; } age(S, ev); }
 
+  S.low = heads(S) < 10 ? (S.low || 0) + 1 : 0;
+  if (S.band && S.turn >= S.band.at) { const n = S.band.n, won = heads(S) >= n; S.band = null; if (won) { S.queue.push({ q: 'level', why: 'The lost ones stayed', rar: 2 }); ev.push({ type: 'good', text: '<b>They stayed.</b> You are one herd again. An Epic upgrade is yours.' }); (R.marks ||= []).push(['They stayed', `${heads(S)} alive`]); tell(S, 8, 'band', 'Took in the lost ones, and became one herd'); }
+    else { const l = Y.pop / 2; Y.pop -= l; S.deaths.wager += l; ev.push({ type: 'bad', text: `<b>Too few.</b> The lost ones move on, and take some of yours: <b>−${Math.round(l)}</b>.` }); tell(S, 8, 'band', 'Took in the lost ones, and could not keep them'); if (heads(S) < 2) { S.over = 'extinct'; return R; } } }
   if (S.vigil && S.turn >= S.vigil) { S.vigil = 0; Y.pop += 5; const h = S.sp.filter(s => s.kind === 'carn' && s.pop > 1).sort((a, b) => b.pop * b.t.bite - a.pop * a.t.bite)[0]; if (h) h.pop /= 2; ev.push({ type: 'good', text: `<b>They held.</b> Strangers join those who would not run: <b>+5</b>.${h ? ` <b>${h.name}</b> loses half its numbers.` : ''}` }); (R.marks ||= []).push(['They held', `${heads(S)} alive`]); tell(S, 9, 'stand', 'Stood their ground when only a few were left, and held'); }
   if (S.grand && S.turn >= S.max - 16 && S.turn < S.max - 4 && S.turn % 4 === 0 && strangers(S).length) S.queue.push({ q: 'kin' });
   if (heads(S) <= KN.last && !S.stand && !S.tut && S.turn < S.max - 4) { S.stand = S.turn; S.queue.push({ q: 'stand' }); }
@@ -447,6 +450,7 @@ function step(S, action, dry) {
   for (const m of [.25, .4, .55]) if (R.dom >= m && !S.miles.includes(m)) { S.miles.push(m); S.queue.push({ q: 'level', why: `You hold ${Math.round(m * 100)}% of the biome`, rar: m > .5 ? 2 : 1 }); }
   while (S.xp >= need(S)) { S.xp -= need(S); S.level++; S.queue.push({ q: 'level' }); }
   if (S.arrivals.length && S.turn >= S.arrivals[0]) { S.arrivals.shift(); S.queue.push({ q: 'arrive', n: 2 - S.arrivals.length }); }
+  else if (S.tier && !S.tut && S.low >= 5 && S.turn >= 12 && S.turn < S.max - 8 && !S.seen.includes('band') && !S.vigil && !(S.away > S.turn)) { S.seen.push('band'); S.nextWager = S.turn + 6; S.queue.push({ q: 'wager', id: 'band' }); }
   else if (S.turn >= Math.max(S.nextWager, S.known ? 8 : 0) /* a first run learns its actions first */ && S.turn < S.max - 4) { S.nextWager = S.turn + 6; const w = drawWager(S); if (w) S.queue.push({ q: 'wager', id: w }); }
   return R;
 }
@@ -581,6 +585,7 @@ function promises(S) {
     if (d.id === 'rob' && s) add(d.id, 0, `<b>${s.name}</b> knows who robbed it. Next turn it gathers a pack: <b class="bad">+2 Bite</b>.`);
     if (d.id === 'orphans') add(d.id, 0, `Three foundlings go home next turn: <b class="bad">−3</b>.${s ? ` <b>${s.name}</b> gains +2 Senses.` : ''}`);
   }
+  if (S.band) { const n = S.band.at - S.turn; add('band', heads(S) >= S.band.n, `<b>Be ${S.band.n} or more ${n > 1 ? `in ${n} turns` : 'after this turn'}</b>, or half of you leave.`); }
   if (S.vigil > S.turn) { const n = S.vigil - S.turn; add('vigil', 1, `<b>Hold out${n > 1 ? ` ${n} more turns` : ' this one turn'}</b>, and 5 strangers join you.`); }
   if (S.grand && S.turn === S.max - 5) { const n = strangers(S).length; add('night', 0, `<b>The longest night</b> begins next turn: 4 turns, few young, and ${n ? `<b class="bad">${n} who do not know you yet</b>, all at once` : 'nobody left who does not know you'}.`); }
   if (S.away === S.turn + 1) add('away', 0, 'Hunters find the valley next turn.');
@@ -836,7 +841,7 @@ function invaders(S, n) {
 function invade(S, d) { const s = addSp(S, d, TIERS[S.tier].boost); s.t.speed += 0; s.base = d.pop; add(S.bonus, d.gift); sync(S); return s; }
 
 function drawWager(S) {
-  const Y = me(S), ok = WAGERS.filter(w => !S.seen.includes(w.id) && (!w.min || Y.pop >= w.min) && (!w.apex || (S.arrivals.length === 1 && S.arrivals[0] - S.turn > 6)) && (!w.herb || S.diet !== 'carn') && (!w.hunter || (!S.truce && S.sp.some(s => s.kind === 'carn' && s.pop > 1))) && (!w.rival || S.sp.some(s => s.kind === 'omni' && s.pop > 1)) && (!w.need || Object.entries(w.need).every(([k, v]) => Y.t[k] >= v)));
+  const Y = me(S), ok = WAGERS.filter(w => !w.band && !S.seen.includes(w.id) && (!w.min || Y.pop >= w.min) && (!w.apex || (S.arrivals.length === 1 && S.arrivals[0] - S.turn > 6)) && (!w.herb || S.diet !== 'carn') && (!w.hunter || (!S.truce && S.sp.some(s => s.kind === 'carn' && s.pop > 1))) && (!w.rival || S.sp.some(s => s.kind === 'omni' && s.pop > 1)) && (!w.need || Object.entries(w.need).every(([k, v]) => Y.t[k] >= v)));
   if (!ok.length) return null; const w = pick(S, ok); S.seen.push(w.id); return w.id;
 }
 /* the last stand. false: nobody arrived */
@@ -856,6 +861,7 @@ function accept(S, id) {
   switch (id) {
     case 'carcass': S.food += Y.pop * 2; S.feast = S.turn + 5; if (top) top.t.sense += 2; break;
     case 'contest': S.contest = 3; break;
+    case 'band': { const [j, n, t] = WAGERS.find(w => w.id === id).band; Y.pop += j; S.food *= .5; S.cache *= .5; S.band = { n, at: S.turn + t }; break; }
     case 'fever': { const n = Y.pop * .2; Y.pop -= n; S.deaths.wager += n; add(S.bonus, { immune: 3, detox: 1 }); break; }
     case 'warren': Y.pop += 4; for (const s of S.sp) if (s.kind === 'para') s.pop *= 2; break;
     case 'fallow': S.fallow = 4; S.queue.push({ q: 'level', why: 'Lean seasons', rar: 1 }); break;

@@ -851,7 +851,7 @@ function take(S, o) {
   else if (o.type === 'perk') { const p = S.perks[o.id] ||= { n: 0, v: 0 }; p.n++; p.v += RARITY[o.rar].m / (PERKS[o.id].min ? RARITY[PERKS[o.id].min].m : 1); }
   else { const tr = offerTraits(S, o), tx = tax(S, tr); add(S.bonus, tr); add(S.bonus, tx); if (o.type === 'part') { S.dev[o.slot] = (S.dev[o.slot] || 0) + 1; S.lvl[o.slot] = S.lvl[o.slot] || 0; S.show ||= {}; S.show[o.slot] = (S.show[o.slot] || 0) + 1 + o.rar * .5; } }
   if (o.type === 'form' || (o.type === 'mut' && FUSE[o.id])) S.big = o.id; // the newest Form or fusion leads the drawing; a plain mutation leaves that as it is
-  S.last = o.type === 'part' ? o.slot : o.type === 'perk' ? 'perk:' + o.id : o.type === 'mut' ? 'mut:' + o.id : S.last; // what the eye should go to
+  S.last = o.type === 'part' ? o.slot : o.type === 'perk' ? 'perk:' + o.id : o.type === 'mut' ? 'mut:' + o.id : o.type === 'acclim' ? o.k : S.last; // what the eye should go to
   sync(S); if (S.kin) S.kin.push([S.turn, o.type, o.type === 'part' ? o.slot : o.id || o.trait || '', o.rar || 0, TK.map(k => Math.round(me(S).t[k] * 10) / 10)]);
   if (o.type === 'form') tell(S, 9, 'form' + o.id, `Became ${FORMS[o.id].name}`); else if (o.type === 'mut') tell(S, ...FUSE[o.id] ? [8.5, 'fuse', `Fused into something new: ${FUSE[o.id].name}`] : [5, 'mut', `Changed for good: ${MUTS[o.id].name}`]); else if (o.type === 'perk') { if (S.perks[o.id].n === 1) tell(S, 3 + o.rar * .5, 'perk', `Learned ${PERKS[o.id].name}`); } else if (o.type === 'part' && o.slot !== 'body') tell(S, 2.5 + o.rar * .5, 'part', `Grew finer ${PARTS[o.slot][S.parts[o.slot]].name.toLowerCase()}`);
 }

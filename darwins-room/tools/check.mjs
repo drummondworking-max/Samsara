@@ -219,4 +219,5 @@ for (let i = 0; i < 40; i++) { const S = mk('climber', { biome: ORDER[i % 5], ti
 { const l = (await import('fs')).readFileSync(new URL('../sim.js', import.meta.url), 'utf8').split('\n').find(q => q.startsWith('const KN = ')).split('...')[0], k = [...l.matchAll(/[{,] (\w+):/g)].map(m => m[1]); for (const q of new Set(k)) ok(k.indexOf(q) === k.lastIndexOf(q), `the knob ${q} is defined twice`); ok(k.length > 100, 'knobs read'); }
 /* a name nobody has defined only fails when its line is played */
 for (const t of (await import('./undef.mjs')).undef()) (await import('./undef.mjs')).known(t) ? console.log('known', t) : ok(false, t);
+for (const f of (await import('fs')).readdirSync(new URL('..', import.meta.url)).filter(f => /\.(js|css|html)$/.test(f))) ok(!/^(<{7} |={7}$|>{7} )/m.test((await import('fs')).readFileSync(new URL('../' + f, import.meta.url), 'utf8')), 'conflict marker left in ' + f);
 console.log(`${n - bad} of ${n} checks passed`); process.exit(bad ? 1 : 0);

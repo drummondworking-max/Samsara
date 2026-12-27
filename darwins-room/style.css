@@ -357,7 +357,7 @@ u.up,u.dn{display:inline-block;width:0;height:0;border:6px solid transparent;mar
 /* the road to a Form: pips that fill, and a flag at the end */
 .way{display:inline-flex;align-items:center;gap:4px;margin-left:auto;flex:none}.way i{width:15px;height:13px;background:#0008;box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--gold) 60%,transparent)}.way i.full{background:var(--gold)}.way i.soon{background:color-mix(in srgb,var(--gold) 55%,transparent);animation:soon .8s steps(2) infinite alternate}.way i.new{animation:pip .5s steps(6) calc(.45s + var(--i)*.25s) both}.way .px-i{margin-left:1px}@keyframes soon{to{background:#0006}}@keyframes pip{0%{background:#0006;transform:none}40%{background:#fff;transform:scale(1.7)}100%{background:var(--gold);transform:none}}
 #plan{display:flex;align-items:center;justify-content:center;gap:12px;white-space:nowrap}#plan #way{min-width:0;display:flex}#plan .way{flex:0 1 auto;min-width:0}#plan .way i{flex:0 1 15px;min-width:7px}#plan:has(.way){justify-content:space-between}#plan .way,.onway .way{margin:0}.onway{display:flex;align-items:center;gap:12px;font:400 22px/1 var(--px)}.onway b{font-weight:400}.onway .way i{width:20px;height:16px}
-.card.road{padding:8px 12px 9px}.card.road h3{display:flex;align-items:center;gap:8px}.card.road>div{color:var(--dim);line-height:1.2}.card.road.on{box-shadow:inset 0 0 0 4px var(--gold)!important;background:color-mix(in srgb,var(--gold) 16%,var(--lift))}.card.road.on>div{color:var(--gold)}.rule{display:grid;flex:none}.rule p{grid-area:1/1;visibility:hidden;font-size:15px;line-height:1.3}.rule p.on{visibility:visible}
+.card.road{display:block;padding:8px 12px 9px}.card.road h3{display:flex;align-items:center;gap:8px}.card.road>div{color:var(--dim);line-height:1.2}.card.road.on{box-shadow:inset 0 0 0 4px var(--gold)!important;background:color-mix(in srgb,var(--gold) 16%,var(--lift))}.card.road.on>div{color:var(--gold)}.rule{display:grid;flex:none}.rule p{grid-area:1/1;visibility:hidden;font-size:15px;line-height:1.3}.rule p.on{visibility:visible}
 .bets{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:none}.card.bet{display:flex;flex-direction:column;gap:5px;padding:0 0 10px;text-align:left;overflow:hidden}.card.bet>*{padding-inline:10px}.card.bet>i{padding:3px 3px 0}.card.bet>i canvas{display:block;width:100%;height:auto;image-rendering:pixelated}.card.bet h3{font-size:21px;line-height:1.05;display:block}.card.bet div{font-size:15px;line-height:1.28}.card.bet.on{box-shadow:inset 0 0 0 4px var(--gold)!important}[data-q=stand] .bets{margin-top:auto}
 @media(max-aspect-ratio:1/1) and (max-height:720px){.card.bet div{font-size:14px;line-height:1.24}.card.bet h3{font-size:19px}}
 @media(prefers-reduced-motion:reduce){.way i.soon,.way i.new{animation:none}}
@@ -534,8 +534,16 @@ u.up,u.dn{display:inline-block;width:0;height:0;border:6px solid transparent;mar
 @media(max-height:480px){.wish9 canvas,.pg canvas.o9{width:auto!important;height:34dvh;align-self:center}.wish9 canvas{margin:0 auto}}
 /* creator: the line from a handle to its part */
 #handles .lead9{position:absolute;left:0;top:0;width:100%;height:100%;image-rendering:pixelated}
+<<<<<<< HEAD
 /* daybreak: how it set out, and what it became */
 .grew9{display:flex;justify-content:center;align-items:flex-end;gap:10px;flex:1 1 90px;min-height:70px;max-height:190px;align-self:stretch;margin:2px 0 6px}
 .grew9 figure{margin:0;display:grid;justify-items:center;gap:4px;font-size:14px;color:var(--dim)}.grew9 canvas{image-rendering:pixelated}.grew9 u{width:27px;height:21px;margin:0 6px 44px;background:#ffd25e;clip-path:polygon(0 33%,56% 33%,56% 0,67% 0,67% 14%,78% 14%,78% 28%,89% 28%,89% 42%,100% 42%,100% 58%,89% 58%,89% 72%,78% 72%,78% 86%,67% 86%,67% 100%,56% 100%,56% 67%,0 67%)}
 .grew9 figure:last-child{color:#ffd25e;animation:grew9 .5s .45s steps(4) both}@keyframes grew9{from{opacity:0;transform:translateY(12px)}}
 @media(prefers-reduced-motion:reduce){.grew9 figure:last-child{animation:none}}
+=======
+/* a choice: on the card the old animal steps back, and the new part is shown from close by when it has come */
+.tri .glint{animation-name:glint9}@keyframes glint9{0%,26%,54%{opacity:0}12%,40%,68%,100%{opacity:1}}.tc.on .glint{opacity:0;animation:none}
+.back9{transition:opacity .15s}.tc.on .back9,.tc.veil .back9{opacity:0}
+.new9{flex:0 1 auto;min-height:0;width:min(300px,82%);aspect-ratio:15/11;object-fit:contain;image-rendering:pixelated;background:radial-gradient(#fff2,#0000 66%);animation:new9 .4s steps(8) both}@keyframes new9{0%{scale:.55}25%{scale:1.2}50%{scale:.94}75%{scale:1.05}}
+@media(max-height:720px){.new9{width:min(180px,50%)}}@media(prefers-reduced-motion:reduce){.new9{animation:none}}
+>>>>>>> worktree-agent-a29d8c731b2851946

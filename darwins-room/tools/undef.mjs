@@ -2,7 +2,7 @@
 import { readdirSync, readFileSync, existsSync } from 'fs'; import { execSync } from 'child_process'; import { createRequire } from 'module'; import { fileURLToPath, pathToFileURL } from 'url';
 const PAGE = 'window document globalThis localStorage requestAnimationFrame cancelAnimationFrame setTimeout clearTimeout setInterval clearInterval performance navigator location Image Path2D URL Blob matchMedia getComputedStyle innerWidth innerHeight devicePixelRatio addEventListener removeEventListener AudioContext webkitAudioContext console OffscreenCanvas ImageData File fetch queueMicrotask Event CustomEvent ResizeObserver FileReader structuredClone atob btoa scrollTo NodeFilter visualViewport process'.split(' ');
 /* they work, but leak into every file: passed on to whoever owns the file; take them out here once they are declared */
-export const KNOWN = ['body.js Z'], known = t => KNOWN.includes(t.replace(/:\d+ '(.+)' is not.*/, ' $1'));
+export const KNOWN = [], known = t => KNOWN.includes(t.replace(/:\d+ '(.+)' is not.*/, ' $1'));
 export function undef(dir = fileURLToPath(new URL('..', import.meta.url))) {
   let at; for (const root of [() => dir, () => execSync('npm root -g', { encoding: 'utf8' }).trim()]) try { at ||= createRequire(pathToFileURL(root() + '/x.js')).resolve('eslint'); } catch { } if (!at) for (const p of ['/opt/node22/lib/node_modules/eslint/lib/api.js']) if (existsSync(p)) at = p;
   if (!at) return ['eslint is missing (npm i -g eslint): undefined names were NOT checked'];

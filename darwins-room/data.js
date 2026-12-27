@@ -264,7 +264,7 @@ const M = {
   watermelephant: S('Watermelephant', 'herb', 9, { size: 6, speed: 2, sense: 3, bite: 4, armor: 5, gut: 4, heat: 4 }, g('titan', 'tusk', 'bead', 'none', 'paw', 'none', 'hide', 'none', ['#86c85a', '#c4e88a', '#24603c'], 0, { mouth: { s: 1.15 } }, { trunk: 1, feat: 'melon', leg: 6, n: [[-10, 0, 9], [-6, -2, 12], [0, -3, 12], [9, -5, 7], [15, -7, 6]] }), { mix: 'Watermelon × elephant' }),
   dandelion: S('Dandelion', 'carn', 5, { size: 5, speed: 5, sense: 4, bite: 5, fert: 3, cold: 2 }, g('lope', 'fang', 'hunter', 'fluff', 'paw', 'claw', 'hide', 'whip', ['#f0b428', '#fff0b8', '#5a9a3c'], 0, { ears: { s: 1.12 } }, { feat: 'pom' }), { mix: 'Dandelion × lion' }),
   corncobra: S('Corncobra', 'carn', 5, { size: 5, speed: 5, sense: 4, bite: 5, toxin: 3, heat: 4, stealth: 2 }, g('cobra', 'fang', 'hunter', 'hood', 'none', 'none', 'cob', 'whip', ['#ffd83c', '#fff4b0', '#c06a1c'], 0, { ears: { s: 1.15 } }), { mix: 'Corn × cobra' }),
-  coralligator: S('Coralligator', 'carn', 3, { size: 9, speed: 3, sense: 4, bite: 8, armor: 6, heat: 3 }, g('croc', 'jaws', 'hunter', 'none', 'paw', 'none', 'coral', 'whip', ['#2c8a86', '#d8f0b8', '#1c5a6a'], 0, { tail: { s: 1.7 } }, { big: 1.36 }), { mix: 'Coral × alligator', apex: 1 }),
+  coralligator: S('Coralligator', 'carn', 3, { size: 9, speed: 3, sense: 4, bite: 8, armor: 6, heat: 3 }, g('croc', 'jaws', 'hunter', 'none', 'paw', 'none', 'coral', 'whip', ['#2c9a92', '#d8f0b8', '#1c5a6a'], 0, { tail: { s: .8 }, eyes: { v: -.6, s: 1.5 } }, { feat: 'reef', big: 1.36, leg: 4, n: [[-10, 0, 6], [-4, -1, 8], [3, -1, 7.6], [8, -2, 5], [11, -5, 4.4]] }), { mix: 'Coral × alligator', apex: 1 }),
   strawbeary: S('Strawbeary', 'omni', 7, { size: 5, speed: 4, sense: 5, bite: 5, armor: 2, stealth: 1, cold: 4 }, g('hunch', 'mixed', 'bead', 'nub', 'paw', 'claw', 'hide', 'stub', ['#b8744a', '#ffe0bc', '#6a3a28'], 0, 0, { feat: 'strawb' }), { mix: 'Strawberry × bear' }),
   pineapigeon: S('Pineapigeon', 'herb', 12, { size: 3, speed: 3, armor: 6, sense: 2, gut: 2, bite: 2, fert: 2 }, g('dove', 'beak', 'bead', 'none', 'web', 'wing', 'scale', 'fan', ['#f2c23c', '#fff0a0', '#b0702a'], 0, { tail: { s: .8 }, arms: { s: .95, v: 0 }, mouth: { s: .8 } }, { feat: 'pine' }), { mix: 'Pineapple × pigeon' }),
   coconoon: S('Coconoon', 'omni', 7, { size: 4, speed: 3, sense: 4, bite: 3, armor: 6, detox: 2 }, g('puff', 'mixed', 'bead', 'nub', 'paw', 'fore', 'hide', 'brush', ['#c8a27a', '#fff6e6', '#38221e'], 'bandit', { tail: { s: .7 }, ears: { s: .9 } }, { feat: 'shell' }), { mix: 'Coconut × raccoon', raid: 1 }),
@@ -361,7 +361,7 @@ const BIOMES = {
     arrive: [
       [0.2, S('Kettle skink', 'omni', 7, { size: 4, sense: 3, bite: 3, armor: 3, detox: 2, heat: 4, speed: 2 }, g('slink', 'mixed', 'bead', 'none', 'paw', 'fore', 'hide', 'none', ['#4f9a88', '#d8f0b0', '#285a5c'], 0, 0, { feat: 'kettle' }), { mix: 'Kettle × skink' }), M.watermelephant],
       [0.4, S('Sunstalker', 'carn', 5, { size: 5, speed: 6, sense: 4, bite: 4, heat: 4 }, g('strut', 'beak', 'hunter', 'none', 'stilt', 'none', 'hide', 'none', ['#8a3046', '#ffe0a8', '#5a2038'], 0, { mouth: { s: 1.35, w: .15 }, eyes: { s: 1.45, v: -.55 } }, { feat: 'sun', n: [[-8, 0, 3.6], [-3.5, 0, 6], [1, -2, 5.6], [4, -9, 3], [6.5, -15, 5]] })), M.sunflowl, M.corncobra],
-      [0.58, S('Mirage wyrm', 'carn', 3, { size: 8, speed: 4, sense: 5, bite: 7, stealth: 3, heat: 5 }, g('slink', 'fang', 'hunter', 'none', 'paw', 'none', 'hide', 'whip', ['#a06ac0', '#ffd8b0', '#6a3a90'], 0, { tail: { s: 1.5 } }, { feat: 'oasis', big: 1.44 }), { apex: 1 }), M.scorvulture],
+      [0.58, S('Mirage wyrm', 'carn', 3, { size: 8, speed: 4, sense: 5, bite: 7, stealth: 3, heat: 5 }, g('slink', 'fang', 'hunter', 'none', 'paw', 'none', 'hide', 'none', ['#a864cc', '#ffd8b0', '#6a3a90'], 0, 0, { feat: 'oasis', big: 1.3, leg: 5, n: [[-10, 1, 5], [-4, 0, 6.6], [3, -1, 6.6], [8, -4, 5], [12, -7, 5.4]] }), { apex: 1 }), M.scorvulture],
     ],
   },
   beach: {
@@ -414,7 +414,7 @@ const BIOMES = {
     ],
     arrive: [
       [0.2, S('Raven duke', 'omni', 7, { size: 3, speed: 5, sense: 6, bite: 3, detox: 3, cold: 5 }, g('dove', 'beak', 'hunter', 'none', 'paw', 'wing', 'hide', 'fan', ['#3a4060', '#6a78a0', '#262a44'], 0, { tail: { s: .7 }, arms: { s: .8 } }, { feat: 'duke' })), M.pinegolin],
-      [0.4, S('Talus wolf', 'carn', 6, { size: 5, speed: 5, sense: 5, bite: 5, cold: 5 }, g('hunch', 'fang', 'hunter', 'tall', 'paw', 'fore', 'fur', 'brush', ['#4c4a64', '#e8dcd0', '#2c2a40'], 0, { ears: { s: .72 }, mouth: { s: 1.3 } }, { feat: 'crag', leg: 12.5, n: [[-11, 1, 4.6], [-5, -.5, 5.6], [2, -2, 7], [8, -4.5, 5.4], [13, -5, 5.6]] }), { mix: 'Geode × wolf' }), M.strawbeary],
+      [0.4, S('Talus wolf', 'carn', 6, { size: 5, speed: 5, sense: 5, bite: 5, cold: 5 }, g('hunch', 'fang', 'hunter', 'tall', 'paw', 'fore', 'fur', 'brush', ['#4c4a64', '#e8dcd0', '#2c2a40'], 0, { ears: { s: .72 }, mouth: { s: 1.3 } }, { feat: 'crag', leg: 9, n: [[-9, 1.5, 4.8], [-4, 0, 5.8], [2, -2, 7.4], [7, -3.5, 5.6], [12, -4, 5.4]] }), { mix: 'Geode × wolf' }), M.strawbeary],
       [0.56, S('Avalanche', 'carn', 3, { size: 9, speed: 3, sense: 4, bite: 7, armor: 6, cold: 6 }, g('titan', 'saber', 'hunter', 'none', 'paw', 'none', 'hide', 'none', ['#3e5488', '#9cc4e8', '#58e0ff'], 0, 0, { feat: 'drift' }), { mix: 'Bear × snowslide', apex: 1 }), M.mantoth],
     ],
   },

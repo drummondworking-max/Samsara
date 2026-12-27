@@ -25,7 +25,7 @@ No build step: open `darwins-room/index.html`.
 | --- | --- |
 | `data.js`, `rules.js` | All content: parts, clashes, species, biomes, forms, wagers |
 | `sim.js` | The ecosystem. Pure state in, state out |
-| `art.js`, `body.js`, `scene.js`, `acts.js`, `ways.js`, `pack.js`, `elements.js`, `great.js` | Generated pixel sprites, 8-way creature rig, lit scene, the four actions and their second and third courses, the strike from the turn before to the quiet after, what the land does, and the great animals on stage |
+| `art.js`, `body.js`, `scene.js`, `acts.js`, `ways.js`, `pack.js`, `elements.js`, `great.js`, `traces.js` | Generated pixel sprites, 8-way creature rig, lit scene, the four actions and their second and third courses, the strike from the turn before to the quiet after, what the land does, and the great animals on stage |
 | `props.js`, `city.js`, `lands.js`, `last.js`, `map.js`, `photo.js` | Plants, scenery, the last stage, the island map and the family picture |
 | `darwin.js`, `tutorial.js`, `hatch.js` | Darwin, the family line and the guided first life, from the egg |
 | `cards.js` | What a change card shows: gains and every cost as icons, held to the rules by `tools/cards.mjs`; `tools/fits.js` tries every card on the page |
@@ -35,6 +35,7 @@ No build step: open `darwins-room/index.html`.
 | `tools/ending.js` | The end of the grand last stage as a strip of whole screens: `node tools/ending.js out.png pages=1` |
 | `tools/pall.js` | The hard time: stills of its steps, and the day as a strip: `node tools/pall.js outdir forest steps=1,4,7 ends=larder,trait,lost` |
 | `tools/tour.js` | Every place outside a turn as a contact sheet, with a save about ten runs old, and the words on each: `node tools/tour.js outdir w=360 h=640 only=stats1,guide part=1` |
+| `tools/across.js` | One land on several turns of a run, side by side: `node tools/across.js outdir lands=beach,city turns=5,15,25,35 bare=1 mark=burn` |
 | `pall.js` | The hard time, seen coming: seven steps in each land, the store and its stake, the day itself and the thaw |
 | `hours.js`, `flag.js` | One small thing far off at each dawn, dusk and night, different in every land; the last night, dawn on the flag and the family that made it |
 | `flag.js` | The flag that grows at the last three turns, the last night, and the morning behind it |

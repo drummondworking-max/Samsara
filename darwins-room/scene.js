@@ -134,7 +134,30 @@ class Scene {
   glide(dt) { if (this.hold2 || !this.goal) return; if (this.kv !== this.goal) { const d = this.goal - this.kv, m = dt * Math.max(2.5, Math.abs(d) * 6); this.kv = Math.abs(d) <= m ? this.goal : this.kv + Math.sign(d) * m; this.resize(); } else if (this.brush) { const t = performance.now(); do this.brush(); while (this.brush && performance.now() - t < 5); } }
   /* an age of deep time begins: the new horizon is painted in slices behind the old one, then takes its place in one breath */
   dawn(n) { this.aeon = n; this.sets = null; const B = Object.create(this), g = B.scenes(); this.brush = () => { if (!g.next().done) return; this.brush = null; const o = {}; for (const k of Object.keys(B)) o[k] = B[k]; this.keep(o); Object.assign(this, o); this.blaze(.24); this.shake = 4; }; }
-  setup(biome, S) { this.biome = biome; this.hour9 = this.dawn9 = null; this.sage = this.revue = null; this.last4 = 0; this.folk = []; this.tones = {}; this.wake = this.fell = this.rite = this.eye = null; this.graveT = 0; this.plan = null; this.grand = LAST.on = S?.grand ? 1 : 0; this.gate = this.ill = this.redTill = 0; this.finds = []; this.pan = this.panTo = 0; this.road = null; this.S = S; this.todo = this.sized = null; ART.FOE.clear(); ELEM.reset(this, S); GREAT.reset(this); this.soil = [GROUND[biome]?.b, GROUND[biome]?.d]; this.sage9 = null; if (this.grand) this.past = null; this.tier = this.grand ? 0 : S?.tier || 0; this.aeon = S?.deep ? 1 + (S.age || 0) : 0; this.looks.clear(); this.itch = null; this.moods = null; this.held.clear(); this.pile = S?.cache || 0; this.lot = this.trek = this.star2 = this.husk = this.baked = null; this.devil = this.star = null; this.dark = this.darkTo = 0; this.agents = []; this.plants = []; this.bits = []; this.jobs = []; this.marks = []; this.fq = []; this.shown = []; this.air = []; this.falls = null; this.grave = this.fest = 0; this.wx = null; this.wxK = 0; this.mood = this.moodTo = this.hold = 0; this.cache.clear(); this.sets = null; this.brush = null; if (this.W) this.build(); if (S && !S.none) { this.tod = this.todTo = S.turn; this.sync(S, true); } }
+  /* one group of fields to a line, so that several hands can add theirs without meeting */
+  setup(biome, S) {
+    this.biome = biome; this.hour9 = this.dawn9 = null;
+    this.sage = this.revue = null; this.last4 = 0; this.folk = []; this.tones = {};
+    this.wake = this.fell = this.rite = this.eye = null; this.graveT = 0;
+    this.plan = null; this.grand = LAST.on = S?.grand ? 1 : 0;
+    this.gate = this.ill = this.redTill = 0; this.finds = []; this.pan = this.panTo = 0;
+    this.road = null;
+    this.S = S; this.todo = this.sized = null;
+    ART.FOE.clear(); ELEM.reset(this, S); GREAT.reset(this);
+    this.soil = [GROUND[biome]?.b, GROUND[biome]?.d];
+    this.sage9 = null;
+    if (this.grand) this.past = null; this.tier = this.grand ? 0 : S?.tier || 0; this.aeon = S?.deep ? 1 + (S.age || 0) : 0;
+    this.looks.clear();
+    this.itch = null; this.moods = null; this.held.clear(); this.pile = S?.cache || 0;
+    this.lot = this.trek = this.star2 = this.husk = this.baked = null;
+    this.devil = this.star = null;
+    this.dark = this.darkTo = 0;
+    this.agents = []; this.plants = []; this.bits = []; this.jobs = []; this.marks = []; this.fq = []; this.shown = []; this.air = [];
+    this.falls = null; this.grave = this.fest = 0;
+    this.wx = null; this.wxK = 0; this.mood = this.moodTo = this.hold = 0;
+    this.cache.clear(); this.sets = null; this.brush = null;
+    if (this.W) this.build(); if (S && !S.none) { this.tod = this.todTo = S.turn; this.sync(S, true); }
+  }
 
   /* ---------- static layers ---------- */
   *layer(f) { yield; const w = this.W + 40, a = canvas(w, this.H), n = canvas(w, this.H), A = a.getContext('2d'), N = n.getContext('2d'), top = f(A, N, w); return { a, n, top: top?.next ? yield* top : top }; }
@@ -573,12 +596,14 @@ class Scene {
   /* the old skin stays on the ground for three turns */
   slough(a, S, from) { const s = a.x > .5 ? -1 : 1; this.husk = { x: a.x + s * .22, d: clamp(a.d - .05, .16, .9), from, turn: S.turn, k: 1 }; }
   /* a crouch, a burst, and what is new held out for all to see. The nearest go first, the others follow like a wave; a mutation winds up longer */
-  change(S, col, cb, odd, shed, rar = 0) { const old = this.seen(S, S.sp[0]), id = S.sp[0].id, K = { v: this.ver(S, S.sp[0]), L: this.look(S, S.sp[0]), size: S.sp[0].t.size }, H = this.herd(), big = rar > 1, T = odd ? 1.7 : big ? 1.6 : 1.2, at = odd ? T : big ? 1.04 : .66, C2 = odd ? '#7affd0' : '#ffffff', rows = [...new Set(H.map(a => a.d > .66 ? 0 : a.d > .33 ? 1 : 2))].sort(), lag = a => rows.indexOf(a.d > .66 ? 0 : a.d > .33 ? 1 : 2) * .15;
+  change(S, col, cb, odd, shed, rar = 0, duo) { const old = this.seen(S, S.sp[0]), id = S.sp[0].id, K = { v: this.ver(S, S.sp[0]), L: this.look(S, S.sp[0]), size: S.sp[0].t.size }, H = this.herd(), big = rar > 1, T = odd ? 1.7 : big ? 1.6 : 1.2, at = odd ? T : big ? 1.04 : .66, C2 = odd ? '#7affd0' : '#ffffff', rows = [...new Set(H.map(a => a.d > .66 ? 0 : a.d > .33 ? 1 : 2))].sort(), lag = a => rows.indexOf(a.d > .66 ? 0 : a.d > .33 ? 1 : 2) * .15;
     for (const a of H) { a.st = a.perch ? 'rest' : 'idle'; a.wait = 4; a.dir = 1; a.one = a.show = null; a.liftTo = a.perch ? a.liftTo : 0; a.morph = { t: -lag(a), T, K, from: old.size }; }
     for (const b of this.agents) if (b.kind !== 'you' && this.free(b) && H.some(a => b.d > a.d && b.d - a.d < .4 && Math.abs(b.x - a.x) * this.W < 56)) this.go(b, b.x < .5 ? .1 : .9, b.d * .5, .5, 'idle', () => { b.wait = 4; }); /* nobody stands in front of it */
     this.darkTo = odd ? .45 : big ? .62 : rar ? .4 : .28; if (big) this.onSound('hush'); /* a mutation winds up first: two strands of light turn about each animal */
     if (odd) for (let n = 0; n < 26; n++) this.after(n * .045, () => { for (const a of H) { if (a.dead) continue; const [x, y] = this.pos(a), h = 6 + n * 1.9; for (const s of [0, 1]) { const q = n * .52 + s * Math.PI; this.bit(x + cos(q) * 26, y - h + sin(q) * 5 - (a.lift || 0), 0, -7, s ? col : C2, 1e4, .55, 1, 4); } } });
     else for (let n = 0; n < (big ? 13 : 9); n++) this.after(.06 + n * .055, /* the epic one gathers longer, and then for a quarter of a second nothing moves */ () => { for (const a of H) { if (a.dead) continue; const [x, y] = this.pos(a), q = n * 2.4 + a.x * 9, R = 34 - n * 1.5; this.bit(x + cos(q) * R, y - 13 + sin(q) * R * .6 - (a.lift || 0), -cos(q) * R * 3, -sin(q) * R * 1.8, n % 3 ? col : C2, 1e4, .3, 1, 2); } });
+    if (duo) { const C = ART.duoInk(duo); for (let n = 0; n < 24; n++) this.after(.05 + n * .04, () => { for (const a of H) { if (a.dead) continue; const [x, y] = this.pos(a), R = 96 * (1 - n / 24) ** .8; for (const s of [0, 1]) for (let i = 0; i < 3; i++) this.bit(x + (s ? R : -R), y - 16 - sin(n / 24 * Math.PI) * 26 + i * 3 - (a.lift || 0), 0, 0, i === 1 ? '#ffffff' : C[s], 1e4, .22 + i * .08, 1, i ? 2 : 4); } }); /* the two come from either side and meet in it */
+      this.after(at, () => { for (const a of H) { if (a.dead) continue; const [x, y] = this.pos(a); for (let i = 0; i < 48; i++) { const q = i / 48 * TAU; this.bit(x, y - 14 - (a.lift || 0), cos(q) * 150, sin(q) * 74, C[i & 1], 1e4, .55, 1, 4); } } }); this.duoT = this.t + T + 1.6; }
     for (const a of H) { const l = lag(a);
       this.after(at + l, () => { if (a.dead) return; a.glow = .4; if (odd) { a.morph = null; a.perch ? a.hop = 1 : this.leap(a); } const [x, y] = this.pos(a), N = odd ? 54 : [30, 44, 76][rar]; for (let i = 0; i < N; i++) { const q = i / N * TAU, k = (46 + (i % 3) * 34) * [.9, 1.15, 1.6][rar]; this.bit(x + cos(q) * 15, y - 14 + sin(q) * 11 - (a.lift || 0), cos(q) * k, sin(q) * k * .6 - (i % 3 ? 6 : 50), i % (odd ? 2 : 4) ? col : C2, y + sin(q) * 16 + 5, .8 + (i % 3) * .2, 1, i % 7 ? 2 : 4); } });
       this.after(T + l + (odd ? .6 : 0), () => { a.morph = null; if (a.dead) return; a.wait = 2.2; a.dir = 1; a.one = act((a.perch || a.tree) && !PERCH[this.biome][3] ? 'cling' : a.d < -.12 && !a.fly ? 'breach' : 'proud', odd ? 1.2 : 1.5); }); }
@@ -613,6 +638,9 @@ class Scene {
   /* a panel is about to cover the lower part: make room for one another */
   spread() { if (this.last4) return; const G = (this.H - this.hz) * .76; for (const a of this.agents) { if (a.gone || a.dead || a.perch || a.nap || a.st === 'chase') continue; if (this.agents.some(b => b !== a && !b.gone && !b.dead && Math.abs(b.x - a.x) * this.W < ((a.hw || 20) + (b.hw || 20)) && Math.abs(b.d - a.d) * G < 26)) { const q = this.room(a); this.go(a, q[0], q[1], .24, 'idle'); } } }
   /* a pack hunt. Gathering: two outlines lean in from the edges, eyes lit (drawn in draw). Striking: one steps out and the light sours */
+  /* while you think: whoever could take most of you turns to the nearest of yours, and comes the closer the more it could take */
+  menace(id, share) { const a = id && this.agents.find(b => b.sp === id && !b.gone && !b.dead && !b.perch && !b.nap && !b.hid && !b.fly && b.d > 0 && b.d <= 1 && /idle|rest/.test(b.st)); if (!a || this.eyes === 2) return; const v = this.herd().filter(b => !b.perch && b.d > 0).sort((p, q) => Math.abs(p.x - a.x) + Math.abs(p.d - a.d) * .5 - Math.abs(q.x - a.x) - Math.abs(q.d - a.d) * .5)[0]; if (!v) return;
+    const face = () => { a.dir = a.x > v.x ? 4 : 0; a.wait = 2.5; a.one = act('brace', .9); }, side = a.x > v.x ? 1 : -1, g = ((a.hw || 26) + (v.hw || 26)) / this.W + (share > .25 ? .02 : .14), x = clamp(v.x + side * g, .12, .88); if (Math.abs(x - v.x) < g * .8 || Math.abs(a.x - v.x) < g) return face(); this.go(a, x, clamp(v.d - .08, .12, .95), .2, 'idle', face); }
   stalk(near, id) { this.eyes = near; if (this.eyeId !== id) this.eyeLast = null; this.eyeId = id; this.moodTo = near === 2 ? .45 : 0; if (near !== 2) return; let a = this.agents.find(b => b.sp === id && !b.gone && !b.dead); const s = this.S.sp.find(q => q.id === id); if (!a && s) a = this.spawn(s, 1.1, .3); if (!a) return; a.nap = 0; const q = this.room(a, .5, .25, .8); this.go(a, q[0], clamp(q[1], .1, .45), .3, 'idle', () => { a.wait = 6; a.dir = a.x < .5 ? 1 : 3; a.one = act('call', 1.2); this.onVoice(a.sp, 'alarm'); const g = this.herd().filter(b => this.free(b))[0]; if (g) this.show(g, 'threat', 1.8, a.x > g.x ? 0 : 4); }); this.mark(a, 'skull', 2.5); for (const b of this.herd()) if (!b.perch) this.mark(b, 'alert', 1.3); }
   /* the strike itself: a second hunter bursts from the other side. Foiled, they lose heart and trail off */
   raid(H, S, late) {

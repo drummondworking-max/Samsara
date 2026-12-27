@@ -516,3 +516,6 @@ u.up,u.dn{display:inline-block;width:0;height:0;border:6px solid transparent;mar
 .b.faint{background:none;box-shadow:none;color:var(--dim);min-height:44px;font-size:20px}.b.faint:hover,.b.faint:focus-visible{color:var(--ink)}
 [data-screen=title] .card.day{background:none;box-shadow:none;padding:2px 6px;min-height:44px}[data-screen=title] .card.day h3{font-size:18px;color:var(--ink)}[data-screen=title] .card.day i canvas{max-height:36px;width:auto}
 @media(min-aspect-ratio:1/1) and (max-height:480px){.loss .kept .eyes{zoom:.72}}
+
+/* the island in the page: the clouds go from over a new land */
+.lift9{display:block;align-self:stretch;overflow:hidden;box-shadow:0 0 0 4px var(--edge)}.lift9 canvas{display:block;width:100%;max-width:420px;margin:auto;image-rendering:pixelated}@media(max-height:480px){.lift9{align-self:center}.lift9 canvas{width:auto;height:150px}}

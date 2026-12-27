@@ -271,7 +271,7 @@ const GUIDE = [
   ['The Beach', 'At dawn and by day the tide is out: Feed and Roam gather 25% more. At dusk and night it is in: they gather half and one in ten drowns. Swimmers mind neither; flyers do not drown.'],
   ['Who swims', 'Webbed feet, tentacles, a paddle tail or a Mantle body: with any of them you feed in the tide as ever, and never drown.'],
   ['Dusk on the Beach', 'When the tide comes in at dusk the beach is empty: Breed brings 65% more young, else 20% less. While it is in, hunters catch 10% fewer of you if you Hide or Breed.'],
-  ['The City', 'What you eat from the bins by day is only put back overnight. Street lamps make Hide 2 Stealth weaker all night, except in a blackout. Raccoons steal 15% of stored food each dusk and night, but never buried food.'],
+  ['City nights', 'What you eat from the bins by day is only put back overnight. Street lamps make Hide 2 Stealth weaker all night, except in a blackout. Raccoons steal 15% of stored food each dusk and night, but never buried food.'],
   ['Sculpted bodies', 'Shape is not free. Extra bulk, oversized parts and speed from a slim body or long legs each add about 3% to the food you need, per point.'],
   ['Ticks need a crowd', 'Parasites take their full share from 14 of you or more, and down to half from smaller herds. They never take more than three in ten in a turn.'],
   ['Tall and low', 'Hunters catch climbers a third less often in the Forest and a fifth less in the City, but half again as often in the Desert, where nothing grows tall.'],

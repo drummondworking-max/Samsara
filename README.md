@@ -34,6 +34,7 @@ No build step: open `darwins-room/index.html`.
 | `tools/perf.js` | How smooth it runs on a slowed-down machine: frame times, longest stalls, finger to first movement, memory. `why=1` names the parts of the worst frames, `root=dir` measures another copy |
 | `tools/ending.js` | The end of the grand last stage as a strip of whole screens: `node tools/ending.js out.png pages=1` |
 | `tools/pall.js` | The hard time: stills of its steps, and the day as a strip: `node tools/pall.js outdir forest steps=1,4,7 ends=larder,trait,lost` |
+| `tools/tour.js` | Every place outside a turn as a contact sheet, with a save about ten runs old, and the words on each: `node tools/tour.js outdir w=360 h=640 only=stats1,guide part=1` |
 | `pall.js` | The hard time, seen coming: seven steps in each land, the store and its stake, the day itself and the thaw |
 | `hours.js`, `flag.js` | One small thing far off at each dawn, dusk and night, different in every land; the last night, dawn on the flag and the family that made it |
 | `flag.js` | The flag that grows at the last three turns, the last night, and the morning behind it |

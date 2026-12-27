@@ -47,7 +47,7 @@ function pick(S, R, herd, wait) {
   const q = S.S, a = R.action, me = S.ways9 ||= {}, last = me[a]; S.sets9 = []; S.cradle = null; if (S.calm || q.tut || wait > .05 || S.grand || !NAME[a] || !LAND[S.biome]) return S.course = { k: 'first', i: 0 };
   const night = S.night > .4, wet = !!S.wx, hurt = S.hurt9, before = (q.food || 0) - (R.net ?? R.gained ?? 0), need = max(1, q.sp[0].pop), poor = before < need * .8, full = before > need * 2.6, fly = SIM.abil(q, q.sp[0]).fly;
   const L = a === 'feed' ? wet ? [2] : poor ? [1] : full ? [2] : [] : a === 'hide' ? wet || hurt ? [1] : night ? [0] : poor ? [2] : [] : a === 'breed' ? wet || night || hurt ? [1] : full ? [2] : [] : night || hurt ? [1] : wet ? [0] : [];
-  let i = L.find(k => k !== last); if (i === undefined) { const o = [0, 1, 2].filter(k => k !== last && !(fly && a === 'roam' && k === 2)); i = o[(q.seed + q.turn * 7) % o.length]; } if (ACTS.want !== undefined) i = ACTS.want; me[a] = i; S.hurt9 = R.eatenBy.reduce((n, e) => n + e.n, 0) >= max(1, R.from * .12); return S.course = { k: NAME[a][i], i, safe: !S.hurt9 };
+  let i = L.find(k => k !== last); if (i === undefined) { const o = [0, 1, 2].filter(k => k !== last && !(fly && a === 'roam' && k === 2)); i = o[(Math.imul(q.seed + q.turn * 13 + a.length * 7 | 0, 2654435761) >>> 18) % o.length]; } if (ACTS.want !== undefined) i = ACTS.want; me[a] = i; S.hurt9 = R.eatenBy.reduce((n, e) => n + e.n, 0) >= max(1, R.from * .12); return S.course = { k: NAME[a][i], i, safe: !S.hurt9 };
 }
 const on = (S, i) => S.course?.i === i;
 

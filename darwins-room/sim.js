@@ -573,7 +573,7 @@ function daily(key) {
 }
 /* What a finished run adds to the player's memory M: trials { id: 1 }, deep { biome: turns }, daily { key, best, runs }, dailies, wears { id: 1 }, fused { id: 1 }, falls { stage: losses since the last win }, marks, board. Returns what is new. */
 /* what a lineage level brings: [{ slot, id, name } | { coat } | { look }]. Past the last one there is nothing more */
-const gifts = lv => (DATA.GIFTS[lv - 2] || []).map(k => k[0] === '+' ? { coat: { name: k.slice(1), c: DATA.GIFT_COATS[k.slice(1)] } } : k[0] === '=' ? { look: k.slice(1) } : { slot: k.split('.')[0], id: k.split('.')[1], name: PARTS[k.split('.')[0]][k.split('.')[1]].name });
+const gifts = lv => (DATA.GIFTS[lv - 2] || []).map(k => k[0] === '+' ? { coat: { name: k.slice(1), c: DATA.GIFT_COATS[k.slice(1)], ...DATA.GIFT_MORE[k.slice(1)] } } : k[0] === '=' ? { look: k.slice(1) } : { slot: k.split('.')[0], id: k.split('.')[1], name: PARTS[k.split('.')[0]][k.split('.')[1]].name });
 const isle = M => { const all = Object.keys(RULES.PRIZES), won = all.filter(k => M.medals?.[k]); return { have: won.length, of: all.length, won }; };
 const friend = (M, name) => { const f = FOUNDERS.find(f => f.name === name); return !f?.unlock || !!M.friends?.[name] || Object.keys(RULES.PRIZES).some(k => RULES.PRIZES[k].founder === name && M.medals?.[k]); };
 const home = name => { const k = Object.keys(RULES.PRIZES).find(k => RULES.PRIZES[k].founder === name); return k ? { biome: k.slice(0, -1), tier: +k.at(-1) } : null; }; // the stage a founder waits on
@@ -582,7 +582,7 @@ function renew(M) {
   if (!M.heirs) for (const r of (M.room?.r || []).slice().reverse()) if (r.w && r.g?.parts && BIOMES[r.b]) (M.heirs ||= {})[r.b + r.i] = { name: r.n, diet: PARTS.mouth[r.g.parts.mouth]?.diet || 'omni', parts: r.g.parts, t: TK.map(k => r.g.traits?.[k] || 0), c: r.g.c, pat: r.g.pat || 0, big: r.f || '', at: r.b + r.i };
   if (M.pace) return M; M.pace = 1; if (!(M.runs || M.lv > 1)) return M;
   for (const f of FOUNDERS) if (f.unlock && f.unlock <= M.lv) (M.friends ||= {})[f.name] = 1;
-  const top = DATA.GIFTS.length + 1; let lv = M.lv > 24 ? top : 1; for (const k in DATA.WAS) if (DATA.WAS[k] <= M.lv) { const [s, id] = k.split('.'); lv = Math.max(lv, PARTS[s][id].lv); } M.lv = Math.max(M.lv, lv, Math.min(36, Math.floor(M.lv / 3) * 4)); return M;
+  const top = 50; let lv = M.lv > 24 ? top : 1; for (const k in DATA.WAS) if (DATA.WAS[k] <= M.lv) { const [s, id] = k.split('.'); lv = Math.max(lv, PARTS[s][id].lv); } M.lv = Math.max(M.lv, lv, Math.min(36, Math.floor(M.lv / 3) * 4)); return M;
 }
 /* Who won each stage last, one line each: M.heirs[stage] = { name, diet, parts, t, c, pat, at }. They live on there, and meet you on the last stage once all fifteen are won */
 const heir = S => ({ name: S.name, diet: S.diet, parts: { ...S.parts }, t: TK.map(k => Math.round(me(S).t[k] * 10) / 10), c: S.coat, pat: S.pat || 0, big: S.big || '', at: S.biome + S.tier });

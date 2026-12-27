@@ -588,8 +588,9 @@ const heirs = M => { const keys = Object.keys(RULES.PRIZES), used = new Set(keys
 const grand = M => isle(M).have < isle(M).of ? null : { biome: 'forest', tier: 2, heirs: heirs(M).sort((a, b) => +b.at.at(-1) - +a.at.at(-1)) };
 /* The end of a run, booked once: experience, levels, medals, what is new. gain: 100 for any run of 16 turns, less for a shorter one that was lost; a win brings more */
 function earn(M, S) {
+  const wish = asked(M), found = wish && isIt(S, wish) ? wish : null; if (found) (M.asked ||= {})[found.id] = 1; /* Darwin's commission: judged before this run counts, paid once */
   const won = S.over === 'won', m = won ? 1 | (dominion(S) >= .4 ? 2 : 0) | (S.forms.length ? 4 : 0) : 0, k = S.grand ? 'grand' : S.biome + S.tier, first = won && !S.grand && !M.medals[k], P = first && RULES.PRIZES[k] || {}, bits = S.grand ? 0 : [1, 2, 4].filter(q => m & ~(M.medals[k] || 0) & q).length, lv0 = M.lv, had = FOUNDERS.filter(f => friend(M, f.name)), landed = (P.opens || []).filter(b => !M.medals[b + 0]);
-  const gain = won ? 100 + S.tier * 20 + bits * 15 + (bounty(S)?.done ? S.bounty.n * 40 : 0) + (S.dares?.length || 0) * RULES.DAREXP : Math.round(100 * Math.min(1, (S.turn + (S.let ? 3 : 0)) / 16));
+  const gain = (won ? 100 + S.tier * 20 + bits * 15 + (bounty(S)?.done ? S.bounty.n * 40 : 0) + (S.dares?.length || 0) * RULES.DAREXP : Math.round(100 * Math.min(1, (S.turn + (S.let ? 3 : 0)) / 16))) + (found ? COMMISSION.xp : 0);
   M.runs++; if (won) { M.wins++; if (S.grand) M.crown = (M.crown || 0) + 1; else { M.medals[k] = (M.medals[k] || 0) | m; if (S.dares && S.dares.length > (M.dared?.[k] || 0)) (M.dared ||= {})[k] = S.dares.length; if (!S.daily) (M.heirs ||= {})[k] = heir(S); } } M.xp += gain; while (M.xp >= 100) { M.xp -= 100; M.lv++; }
   const news = [], paints = []; for (let l = lv0 + 1; l <= M.lv; l++) for (const g of gifts(l)) if (g.slot) news.push([g.slot, g.id, PARTS[g.slot][g.id]]); else if (g.coat) paints.push({ ...g.coat, why: `Lineage level ${l}` });
   if (S.grand && won && M.crown === 1) paints.push({ ...RULES.CROWN, why: 'For the whole island' });
@@ -598,7 +599,7 @@ function earn(M, S) {
   const book = {}; count(M, S, book); for (const q of book.deeds) if (q.coat) paints.push({ ...q.coat, why: q.why });
   let owed = 0; if (M.deeds.owed && !claim.length) { const l = toKeep(M, S.sp.map(s => s.name)); M.deeds.owed--; if (l.length) { owed = 1; claim.push(...l.slice(-3)); } }
   if (!S.deep && !S.daily && !S.grand) { const h = !won && S.tier && S.sp.filter(s => (s.kind === 'carn' || s.kind === 'omni') && S.by[s.name] >= 3 && !s.alien && !s.invasive).sort((a, b) => S.by[b.name] - S.by[a.name])[0]; if (h) { const t = me(S).t; (M.nem ||= {})[k] = book.nem = { name: h.name, by: S.name, vs: Object.keys(COUNTER).sort((a, b) => t[b] - t[a])[0] }; } else if (M.nem && (won || S.nem?.done)) delete M.nem[k]; }
-  return { won, m, gain, news, paints, claim, owed, ...book, lands: landed, friends: FOUNDERS.filter(f => friend(M, f.name) && !had.includes(f)).map(f => f.name), ...record(M, S) };
+  return { won, m, gain, wish: found, news, paints, claim, owed, ...book, lands: landed, friends: FOUNDERS.filter(f => friend(M, f.name) && !had.includes(f)).map(f => f.name), ...record(M, S) };
 }
 function record(M, S) {
   const had = wild(M), out = { trials: [], cards: [], wears: [], fused: [], coats: [], deep: 0, daily: 0, marks: 0, badges: [] }, wear = id => { if (WEARS[id] && !M.wears?.[id]) { (M.wears ||= {})[id] = 1; out.wears.push(id); } }, of = n => wear(Object.keys(WEARS).find(k => WEARS[k].of === n));

@@ -7,7 +7,7 @@ const kept = new Map(), keep = (k, f) => { let q = kept.get(k); if (!q) { if (ke
 const act = (k, T, n = 6) => ({ k, t: 0, T, n });
 
 /* ---------- the slope ---------- */
-const ROCK = [.56, .06, 76, 22], T0 = .5, GO = .32, RUN = .92; /* the rock: x, d, width, height. An avalanche: it cracks, it comes, it is through */
+const ROCK = [.29, .05, 64, 20], T0 = .5, GO = .32, RUN = .92; /* the rock: x, d, width, height. An avalanche: it cracks, it comes, it is through */
 const LAY = 6, bank = (x, W, n, seed = 0) => { const u = clamp((x / W - .16) / .84, 0, 1); return n * LAY * min(1, sqrt(u) * 1.25) * (.82 + vnoise(x * .045, 3 + seed) * .36); };
 /* the snow above the meadow, one band for each turn it has lain. From the third on a lip hangs over the edge */
 function drift(W, n) { return keep('drift' + W + '.' + n, () => { const H = 64, w = W + 40, a = canvas(w, H), N = canvas(w, H), A = a.getContext('2d'), M = N.getContext('2d'), base = H - 6; M.fillStyle = 'rgb(116,78,92)';

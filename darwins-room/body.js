@@ -198,6 +198,13 @@ const MIST = [[72, 160, 168], [128, 208, 200]], step2 = (p, n) => Math.floor(p *
   Taxigator: { /* taken: the lamp goes out as the doors shut; and then it stands there for hire, with a hot engine */
     hit: p => { const s = REIGN.Taxigator[1](p); return [s[0], { ...s[1], lamp: p < .45 }]; },
     miss: p => { const k = tw(p, .4, 1, 1, 1, 1, 1, .7, 0), i = step2(p, 7), q = i & 1 ? 1 : -1; return [[-1 * k, .16 * k, 0, q * .8 * k, 0, 3 * k, 1 * k], { lamp: i & 1, steam: i > 0 && i < 7 ? i : 0, hp: .12 * k, tp: -.5 * k }]; } },
+  Potholer: { /* down goes the drill and up comes the street; or it bites too deep, holds fast, and now the badger is what turns */
+    hit: p => [[tw(p, 0, 5, 6, 0, 0, 0), tw(p, .12, -.12, 0, .16, .06, 0), 0, tw(p, -4, 3, 6, 6, 3, 0), 0, tw(p, -2, -2, 0, 2, 1, 0), 0], { pitch: tw(p, -.35, -.6, .1, .5, .25, 0), tp: .6 }],
+    miss: p => { const k = tw(p, .7, 1, 1, 1, 1, 1, .6, 0), q = tw(p, 0, 1, -1, 1, -1, 1, 0, 0); return [[0, .06 * k, 0, 1 * k, 0, 2 * k, 0], { pitch: .62 * k, tp: q * .6, hind: sd => [q * sd * 5 * k, -5 * k], earR: -.6 * k, wink: k > .6 }]; } },
+  Coralligator: { /* only a reef, until the reef opens; and with nothing in its jaws it is quickly only a reef again */
+    rush: p => [[-2, 0, 0, sin(p * TAU) * 1.2, 0, 1, 0], { sand: 7 }],
+    hit: p => [[tw(p, 0, 2, 3, 1, 0, 0), tw(p, .1, -.06, -.06, .12, .06, 0), 0, tw(p, -4, 3, 7, 7, 3, 0), 0, tw(p, -1, -3, -3, 2, 1, 0), tw(p, 2, 7, 8, 0, 0, 0)], { sand: tw(p, 7, 4, 1, 0, 0, 0), tp: tw(p, 0, .6, .8, .2, 0, 0) }],
+    miss: p => { const k = tw(p, .2, .6, 1, 1, 1, 1, .6, 0); return [[-2 * k, 0, 0, -1 * k, 0, 1.5 * k, tw(p, 6, 0, 0, 0, 0, 0, 0, 0)], { sand: 11 * k, shut: k > .8, tp: -.4 * k }]; } },
   'Bin bandit': { /* into the bin with it, and the lid on; or the lid is on its own head */
     hit: p => { const k = tw(p, 0, 0, 1, 1, .7, 0); return [[tw(p, 1, 2, -1, -1, 0, 0), tw(p, 0, -.05, .1, .04, 0, 0), 0, tw(p, 3, 7, 5, 4, 2, 0), -9 * k, 3 * k, 0], { lid: tw(p, 1, 1.1, .7, 0, 0, 0) }]; },
     miss: p => { const k = tw(p, .4, 1, 1, 1, 1, 1, .7, 0), q = tw(p, 0, 1, -1, 1, -1, .6, 0, 0); return [[0, .08 * k, .05 * q, q * 1.8, q * 1.8, 1 * k, 0], { over: k, blind: k > .6, hs: q * .4 }]; } },

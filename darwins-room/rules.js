@@ -249,7 +249,7 @@ const GUIDE = [
   ['Flying', 'You get away from pack hunts on the ground, and those hunters catch 10% fewer of you, but you need 30% more food and raise 8% fewer young.'],
   ['Hard-won', 'Each evolution makes hunters and parasites take about 5% less of you. II and III start gently. On II it builds until turn 24, to twice as many as on I; on III until turn 12, to a third more.'],
   ['Learned the hard way', 'Each time you lose a stage, hunters and parasites take 12% less of the next ones to try it, up to five times. A win there starts the count again. Not in deep time or the daily run.'],
-  ['First turns', 'In the first six turns hunters take at most a third of your herd in one turn, and at most a fifth if you hide.'],
+  ['First turns', 'The first pack of a run can be met: the best answer to it costs a tenth of you at most. In the first six turns hunters take at most a third of your herd in one turn, and at most a fifth if you hide.'],
   ['Variety pays', 'An action works 15% less well the second turn in a row, 30% the third, 45% from the fourth. Hide then feeds less, Breed raises fewer, Feed gathers less, Roam teaches less.'],
   ['Worn out', 'An action that fills over two in five of your last ten turns or so wears further. This builds up over 12 turns, is milder on stage I, and waits until you know all four actions.'],
   ['The lost ones', 'From turn 12 of II and III, a herd under 10 for five turns may take in ten strangers, once a run. They eat half the larder. Be 12 or more in 3 turns for an Epic upgrade, or half of you leave.'],

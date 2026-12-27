@@ -34,4 +34,4 @@ No build step: open `darwins-room/index.html`.
 | `signs.js` | The name of every small picture: a press on one says it, and How to play draws them all. `tools/lines.js` plays whole runs and checks that no line of the text box is cut |
 | `creator.js`, `tries.js`, `room.js`, `main.js` | Species creator, Darwin's room, screens, turn loop, saving |
 | `audio.js` | Generated sound |
-| `tools/` | `balance.sh` and `bots.mjs` (balance bots), `play.js` (plays the real interface), `check.mjs` (rules), `names.mjs` (names defined twice) |
+| `tools/` | `balance.sh` and `bots.mjs` (balance bots), `play.js` (plays the real interface), `check.mjs` (rules), `names.mjs` (names defined twice), `words.js` (how much the text box says, and how often twice) |

@@ -107,6 +107,15 @@ const DEED_COATS = [
 const CROWN = { name: 'The whole island', c: ['#4aa06a', '#ffe9a8', '#3a70c0'] };
 /* Bounties: three a day, each a stage with one condition; the harder ones also say what kind of animal. SIM.bounties(M, day) draws them, SIM.bounty(S) reads one.
    how: most/least as in TRIALS, end: only the last turn counts. who: test(S), and diet if the parts alone decide it. */
+/* danger by choice, on stages already won: up to three before a run. Each win pays `xp` more experience, and the first upgrades, one for each dare, are Rare or better; with three the first is Epic */
+const DARES = {
+  twin:  { name: 'Twin packs', text: 'Behind every pack comes a second.' },
+  raw:   { name: 'No calm', text: 'Hunters start as hungry as on turn 15.' },
+  bare:  { name: 'Open ground', text: 'There is nowhere to hide.', no: 'Nowhere to hide' },
+  turn:  { name: 'Restless', text: 'Never the same action twice running.', no: 'Not twice running' },
+  small: { name: 'Small herd', text: 'Never more than 20. The others move on.', most: 20 },
+  habit: { name: 'Set in your ways', text: 'Two habits, not four.' },
+};
 const BOUNTY = {
   how: {
     still: { text: 'Roam 4 times at most', most: 4, v: S => S.did.roam, unit: 'roamed' },
@@ -240,6 +249,7 @@ const GUIDE = [
   ['Things to wear', 'They change nothing but your looks. Two come with lineage levels 8 and 28, one for each challenge, one after 3 daily runs and one for reaching age 2 of deep time.'],
   ['Lineage levels', 'Every run brings one, won or lost, as long as it lasts 16 turns. Wins on II and III, medals and bounties bring more. Each level brings something named: a part, a coat or something to wear.'],
   ['Deeds', 'Packs beaten, young born, wagers taken, upgrades and new Forms count over all runs, won or lost. Each step brings a part of an animal you have met or a coat, by turns. Tap what comes next to see them.'],
+  ['Dares', 'On a stage you have won, take up to three before you start. A win pays 40 more experience for each. For each, one of your first upgrades is Rare or better; with three, the first is Epic.'],
   ['It remembers you', 'On II and III, the hunter that took most of a lost run learns against its best defence: +2 the next time there, until you win. Come as something else, or beat its pack twice in one run: a Rare upgrade.'],
   ['The island', 'The first win on each of the fifteen stages brings something of its own: a new land, a new founder or a coat. The map says what. A little body room comes with every fourth lineage level.'],
   ['The island is full', 'Win all fifteen stages and one more opens in the Forest: 48 turns among the last winners of your stages. They keep their bodies and strong points, but are only as strong as the natives they replace.'],
@@ -287,5 +297,6 @@ const GREATS = {
   beach: { name: 'Old Galleon', sign: 'lands next turn, and crushes whoever does not hide.', text: 'Old Galleon: <b>Hide,</b> or lose a third. <b>Feed</b> stands firm, for an Epic upgrade.', act: ['hide', 'feed'], on: { hide: {}, feed: { crush: .33, prize: 2 } }, all: { crush: .33 }, bad: 1 },
   mountain: { name: 'Auroray', sign: 'comes next turn: nothing hunts that night. Food for young, now.', text: 'Auroray: nothing hunts, <b>Breed</b> brings 40% more. Dawn: hunters +50%.', act: ['breed'], on: { breed: { hunt: 0, young: 1.4 } }, all: { hunt: 0 }, after: { hunt: 1.5 }, phase: 3 },
 };
-globalThis.RULES = { DEEDS, DEED_COATS, HARD, DUETS, GREATS, STANDS, CROWN, PRIZES, TRIALS, FORMS, WAGERS, GUIDE, MUTS, FUSE, ALBUM, BOUNTY, CHANCES };
+const DAREXP = 40;
+globalThis.RULES = { DARES, DAREXP, DEEDS, DEED_COATS, HARD, DUETS, GREATS, STANDS, CROWN, PRIZES, TRIALS, FORMS, WAGERS, GUIDE, MUTS, FUSE, ALBUM, BOUNTY, CHANCES };
 })();

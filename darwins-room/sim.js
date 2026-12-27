@@ -505,15 +505,16 @@ function trial(S, id) {
 }
 /* the fusions a lineage has been: { have, of, coats: earned, next: { at, name, c } or null } */
 const fusions = M => { const have = Object.keys(M.fused || {}).filter(id => FUSE[id]).length; return { have, of: Object.keys(FUSE).length, coats: ALBUM.filter(a => a.at <= have), next: ALBUM.find(a => a.at > have) || null }; };
-/* the one thing that would have helped most in a run that was lost: { id, text }, or null when it was simply the hunters */
+/* the one thing that would have helped most in a run that was lost: { id, text }. The largest toll decides, as in the headline, then the best answer to exactly that; null: the page has a word for the cause itself */
 function lesson(S) {
   if (S.over === 'extinct' && S.stood === 'walk' && me(S).pop <= 0 && !(S.turn > S.stand)) return { id: 'walk', text: 'You bet everything on the long walk, and lost. It was your last card: the turns before it, when you fell from many to few, are where the run went.' };
-  const d = S.did, n = d?.lean || 0; if (!d || S.over !== 'extinct') return null; const q = d.miss;
-  if (n >= 5 && n > S.turn * .5) return { id: 'larder', text: `Your larder was nearly empty on ${n} of ${S.turn} turns, and hungry parents have half as many young. Feed before it runs dry.` };
-  if (q && q.n >= 4) return { id: 'strike', text: `${q.name} struck and took ${Math.round(q.n)}. ${ACTIONS[q.act].name} would have cost you far less. When a pack strikes, read what holds it.` };
+  const d = S.did, n = d?.lean || 0; if (!d || S.over !== 'extinct') return null; const q = d.miss, D = S.deaths, most = Math.max(...Object.values(D)), larder = { id: 'larder', text: `Your larder was nearly empty on ${n} of ${S.turn} turns, and hungry parents have half as many young. Feed before it runs dry.` };
+  if (most > 0 && D.hunted < most) return D.hunger === most && n >= 5 ? larder : null;
+  const top = Object.entries(S.by || {}).sort((a, b) => b[1] - a[1])[0], h = most > 0 && top && S.sp.find(s => s.name === top[0] && s.kind !== 'para');
+  if (q && q.n >= 4 && (!top || q.name === top[0])) return { id: 'strike', text: `One strike took ${Math.round(q.n)}. ${ACTIONS[q.act].name} would have cost you far less. When a pack strikes, read what holds it.` };
+  if (h) { const t = me(S).t, a = ['hide', 'roam', 'feed'].filter(k => !shut(S, k)).map(k => [k, strike(S, h, k, envOf(S, k))]).sort((a, b) => a[1] - b[1])[0]?.[0], k = a === 'feed' ? ['armor', 'bite', 'toxin'].sort((x, y) => t[y] - t[x])[0] : { hide: 'stealth', roam: 'speed' }[a], v = { hide: 'sense', roam: 'speed', feed: 'bite' }[a], N = k => TRAITS[k][0], mine = Math.round(t[k]), its = Math.round(h.t[v]); if (a) return { id: 'strike', text: mine > its ? `Your ${N(k)} ${mine} was above its ${N(v)} ${its}: <b>${ACTIONS[a].name}</b> is the answer when it comes.` : `Your best answer was <b>${ACTIONS[a].name}</b>: ${N(k)} ${mine} against its ${N(v)} ${its}. Raise ${N(k)} above that and it goes hungry.` }; }
   if (S.level >= 4 && !S.forms.length && !fused(S)) return { id: 'plan', text: 'You changed often, but never into a Form. Choose one to grow towards, and take the cards with the flag.' };
-  if (n >= 5 && n > S.turn * .3) return { id: 'larder', text: `Your larder was nearly empty on ${n} of ${S.turn} turns, and hungry parents have half as many young. Feed before it runs dry.` };
-  return null;
+  return n >= 5 && n > S.turn * .3 ? larder : null;
 }
 /* Today's bounties, drawn once a day into M.board: { key, list: [{ n: marks, biome, tier, how, who, done }] }. Null until a stage II is won */
 const opens2 = M => ORDER.flatMap(b => [1, 2].filter(t => M.medals?.[b + (t - 1)]).map(t => [b, t]));

@@ -33,6 +33,8 @@ No build step: open `darwins-room/index.html`.
 | `tools/strike.js` | One strike as a film strip, beaten or lost: `node tools/strike.js outdir forest beaten,lost pop=34` |
 | `tools/perf.js` | How smooth it runs on a slowed-down machine: frame times, longest stalls, finger to first movement, memory. `why=1` names the parts of the worst frames, `root=dir` measures another copy |
 | `tools/ending.js` | The end of the grand last stage as a strip of whole screens: `node tools/ending.js out.png pages=1` |
+| `tools/pall.js` | The hard time: stills of its steps, and the day as a strip: `node tools/pall.js outdir forest steps=1,4,7 ends=larder,trait,lost` |
+| `pall.js` | The hard time, seen coming: seven steps in each land, the store and its stake, the day itself and the thaw |
 | `hours.js`, `flag.js` | One small thing far off at each dawn, dusk and night, different in every land; the last night, dawn on the flag and the family that made it |
 | `flag.js` | The flag that grows at the last three turns, the last night, and the morning behind it |
 | `signs.js` | The name of every small picture: a press on one says it, and How to play draws them all. `tools/lines.js` plays whole runs and checks that no line of the text box is cut |

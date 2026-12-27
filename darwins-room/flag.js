@@ -16,7 +16,7 @@ const cloth = (z, k, f) => { const W = 21, H = 32, a = ART.canvas(W * z, H * z),
 /* wedges of light, sown thinner the further they reach */
 const fan = (W, H) => { const c = ART.canvas(W, H), g = c.getContext('2d'), X = W / 2, B = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]; for (let y = 0; y < H; y += 2) for (let x = 0; x < W; x += 2) { const dx = x - X, dy = H - y, r = Math.hypot(dx, dy), a = Math.atan2(dy, dx) / PI * 11; if (floor(a) & 1 || a > 11) continue; const v = .52 - r / max(W * .72, H * 1.3) * .5; if (v > (B[(x >> 1 & 3) + (y >> 1 & 3) * 4] + .5) / 16) { g.fillStyle = r < H * .45 ? '#fff2b8' : '#ffd884'; g.fillRect(x, y, 2, 2); } } return c; };
 /* where they stand round the flag: across, down, and how old */
-const SEAT = { 1: [[.5, .5]], 2: [[.34, .5], [.66, .56]], 3: [[.42, .42], [.22, .6], [.78, .6]], 4: [[.4, .36], [.2, .54], [.8, .54], [.5, .92, 1]], 5: [[.4, .36], [.2, .54], [.8, .54], [.36, .92, 1], [.66, .96, 1]] };
+const SEAT = { 1: [[.5, .5]], 2: [[.34, .5], [.66, .56]], 3: [[.42, .42], [.22, .6], [.78, .6]], 4: [[.44, .36], [.2, .54], [.8, .54], [.5, .92, 1]], 5: [[.44, .36], [.2, .54], [.8, .54], [.36, .92, 1], [.66, .96, 1]] };
 function night(s) {
   const S = s.S, act = (k, T) => ({ k, t: 0, T }), n = cl(SIM.heads(S), 1, 5), seats = SEAT[n], h = s.herd().slice(0, n), pad = a => cl(((a.hw || 26) + 2) / s.W, .1, .3), still = a => Object.assign(a, { one: null, show: null, busy: 0, nap: 0, target: 0, marked: 0, stalk: 0, carry: 0, tree: 0, liftTo: 0, hid: 0, wait: 60 });
   s.perilTo = 0; s.finTo = 0; s.wx = null; s.darkTo = .7; s.todTo = S.turn - .8; s.marks = []; const D = s.dawn9 = { t: 0 };

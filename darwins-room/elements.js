@@ -63,7 +63,7 @@ function water(S, R, herd, hunters) { const had = S.waterAt, got = R.water; S.wa
 
 /* ---------- the others end ---------- */
 /* thirst: it lies down, goes the colour of sand, and the wind has it */
-function ends(S, R, late) { if (!(R.thirst >= .5)) return; S.after(late - .85, () => { const l = S.herd(), v = l.filter(a => !a.marked && !a.target && !(a.grow < .95)).pop(); if (!v) return; S.float(v, `−${round(R.thirst)}`, 'loss'); if (l.length < 2 && !S.S.over) { S.mark(v, 'thirst', 1.4); return; } v.busy = 1; v.st = 'rest'; v.wait = 9; v.one = null; v.dry = S.t; v.marked = 1; S.mark(v, 'thirst', .8); S.after(.7, () => { if (v.dead) return; S.shatter(v, null, '#e8c088'); v.dead = 1; S.onSound('fade'); }); }); }
+function ends(S, R, late) { if (!(R.thirst >= .5)) return; S.after(late - .85, () => { const l = S.herd(), v = l.filter(a => !a.marked && !a.target && !(a.grow < .95)).pop(); if (!v) return; S.float(v, `−${round(R.thirst)}`, 'loss'); if (l.length < 2 && !S.S.over) { S.mark(v, 'thirst', 1.4); return; } v.busy = 1; v.st = 'rest'; v.wait = 9; v.one = null; v.dry = S.t; v.marked = 1; S.mark(v, 'thirst', .8); S.after(.7, () => { if (v.dead) return; S.onSound('fade'); if (S.lastly(v)) return; S.shatter(v, null, '#e8c088'); v.dead = 1; }); }); }
 
 /* ---------- it knows you ---------- */
 function met(S, id, say) {

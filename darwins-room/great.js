@@ -155,7 +155,7 @@ function list(S, L, cx, lights) {
 let box; const chest = () => box ||= (() => { const p = new Hand(22, 18, 11, 17); p.add('#ffe27a', { sh: 0, glow: 1 }, ['e', 0, -9, 7, 4]).add('#9a5c3c', { sh: 2 }, ['r', -8, -8, 16, 7.6]).add('#9a5c3c', { sh: 1 }, ['p', [-8, -12], [-7, -15.6], [7, -15.6], [8, -12]]).add('#ffcf4a', { sh: 0, line: 0 }, ['r', -8, -5, 16, 1.2], ['r', -1.6, -8, 3, 4]); return p.bake(); })();
 
 /* ---------- the City's bins and who empties them, the Forest's nuts and who steals them ---------- */
-const BIN = [.25, -.02], ROAD = -.06, SPOT = [[.38, .1], [.6, .16], [.49, .02], [.29, .2], [.7, .05]], SCRAP = ['#f4ecdc', '#ffb84a', '#e8685a', '#7ac0b4'];
+const BIN = [.1, -.02], ROAD = -.06, SPOT = [[.38, .1], [.6, .16], [.49, .02], [.29, .2], [.7, .05]], SCRAP = ['#f4ecdc', '#ffb84a', '#e8685a', '#7ac0b4'];
 const bin1 = (p, x, y, lid = 0) => { p.add('#4a86d0', { sh: 3 }, ['p', [x - 6, y - 14], [x + 6, y - 14], [x + 5, y], [x - 5, y]]).add('#2c4c90', { line: 0, sh: 0, hi: 0, on: 1 }, ['r', x - 2.6, y - 11, 1.4, 9], ['r', x + 1.4, y - 11, 1.4, 9]); if (lid >= 0) p.add('#7ab8f0', { sh: 1 }, ['p', [x - 7, y - 14 - lid], [x + 7, y - 14 - lid * 2.2], [x + 7, y - 17 - lid * 2.2], [x - 7, y - 17 - lid]]); };
 const bag = (p, x, y, r, c = '#4c4470') => p.add(c, { sh: 2 }, ['e', x, y - r * .8, r, r * .86]).add(c, { sh: 0 }, ['l', [x, y - r * 1.6, 1], [x + 1, y - r * 2.1, 1.4]]);
 /* n: 0 just emptied .. 5 full to bursting */

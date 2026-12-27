@@ -76,7 +76,7 @@ function newRun({ biome, tier, parts, coat, name, seed, rerolls = 1, mod = {}, u
   if (tier && !heirs && !deep) { const g = { rng: seed * 17 + 3 | 0 }, G = GREATS[biome]; rnd(g); if (rnd(g) < KN.great) { let at = 9 + Math.floor(rnd(g) * (T.turns - 19)); if (G.phase !== undefined) at += (G.phase - at % 4 + 4) % 4; S.great = { at }; } } // by its own dice
   S.did = { feed: 0, breed: 0, hide: 0, roam: 0, sun: 0, ran: 0, deal: 0 }; S.first = FOUNDERS.find(f => Object.keys(f.parts).every(k => f.parts[k] === parts[k]))?.name || ''; S.cards = [...cards]; if (deep) S.deep = 1; if (daily) S.daily = daily; if (scars && !deep && !daily) S.scars = Math.min(5, scars); // what the challenges count
   if (bounty && !deep && !daily) S.bounty = { ...bounty };
-  { const l = deep || daily || heirs ? [] : dares.filter(k => daresAt(tier).includes(k)).slice(0, 3); if (l.length) { S.dares = l; S.owed = l.length; } }
+  { const l = deep || daily || heirs ? [] : dares.filter(k => daresAt().includes(k)).slice(0, 3); if (l.length) { S.dares = l; S.owed = l.length; } }
   if (nem && tier && !deep && !daily && !heirs) S.nem = { ...nem };
   addSp(S, { name, kind: 'you', pop: T.start, t: blank(), look: { ...parts } });
   S.alt = []; { const g = { rng: seed * 31 + 7 | 0 }, used = new Set(); for (const d of B.alt || []) if (!used.has(d.kind) && (r => S.nem?.name === d.name || (r && S.nem?.name !== d.for))(rnd(g) < .5)) { S.alt.push(d.name); used.add(d.kind); } } // one of each role at most is swapped, by its own dice

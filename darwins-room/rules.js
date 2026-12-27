@@ -110,7 +110,6 @@ const CROWN = { name: 'The whole island', c: ['#4aa06a', '#ffe9a8', '#3a70c0'] }
 /* danger by choice, on stages already won: up to three before a run. Each win pays `xp` more experience, and the first upgrades, one for each dare, are Rare or better; with three the first is Epic */
 const DARES = {
   twin:  { name: 'Twin packs', text: 'Behind every pack comes a second.' },
-  raw:   { name: 'No calm', text: 'Hunters start as hungry as on turn 15.' },
   bare:  { name: 'Open ground', text: 'There is nowhere to hide.', no: 'Nowhere to hide' },
   turn:  { name: 'Restless', text: 'Never the same action twice running.', no: 'Not twice running' },
   small: { name: 'Small herd', text: 'Never more than 20. The others move on.', most: 20 },

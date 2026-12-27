@@ -13,7 +13,9 @@ function read(q) {
   return { path: clamp(floor((T - 2) / 5 * clamp(mean / 12, .5, 1.2)), 0, 5), burn, bones: since < MOURN && since >= 0 ? since : -1, home: T < 6 || mean < 7 ? 0 : 1 + (T >= 13 && mean >= 14) + (T >= 22 && mean >= 22) };
 }
 /* where the home stands, and where the path comes out of it and runs to the player: x at depth d */
-const HOME = { forest: [.63, .1], city: [.5, .16], desert: [.4, .1], beach: [.6, .3], mountain: [.77, .36] };
+/* Each kind of thing has its own place, so that they never stand in one heap. The home to the right, what a turn brings in the middle, the store (PILE in scene.js) to the left; the visitors behind, the player's own in front */
+const PLACE = { forest: { home: [.83, .36], find: [.48, .44] }, city: { home: [.83, .36], find: [.48, .46] }, desert: { home: [.83, .36], find: [.48, .44] }, beach: { home: [.83, .4], find: [.48, .46] }, mountain: { home: [.83, .38], find: [.45, .56] } }, HOME = Object.fromEntries(Object.entries(PLACE).map(([b, p]) => [b, p.home]));
+const taken = (b, x, d) => [[...PLACE[b].home, .24, .3], [...PLACE[b].find, .2, .24], [.14, .52, .12, .16], [.42, .02, .3, .1]].some(([X, D, w, h]) => abs(X - x) < w && abs(D - d) < h);
 const DIRT = { forest: ['#8e6238', '#a87a48', '#5a3c2c'], city: ['#6e4c38', '#865e42', '#3c2834'], desert: ['#b06c3c', '#c4844c', '#7c4634'], beach: ['#b07c50', '#c49464', '#7c543c'], mountain: ['#7c8cb8', '#94a4cc', '#4e5a88'] };
 const way = (b, d) => { const [x, d0] = HOME[b], u = clamp((d - d0) / (1.1 - d0), 0, 1); return x + (.5 - x) * u + sin(u * 5) * .13 * (x > .5 ? -1 : 1) * (.4 + u); };
 const flat = (S, k, f) => keep([k, S.biome, S.W, S.H, round(S.hz)].join(), () => { const w = ceil(S.W / 2), y0 = round(S.yOf(0) / 2), h = ceil(S.H / 2) - y0, c = canvas(w * 2, h * 2), g = c.getContext('2d'), D = S.yOf(1) - S.yOf(0); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const q = f((x + .5) / w, y * 2 / D, x, y, w); if (q) { g.globalAlpha = q[1]; g.fillStyle = q[0]; g.fillRect(x * 2, y * 2, 2, 2); } } return { c, y: y0 * 2 }; });
@@ -57,5 +59,5 @@ function list(S, L, cx) {
   else if (R.home) L.push({ y, z: y - 30, x: cx(x), s: home(S.biome, R.home), noShadow: 1 });
   const r = S.raise, u = r ? S.t - r.t : 0; if (r && !r.down && u > .62) { const k = (u - .62) / (LAND9 - .62); L.push({ y: y + 1, z: y - 29, x: cx(x) + round((1 - k) * 10), s: piece(S.biome), up: round((1 - k * k) * 74) + (R.home ? SIZE[R.home][1] : 0), noShadow: 1 }); }
 }
-globalThis.TRACES = { read, back, list, flat };
+globalThis.TRACES = { PLACE, SIZE, taken, read, back, list, flat };
 })();

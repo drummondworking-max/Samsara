@@ -36,7 +36,7 @@ function abil(S, s) {
 /* The Beach: the tide is out at dawn and by day, in at dusk and at night. Swimmers do not mind it */
 const swims = S => /web|tent/.test(S.parts.legs) || S.parts.tail === 'paddle' || S.parts.body === 'octo', tide = S => S.biome !== 'beach' ? 0 : S.turn % 4 < 2 && S.weather?.id !== 'tide' ? 1 : -1;
 const LIGHT = 4; // heaviest animal the thin branches will hold
-const KN = { sc: 0, scar: .12, few: 12, horn: 2, ash: .6, smoke: 2, price: 5, bark: .85, gaze: 1.5, roast: 2, arms: 1.8, shut: .75, tomb: 4, graze: 1, itch: .12, ageT: 1.5, ageF: .85, ageH: .5, ageB: .93, top: 1.6, tree: .47, twig: .57, shell: .7, lice: .65, past: .85, eat: 0, pack: .6, steep: .5, loud: 1.5, cover: .3, air: .9, up: 2, veil: .25, veilF: .85, lvc: .05, bin: 3, sculpt: .03, crowd: .5, first: 1, learn: 12, learn1: 40, learn2: 48, open0: 1.2, open1: 1.2, open2: 1.2, pk0: .65, pk1: .65, run: .25, tire: 3.5, tire0: 2.5, rut: .4, ebb: .1, luck: .42, luckL1: .75, luckL2: .55, shy: 1, keen: 1.6, tick: .3, meat: 1.6, wing: 1.3, path: 2.5, great: .67, gold: .8, drown: .1, duet: 4, spell: 1.65, dull: .8, nutF: .12, last: 4, nut: .24, nut0: .8, crowdB: 1, long: 1.5, longB: 3, longY: .4, guest: 1, moist: 1.07, thirst: .12, slip: .2, bury: .25, vigil: 1.5, bare: .06, shoal: 1.25, flood: .5, dune: .9, bin0: .05, odd: .5, vamp: 2, starve: .1, lean: .5, lard: .6, xp0: 4.8, xpr: 2.8, mate: .4, toll0: 1.45, toll1: 8, toll2: 6.2, calm: .75, jaw: .2, fert: .09, den: 2, feed: 1.65, breed: .7, hide: .55, roam: .68, para: .7, gap: .7, room: 50, roomL: 3, draw: .025, birth: .118, brd: 1.75, idle: .7, brink: 2, need: 1.7, rare: .4, rmax: 1, rmin: .3, lvb: .03, cap: .65, cap0: .5, r0: .05, r1: 5, tox: 4.3, ptox: .25, follow: .07, evo: 1.4, floor: .08, rest: .4, catch: 10, ...globalThis.KN };
+const KN = { sc: 0, scar: .12, few: 12, horn: 2, ash: .6, smoke: 2, price: 5, bark: .85, gaze: 1.5, roast: 2, arms: 1.8, shut: .75, tomb: 4, graze: 1, itch: .12, ageT: 1.5, ageF: .85, ageH: .5, ageB: .93, top: 1.6, tree: .47, twig: .57, shell: .7, lice: .65, past: .85, eat: 0, pack: 1.6, steep: .5, loud: 1.5, cover: .3, air: .9, up: 2, veil: .25, veilF: .85, lvc: .05, bin: 3, sculpt: .03, crowd: .5, first: 1, learn: 12, learn1: 40, learn2: 48, open0: 1.2, open1: 1.2, open2: 1.2, pk0: .65, pk1: .65, run: .25, tire: 3.5, tire0: 2.5, rut: .4, ebb: .1, luck: .42, luckL1: .75, luckL2: .55, shy: 1, keen: 1.6, tick: .3, meat: 1.6, wing: 1.3, path: 2.5, great: .67, gold: .8, lull: 5, surge: 1, swarmT: 0.18, toe: 2, dusk1: 11, dusk2: 16, bow: 3, floor1: 50, floor2: 65, tenth: 0.25, graze0: 1.3, gapH: 8, drown: .1, duet: 4, spell: 1.65, dull: .8, nutF: .12, last: 4, nut: .24, nut0: .8, crowdB: 1, long: 1.5, longB: 3, longY: .4, guest: 1, moist: 1.07, thirst: .12, slip: .2, bury: .25, vigil: 1.5, bare: .06, shoal: 1.25, flood: .5, dune: .9, bin0: .05, odd: .5, vamp: 2, starve: .1, lean: .5, lard: .6, xp0: 4.8, xpr: 2.8, mate: .4, toll0: 1.45, toll1: 8, toll2: 6.2, calm: 0.1, jaw: .2, fert: .09, den: 2, feed: 1.65, breed: .7, hide: .55, roam: .68, para: .7, gap: .7, room: 50, roomL: 3, draw: .025, birth: 0.108, brd: 1.75, idle: .7, brink: 2, need: 1.7, rare: .4, rmax: 1, rmin: .3, lvb: .03, cap: 0.88, cap0: .5, r0: .05, r1: 5, tox: 4.3, ptox: .25, follow: .07, evo: 1.4, floor: .08, rest: .4, catch: 10, ...globalThis.KN };
 const SHELL = 5; // armour at which an animal counts as shelled
 /* 0..1: can a physically get at b? */
 function access(S, a, b, A = a.t, B = b.t) {
@@ -194,11 +194,14 @@ function forage(S, a, env, A) {
 
 /* A pack hunt is a contest you choose: each action answers with a different trait. Returns the share of the herd it would take.
    Hide: your Stealth against their Senses. Roam: Speed against Speed. Feed is standing your ground: Armour, Toxin or Bite against their Bite. Breed only has numbers. */
+/* between strikes hunters and ticks rest; from the middle of the run on they rest less and less */
+const rest = (S, k) => k + KN['dusk' + S.tier] * Math.max(0, S.turn / S.max - .5) * 2;
+const tithe = (S, d = 0) => S.tier && !S.tut ? KN.toe + KN['floor' + S.tier] * ((S.turn + d) / S.max) ** KN.bow : 0; // in heads
 function strike(S, h, action, env) {
   const Y = me(S), t = has(S, 'kraken') ? { ...Y.t, speed: 1 } : Y.t, a = h.t, ab = abil(S, Y), ha = abil(S, h), out = !ha.fly && (ab.fly || (ab.climb && t.size <= LIGHT && !(ha.climb && a.size <= LIGHT)));
   const gap = { hide: a.sense + env.sense + 2 * env.bright - t.stealth - (ab.dig ? 3 : 1), roam: a.speed - t.speed - (out ? ab.fly ? KN.up : 3 : 0), feed: a.bite + (a.size - t.size) * .2 - Math.max(t.armor + 1, t.bite - 1, t.toxin * (1 + .4 * pk(S, 'warn')) - a.detox + 1), breed: 2 - t.fert * .5 }[action === 'hide' && has(S, 'medusa') ? 'breed' : action];
   if ((action === 'hide' && form(S, 'ghost')) || has(S, 'stubbed')) return 0;
-  return KN.pack * (KN.pk0 + KN.pk1 * S.turn / S.max) * (.9 + .1 * S.tier) / (1 + Math.exp(-KN.steep * gap)) * clamp(h.pop * 2.2 / Math.max(1, Y.pop), .5, 1) * Math.max(.5, 1 - .04 * Math.max(0, t.sense));
+  return (S.tier ? KN.pack : .6) * (KN.pk0 + KN.pk1 * S.turn / S.max) * (.9 + .1 * S.tier) / (1 + Math.exp(-KN.steep * gap)) * clamp(h.pop * 2.2 / Math.max(1, Y.pop), .5, 1) * Math.max(.5, 1 - .04 * Math.max(0, t.sense));
 }
 /* how much of the plant life is left, 0..1 and over */
 function grazed(S) { let a = 0, b = 0; for (const s of S.sp) if (s.kind === 'plant') { a += s.pop; b += s.base; } return a / Math.max(1, b); }
@@ -266,14 +269,14 @@ function step(S, action, dry) {
       if (b.kind === 'you') {
         if (house) continue;
         if (a.kind === 'para') {
-          n *= few * Math.max(.15, 1 - .22 * pk(S, 'groom')) * (action === 'roam' ? .4 : 1) * (cx.ticks || 1) * clamp(Y.pop / 14, KN.crowd, 1); // ticks need a crowd
+          n *= (S.tier ? rest(S, KN.swarmT) : 1) * few * Math.max(.15, 1 - .22 * pk(S, 'groom')) * (action === 'roam' ? .4 : 1) * (cx.ticks || 1) * clamp(Y.pop / 14, KN.crowd, 1); // ticks need a crowd
           if (form(S, 'symb')) n = 0;
           if (!n) continue;
           n *= noise(); R.parasites += n; take(b, n); continue;
         }
         if (a.id === big) n = Y.pop * strike(S, a, action, env);
         const herd = Y.pop >= 15 ? Math.max(.4, 1 - .16 * pk(S, 'herd')) : 1;
-        n *= herd * Math.max(.4, 1 - .12 * pk(S, 'alarm')) * Math.max(.4, 1 - .1 * pk(S, 'seeds')) * (a.id === big ? 1 : KN.calm * (action === 'hide' ? has(S, 'medusa') ? KN.gaze : .7 : 1)) * cover * few * (cx.hunt || 1) * (gx.hunt ?? 1) * dx('hunt');
+        n *= herd * Math.max(.4, 1 - .12 * pk(S, 'alarm')) * Math.max(.4, 1 - .1 * pk(S, 'seeds')) * (a.id === big ? 1 : (!S.tier ? .75 : big >= 0 ? KN.surge : S.turn - Math.max(S.struck || 0, S.quiet || 0) > KN.gapH ? KN.graze0 : rest(S, KN.calm)) * (action === 'hide' ? has(S, 'medusa') ? KN.gaze : .7 : 1)) * cover * few * (cx.hunt || 1) * (gx.hunt ?? 1) * dx('hunt');
         if (form(S, 'wind') && action === 'roam') n *= .5;
         for (const f in GUARD) if (form(S, f)) n *= GUARD[f];
         if (has(S, 'unicorn') && Y.pop > KN.few) n *= KN.horn;
@@ -283,6 +286,7 @@ function step(S, action, dry) {
         if (action === 'feed' && bins(S) > 3) n *= KN.crowdB;
         if (has(S, 'stampede') && action === 'roam' && Y.pop >= 15) n *= .5;
         if (a.friend || S.away > S.turn || S.truce?.id === a.id || (a.id === big && has(S, 'unicorn') && Y.pop <= KN.few)) n = 0;
+        if (a.id === big && n > 0) n = Math.max(n, tithe(S) + Y.pop * KN.tenth); // the slowest are always caught
         n *= noise();
         if (n > .02) R.eatenBy.push({ id: a.id, name: a.name, n });
         if (form(S, 'jugger')) take(a, a.pop * .25 * Math.min(1, n * 3));
@@ -296,7 +300,7 @@ function step(S, action, dry) {
   /* fairness: hunters and parasites together can never take more than 50% in a turn, or 65% when a pack hunt lands */
   { const most = Y.pop * KN.tick; if (R.parasites > most) { loss.set(Y, loss.get(Y) - R.parasites + most); R.parasites = most; } } // ticks weaken a herd, they do not wipe it out
   if (S.turn < 6) { const h = R.eatenBy.reduce((n, e) => n + e.n, 0), most = Y.pop * (action === 'hide' ? .2 : 1 / 3); if (h > most) { loss.set(Y, loss.get(Y) - h + most); for (const e of R.eatenBy) e.n *= most / h; } } // the first strikes teach, they do not end the run
-  const hunted = R.eatenBy.reduce((n, e) => n + e.n, 0), cap = Y.pop * (big < 0 ? KN.cap0 : KN.cap), tot = hunted + R.parasites;
+  const hunted = R.eatenBy.reduce((n, e) => n + e.n, 0), cap = Y.pop * (big < 0 ? KN.cap0 : S.tier ? KN.cap : .65), tot = hunted + R.parasites;
   if (tot > cap) { const k = cap / tot; for (const e of R.eatenBy) e.n *= k; R.parasites *= k; loss.set(Y, cap); }
 
   /* you feed */
@@ -347,7 +351,7 @@ function step(S, action, dry) {
   /* young */
   const brood = action === 'breed' || du.some(d => d.brood) || (action === 'hide' && has(S, 'pouch')), costPer = form(S, 'swarm') ? 0 : (has(S, 'pharaoh') && action === 'breed' ? KN.price : 1) * (1.15 + t.size * .05) * (action === 'breed' ? Math.max(.2, 1 - .3 * pk(S, 'nursery')) : 1);
   const room = clamp(1.15 - Y.pop / (KN.room + KN.roomL * S.level), .1, 1);
-  let births = Y.pop * KN.birth * (1 + KN.lvb * S.level) * Math.max(.3, 1 + KN.fert * t.fert) * (1 + .1 * pk(S, 'litters')) * (brood ? KN.brd * (has(S, 'siren') ? 1.2 : stale) * (action === 'breed' ? 1 + .14 * pk(S, 'nursery') : 1) : action === 'hide' ? (ab.den ? KN.den * stale : .75) : KN.idle) * room;
+  let births = Y.pop * (S.tier ? KN.birth : .118) * (1 + KN.lvb * S.level) * Math.max(.3, 1 + KN.fert * t.fert) * (1 + .1 * pk(S, 'litters')) * (brood ? KN.brd * (has(S, 'siren') ? 1.2 : stale) * (action === 'breed' ? 1 + .14 * pk(S, 'nursery') : 1) : action === 'hide' ? (ab.den ? KN.den * stale : .75) : KN.idle) * room;
   births *= KN.lard + (1.56 - KN.lard) / 3 * Math.min(3, S.food / Math.max(1, Y.pop)); // full larders, big litters
   if (longest(S)) births *= KN.longY;
   if (action === 'breed' && nuts(S) >= 0) births *= nutty(nuts(S));
@@ -398,7 +402,7 @@ function step(S, action, dry) {
   let xp = KN.xp0 + Math.min(3, Y.pop * .045) + dominion(S) * 4 + (cx.xp || 0) + (gx.xp || 0);
   if (S.diet === 'carn') xp += Math.min(2.4, kills * .3);
   if (action === 'roam' && !du.some(d => d.slow)) xp += KN.xpr * stale * (1 + .35 * pk(S, 'wander'));
-  if (big >= 0) { const h = S.sp.find(s => s.id === big), n = R.eatenBy.find(e => e.id === big)?.n || 0; R.hunt = { id: big, name: h.name, n, foiled: n <= Math.max(1, R.from * .13) };
+  if (big >= 0) { const h = S.sp.find(s => s.id === big), n = R.eatenBy.find(e => e.id === big)?.n || 0; R.hunt = { id: big, name: h.name, n, foiled: n <= Math.max(1, R.from * .13, S.tier && !S.tut ? (tithe(S, -1) + R.from * KN.tenth) * 1.15 : 0) };
     if (has(S, 'hedgehog')) h.pop *= .5;
     if (has(S, 'stubbed')) { S.mut = S.mut.filter(m => m !== 'stubbed'); S.lost = 'tail'; S.parts = { ...S.parts, tail: 'stub' }; sync(S); R.hunt.tail = 1; }
     if (R.hunt.foiled) { if (action === 'feed') h.pop *= .65; else if (action !== 'breed') xp += 5; } }
@@ -414,7 +418,7 @@ function step(S, action, dry) {
   S.born += births; S.kills += kills; S.peak = Math.max(S.peak, R.dom); S.peakPop = Math.max(S.peakPop, Y.pop);
   { const n = nuts(S); if (n >= 0) { S.nuts = action === 'breed' || action === 'feed' || gx.nut ? 0 : n >= NUTS ? 0 : n + 1; if (n >= NUTS && !S.nuts && action !== 'breed' && action !== 'feed' && !gx.nut) ev.push({ type: 'bad', text: '<b>Thieves in the night:</b> the nuts are gone.' }); } }
   S.turn++; if (wet >= 0) S.water = wet; if (S.biome === 'mountain') S.snow = slid ? 0 : Math.min(SNOW[1], (S.snow || 0) + (S.weather?.id === 'blizzard' ? 2 : 1));
-  if (R.hunt) { S.hunt = null; ev.unshift(R.hunt.tail ? { type: 'good', text: `The <b>${R.hunt.name.replace(/^The /, '')}</b> pack got your tail and nothing else.` } : R.hunt.foiled ? { type: 'good', text: { feed: `You stood your ground and broke the <b>${R.hunt.name.replace(/^The /, '')}</b> pack. A third of them are gone.`, roam: `You left the <b>${R.hunt.name.replace(/^The /, '')}</b> pack behind. +5 evolution.`, hide: `The <b>${R.hunt.name.replace(/^The /, '')}</b> pack never found you. +5 evolution.`, breed: `The <b>${R.hunt.name.replace(/^The /, '')}</b> pack barely dented your numbers.` }[action] } : { type: 'bad', text: `The <b>${R.hunt.name.replace(/^The /, '')}</b> hunt took ${Math.round(R.hunt.n)} of you.` }); }
+  if (R.hunt) { S.struck = S.turn; S.hunt = null; ev.unshift(R.hunt.tail ? { type: 'good', text: `The <b>${R.hunt.name.replace(/^The /, '')}</b> pack got your tail and nothing else.` } : R.hunt.foiled ? { type: 'good', text: { feed: `You stood your ground and broke the <b>${R.hunt.name.replace(/^The /, '')}</b> pack. A third of them are gone.`, roam: `You left the <b>${R.hunt.name.replace(/^The /, '')}</b> pack behind. +5 evolution.`, hide: `The <b>${R.hunt.name.replace(/^The /, '')}</b> pack never found you. +5 evolution.`, breed: `The <b>${R.hunt.name.replace(/^The /, '')}</b> pack barely dented your numbers.` }[action] + (S.tier && Math.round(R.hunt.n) ? ` Only the slowest were caught: <b>${Math.round(R.hunt.n)}</b>.` : '') } : { type: 'bad', text: `The <b>${R.hunt.name.replace(/^The /, '')}</b> hunt took ${Math.round(R.hunt.n)} of you.` }); }
   if (took && ch.plants) for (const p of S.sp) if (p.kind === 'plant') p.pop *= ch.plants;
   if (here && gx.prize && heads(S) > 1) S.queue.push({ q: 'level', why: 'You stood your ground against Old Galleon', rar: gx.prize });
   dues(S, ev);
@@ -608,7 +612,7 @@ function stalk(S, ev) {
   const C = clone(S); C.turn++; const L = forecast(C, 'feed').eatenBy.filter(e => { const s = S.sp.find(q => q.id === e.id); return s.kind !== 'para' && S.truce?.id !== s.id && awake(s, S.turn + 1); }).sort((a, b) => b.n - a.n).slice(0, 2);
   if (!L.length) { S.nextHunt = S.turn + 1; return; }
   const h = L[rnd(S) < .7 ? 0 : L.length - 1]; S.hunt = { id: h.id, at: S.turn + 1 };
-  S.nextHunt = S.turn + 6 + Math.floor(rnd(S) * 3) - S.tier - (attention(S) > .5 ? 1 : 0);
+  S.nextHunt = S.turn + (S.tier ? KN.lull : 6) + Math.floor(rnd(S) * 3) - S.tier - (attention(S) > .5 ? 1 : 0);
   ev.unshift({ type: 'bad', hunt: h.id, text: `<b>${h.name}</b> ${h.apex ? 'is close. It strikes' : 'are gathering. They strike'} <b>the turn after this one</b>.` });
 }
 const need = S => 13 + S.level * 1.5;
@@ -802,7 +806,7 @@ const the = n => 'the ' + n.replace(/^The /, ''), start = S => TIERS[S.tier].sta
 /* what a turn adds to it. Four things are also said on the stage, once a run: R.marks = [[title, line]] */
 function chronicle(S, R, ev) {
   if (!S.tale) return; const n = heads(S), mark = (k, t, s) => { if (!(S.marked ||= {})[k]) { S.marked[k] = S.turn; (R.marks ||= []).push([t, s]); return true; } }, big = R.eatenBy.slice().sort((a, b) => b.n - a.n)[0], nameOf = e => e.name || S.sp.find(s => s.id === e.id)?.name || 'something';
-  if (R.hunt?.foiled) { if (mark('foil', 'First pack beaten', `${R.hunt.name} went hungry`)) tell(S, 6, 'foil', `Beat a pack for the first time: ${the(R.hunt.name)}`); }
+  if (R.hunt?.foiled) { if (mark('foil', 'First pack beaten', `${R.hunt.name} got only the slowest`)) tell(S, 6, 'foil', `Beat a pack for the first time: ${the(R.hunt.name)}`); }
   for (const e of ev) if (e.type === 'repelled') { tell(S, 7, 'rep' + e.id, `Drove out ${the(e.name)} for good`); mark('rep', 'Driven out', `${e.name} will not be back`); } else if (e.type === 'extinct') { const s = S.sp.find(s => s.id === e.id); if (e.by) tell(S, 5, 'ate', `Ate the last of ${the(e.name)}`); else if (s?.kind === 'carn') tell(S, 6.5, 'out', `Outlasted ${the(e.name)}`); }
   if (n >= start(S) * 2 && mark('two', 'Twice as many', `${n} alive`)) tell(S, 5.5, 'two', `Twice as many as at the start: ${n}`);
   if (n >= start(S) * 3 && mark('three', 'Three times as many', `${n} alive`)) tell(S, 6.2, 'two', `Three times as many as at the start: ${n}`);

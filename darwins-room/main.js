@@ -257,7 +257,7 @@ const album = () => A?.seed === S.seed ? A : A = { seed: S.seed, steps: [{ t: S.
 const point = (w, text, k) => { const a = album(), o = k && a.log.find(q => q.k === k); if (o) { if (w <= o.w) return; a.log.splice(a.log.indexOf(o), 1); } a.log.push({ t: S.turn, w, text, k }); };
 function note(R) {
   const n = R.eatenBy.slice().sort((a, b) => b.n - a.n)[0], h = SIM.heads(S);
-  if (R.hunt?.foiled) point(6, `The ${R.hunt.name.replace(/^The /, '')} pack went hungry`, 'foil'); if (n && n.n >= 3) point(4 + n.n / Math.max(6, R.from) * 6, `${n.name || by(n.id)?.name || 'Something'} took ${Math.round(n.n)} in one turn`, 'loss');
+  if (R.hunt?.foiled) point(6, `You beat the ${R.hunt.name.replace(/^The /, '')} pack`, 'foil'); if (n && n.n >= 3) point(4 + n.n / Math.max(6, R.from) * 6, `${n.name || by(n.id)?.name || 'Something'} took ${Math.round(n.n)} in one turn`, 'loss');
   for (const e of R.events) if (e.type === 'repelled') point(7, `${e.name} was driven off for good`, 'rep'); else if (e.type === 'extinct' && e.by) point(5, `They ate the last ${e.name}`, 'ate');
   if (h <= 6 && h > 1) point(7.5, `Only ${h} were left`, 'low'); const top = album(); if (h > (top.top || 20)) { top.top = h; point(4.5, `${h} alive, the most there ever were`, 'most'); const o = top.log.find(q => q.k === 'most'); if (o) { o.t = S.turn; o.text = `${h} alive, the most there ever were`; } }
 }

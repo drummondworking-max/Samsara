@@ -189,7 +189,10 @@ const TRIALS = {
 const GUIDE = [
   ['Pack hunts', 'One hunter gathers, then strikes the turn after next. Hide sets your Stealth against its Senses, and diggers hide best. Roam sets Speed against Speed; flyers and climbers escape those that cannot follow.'],
   ['Standing up to a pack', 'Feed stands its ground: the best of your Armour, Toxin and Bite against their Bite. Breed relies on numbers and Fertility alone.'],
-  ['Beating a pack', 'If a strike takes 13% of you or less, you beat it. Hidden or outrun, you gain 5 evolution. Stood against, a third of the pack dies. Small packs do less to a big herd, and each point of Senses saves 4%.'],
+  ['Waves', 'On II and III hunters and ticks rest between strikes: grow then. A strike takes a quarter of you and 2 more even if you beat it, and up to 50 more at the end of II, 65 of III.'],
+  ['No rest', 'From the middle of II and III on they rest less and less. If no pack has struck for 8 turns, all hunters go out on their own again.'],
+  ['Beating a pack', 'A strike is beaten if it takes 13% of you or less, or on II and III little more than the slowest. Hidden or outrun, you gain 5 evolution. Stood against, a third of the pack dies.'],
+  ['Pack size', 'Small packs do less to a big herd, and each point of Senses saves 4%.'],
   ['Cracking is loud', 'If you can crack shells and shelled prey is about, hunters come half again as hard whenever you Feed. The reward: shelled prey feeds you 60% better than it feeds anyone else.'],
   ['One good defence', 'Speed, Stealth, Armour and Toxin each keep hunters off. The best of them counts in full, the rest for far less, and none is ever perfect. Hunters answer by growing the trait that beats your best one.'],
   ['Hunters follow the herd', 'Above 14 alive, every one of you feeds more hunters. Below 14, fewer of them bother to look. They also press harder as the run goes on, and most of all by the end.'],

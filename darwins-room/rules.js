@@ -145,13 +145,13 @@ const DUETS = [
   { form: 'jugger', perk: 'burrow', name: 'Walking fortress', text: 'Strays shelter behind you: each turn one joins for every seven of you, fewer in a crowd.', cost: 'Roam evolves you no faster.', sign: 'breed +14% | roam grow no', on: { roam: { slow: 1 } }, all: { join: 1 / 7 } },
 ];
 /* The hard time: once on II and twice on III. Told seven turns ahead, from about two thirds of the run on. Each land has its own face and its own trait; the larder helps everywhere.
-   k, need: the trait that carries you through. each: food a head that does; eat: how much a head is then eaten. S.hard = { at, n }, SIM.hard(S) reads it; R.hard = { won, by: 'trait' | 'larder' | '', lost, joined } on the turn it comes */
+   k, need: the trait that carries you through. each: food a head that does, for the first 'few' of you, and 'more' for everyone beyond; eat: how much a head is then eaten. S.hard = { at, n }, SIM.hard(S) reads it; R.hard = { won, by: 'trait' | 'larder' | '', lost, joined } on the turn it comes */
 const HARD = {
-  each: 5, eat: 2,
+  each: 5, few: 20, more: 3, eat: 2,
   forest: { name: 'The long frost', k: 'cold', need: 12, won: 'The frost passes.', lost: 'The frost took them in their sleep.' },
-  city: { name: 'The great clearance', k: 'sense', need: 16, won: 'The machines leave.', lost: 'The machines were faster.' },
+  city: { name: 'The great clearance', k: 'sense', need: 13, won: 'The machines leave.', lost: 'The machines were faster.' },
   desert: { name: 'The white sun', k: 'heat', need: 9, won: 'The white sun sets.', lost: 'The white sun left few.' },
-  beach: { name: 'The spring flood', k: 'speed', need: 16, won: 'The flood runs off.', lost: 'The flood took the slow and the hungry.' },
+  beach: { name: 'The spring flood', k: 'speed', need: 13, won: 'The flood runs off.', lost: 'The flood took the slow and the hungry.' },
   mountain: { name: 'The deep winter', k: 'cold', need: 13, won: 'The winter breaks.', lost: 'The winter was longer than the larder.' },
 };
 /* Opt-in risk. good/bad are the whole truth: no hidden outcomes. */
@@ -199,9 +199,11 @@ const TRIALS = {
 const GUIDE = [
   ['Pack hunts', 'One hunter gathers, then strikes the turn after next. Hide sets your Stealth against its Senses, and diggers hide best. Roam sets Speed against Speed; flyers and climbers escape those that cannot follow.'],
   ['Standing up to a pack', 'Feed stands its ground: the best of your Armour, Toxin and Bite against their Bite. Breed relies on numbers and Fertility alone.'],
-  ['Waves', 'On II and III hunters and ticks rest between strikes: grow then. A strike takes a third of you and 2 more even if you beat it, later up to 65 more. If you are 12 or more, the best answer never costs over half.'],
-  ['The hard time', 'Late on II, and twice on III, a hard time is told 7 turns ahead. Hold 5 food for each of you, of which 2 are eaten, or reach the trait it names.'],
+  ['Waves', 'On II and III hunters and ticks rest between strikes: grow then. A strike takes a third of you and 2 more even if you beat it, later up to 65 more. If you are 12 or more, the best answer costs half at most, unless they remember it.'],
+  ['The hard time', 'Late on II, and twice on III, a hard time is told 7 turns ahead. Hold 5 food for each of the first 20 of you and 3 for each more, or reach the trait it names. 2 for each are eaten.'],
   ['Before it', 'While a hard time is coming your larder holds twice as much. No pack sets out for that turn or the one before.'],
+  ['Ready for it', 'While a hard time is coming and you lack the trait it names, one upgrade in every three raises it, if your body can. Roam gets you there sooner.'],
+  ['They remember', 'On II and III, meeting a pack with 30 or more brings 3 evolution, but packs remember your last two answers there. Repeat one: it costs 60% or more, 75% on III. Under 12 they forget.'],
   ['After it', 'Ready for the hard time: an Epic upgrade, and a fifth more join you. Whoever meets it without food or trait loses seven in ten and 2 more.'],
   ['No rest', 'From the middle of II and III on strikes come faster. If no pack has struck for 8 turns, all hunters go out on their own again.'],
   ['Beating a pack', 'A pack is beaten if it gets 13% of you or less, or on II and III little more than the slowest: the line then says what it is held to. Hidden or outrun, you gain 5 evolution. Stood against, a third of the pack dies.'],

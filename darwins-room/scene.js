@@ -134,7 +134,30 @@ class Scene {
   glide(dt) { if (this.hold2 || !this.goal) return; if (this.kv !== this.goal) { const d = this.goal - this.kv, m = dt * Math.max(2.5, Math.abs(d) * 6); this.kv = Math.abs(d) <= m ? this.goal : this.kv + Math.sign(d) * m; this.resize(); } else if (this.brush) { const t = performance.now(); do this.brush(); while (this.brush && performance.now() - t < 5); } }
   /* an age of deep time begins: the new horizon is painted in slices behind the old one, then takes its place in one breath */
   dawn(n) { this.aeon = n; this.sets = null; const B = Object.create(this), g = B.scenes(); this.brush = () => { if (!g.next().done) return; this.brush = null; const o = {}; for (const k of Object.keys(B)) o[k] = B[k]; this.keep(o); Object.assign(this, o); this.blaze(.24); this.shake = 4; }; }
-  setup(biome, S) { this.biome = biome; this.hour9 = this.dawn9 = null; this.sage = this.revue = null; this.last4 = 0; this.folk = []; this.tones = {}; this.wake = this.fell = this.rite = this.eye = null; this.graveT = 0; this.plan = null; this.grand = LAST.on = S?.grand ? 1 : 0; this.gate = this.ill = this.redTill = 0; this.finds = []; this.pan = this.panTo = 0; this.road = null; this.S = S; this.todo = this.sized = null; ART.FOE.clear(); ELEM.reset(this, S); GREAT.reset(this); this.soil = [GROUND[biome]?.b, GROUND[biome]?.d]; this.sage9 = null; if (this.grand) this.past = null; this.tier = this.grand ? 0 : S?.tier || 0; this.aeon = S?.deep ? 1 + (S.age || 0) : 0; this.looks.clear(); this.itch = null; this.moods = null; this.held.clear(); this.pile = S?.cache || 0; this.lot = this.trek = this.star2 = this.husk = this.baked = null; this.devil = this.star = null; this.dark = this.darkTo = 0; this.agents = []; this.plants = []; this.bits = []; this.jobs = []; this.marks = []; this.fq = []; this.shown = []; this.air = []; this.falls = null; this.grave = this.fest = 0; this.wx = null; this.wxK = 0; this.mood = this.moodTo = this.hold = 0; this.cache.clear(); this.sets = null; this.brush = null; if (this.W) this.build(); if (S && !S.none) { this.tod = this.todTo = S.turn; this.sync(S, true); } }
+  /* one group of fields to a line, so that several hands can add theirs without meeting */
+  setup(biome, S) {
+    this.biome = biome; this.hour9 = this.dawn9 = null;
+    this.sage = this.revue = null; this.last4 = 0; this.folk = []; this.tones = {};
+    this.wake = this.fell = this.rite = this.eye = null; this.graveT = 0;
+    this.plan = null; this.grand = LAST.on = S?.grand ? 1 : 0;
+    this.gate = this.ill = this.redTill = 0; this.finds = []; this.pan = this.panTo = 0;
+    this.road = null;
+    this.S = S; this.todo = this.sized = null;
+    ART.FOE.clear(); ELEM.reset(this, S); GREAT.reset(this);
+    this.soil = [GROUND[biome]?.b, GROUND[biome]?.d];
+    this.sage9 = null;
+    if (this.grand) this.past = null; this.tier = this.grand ? 0 : S?.tier || 0; this.aeon = S?.deep ? 1 + (S.age || 0) : 0;
+    this.looks.clear();
+    this.itch = null; this.moods = null; this.held.clear(); this.pile = S?.cache || 0;
+    this.lot = this.trek = this.star2 = this.husk = this.baked = null;
+    this.devil = this.star = null;
+    this.dark = this.darkTo = 0;
+    this.agents = []; this.plants = []; this.bits = []; this.jobs = []; this.marks = []; this.fq = []; this.shown = []; this.air = [];
+    this.falls = null; this.grave = this.fest = 0;
+    this.wx = null; this.wxK = 0; this.mood = this.moodTo = this.hold = 0;
+    this.cache.clear(); this.sets = null; this.brush = null;
+    if (this.W) this.build(); if (S && !S.none) { this.tod = this.todTo = S.turn; this.sync(S, true); }
+  }
 
   /* ---------- static layers ---------- */
   *layer(f) { yield; const w = this.W + 40, a = canvas(w, this.H), n = canvas(w, this.H), A = a.getContext('2d'), N = n.getContext('2d'), top = f(A, N, w); return { a, n, top: top?.next ? yield* top : top }; }

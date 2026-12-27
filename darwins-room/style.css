@@ -519,3 +519,9 @@ u.up,u.dn{display:inline-block;width:0;height:0;border:6px solid transparent;mar
 
 /* the island in the page: the clouds go from over a new land */
 .lift9{display:block;align-self:stretch;overflow:hidden;box-shadow:0 0 0 4px var(--edge)}.lift9 canvas{display:block;width:100%;max-width:420px;margin:auto;image-rendering:pixelated}@media(max-height:480px){.lift9{align-self:center}.lift9 canvas{width:auto;height:150px}}
+
+/* dares: a box to tick, its name, what it does. Taken ones glow red like the plume they win */
+[data-dare]{display:grid;grid-template-columns:22px minmax(0,1fr);gap:2px 12px;align-items:center;width:100%;margin-top:7px;padding:9px 12px 10px;text-align:left}[data-dare] b{font-weight:400;font-size:20px;line-height:1.1}[data-dare] small{grid-column:2;font:400 14px/1.3 "Atkinson Hyperlegible",sans-serif;color:var(--dim)}[data-dare]>i{grid-row:1/3;width:18px;height:18px;background:#0008;box-shadow:0 0 0 3px color-mix(in srgb,var(--edge) 70%,transparent)}[data-dare].on{background:#5a1f2c;box-shadow:inset 0 0 0 3px #ff7a5a}[data-dare].on>i{background:#ff7a5a;box-shadow:0 0 0 3px #ffd25e}[data-dare].on small{color:#ffd9cf}[data-dare]:disabled{opacity:.5}
+/* the most dares a stage was won with: a small red plume for each, on its tile */
+.brave{position:absolute;right:8px;top:9px;display:flex;gap:3px}.brave i{width:10px;height:18px;background:linear-gradient(#ffd25e 0 4px,#ff6a4a 4px 12px,#b8283c 12px);clip-path:polygon(40% 0,80% 0,80% 22%,100% 22%,100% 56%,80% 56%,80% 78%,60% 78%,60% 100%,20% 100%,20% 78%,0 78%,0 33%,20% 33%,20% 11%,40% 11%)}
+.scars~.brave{top:32px}

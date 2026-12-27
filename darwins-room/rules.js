@@ -144,6 +144,16 @@ const DUETS = [
   { form: 'apex', perk: 'night', name: 'Night terror', text: 'At dusk and night, each kill raises three young.', cost: 'By dawn and day you find a third less.', sign: 'moon breed | sun feed −33%', dark: { prey: 3 }, light: { food: .67 } },
   { form: 'jugger', perk: 'burrow', name: 'Walking fortress', text: 'Strays shelter behind you: each turn one joins for every seven of you, fewer in a crowd.', cost: 'Roam evolves you no faster.', sign: 'breed +14% | roam grow no', on: { roam: { slow: 1 } }, all: { join: 1 / 7 } },
 ];
+/* The hard time: once on II and twice on III. Told seven turns ahead, from about two thirds of the run on. Each land has its own face and its own trait; the larder helps everywhere.
+   k, need: the trait that carries you through. each: food a head that does; eat: how much a head is then eaten. S.hard = { at, n }, SIM.hard(S) reads it; R.hard = { won, by: 'trait' | 'larder' | '', lost, joined } on the turn it comes */
+const HARD = {
+  each: 5, eat: 2,
+  forest: { name: 'The long frost', k: 'cold', need: 12, won: 'The frost passes.', lost: 'The frost took them in their sleep.' },
+  city: { name: 'The great clearance', k: 'sense', need: 16, won: 'The machines leave.', lost: 'The machines were faster.' },
+  desert: { name: 'The white sun', k: 'heat', need: 9, won: 'The white sun sets.', lost: 'The white sun left few.' },
+  beach: { name: 'The spring flood', k: 'speed', need: 16, won: 'The flood runs off.', lost: 'The flood took the slow and the hungry.' },
+  mountain: { name: 'The deep winter', k: 'cold', need: 13, won: 'The winter breaks.', lost: 'The winter was longer than the larder.' },
+};
 /* Opt-in risk. good/bad are the whole truth: no hidden outcomes. */
 const WAGERS = [
   /* once a run, from turn 12 of II and III, for a herd that has been under 10 for five turns. band: who joins, how many it takes, in how many turns */
@@ -190,7 +200,9 @@ const GUIDE = [
   ['Pack hunts', 'One hunter gathers, then strikes the turn after next. Hide sets your Stealth against its Senses, and diggers hide best. Roam sets Speed against Speed; flyers and climbers escape those that cannot follow.'],
   ['Standing up to a pack', 'Feed stands its ground: the best of your Armour, Toxin and Bite against their Bite. Breed relies on numbers and Fertility alone.'],
   ['Waves', 'On II and III hunters and ticks rest between strikes: grow then. A strike takes a third of you and 2 more even if you beat it, later up to 65 more. If you are 12 or more, the best answer never costs over half.'],
-  ['No rest', 'From the middle of II and III on they rest less and strikes come faster. If no pack has struck for 8 turns, all hunters go out on their own again.'],
+  ['The hard time', 'Late on II, and twice on III, a hard time is told 7 turns ahead. Hold 5 food for each of you, of which 2 are eaten, or reach the trait it names. Until then your larder holds twice as much.'],
+  ['After it', 'Ready for the hard time: an Epic upgrade, and a fifth more join you. Whoever meets it without food or trait loses seven in ten and 2 more.'],
+  ['No rest', 'From the middle of II and III on strikes come faster. If no pack has struck for 8 turns, all hunters go out on their own again.'],
   ['Beating a pack', 'A pack is beaten if it gets 13% of you or less, or on II and III little more than the slowest: the line then says what it is held to. Hidden or outrun, you gain 5 evolution. Stood against, a third of the pack dies.'],
   ['Pack size', 'Small packs do less to a big herd, and each point of Senses saves 4%.'],
   ['Cracking is loud', 'If you can crack shells and shelled prey is about, hunters come half again as hard whenever you Feed. The reward: shelled prey feeds you 60% better than it feeds anyone else.'],
@@ -258,5 +270,5 @@ const GREATS = {
   beach: { name: 'Old Galleon', sign: 'lands next turn, and crushes whoever does not hide.', text: 'Old Galleon: <b>Hide,</b> or lose a third. <b>Feed</b> stands firm, for an Epic upgrade.', act: ['hide', 'feed'], on: { hide: {}, feed: { crush: .33, prize: 2 } }, all: { crush: .33 }, bad: 1 },
   mountain: { name: 'Auroray', sign: 'comes next turn: nothing hunts that night. Food for young, now.', text: 'Auroray: nothing hunts, <b>Breed</b> brings 40% more. Dawn: hunters +50%.', act: ['breed'], on: { breed: { hunt: 0, young: 1.4 } }, all: { hunt: 0 }, after: { hunt: 1.5 }, phase: 3 },
 };
-globalThis.RULES = { DUETS, GREATS, STANDS, CROWN, PRIZES, TRIALS, FORMS, WAGERS, GUIDE, MUTS, FUSE, ALBUM, BOUNTY, CHANCES };
+globalThis.RULES = { HARD, DUETS, GREATS, STANDS, CROWN, PRIZES, TRIALS, FORMS, WAGERS, GUIDE, MUTS, FUSE, ALBUM, BOUNTY, CHANCES };
 })();

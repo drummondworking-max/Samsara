@@ -216,7 +216,7 @@ function spine(B, u) { const i = Math.min(3, Math.floor(clamp(u, 0, 4))), t = cl
 function surf(B, u, v, side = 1, k = .9, w = 0) { const [x, y, r] = spine(B, u), q = v * Math.PI / 2, f = clamp(u - 3, 0, .5) * 1.24 + w; let n = [cos(q) * f, sin(q), cos(q) * side * .82]; const m = 1 / (hyp(...n) || 1); n = n.map(a => a * m); return [x + n[0] * r * k, y + n[1] * r * k, n[2] * r * k, r, n]; }
 
 function skinFn(G, back) {
-  const [base, belly, acc] = G.c.map(C), sk = G.parts.skin, lv = G.show?.skin || 0, B = G.body, P0 = G.parts.body, tox = G.toxin || 0;
+  const mine = !('feud' in G) && !G.fam?.step /* a marking somebody chose is broad enough to be seen at a glance */, [base, belly, acc] = G.c.map(C), sk = G.parts.skin, lv = G.show?.skin || 0, B = G.body, P0 = G.parts.body, tox = G.toxin || 0;
   const vivid = tox > 5 && sk !== 'star' ? toxic(tox) : null, light = mixc(base, [255, 250, 220], .2);
   /* asked for a colour at a point on the model, so patterns turn with the animal */
   const [ox, oy] = G.off || [0, 0], wide = Math.max(...B.n.map(n => n[2])), seg = B.n.slice(1).map((b, i) => { const a = B.n[i], dx = b[0] - a[0], dy = b[1] - a[1]; return [a[0], a[1], a[2], dx, dy, b[2] - a[2], dx * dx + dy * dy || .01]; });
@@ -231,17 +231,18 @@ function skinFn(G, back) {
       const v = v0 = (y - by) / br, side = Math.abs(z);
       if (B.dir === 6 && P0 === 'puff' && gx > B.n[3][0] - B.n[3][2] * .55 && gx < B.n[3][0] + B.n[3][2] * .1 && v < .26) return mixc(base, [30, 14, 48], .5); /* from behind, a dark nape where the head ends and the back begins */
       if (v > (B.dir === 6 && P0 === 'strut' ? .8 : G.raw ? G.fam?.step || G.rank?.big ? .16 : .4 : .26)) c = belly; /* a bird's white shirt does not show from behind: two pale flanks look like eyes */ else if (back && (!G.pat || /back|mask/.test(G.pat)) && side < 1.7 && /fur|hide/.test(sk) && !/apple|disc|octo/.test(P0)) c = mixc(base, [16, 8, 40], .42);
-      x -= ox; y -= oy; if (G.pat === 'stripe' && v < .3 && sin(x * .8 + side * .25) > .4) c = acc;
+      x -= ox; y -= oy; if (G.pat === 'stripe' && (mine ? v < .8 && ((x + side * .2) % 6.4 + 6.4) % 6.4 < 2.9 : v < .3 && sin(x * .8 + side * .25) > .4)) c = acc;
+      if (G.pat === 'spot' && mine) { const q = x + z * .35, r = Math.floor(y / 6), u = q / 7.4 + (r & 1) * .5; if (v < .75 && hyp((u - Math.floor(u) - .5) * 7.4, y - r * 6 - 3) < 2.4) c = acc; } else
       if (G.pat === 'spot' && v < .34) { const q = x + z * .35, cx = Math.floor(q / 5), cy = Math.floor(y / 4.6), ox = hash(cx, cy) * 1.6 + 1.6, oy = hash(cy, cx) * 1.4 + 1.5; if (hyp(q - cx * 5 - ox, y - cy * 4.6 - oy) < 1.6) c = acc; }
       if (G.pat === 'back' && v < -.1 && gx < mix(B.n[2][0], B.n[3][0], .7) && gx > B.n[0][0] - 2) c = acc;
-      if (G.pat === 'mask' && gx > B.n[P0 === 'octo' ? 2 : 3][0] + 1 && (v < .1 || P0 === 'titan' || P0 === 'octo')) c = P0 === 'octo' ? belly : acc;
+      if (G.pat === 'mask' && gx > B.n[P0 === 'octo' ? 2 : 3][0] + 1 && (v < (mine ? .34 : .1) || P0 === 'titan' || P0 === 'octo')) c = P0 === 'octo' ? belly : acc;
       if (G.pat === 'bandit' && gx > B.n[3][0] + 1) { const [X, Y, R] = B.n[4], h = (gy - Y) / R; if (h > -.62 && h < .3) c = acc; else if (h <= -.62 && h > -.92 && gx > X - R * .2 || h >= .3) c = belly; }
       if (P0 === 'ape' && gx > B.n[4][0] + B.n[4][2] * .12 && Math.abs(gy - B.n[4][1]) < B.n[4][2] * .78) c = belly;
       if (P0 === 'ape' && G.fam?.step && gx < B.n[4][0] + 9 && gy > B.n[3][1] && gx - mix(B.n[1][0], B.n[3][0], clamp((B.n[1][1] - gy) / (B.n[1][1] - B.n[3][1] || 1), 0, 1)) > B.n[2][2] * .42) c = belly; /* a grown ape has a pale chest, or it is a dark column */
       if (G.raw && (G.fam?.step || G.rank?.big) && !back && !/apple|disc|octo|ape/.test(P0) && !/mask|bandit/.test(G.pat)) { const [X, Y, R] = B.n[4]; if (gx > X - R * .1 && gy > Y + R * .02 && gy < Y + R * 1.1) c = belly; } /* a grown one has a pale muzzle: the face is found first, even at night */
       if (G.parts.feat === 'cab' && v > -.46 && v <= .1 && gx < B.n[3][0] + 2) c = (Math.floor(gx / 4.4 + 60) + (v > -.18)) % 2 ? [28, 24, 40] : [255, 250, 240];
       if (G.pat === 'belt') { const m = mix(B.n[1][0], B.n[2][0], .55), h = (B.n[3][0] - B.n[0][0]) * .15; if (Math.abs(gx - m) < h) c = acc; }
-      if (G.pat === 'patch') for (const [u, w, r] of [[0, -.5, .95], [2.1, .1, .85], [4, -.75, .8]]) { const [a, b, q] = spine(B, u); if (hyp(gx - a, gy - b - w * q, u > 3 ? z * .6 : 0) < q * r) c = acc; }
+      if (G.pat === 'patch') for (const [u, w, r] of [[0, -.5, .95], [2.1, .1, .85], [4, -.75, .8]]) { const [a, b, q] = spine(B, u); if (hyp(gx - a, gy - b - w * q, u > 3 ? z * .6 : 0) < q * r * (mine ? 1.2 : 1)) c = acc; }
       if (G.cuts && v > -.62 && v < .2) { const m = mix(B.n[1][0], B.n[2][0], .4), d = gx - m + v * br * .45, w = Math.max(3.6, br * .62); if (Math.abs(d) < w * 1.5 && Math.abs(d / w - Math.round(d / w)) < .24) c = G.cuts; }
       if (vivid && sin(x * .55 - y * .55) > .5) c = vivid;
     }

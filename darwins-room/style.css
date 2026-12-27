@@ -497,3 +497,12 @@ u.up,u.dn{display:inline-block;width:0;height:0;border:6px solid transparent;mar
 
 /* the larder while a hard time draws near: its sign at the end of the bars, pale until you are ready, then golden */
 .chip .asks{display:grid;place-items:center;flex:none;width:18px;height:20px;margin-right:-3px;filter:grayscale(1) brightness(1.5)}.chip .asks.ok{filter:none;background:var(--gold);box-shadow:0 0 0 2px #120c2c}.chip.store .pips i{background:linear-gradient(90deg,#8fd6ff var(--v),#ffffff30 0)}.chip.store:has(.asks.ok) .pips i{background:var(--gold)}
+
+/* gold is for what is on: a switch that stands on off is pale, still plainly the one chosen */
+.pick2 .on[data-v="0"],.pick2 .on[data-v=""]{background:#cfd8c4;color:#1c2b26;box-shadow:inset 0 -4px 0 #8fa08c}
+/* You: what they are best at stands large, the rest small, and what they have none of is a row of shadows */
+.traits.lead{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.traits.lead div{padding:12px 4px 10px;gap:5px 8px}.traits.lead b{font-size:38px;line-height:.9}.traits.lead .px-i{scale:1.25;margin-right:3px}.traits.lead span{font-size:15px;color:var(--ink)}.traits.few9{grid-template-columns:repeat(4,minmax(0,1fr))}.traits.none9{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin-top:-2px}.traits.none9>span{text-align:left;font-size:14px}.traits.none9 div{display:block;background:none;padding:6px 0;opacity:.5}
+.now9{display:flex;gap:7px;align-items:center;justify-content:center;font:400 25px/1 var(--px);color:var(--ink);margin-top:7px}.now9 u{width:0;height:0;border:5px solid transparent;margin-left:1px}.now9 .up{border-bottom:7px solid var(--good);border-top:0}.now9 .dn{border-top:7px solid var(--bad);border-bottom:0}.book .facts.so9{grid-template-columns:repeat(auto-fit,minmax(84px,1fr))}
+/* the one part a run leaves you: large, and already in your hand */
+.gift .tri.sole .tc{flex:0 0 190px!important}.gift .tri.sole{--pic:150px}.gift .tri.sole .tc h3{font-size:25px;height:auto}
+.how+details.fine{margin-top:12px;border-top:2px solid #fff2}

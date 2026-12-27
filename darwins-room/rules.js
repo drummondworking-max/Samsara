@@ -90,6 +90,19 @@ const PRIZES = {
   forest2: { coat: { name: 'Old oak', c: ['#6a4c34', '#d8c878', '#4c8a3c'] } }, city2: { coat: { name: 'Neon sign', c: ['#302050', '#58f0d0', '#ff4c98'] } }, desert2: { coat: { name: 'Heat haze', c: ['#f0a060', '#ffe8c8', '#7a5ac0'] } },
   beach2: { coat: { name: 'Drowned gold', c: ['#1c6a78', '#ffd860', '#f8f0d8'] } }, mountain2: { coat: { name: 'First light', c: ['#f0b8c8', '#fffaf0', '#5a7ac8'] } },
 };
+/* Deeds: counted over every run, won or lost. Each number reached is a step, and the steps bring by turns a part of an animal you have met (kept for the next run that has none to offer) and a coat.
+   per: about how much one run adds, to say which is nearest. M.deeds = { packs, born, deal, up, forms: { id: 1 }, got: steps so far, owed: parts still to be handed over } */
+const DEEDS = {
+  packs: { unit: ['pack beaten', 'packs beaten'], at: [5, 20, 45, 80], per: 3 },
+  born:  { unit: ['young born', 'young born'], at: [1000, 2500, 4500, 7000], per: 230 },
+  deal:  { unit: ['wager taken', 'wagers taken'], at: [10, 25, 45, 70], per: 2.5 },
+  up:    { unit: ['upgrade', 'upgrades'], at: [60, 140, 240, 360], per: 13 },
+  forms: { unit: ['Form you never were', 'Forms you never were'], at: [4, 7, 9, 11], per: 1 },
+};
+const DEED_COATS = [
+  { name: 'Hand-me-down', c: ['#8a6a8c', '#f0dcc0', '#d8a040'] }, { name: 'Marmoset', c: ['#c87838', '#f8ecd0', '#3a3040'] }, { name: 'Garden wall', c: ['#a85a48', '#e8d0b0', '#5a8a4c'] }, { name: 'Blue hour', c: ['#3a4a90', '#c8d8f8', '#f0a878'] }, { name: 'Lemon ice', c: ['#f0e060', '#ffffff', '#58b0c0'] },
+  { name: 'Peat and heath', c: ['#54403a', '#c8a8b8', '#8c3c6c'] }, { name: 'Postage stamp', c: ['#c04048', '#fff4e0', '#3a5a90'] }, { name: 'Gooseberry', c: ['#90b050', '#f0f8d0', '#a03858'] }, { name: 'Fishmonger', c: ['#6090a0', '#f0f4f0', '#e87058'] }, { name: 'Long memory', c: ['#30283c', '#e0c890', '#60b0a0'] },
+];
 /* and what the last stage brings, once all fifteen are won */
 const CROWN = { name: 'The whole island', c: ['#4aa06a', '#ffe9a8', '#3a70c0'] };
 /* Bounties: three a day, each a stage with one condition; the harder ones also say what kind of animal. SIM.bounties(M, day) draws them, SIM.bounty(S) reads one.
@@ -201,7 +214,7 @@ const GUIDE = [
   ['Standing up to a pack', 'Feed stands its ground: the best of your Armour, Toxin and Bite against their Bite. Breed relies on numbers and Fertility alone.'],
   ['Waves', 'On II and III hunters and ticks rest between strikes: grow then. A strike takes a third of you and 2 more even if you beat it, later up to 65 more. If you are 12 or more, the best answer costs half at most, unless they remember it.'],
   ['The hard time', 'Late on II, and twice on III, a hard time is told 7 turns ahead. Hold 5 food for each of the first 20 of you and 3 for each more, or reach the trait it names. 2 for each are eaten.'],
-  ['Before it', 'While a hard time is coming your larder holds twice as much. No pack sets out for that turn or the one before.'],
+  ['Before it', 'While a hard time is coming your larder holds twice as much. No pack strikes that turn or the one before. On the day itself nobody hunts you; the turn after, all hunt twice as hard.'],
   ['Ready for it', 'While a hard time is coming and you lack the trait it names, one upgrade in every three raises it, if your body can. Roam gets you there sooner.'],
   ['They remember', 'On II and III, meeting a pack with 30 or more brings 3 evolution, but packs remember your last two answers there. Repeat one: it costs 60% or more, 75% on III. Under 12 they forget.'],
   ['After it', 'Ready for the hard time: an Epic upgrade, and a fifth more join you. Whoever meets it without food or trait loses seven in ten and 2 more.'],
@@ -227,6 +240,8 @@ const GUIDE = [
   ['Challenges', 'Each founder has one, shown from your first win on II. Win it with that founder’s starting parts; paint and shape are up to you. Each brings a coat and something to wear, and every third one a new mutation for the deck.'],
   ['Things to wear', 'They change nothing but your looks. Two come with lineage levels 8 and 28, one for each challenge, one after 3 daily runs and one for reaching age 2 of deep time.'],
   ['Lineage levels', 'Every run brings one, won or lost, as long as it lasts 16 turns. Wins on II and III, medals and bounties bring more. Each level brings something named: a part, a coat or something to wear.'],
+  ['Deeds', 'Packs beaten, young born, wagers taken, upgrades and new Forms count over all runs, won or lost. Each step brings a part of an animal you have met or a coat, by turns. Tap what comes next to see them.'],
+  ['It remembers you', 'On II and III, the hunter that took most of a lost run learns against its best defence: +2 the next time there, until you win. Come as something else, or beat its pack: a Rare upgrade.'],
   ['The island', 'The first win on each of the fifteen stages brings something of its own: a new land, a new founder or a coat. The map says what. A little body room comes with every fourth lineage level.'],
   ['The island is full', 'Win all fifteen stages and one more opens in the Forest: 48 turns among the last winners of your stages. They keep their bodies and strong points, but are only as strong as the natives they replace.'],
   ['A plan', 'From the second change on you may pick a Form to grow towards. Cards on the way come more often, stand first and carry a flag. The others are as good as ever, and you can change the plan at any change.'],
@@ -273,5 +288,5 @@ const GREATS = {
   beach: { name: 'Old Galleon', sign: 'lands next turn, and crushes whoever does not hide.', text: 'Old Galleon: <b>Hide,</b> or lose a third. <b>Feed</b> stands firm, for an Epic upgrade.', act: ['hide', 'feed'], on: { hide: {}, feed: { crush: .33, prize: 2 } }, all: { crush: .33 }, bad: 1 },
   mountain: { name: 'Auroray', sign: 'comes next turn: nothing hunts that night. Food for young, now.', text: 'Auroray: nothing hunts, <b>Breed</b> brings 40% more. Dawn: hunters +50%.', act: ['breed'], on: { breed: { hunt: 0, young: 1.4 } }, all: { hunt: 0 }, after: { hunt: 1.5 }, phase: 3 },
 };
-globalThis.RULES = { HARD, DUETS, GREATS, STANDS, CROWN, PRIZES, TRIALS, FORMS, WAGERS, GUIDE, MUTS, FUSE, ALBUM, BOUNTY, CHANCES };
+globalThis.RULES = { DEEDS, DEED_COATS, HARD, DUETS, GREATS, STANDS, CROWN, PRIZES, TRIALS, FORMS, WAGERS, GUIDE, MUTS, FUSE, ALBUM, BOUNTY, CHANCES };
 })();

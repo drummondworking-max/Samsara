@@ -38,6 +38,7 @@ No build step: open `darwins-room/index.html`.
 | `tools/across.js` | One land on several turns of a run, side by side: `node tools/across.js outdir lands=beach,city turns=5,15,25,35 bare=1 mark=burn` |
 | `tools/moments.js` | Film strips of three short moments: the herd walking in, the home growing, the clouds going from over a new land: `node tools/moments.js outdir what=arrive,home,clouds lands=city press=700` |
 | `tools/events.js` | Every weather of a land next to the same scene without it: `node tools/events.js outdir lands=desert only=drought hour=1` |
+| `tools/run.js` | One whole run through the interface at its real pace: a picture per choice and one in the middle of each turn, then per turn how long none of yours was on the stage and how long a banner stood over it: `node tools/run.js . outdir city 1 11 1` (`Q=1` without pictures) |
 | `pall.js` | The hard time, seen coming: seven steps in each land, the store and its stake, the day itself and the thaw |
 | `hours.js`, `flag.js` | One small thing far off at each dawn, dusk and night, different in every land; the last night, dawn on the flag and the family that made it |
 | `flag.js` | The flag that grows at the last three turns, the last night, and the morning behind it |

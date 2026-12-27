@@ -214,7 +214,7 @@ const GUIDE = [
   ['Standing up to a pack', 'Feed stands its ground: the best of your Armour, Toxin and Bite against their Bite. Breed relies on numbers and Fertility alone.'],
   ['Waves', 'On II and III hunters and ticks rest between strikes: grow then. A strike takes a third of you and 2 more even if you beat it, later up to 65 more. If you are 12 or more, the best answer costs half at most, unless they remember it.'],
   ['The hard time', 'Late on II, and twice on III, a hard time is told 7 turns ahead. Hold 5 food for each of the first 20 of you and 3 for each more, or reach the trait it names. 2 for each are eaten.'],
-  ['Before it', 'While a hard time is coming your larder holds twice as much. No pack sets out for that turn or the one before.'],
+  ['Before it', 'While a hard time is coming your larder holds twice as much. No pack strikes that turn or the one before. On the day itself nobody hunts you; the turn after, all hunt twice as hard.'],
   ['Ready for it', 'While a hard time is coming and you lack the trait it names, one upgrade in every three raises it, if your body can. Roam gets you there sooner.'],
   ['They remember', 'On II and III, meeting a pack with 30 or more brings 3 evolution, but packs remember your last two answers there. Repeat one: it costs 60% or more, 75% on III. Under 12 they forget.'],
   ['After it', 'Ready for the hard time: an Epic upgrade, and a fifth more join you. Whoever meets it without food or trait loses seven in ten and 2 more.'],

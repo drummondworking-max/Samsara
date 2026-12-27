@@ -73,6 +73,7 @@ void main(){vec2 p=floor(vec2(gl_FragCoord.x,uR.y-gl_FragCoord.y));p.x+=uShake;
  c=floor(c*30.+bay(p)*.9)/30.;gl_FragColor=vec4(c,1.);}`;
 
 /* plants ring a clearing, so what the animals do in the middle is never hidden */
+const CITYRING = [[-.02, .3], [.9, .03], [.04, .64], [.95, .7], [.31, -.02]]; // the bins have the left corner to themselves
 const RING = [[.12, .1], [.9, .03], [.04, .64], [.95, .7], [.31, -.02]]; // five stands at most: the back corners, the sides, one more behind; the middle stays open
 /* where a climber can cling in each biome's big tree: x, ground depth, height */
 const HIGH = 84; /* how high a flying hunter hangs */
@@ -371,7 +372,7 @@ class Scene {
   sow(S, fresh) {
     const L = S.sp.filter(s => s.kind === 'plant' && s.pop > .5).sort((a, b) => b.pop - a.pop), want = new Map(L.slice(0, 5).map(s => [s.id, 1])); for (const s of L) if (want.size && [...want.values()].reduce((a, b) => a + b, 0) < 4 && s.pop > s.base * .55) want.set(s.id, 2);
     for (const p of this.plants) if (!p.die) { const n = want.get(p.sp) || 0; if (n) want.set(p.sp, n - 1); else { p.die = 1; p.ring = null; } }
-    for (const [id, n] of want) for (let i = 0; i < n; i++) { const s = S.sp.find(q => q.id === id), q = id * 31 + i * 7 + this.plants.length, tall = /cactus|candle|bell|palmlet|pinelet|shroom|lampcap|hare|tiger/.test(s.look.plant), same = this.plants.find(p => p.sp === id && !p.die), fit = r => hash(q, r[0] * 99) * .5 + (tall === r[1] > .6 ? 1 : 0) + (r[1] < 0 ? .6 : 0) + (same && Math.abs(same.x - r[0]) < .4 ? 1 : 0), r = RING.filter(r => !this.plants.some(p => p.ring === r)).sort((a, b) => fit(a) - fit(b))[0]; if (!r) break; this.plants.push({ sp: id, i, ring: r, x: r[0] + (hash(q, 5) - .5) * .04, d: Math.max(r[1] + (hash(q, 9) - .5) * .05, this.biome === 'beach' ? .05 : -1), k: fresh ? 1 : 0, f: hash(q, 5) > .5, v: i % 3 }); }
+    for (const [id, n] of want) for (let i = 0; i < n; i++) { const s = S.sp.find(q => q.id === id), q = id * 31 + i * 7 + this.plants.length, tall = /cactus|candle|bell|palmlet|pinelet|shroom|lampcap|hare|tiger/.test(s.look.plant), same = this.plants.find(p => p.sp === id && !p.die), fit = r => hash(q, r[0] * 99) * .5 + (tall === r[1] > .6 ? 1 : 0) + (r[1] < 0 ? .6 : 0) + (same && Math.abs(same.x - r[0]) < .4 ? 1 : 0), r = (this.biome === 'city' ? CITYRING : RING).filter(r => !this.plants.some(p => p.ring === r)).sort((a, b) => fit(a) - fit(b))[0]; if (!r) break; this.plants.push({ sp: id, i, ring: r, x: r[0] + (hash(q, 5) - .5) * .04, d: Math.max(r[1] + (hash(q, 9) - .5) * .05, this.biome === 'beach' ? .05 : -1), k: fresh ? 1 : 0, f: hash(q, 5) > .5, v: i % 3 }); }
   }
   sync(S, fresh) {
     this.S = S; if (S.deep && this.aeon !== 1 + (S.age || 0)) this.dawn(1 + (S.age || 0)); this.pile = S.cache || 0; this.feel(S); const cast = this.cast(S); if (fresh || !this.kings) this.kings = new Set(S.sp.filter(s => s.apex).map(s => s.id)); this.entry = 0; const king = S.sp.find(s => s.apex && s.pop > 0 && !this.kings.has(s.id)); if (king) { this.kings.add(king.id); if (!cast.get(king.id)) cast.set(king.id, 1); }

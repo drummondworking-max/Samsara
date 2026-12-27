@@ -529,3 +529,5 @@ u.up,u.dn{display:inline-block;width:0;height:0;border:6px solid transparent;mar
 .bet9{flex:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.bet9 .card{display:flex;flex-direction:column;gap:8px;margin:0;padding:8px;line-height:1.3}
 .st9{display:flex;justify-content:center;align-items:flex-end;flex:1 1 60px;min-height:60px;max-height:200px;overflow:hidden;padding:0 4px 12px;background:radial-gradient(ellipse 64% 15px at 50% calc(100% - 13px),#0c081a90 98%,#0000),radial-gradient(#5c8a78,#2c4a4c 76%)}.dire .st9{background:radial-gradient(ellipse 64% 15px at 50% calc(100% - 13px),#0c081a90 98%,#0000),radial-gradient(#8c4a58,#46243c 76%)}
 .st9>*{flex:none;image-rendering:pixelated}.box.form .st9{flex:none;height:min(40%,150px);align-self:stretch;background:none;max-height:none;padding:0;margin-bottom:14px}.box.form .st9 .px-i{align-self:flex-start}
+.wish9 canvas{display:block;width:100%;max-width:400px;margin:0 auto;image-rendering:pixelated;box-shadow:0 0 0 3px #140c30}.say9{font:400 24px/1.1 var(--px);color:var(--gold)}
+@media(max-width:380px){#tools:has(#wish1) button{padding-inline:7px}}

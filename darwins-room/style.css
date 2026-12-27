@@ -80,7 +80,7 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid
 .line .ic{display:grid;place-items:center}
 .line.new{animation:in .25s steps(4) both}
 @keyframes in{from{opacity:0;transform:translateX(-8px)}}
-.line.tip{color:var(--gold)}
+.line.tip{color:var(--gold)}.toll{display:inline-flex;align-items:center;gap:2px;margin-left:5px;vertical-align:bottom}.tolls{white-space:nowrap}.tolls .toll:first-child{margin-left:9px}.line.mute .toll{margin:0 14px 0 0;font:400 24px/26px var(--px);gap:5px}.line.mute.dire{background:#5a1f2c;padding:1px 8px;margin:-1px 0}.line.mute.dire .toll{color:#ffd8cc}
 .line.pack{padding:3px 8px;margin:-2px 0 1px;background:#5a1f2c;color:#ffe9dc}.line.pack.now{background:#a8283a}.act.urge{box-shadow:inset 0 0 0 3px var(--gold),inset 0 -6px 0 #0003}
 .track i.hunt{background:var(--bad)!important}
 .acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;flex:none}

@@ -134,7 +134,30 @@ class Scene {
   glide(dt) { if (this.hold2 || !this.goal) return; if (this.kv !== this.goal) { const d = this.goal - this.kv, m = dt * Math.max(2.5, Math.abs(d) * 6); this.kv = Math.abs(d) <= m ? this.goal : this.kv + Math.sign(d) * m; this.resize(); } else if (this.brush) { const t = performance.now(); do this.brush(); while (this.brush && performance.now() - t < 5); } }
   /* an age of deep time begins: the new horizon is painted in slices behind the old one, then takes its place in one breath */
   dawn(n) { this.aeon = n; this.sets = null; const B = Object.create(this), g = B.scenes(); this.brush = () => { if (!g.next().done) return; this.brush = null; const o = {}; for (const k of Object.keys(B)) o[k] = B[k]; this.keep(o); Object.assign(this, o); this.blaze(.24); this.shake = 4; }; }
-  setup(biome, S) { this.biome = biome; this.hour9 = this.dawn9 = null; this.sage = this.revue = null; this.last4 = 0; this.folk = []; this.tones = {}; this.wake = this.fell = this.rite = this.eye = null; this.graveT = 0; this.plan = null; this.grand = LAST.on = S?.grand ? 1 : 0; this.gate = this.ill = this.redTill = 0; this.finds = []; this.pan = this.panTo = 0; this.road = null; this.S = S; this.todo = this.sized = null; ART.FOE.clear(); ELEM.reset(this, S); GREAT.reset(this); this.soil = [GROUND[biome]?.b, GROUND[biome]?.d]; this.sage9 = null; if (this.grand) this.past = null; this.tier = this.grand ? 0 : S?.tier || 0; this.aeon = S?.deep ? 1 + (S.age || 0) : 0; this.looks.clear(); this.itch = null; this.moods = null; this.held.clear(); this.pile = S?.cache || 0; this.lot = this.trek = this.star2 = this.husk = this.baked = null; this.devil = this.star = null; this.dark = this.darkTo = 0; this.agents = []; this.plants = []; this.bits = []; this.jobs = []; this.marks = []; this.fq = []; this.shown = []; this.air = []; this.falls = null; this.grave = this.fest = 0; this.wx = null; this.wxK = 0; this.mood = this.moodTo = this.hold = 0; this.cache.clear(); this.sets = null; this.brush = null; if (this.W) this.build(); if (S && !S.none) { this.tod = this.todTo = S.turn; this.sync(S, true); } }
+  /* one group of fields to a line, so that several hands can add theirs without meeting */
+  setup(biome, S) {
+    this.biome = biome; this.hour9 = this.dawn9 = null;
+    this.sage = this.revue = null; this.last4 = 0; this.folk = []; this.tones = {};
+    this.wake = this.fell = this.rite = this.eye = null; this.graveT = 0;
+    this.plan = null; this.grand = LAST.on = S?.grand ? 1 : 0;
+    this.gate = this.ill = this.redTill = 0; this.finds = []; this.pan = this.panTo = 0;
+    this.road = null;
+    this.S = S; this.todo = this.sized = null;
+    ART.FOE.clear(); ELEM.reset(this, S); GREAT.reset(this);
+    this.soil = [GROUND[biome]?.b, GROUND[biome]?.d];
+    this.sage9 = null;
+    if (this.grand) this.past = null; this.tier = this.grand ? 0 : S?.tier || 0; this.aeon = S?.deep ? 1 + (S.age || 0) : 0;
+    this.looks.clear();
+    this.itch = null; this.moods = null; this.held.clear(); this.pile = S?.cache || 0;
+    this.lot = this.trek = this.star2 = this.husk = this.baked = null;
+    this.devil = this.star = null;
+    this.dark = this.darkTo = 0;
+    this.agents = []; this.plants = []; this.bits = []; this.jobs = []; this.marks = []; this.fq = []; this.shown = []; this.air = [];
+    this.falls = null; this.grave = this.fest = 0;
+    this.wx = null; this.wxK = 0; this.mood = this.moodTo = this.hold = 0;
+    this.cache.clear(); this.sets = null; this.brush = null;
+    if (this.W) this.build(); if (S && !S.none) { this.tod = this.todTo = S.turn; this.sync(S, true); }
+  }
 
   /* ---------- static layers ---------- */
   *layer(f) { yield; const w = this.W + 40, a = canvas(w, this.H), n = canvas(w, this.H), A = a.getContext('2d'), N = n.getContext('2d'), top = f(A, N, w); return { a, n, top: top?.next ? yield* top : top }; }
@@ -613,6 +636,9 @@ class Scene {
   /* a panel is about to cover the lower part: make room for one another */
   spread() { if (this.last4) return; const G = (this.H - this.hz) * .76; for (const a of this.agents) { if (a.gone || a.dead || a.perch || a.nap || a.st === 'chase') continue; if (this.agents.some(b => b !== a && !b.gone && !b.dead && Math.abs(b.x - a.x) * this.W < ((a.hw || 20) + (b.hw || 20)) && Math.abs(b.d - a.d) * G < 26)) { const q = this.room(a); this.go(a, q[0], q[1], .24, 'idle'); } } }
   /* a pack hunt. Gathering: two outlines lean in from the edges, eyes lit (drawn in draw). Striking: one steps out and the light sours */
+  /* while you think: whoever could take most of you turns to the nearest of yours, and comes the closer the more it could take */
+  menace(id, share) { const a = id && this.agents.find(b => b.sp === id && !b.gone && !b.dead && !b.perch && !b.nap && !b.hid && !b.fly && b.d > 0 && b.d <= 1 && /idle|rest/.test(b.st)); if (!a || this.eyes === 2) return; const v = this.herd().filter(b => !b.perch && b.d > 0).sort((p, q) => Math.abs(p.x - a.x) + Math.abs(p.d - a.d) * .5 - Math.abs(q.x - a.x) - Math.abs(q.d - a.d) * .5)[0]; if (!v) return;
+    const face = () => { a.dir = a.x > v.x ? 4 : 0; a.wait = 2.5; a.one = act('brace', .9); }, side = a.x > v.x ? 1 : -1, g = ((a.hw || 26) + (v.hw || 26)) / this.W + (share > .25 ? .02 : .14), x = clamp(v.x + side * g, .12, .88); if (Math.abs(x - v.x) < g * .8 || Math.abs(a.x - v.x) < g) return face(); this.go(a, x, clamp(v.d - .08, .12, .95), .2, 'idle', face); }
   stalk(near, id) { this.eyes = near; if (this.eyeId !== id) this.eyeLast = null; this.eyeId = id; this.moodTo = near === 2 ? .45 : 0; if (near !== 2) return; let a = this.agents.find(b => b.sp === id && !b.gone && !b.dead); const s = this.S.sp.find(q => q.id === id); if (!a && s) a = this.spawn(s, 1.1, .3); if (!a) return; a.nap = 0; const q = this.room(a, .5, .25, .8); this.go(a, q[0], clamp(q[1], .1, .45), .3, 'idle', () => { a.wait = 6; a.dir = a.x < .5 ? 1 : 3; a.one = act('call', 1.2); this.onVoice(a.sp, 'alarm'); const g = this.herd().filter(b => this.free(b))[0]; if (g) this.show(g, 'threat', 1.8, a.x > g.x ? 0 : 4); }); this.mark(a, 'skull', 2.5); for (const b of this.herd()) if (!b.perch) this.mark(b, 'alert', 1.3); }
   /* the strike itself: a second hunter bursts from the other side. Foiled, they lose heart and trail off */
   raid(H, S, late) {

@@ -745,7 +745,7 @@ class Scene {
         a.x += clamp(ux * st * m, -Math.abs(dx), Math.abs(dx)) / this.W; a.d += clamp(uy * st * m, -Math.abs(dy), Math.abs(dy)) / G;
         a.dir = ux > 0 ? (uy > 0 ? 1 : uy < 0 ? 7 : 0) : ux < 0 ? (uy > 0 ? 3 : uy < 0 ? 5 : 4) : uy > 0 ? 2 : 6;
         if (s > .35 && !a.fly && Math.random() < dt * 9) { const [x, y] = this.pos(a); this.bit(x - ux * 6, y - 1, -ux * 14, -14 - Math.random() * 14, GROUND[this.biome][Math.random() > .5 ? 'd' : 'c'], y + 1, .7); } return false; };
-      if (a.st === 'go' && !a.fly && a.lift > 10) { /* climb down first */ }
+      if (a.st === 'go' && !a.fly && a.lift > 10 && !a.bars) { /* climb down first */ }
       else if (a.st === 'go') { if (a.one && !a.fly && !/hurt|startle/.test(a.one.k)) a.vq = 0; else if (mv(a.tx, a.td, a.spd)) { a.st = a.then || 'idle'; a.wait = a.spd < .14 ? 4 + Math.random() * 5 : 2 + Math.random() * 4; a.then = null; a.cb && a.cb(); a.cb = null; if (a.gone) a.dead = 1; } }
       else if (a.st === 'chase') { a.tl -= dt; const v = a.v; if (!v || v.dead) { a.st = 'idle'; a.wait = 1; a.liftTo = 0; } else { const D = Math.hypot((v.x - a.x) * this.W, (v.d - a.d) * 110), aloft = v.fly && v.liftTo > 30 && a.kill && (v.lift || 0) < 46 && a.tl > -.25, high = v.lift > 10 && !v.perch; if (high && a.kill && (a.fly || D < 46)) { a.liftTo = v.lift; if (!a.fly) { a.leapt = 1; } }
         if (a.fly && a.kill && !a.dived && a.lift > 14 && D < 70 && a.tl < .3) { a.dived = 1; a.one = act('dive'); }

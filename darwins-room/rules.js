@@ -162,7 +162,7 @@ const FORMS = {
   ghost:  { name: 'Unseen', way: 'Safest where nobody looks', need: { stealth: 10 }, perk: 'ambush', text: 'Hide feeds you better than Roam does, no pack hunt finds you there, and the turn after hiding hunters catch 75% fewer of you.' },
   venom:  { name: 'Death Blossom', way: 'Regretted by whoever bites', need: { toxin: 8 }, perk: 'warn', text: 'Whatever eats one of you dies of it.' },
   apex:   { name: 'Apex', way: 'Mighty at the end, in danger until then', need: { bite: 11 }, perk: 'pack', text: 'You can hunt prey of any size, and kills count double as food. No hunter dares gather a pack against you.' },
-  garden: { name: 'Gardener', way: 'A full larder and a quiet life', need: { gut: 7 }, perk: 'seeds', text: 'Plants can never be grazed below 40% and feed you 60% better. Among them, hunters catch 30% fewer of you.' },
+  garden: { name: 'Gardener', way: 'A full larder and a quiet life', need: { gut: 7 }, perk: 'seeds', text: 'Plants can never be grazed below 40% and feed you 60% better. Among them, hunters catch 30% fewer of you. Roam, and you leave all that behind for a turn.' },
   court:  { name: 'Night Court', way: 'Sees everything, sleeps well', need: { sense: 10 }, perk: 'night', text: 'Nothing can hunt you at night.' },
   weather:{ name: 'Stormborn', way: 'A long road, then storms are good news', need: { heat: 5, cold: 5 }, perk: 'burrow', text: 'Heat and cold cannot kill you. In dangerous weather, twice as many are born.' },
   wind:   { name: 'Windrunner', way: 'A short road, taken fast', need: { speed: 11 }, perk: 'wander', text: 'Roam feeds you as well as Feed does, and halves hunting losses.' },

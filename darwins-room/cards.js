@@ -11,7 +11,7 @@ const HABIT = { chew: ['feed leaf'], litters: ['breed'], thrift: ['bowl'], store
 const MORE = {
   wings: 'fly | feed −20%', hooks: 'tree', spades: 'dig', springs: 'fly meat', grinders: 'both', twohead: 'feed +60% | bowl +10%', giant: '| breed −20%', dwarf: 'bowl −25%, breed +10%', nocturnal: 'moon feed +60% | sun feed −15%', sixlegs: '| bowl +4%', longneck: 'tree', pouch: 'hide breed', glow: 'breed +35%', lantern: 'meat', stubbed: 'skull 0',
   vampire: 'moon breed', hedgehog: 'armor', granary: 'dig ×2', owl: 'moon eye', siren: 'breed +20%', stampede: 'roam skull −50%', kraken: 'speed meat | speed 1', phoenix: 'fire 8 | breed −40%', snail: 'hide skull 0 | hide breed no, roam no', medusa: 'eye | hide skull', treant: 'sun bowl 0 | moon feed no, moon roam no', pharaoh: 'skull feed +4 | breed bowl ×5', dragon: 'meat | feed skull ×2', unicorn: 'skull 0 | skull ×2',
-  jugger: 'armor', swarm: 'breed bowl 0', ghost: 'hide feed', venom: 'toxin skull', apex: 'meat ×2', garden: 'leaf +60%', court: 'moon eye', weather: 'sun cold', wind: 'roam feed', canopy: 'tree', symb: 'bug 0, breed +15%',
+  jugger: 'armor', swarm: 'breed bowl 0', ghost: 'hide feed', venom: 'toxin skull', apex: 'meat ×2', garden: 'leaf +60% | roam leaf no', court: 'moon eye', weather: 'sun cold', wind: 'roam feed', canopy: 'tree', symb: 'bug 0, breed +15%',
 };
 const read = s => (s || '').split(',').map(q => q.trim()).filter(Boolean).map(q => { const w = q.split(' '), v = /^[a-z]+$/.test(w.at(-1)) && w.at(-1) !== NO ? '' : w.pop(); return { i: w, v }; });
 /* food one of you eats a turn, everything else left out */

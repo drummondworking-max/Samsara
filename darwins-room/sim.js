@@ -223,7 +223,7 @@ function grazed(S) { let a = 0, b = 0; for (const s of S.sp) if (s.kind === 'pla
 /* how worn an action is, 0 fresh; worn() asks it for the coming turn */
 const taught = S => !S.known || Object.keys(ACTIONS).every(a => S.known.includes(a)); // a first run learns its actions one by one
 const tired = (S, a) => 1 - (1 - .15 * S.streak) * (taught(S) ? 1 - Math.min(.6, Math.min(1, S.turn / 12) * (S.tier ? KN.tire : KN.tire0) * Math.max(0, S.ema[a] - KN.rut)) : 1);
-function worn(S, a) { return tired({ turn: S.turn, known: S.known, tier: S.tier, streak: S.act === a ? Math.min(3, S.streak + 1) : 0, ema: { [a]: S.ema[a] + (1 - S.ema[a]) * KN.ebb } }, a); }
+function worn(S, a) { return a === 'hide' && S.perks.ambush ? 0 : tired({ turn: S.turn, known: S.known, tier: S.tier, streak: S.act === a ? Math.min(3, S.streak + 1) : 0, ema: { [a]: S.ema[a] + (1 - S.ema[a]) * KN.ebb } }, a); }
 /* what a fusion forbids this turn, and why; '' if nothing does. Hide or Breed is always left */
 function banned(S, a) {
   return shut(S, a) || (a === S.act && dare(S, 'turn') && Object.keys(ACTIONS).some(q => q !== a && !shut(S, q)) ? DARES.turn.no : '');
@@ -269,7 +269,7 @@ function step(S, action, dry) {
   const gx = boon(S, action), here = great(S) === 0; if (here) { R.great = S.biome; R.nuts = Math.max(0, nuts(S)); }
   const fed = S.act === 'feed'; S.streak = S.act === action ? Math.min(3, S.streak + 1) : 0; S.act = action;
   for (const k in S.ema) S.ema[k] += ((k === action ? 1 : 0) - S.ema[k]) * KN.ebb;
-  const stale = 1 - tired(S, action); // the same thing again, or most of the time, works less well
+  const stale = action === 'hide' && S.perks.ambush ? 1 : 1 - tired(S, action); // the same thing again, or most of the time, works less well
   const itch = {}, loss = new Map(), take = (s, n) => loss.set(s, (loss.get(s) || 0) + n);
   const noise = () => dry ? 1 : .88 + rnd(S) * .24;
   const grown = new Map();
@@ -289,7 +289,7 @@ function step(S, action, dry) {
       if (b.kind === 'you') {
         if (house) continue;
         if (a.kind === 'para') {
-          n *= (S.tier ? rest(S, KN.swarmT) : 1) * few * Math.max(.15, 1 - .22 * pk(S, 'groom')) * (action === 'roam' ? .4 : 1) * (cx.ticks || 1) * clamp(Y.pop / 14, KN.crowd, 1); // ticks need a crowd
+          n *= (S.tier ? rest(S, KN.swarmT) : 1) * few * Math.max(.15, 1 - .22 * pk(S, 'groom')) * (action === 'roam' || (action === 'breed' && S.perks.groom) ? .4 : 1) * (cx.ticks || 1) * clamp(Y.pop / 14, KN.crowd, 1); // ticks need a crowd
           if (form(S, 'symb')) n = 0;
           if (!n) continue;
           n *= noise(); R.parasites += n; take(b, n); continue;
@@ -298,14 +298,14 @@ function step(S, action, dry) {
         const herd = Y.pop >= 15 ? Math.max(.4, 1 - .16 * pk(S, 'herd')) : 1;
         n *= herd * Math.max(.4, 1 - .12 * pk(S, 'alarm')) * Math.max(.4, 1 - .1 * pk(S, 'seeds')) * (a.id === big ? 1 : (!S.tier ? .75 : big >= 0 ? KN.surge : S.turn - Math.max(S.struck || 0, S.quiet || 0) > KN.gapH ? KN.graze0 : rest(S, KN.calm)) * (action === 'hide' ? has(S, 'medusa') ? KN.gaze : .7 : 1)) * cover * few * (cx.hunt || 1) * (gx.hunt ?? 1) * dx('hunt');
         if (form(S, 'wind') && action === 'roam') n *= .5;
-        for (const f in GUARD) if (form(S, f)) n *= GUARD[f];
+        for (const f in GUARD) if (form(S, f) && !(f === 'garden' && action === 'roam')) n *= GUARD[f];
         if (has(S, 'unicorn') && Y.pop > KN.few) n *= KN.horn;
         if (has(S, 'dragon') && fed) n *= KN.smoke;
         if (has(S, 'treant') && env.phase >= 2) n *= KN.bark;
         if ((action === 'hide' || action === 'breed') && tide(S) < 0) n *= KN.dune;
         if (action === 'feed' && bins(S) > 3) n *= KN.crowdB;
         if (has(S, 'stampede') && action === 'roam' && Y.pop >= 15) n *= .5;
-        if (a.friend || S.away > S.turn || S.truce?.id === a.id || (a.id === big && has(S, 'unicorn') && Y.pop <= KN.few)) n = 0;
+        if (a.friend || S.away > S.turn || S.truce?.id === a.id || (a.id === big && has(S, 'unicorn') && Y.pop <= KN.few) || (S.perks.alarm && S.hunt?.at === S.turn + 1)) n = 0; // the alarm is out: all are under cover before the strike
         if (trial && a.id !== big && a.kind !== 'para' && b.kind === 'you') n = 0; else if (S.starved === S.turn && a.id !== big && a.kind !== 'para' && b.kind === 'you') n *= KN.starved; // nobody hunts you on the day of the hard time itself, and all are hungry the turn after
         if (a.id === big && n > 0) n = Math.max(n, tithe(S) + Y.pop * KN.tenth, wise(S, action) ? Y.pop * KN['wise' + S.tier] : 0); // the slowest are always caught
         n *= noise();
@@ -340,7 +340,7 @@ function step(S, action, dry) {
   let gained = 0, kills = 0;
   for (const [b, v] of f.parts) {
     let n = wants * rate * sat * YOU[S.diet].eff * v / f.F, k = 1;
-    if (b.kind === 'plant') { k *= 1 + .16 * pk(S, 'chew'); if (form(S, 'garden')) k *= 1.6; }
+    if (b.kind === 'plant') { k *= 1 + .16 * pk(S, 'chew'); if (form(S, 'garden') && action !== 'roam') k *= 1.6; }
     else { if (Y.pop >= 10) k *= 1 + .22 * pk(S, 'pack'); if (form(S, 'apex')) k *= 2; if (has(S, 'dragon')) k *= KN.roast; if (has(S, 'kraken')) k *= KN.arms; if (ab.crack >= 1 && b.t.armor >= SHELL) k *= KN.meat; }
     const got = n * k; gained += got;
     const eaten = b.kind === 'plant' ? Math.min(n / worth(b) * KN.graze, b.pop * .5) : Math.min(n / worth(b), b.pop * .35);
@@ -354,6 +354,7 @@ function step(S, action, dry) {
   const eatPer = (abil(S, Y).fly ? KN.wing : 1) * (.72 + S.up * .013 + t.size * .035 + Math.max(0, t.armor - 4) * KN.eat + (S.sculpt || 0) * KN.sculpt) * mul(S, 'eat') * dx('eat') * Math.max(.5, 1 - .09 * pk(S, 'thrift'));
   if (action === 'feed' && bins(S) === 5) S.feast = Math.max(S.feast || 0, S.turn + 5); // a feast keeps
   R.gained = gained; R.need = has(S, 'treant') && env.phase < 2 ? 0 : Y.pop * eatPer * (house ? KN.shut : 1);
+  if (action === 'hide' && S.perks.store && S.cache > R.need * .5) { S.cache -= R.need * .5; R.need = 0; } // below ground with the stores: half a turn of them is enough
   if (gx.keep) { R.left = S.food * (1 - gx.keep); S.food -= R.left; }
   S.food += gained - R.need;
   R.stash = 0;

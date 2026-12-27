@@ -1629,5 +1629,5 @@ function changes(a, b) {
   if (!out.length && a.traits && b.traits) { const l = Object.keys(SAYT).filter(k => b.traits[k] > a.traits[k]).sort((x, y) => b.traits[y] - a.traits[y] - b.traits[x] + a.traits[x]).slice(0, 2).map(k => SAYT[k]); if (l.length) { const t = l.join(', '); out.push(t[0].toUpperCase() + t.slice(1)); } }
   return out.join('. ');
 }
-Object.assign(ART, { owns, duoOf, duoInk: d => [FORM[d.form].ring, DUO[d.form].c.at(-1)], marked, scarred, spot, famOf: G => family(G, gained0(G)), fresh, preview, now, after, changes, POSES, quirkOf, mannerOf, warm, creature, hint, morph, husk, insect, birth, wildLook, FOE, heading, YAW, TILT });
+Object.assign(ART, { owns, duoOf, duoInk: d => [FORM[d.form].ring, DUO[d.form].c.at(-1)], marked, scarred, spot, famOf: G => family(G, gained0(G)), fresh, preview, now, after, changes, POSES, quirkOf, mannerOf, airOf, warm, creature, hint, morph, husk, insect, birth, wildLook, FOE, heading, YAW, TILT });
 })();

@@ -562,4 +562,4 @@ u.up,u.dn{display:inline-block;width:0;height:0;border:6px solid transparent;mar
 .post>.bill{bottom:auto;top:9px}.post>.bill+.scars{right:36px}@media(max-height:700px){[data-screen=stages] #stage{flex-basis:44dvh}[data-screen=stages] .tiers .card.post{min-height:104px}[data-screen=stages] #panel{gap:8px}}
 /* a wager with Darwin's word above it: he stands smaller, and so do the two pictures */
 .say.note1:has(~.bet9){grid-template-columns:52px minmax(0,1fr);min-height:0;gap:8px;padding:3px 9px 3px 4px;margin:0}.say.note1:has(~.bet9)>i{width:52px;height:52px;overflow:hidden}.say.note1:has(~.bet9)>i canvas{width:69px;height:69px;left:-9px}.say.note1:has(~.bet9) p{font-size:15px;line-height:1.25;min-height:0}.note1~.bet9 .st9{flex-basis:36px;min-height:36px}
-@media(max-height:700px){#panel:has(>.note1):has(>.bet9){gap:7px}.note1~.bet9 .card{font-size:15px;gap:5px;line-height:1.2}}
+@media(max-height:700px){#panel:has(>.note1):has(>.bet9){gap:7px}.note1~.bet9 .st9{display:none}.note1~.bet9 .card{font-size:15px;gap:5px;line-height:1.2}}

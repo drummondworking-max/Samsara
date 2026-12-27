@@ -139,11 +139,25 @@ const FOUNDERS = [
   { name: 'Wicklet', diet: 'carn', unlock: 19, line: 'Long, wet, and brings its own light', parts: { body: 'slink', mouth: 'fang', eyes: 'bead', ears: 'lure', legs: 'paw', arms: 'fore', skin: 'hide', tail: 'paddle' }, hue: 18, at: { sig: 'lamp', tail: { s: 1.3 }, ears: { s: 1.4, x: 1, y: -1 }, mouth: { s: .8 } }, shape: { n: [[-18, 1, 3.8], [-7, .6, 5.2], [5, 0, 5.5], [12, -1.2, 4.7], [18, -3, 5]], leg: 2.2 } },
 ];
 /* What each lineage level brings, from level 2 on: early ones two parts, later ones a single thing with a name. +coat and =look are not parts */
-const GIFTS = `ears.tall tail.brush|arms.claw eyes.wide|legs.hoof tail.whip|mouth.beak arms.spade|body.hunch skin.feather|eyes.hunter mouth.tongue|=picnic|body.ape|ears.fan|legs.spring|+Marmalade|tail.paddle|mouth.tusk|ears.gill|legs.web|skin.quill|+Storm cloud|body.strut|tail.club|mouth.star|arms.wing|ears.antler|+Raspberry|skin.plate|eyes.comp|mouth.saber|=plan|legs.stilt|+Mint tin|ears.feeler|ears.lure|skin.slick|+Ink stain|mouth.sieve|arms.scythe|+Custard|eyes.third|tail.fan|+Pistachio|body.titan|+Old copper|+Heather|+Tar and feathers|+Beetroot|+Toast|+River stone|+Sour cherry|+Moonmilk|+Sunday best`.split('|').map(s => s[0] === '+' ? [s] : s.split(' ')), GIFT_COATS = {
+const GIFTS = `ears.tall tail.brush|arms.claw eyes.wide|legs.hoof tail.whip|mouth.beak arms.spade|body.hunch skin.feather|eyes.hunter mouth.tongue|=picnic|body.ape|ears.fan|legs.spring|+Marmalade|tail.paddle|mouth.tusk|ears.gill|legs.web|skin.quill|+Storm cloud|body.strut|tail.club|mouth.star|arms.wing|ears.antler|+Raspberry|skin.plate|eyes.comp|mouth.saber|=plan|legs.stilt|+Mint tin|ears.feeler|ears.lure|skin.slick|+Ink stain|mouth.sieve|arms.scythe|+Custard|eyes.third|tail.fan|+Pistachio|body.titan|+Old copper|+Heather|+Tar and feathers|+Beetroot|+Toast|+River stone|+Sour cherry|+Moonmilk|+Sunday best||+Night train||+Zebra crossing||+Ladybird||+False wasp||+Good china||+Best burglar||+Watermelon||+Gingerbread||+Polar light||+Grand ancestor`.split('|').map(s => !s ? [] : s[0] === '+' ? [s] : s.split(' ')), GIFT_COATS = {
   Marmalade: ['#f08a2c', '#ffe0a0', '#8a2c34'], 'Storm cloud': ['#5c6a86', '#d8e4ec', '#f4d04c'], Raspberry: ['#c42c5c', '#ffd0d8', '#3c6a40'], 'Mint tin': ['#7cd8b8', '#f4fff4', '#b83a3a'], 'Ink stain': ['#2a2c5c', '#e8e0c8', '#5a8ad8'],
   Custard: ['#f4d870', '#fffbe0', '#b0603c'], Pistachio: ['#a4c878', '#fbf0d8', '#8c4a6c'], 'Old copper': ['#b4643c', '#8cd0b8', '#4a2830'], Heather: ['#a888c0', '#f0e8d0', '#4c6a54'], 'Tar and feathers': ['#28242c', '#f8f4ec', '#c8503c'],
   Beetroot: ['#7a2048', '#f0b8c0', '#5a8a3c'], Toast: ['#c8843c', '#ffecc0', '#5a3020'], 'River stone': ['#7c8c8c', '#e8f0e0', '#3c6a9a'], 'Sour cherry': ['#a01830', '#f8f0c8', '#2c4a30'], Moonmilk: ['#dcdcf4', '#ffffff', '#8a78c0'], 'Sunday best': ['#24304c', '#fff8f0', '#e85878'],
+   'Night train': ['#24304c', '#f4d04c', '#c42c5c'], 'Zebra crossing': ['#f4fff4', '#ffffff', '#28242c'], Ladybird: ['#e0483c', '#ffd45c', '#28242c'], 'False wasp': ['#f4d04c', '#fffbe0', '#4a2830'], 'Good china': ['#ffffff', '#dfe6ee', '#3a5f9e'], 'Best burglar': ['#7c8c8c', '#f8f4ec', '#28242c'], Watermelon: ['#5a8a3c', '#f0b8c0', '#3c6a40'], Gingerbread: ['#96543a', '#ffecc0', '#ffffff'], 'Polar light': ['#2a2c5c', '#a8d8e8', '#7cd8b8'], 'Grand ancestor': ['#dcdcf4', '#fff3c0', '#a3432a'],
 }, WAS = {};
+/* the coats of the levels past fifty, one every second level: the marking they are best worn with, and a line */
+const GIFT_MORE = {
+  'Night train': { pat: 'belt', line: 'The last one of the evening, and it was on time.' },
+  'Zebra crossing': { pat: 'stripe', line: 'Cars stop for it. Hunters do not.' },
+  Ladybird: { pat: 'spot', line: 'A few spots. One of them is jam.' },
+  'False wasp': { pat: 'belt', line: 'All warning and no sting. Do not tell.' },
+  'Good china': { pat: 'patch', line: 'Only for visitors. Chipped once, in 1836.' },
+  'Best burglar': { pat: 'bandit', line: 'Was nowhere near the pantry.' },
+  Watermelon: { pat: 'stripe', line: 'Knock on it. It should sound hollow.' },
+  Gingerbread: { pat: 'socks', line: 'Runs as fast as it can.' },
+  'Polar light': { pat: 'back', line: 'Seen twice from the ship, and once from the bath.' },
+  'Grand ancestor': { pat: 'mask', line: 'Seventy levels on, and still the same nose.' },
+};
 /* old saves keep every part: WAS holds the level each came at before */
 GIFTS.forEach((l, i) => l.forEach(k => { const [s, id] = k.split('.'); if (id) { WAS[k] = PARTS[s][id].lv; PARTS[s][id].lv = i + 2; } }));
 /* base, belly, accent */
@@ -198,19 +212,19 @@ const PERKS = {
   chew:    K('Second stomach', v => `+${v(16)}% food from plants`, { diet: 'herb omni' }),
   litters: K('Bigger litters', v => `+${v(10)}% births`),
   thrift:  K('Slow burn', v => `−${v(9)}% food needed`, { cap: 5.5 }),
-  store:   K('Buried larders', v => `You bury spare food to live on later. Hold ${v(60)}% more, too`),
+  store:   K('Buried larders', v => `You bury spare food. Hide lives on it, and needs only half. Hold ${v(60)}% more, too`),
   herd:    K('Herd sense', v => `Hunters catch ${v(16)}% fewer of you while you number 15 or more`, { diet: 'herb omni', cap: 3.75 }),
   pack:    K('Pack tactics', v => `+${v(22)}% food from prey while you number 10 or more`, { diet: 'carn omni' }),
   scav:    K('Carrion call', v => `Eat ${v(20)}% of what other hunters kill`, { diet: 'carn omni' }),
   seeds:   K('Seed carrier', v => `Plants grow ${v(25)}% faster and hide you: hunters catch ${v(10)}% fewer`, { diet: 'herb omni', cap: 6 }),
   burrow:  K('Warrens', v => `−${Math.min(80, v(45))}% losses to heat and cold`, { max: 2 }),
   night:   K('Night shift', v => `+${v(30)}% food at dusk and night`),
-  groom:   K('Mutual grooming', v => `−${v(22)}% losses to parasites, and ${v(6)}% more young`, { cap: 3.8 }),
-  alarm:   K('Alarm calls', v => `Hunters catch ${v(12)}% fewer of you`, { cap: 5 }),
+  groom:   K('Mutual grooming', v => `Breed shakes off parasites as well as Roam. −${v(22)}% losses to them, ${v(6)}% more young`, { cap: 3.8 }),
+  alarm:   K('Alarm calls', v => `The turn before a pack strikes, no hunter catches you. Otherwise ${v(12)}% fewer`, { cap: 5 }),
   warn:    K('Warning colours', v => `Toxin works ${v(40)}% better on hunters`, { use: { toxin: 2 } }),
   wander:  K('Wanderlust', v => `Roam earns ${v(35)}% more evolution`, { act: 'roam' }),
   nursery: K('Nursery', v => `Breed costs ${v(30)}% less food and brings ${v(14)}% more young`, { act: 'breed', cap: 2.7 }),
-  ambush:  K('Sit and wait', v => `Hide still finds ${v(30)}% more food`, { act: 'hide' }),
+  ambush:  K('Sit and wait', v => `Hide never wears out, and finds ${v(30)}% more food`, { act: 'hide' }),
   gorge:   K('Gorge', v => `Feed gathers ${v(22)}% more`, { act: 'feed' }),
   kin:     K('Quick learners', v => `+${v(16)}% evolution points`),
   web:     K('Keystone', v => `+${v(1.5, 1)}% food for every other species still alive`, { min: 1, max: 2 }),
@@ -434,5 +448,5 @@ const TIERS = [
 const WHEN = {'Lamp moth': 'night', 'Drain roach': 'night', 'Statuedove': 'day', 'Pineapigeon': 'day', 'Signal fox': 'night', 'Bin bandit': 'night', 'Coconoon': 'night', 'The Commuter': 'day', 'Bananape': 'day', 'Taxigator': 'night', 'Gilt moth': 'night', 'Rotweevil': 'day', 'Bramblebuck': 'day', 'Duskfang': 'night', 'Snufflemaw': 'day', 'Gloamwing': 'night', 'Briar King': 'day', 'Ember locust': 'day', 'Glass scarab': 'night', 'Dune jerrit': 'night', 'Sandwhip': 'night', 'Kettle skink': 'day', 'Sunstalker': 'day', 'Mirage wyrm': 'day', 'Foamfly': 'day', 'Sandhopper': 'night', 'Pebbleback': 'day', 'Reef stoat': 'night', 'Gull warden': 'day', 'Brinejaw': 'night', 'Drowned queen': 'night', 'Frostmidge': 'day', 'Pikling': 'day', 'Whitefoot': 'night', 'Raven duke': 'day', 'Talus wolf': 'night', 'Avalanche': 'day', 'Toadstool': 'night', 'Crabapple': 'day', 'Lunawolf': 'night', 'Pavobear': 'day', 'Sunflowl': 'day', 'Scorvulture': 'day', 'Jellyhart': 'night', 'Lobstrich': 'day', 'Kraquila': 'day', 'Ramshell': 'day', 'Pinegolin': 'night', 'Mantoth': 'day'};
 for (const b of ORDER) BIOMES[b].alt = (BIOMES[b].alt || []).map(a => a.sp ? { ...a.sp, for: a.for } : a); // stand-ins read like any other native, plus who they stand in for
 for (const d of [...Object.values(M), ...ORDER.flatMap(b => [...BIOMES[b].start, ...(BIOMES[b].alt || []), ...BIOMES[b].arrive.flatMap(a => a.slice(1))])]) if (WHEN[d.name]) d.when = WHEN[d.name];
-globalThis.DATA = { GIFTS, GIFT_COATS, WAS, clash, budget, spent, TRAITS, PARTS, SLOTS, FOUNDERS, COATS, WEARS, DIETS, PERKS, RARITY, ACTIONS, BIOMES, ORDER, STARS, WEATHER, PHASES, TIERS, CHIMERAS: M, EVENTS };
+globalThis.DATA = { GIFT_MORE, GIFTS, GIFT_COATS, WAS, clash, budget, spent, TRAITS, PARTS, SLOTS, FOUNDERS, COATS, WEARS, DIETS, PERKS, RARITY, ACTIONS, BIOMES, ORDER, STARS, WEATHER, PHASES, TIERS, CHIMERAS: M, EVENTS };
 })();

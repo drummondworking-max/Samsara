@@ -223,7 +223,7 @@ function grazed(S) { let a = 0, b = 0; for (const s of S.sp) if (s.kind === 'pla
 /* how worn an action is, 0 fresh; worn() asks it for the coming turn */
 const taught = S => !S.known || Object.keys(ACTIONS).every(a => S.known.includes(a)); // a first run learns its actions one by one
 const tired = (S, a) => 1 - (1 - .15 * S.streak) * (taught(S) ? 1 - Math.min(.6, Math.min(1, S.turn / 12) * (S.tier ? KN.tire : KN.tire0) * Math.max(0, S.ema[a] - KN.rut)) : 1);
-function worn(S, a) { return tired({ turn: S.turn, known: S.known, tier: S.tier, streak: S.act === a ? Math.min(3, S.streak + 1) : 0, ema: { [a]: S.ema[a] + (1 - S.ema[a]) * KN.ebb } }, a); }
+function worn(S, a) { return a === 'hide' && S.perks.ambush ? 0 : tired({ turn: S.turn, known: S.known, tier: S.tier, streak: S.act === a ? Math.min(3, S.streak + 1) : 0, ema: { [a]: S.ema[a] + (1 - S.ema[a]) * KN.ebb } }, a); }
 /* what a fusion forbids this turn, and why; '' if nothing does. Hide or Breed is always left */
 function banned(S, a) {
   return shut(S, a) || (a === S.act && dare(S, 'turn') && Object.keys(ACTIONS).some(q => q !== a && !shut(S, q)) ? DARES.turn.no : '');
@@ -269,7 +269,7 @@ function step(S, action, dry) {
   const gx = boon(S, action), here = great(S) === 0; if (here) { R.great = S.biome; R.nuts = Math.max(0, nuts(S)); }
   const fed = S.act === 'feed'; S.streak = S.act === action ? Math.min(3, S.streak + 1) : 0; S.act = action;
   for (const k in S.ema) S.ema[k] += ((k === action ? 1 : 0) - S.ema[k]) * KN.ebb;
-  const stale = 1 - tired(S, action); // the same thing again, or most of the time, works less well
+  const stale = action === 'hide' && S.perks.ambush ? 1 : 1 - tired(S, action); // the same thing again, or most of the time, works less well
   const itch = {}, loss = new Map(), take = (s, n) => loss.set(s, (loss.get(s) || 0) + n);
   const noise = () => dry ? 1 : .88 + rnd(S) * .24;
   const grown = new Map();
@@ -289,7 +289,7 @@ function step(S, action, dry) {
       if (b.kind === 'you') {
         if (house) continue;
         if (a.kind === 'para') {
-          n *= (S.tier ? rest(S, KN.swarmT) : 1) * few * Math.max(.15, 1 - .22 * pk(S, 'groom')) * (action === 'roam' ? .4 : 1) * (cx.ticks || 1) * clamp(Y.pop / 14, KN.crowd, 1); // ticks need a crowd
+          n *= (S.tier ? rest(S, KN.swarmT) : 1) * few * Math.max(.15, 1 - .22 * pk(S, 'groom')) * (action === 'roam' || (action === 'breed' && S.perks.groom) ? .4 : 1) * (cx.ticks || 1) * clamp(Y.pop / 14, KN.crowd, 1); // ticks need a crowd
           if (form(S, 'symb')) n = 0;
           if (!n) continue;
           n *= noise(); R.parasites += n; take(b, n); continue;
@@ -298,14 +298,14 @@ function step(S, action, dry) {
         const herd = Y.pop >= 15 ? Math.max(.4, 1 - .16 * pk(S, 'herd')) : 1;
         n *= herd * Math.max(.4, 1 - .12 * pk(S, 'alarm')) * Math.max(.4, 1 - .1 * pk(S, 'seeds')) * (a.id === big ? 1 : (!S.tier ? .75 : big >= 0 ? KN.surge : S.turn - Math.max(S.struck || 0, S.quiet || 0) > KN.gapH ? KN.graze0 : rest(S, KN.calm)) * (action === 'hide' ? has(S, 'medusa') ? KN.gaze : .7 : 1)) * cover * few * (cx.hunt || 1) * (gx.hunt ?? 1) * dx('hunt');
         if (form(S, 'wind') && action === 'roam') n *= .5;
-        for (const f in GUARD) if (form(S, f)) n *= GUARD[f];
+        for (const f in GUARD) if (form(S, f) && !(f === 'garden' && action === 'roam')) n *= GUARD[f];
         if (has(S, 'unicorn') && Y.pop > KN.few) n *= KN.horn;
         if (has(S, 'dragon') && fed) n *= KN.smoke;
         if (has(S, 'treant') && env.phase >= 2) n *= KN.bark;
         if ((action === 'hide' || action === 'breed') && tide(S) < 0) n *= KN.dune;
         if (action === 'feed' && bins(S) > 3) n *= KN.crowdB;
         if (has(S, 'stampede') && action === 'roam' && Y.pop >= 15) n *= .5;
-        if (a.friend || S.away > S.turn || S.truce?.id === a.id || (a.id === big && has(S, 'unicorn') && Y.pop <= KN.few)) n = 0;
+        if (a.friend || S.away > S.turn || S.truce?.id === a.id || (a.id === big && has(S, 'unicorn') && Y.pop <= KN.few) || (S.perks.alarm && S.hunt?.at === S.turn + 1)) n = 0; // the alarm is out: all are under cover before the strike
         if (trial && a.id !== big && a.kind !== 'para' && b.kind === 'you') n = 0; else if (S.starved === S.turn && a.id !== big && a.kind !== 'para' && b.kind === 'you') n *= KN.starved; // nobody hunts you on the day of the hard time itself, and all are hungry the turn after
         if (a.id === big && n > 0) n = Math.max(n, tithe(S) + Y.pop * KN.tenth, wise(S, action) ? Y.pop * KN['wise' + S.tier] : 0); // the slowest are always caught
         n *= noise();
@@ -340,7 +340,7 @@ function step(S, action, dry) {
   let gained = 0, kills = 0;
   for (const [b, v] of f.parts) {
     let n = wants * rate * sat * YOU[S.diet].eff * v / f.F, k = 1;
-    if (b.kind === 'plant') { k *= 1 + .16 * pk(S, 'chew'); if (form(S, 'garden')) k *= 1.6; }
+    if (b.kind === 'plant') { k *= 1 + .16 * pk(S, 'chew'); if (form(S, 'garden') && action !== 'roam') k *= 1.6; }
     else { if (Y.pop >= 10) k *= 1 + .22 * pk(S, 'pack'); if (form(S, 'apex')) k *= 2; if (has(S, 'dragon')) k *= KN.roast; if (has(S, 'kraken')) k *= KN.arms; if (ab.crack >= 1 && b.t.armor >= SHELL) k *= KN.meat; }
     const got = n * k; gained += got;
     const eaten = b.kind === 'plant' ? Math.min(n / worth(b) * KN.graze, b.pop * .5) : Math.min(n / worth(b), b.pop * .35);
@@ -354,6 +354,7 @@ function step(S, action, dry) {
   const eatPer = (abil(S, Y).fly ? KN.wing : 1) * (.72 + S.up * .013 + t.size * .035 + Math.max(0, t.armor - 4) * KN.eat + (S.sculpt || 0) * KN.sculpt) * mul(S, 'eat') * dx('eat') * Math.max(.5, 1 - .09 * pk(S, 'thrift'));
   if (action === 'feed' && bins(S) === 5) S.feast = Math.max(S.feast || 0, S.turn + 5); // a feast keeps
   R.gained = gained; R.need = has(S, 'treant') && env.phase < 2 ? 0 : Y.pop * eatPer * (house ? KN.shut : 1);
+  if (action === 'hide' && S.perks.store && S.cache > R.need * .5) { S.cache -= R.need * .5; R.need = 0; } // below ground with the stores: half a turn of them is enough
   if (gx.keep) { R.left = S.food * (1 - gx.keep); S.food -= R.left; }
   S.food += gained - R.need;
   R.stash = 0;
@@ -447,7 +448,7 @@ function step(S, action, dry) {
   S.born += births; S.kills += kills; S.peak = Math.max(S.peak, R.dom); S.peakPop = Math.max(S.peakPop, Y.pop);
   { const n = nuts(S); if (n >= 0) { S.nuts = action === 'breed' || action === 'feed' || gx.nut ? 0 : n >= NUTS ? 0 : n + 1; if (n >= NUTS && !S.nuts && action !== 'breed' && action !== 'feed' && !gx.nut) ev.push({ type: 'bad', text: '<b>Thieves in the night:</b> the nuts are gone.' }); } }
   S.turn++; if (wet >= 0) S.water = wet; if (S.biome === 'mountain') S.snow = slid ? 0 : Math.min(SNOW[1], (S.snow || 0) + (S.weather?.id === 'blizzard' ? 2 : 1));
-  if (R.hunt) { S.struck = S.turn; S.hunt = null; ev.unshift(R.hunt.tail ? { type: 'good', text: `The <b>${R.hunt.name.replace(/^The /, '')}</b> pack got your tail and nothing else.` } : R.hunt.foiled && R.hunt.how !== 'beaten' ? { type: R.hunt.how === 'hit' ? 'bad' : 'good', text: `The <b>${R.hunt.name.replace(/^The /, '')}</b> pack took <b>${Math.round(R.hunt.n)}</b>${R.hunt.how === 'hit' ? ', most of you' : ', and it could have been worse'}.${{ feed: ' A third of them are gone too.', roam: ' +5 evolution.', hide: ' +5 evolution.' }[action] || ''}` } : R.hunt.foiled ? { type: 'good', text: { feed: `You stood your ground and broke the <b>${R.hunt.name.replace(/^The /, '')}</b> pack. A third of them are gone.`, roam: `You left the <b>${R.hunt.name.replace(/^The /, '')}</b> pack behind. +5 evolution.`, hide: `The <b>${R.hunt.name.replace(/^The /, '')}</b> pack never found you. +5 evolution.`, breed: `The <b>${R.hunt.name.replace(/^The /, '')}</b> pack barely dented your numbers.` }[action] + (S.tier && Math.round(R.hunt.n) ? ` Only the slowest were caught: <b>${Math.round(R.hunt.n)}</b>.` : '') } : { type: 'bad', text: `The <b>${R.hunt.name.replace(/^The /, '')}</b> hunt took ${Math.round(R.hunt.n)} of you.` }); if (R.reign) ev[0].text += ` Many of you, so <b>+${R.reign} evolution</b>, and they remember your ${ACTIONS[action]?.name || action[0].toUpperCase() + action.slice(1)}.`; }
+  if (R.hunt) { const name9 = R.hunt.name.replace(/^The /, ''), pack9 = Math.round(R.hunt.n), rest9 = Math.round(R.hunted) - pack9, took9 = `<b>${pack9}</b>${rest9 > 0 ? ` (others took <b>${rest9}</b>)` : ''}`; S.struck = S.turn; S.hunt = null; ev.unshift(R.hunt.tail ? { type: 'good', text: `The <b>${R.hunt.name.replace(/^The /, '')}</b> pack got your tail and nothing else.` } : R.hunt.foiled && R.hunt.how !== 'beaten' ? { type: R.hunt.how === 'hit' ? 'bad' : 'good', text: `The <b>${R.hunt.name.replace(/^The /, '')}</b> pack took ${took9}${R.hunt.how === 'hit' ? ', most of you' : ', and it could have been worse'}.${{ feed: ' A third of them are gone too.', roam: ' +5 evolution.', hide: ' +5 evolution.' }[action] || ''}` } : R.hunt.foiled ? { type: 'good', text: pack9 ? { feed: `You stood your ground: the <b>${name9}</b> pack got only the slowest, ${took9}, and a third of it is gone.`, roam: `You outran the <b>${name9}</b> pack: it caught only the slowest, ${took9}. +5 evolution.`, hide: `The <b>${name9}</b> pack found only the slowest, ${took9}. +5 evolution.`, breed: `The <b>${name9}</b> pack got only the slowest, ${took9}.` }[action] : { feed: `You stood your ground and broke the <b>${name9}</b> pack. A third of them are gone.`, roam: `You left the <b>${name9}</b> pack behind. +5 evolution.`, hide: `The <b>${name9}</b> pack never found you. +5 evolution.`, breed: `The <b>${name9}</b> pack went home hungry.` }[action] } : { type: 'bad', text: `The <b>${R.hunt.name.replace(/^The /, '')}</b> hunt took ${took9} of you.` }); if (rest9 > 0 && !pack9 && !R.hunt.tail) ev[0].text += ` Other hunters took <b>${rest9}</b>.`; if (R.reign) ev[0].text += ` Many of you, so <b>+${R.reign} evolution</b>, and they remember your ${ACTIONS[action]?.name || action[0].toUpperCase() + action.slice(1)}.`; }
   if (took && ch.plants) for (const p of S.sp) if (p.kind === 'plant') p.pop *= ch.plants;
   if (here && gx.prize && heads(S) > 1) S.queue.push({ q: 'level', why: 'You stood your ground against Old Galleon', rar: gx.prize });
   dues(S, ev);
@@ -573,7 +574,7 @@ function daily(key) {
 }
 /* What a finished run adds to the player's memory M: trials { id: 1 }, deep { biome: turns }, daily { key, best, runs }, dailies, wears { id: 1 }, fused { id: 1 }, falls { stage: losses since the last win }, marks, board. Returns what is new. */
 /* what a lineage level brings: [{ slot, id, name } | { coat } | { look }]. Past the last one there is nothing more */
-const gifts = lv => (DATA.GIFTS[lv - 2] || []).map(k => k[0] === '+' ? { coat: { name: k.slice(1), c: DATA.GIFT_COATS[k.slice(1)] } } : k[0] === '=' ? { look: k.slice(1) } : { slot: k.split('.')[0], id: k.split('.')[1], name: PARTS[k.split('.')[0]][k.split('.')[1]].name });
+const gifts = lv => (DATA.GIFTS[lv - 2] || []).map(k => k[0] === '+' ? { coat: { name: k.slice(1), c: DATA.GIFT_COATS[k.slice(1)], ...DATA.GIFT_MORE[k.slice(1)] } } : k[0] === '=' ? { look: k.slice(1) } : { slot: k.split('.')[0], id: k.split('.')[1], name: PARTS[k.split('.')[0]][k.split('.')[1]].name });
 const isle = M => { const all = Object.keys(RULES.PRIZES), won = all.filter(k => M.medals?.[k]); return { have: won.length, of: all.length, won }; };
 const friend = (M, name) => { const f = FOUNDERS.find(f => f.name === name); return !f?.unlock || !!M.friends?.[name] || Object.keys(RULES.PRIZES).some(k => RULES.PRIZES[k].founder === name && M.medals?.[k]); };
 const home = name => { const k = Object.keys(RULES.PRIZES).find(k => RULES.PRIZES[k].founder === name); return k ? { biome: k.slice(0, -1), tier: +k.at(-1) } : null; }; // the stage a founder waits on
@@ -582,7 +583,7 @@ function renew(M) {
   if (!M.heirs) for (const r of (M.room?.r || []).slice().reverse()) if (r.w && r.g?.parts && BIOMES[r.b]) (M.heirs ||= {})[r.b + r.i] = { name: r.n, diet: PARTS.mouth[r.g.parts.mouth]?.diet || 'omni', parts: r.g.parts, t: TK.map(k => r.g.traits?.[k] || 0), c: r.g.c, pat: r.g.pat || 0, big: r.f || '', at: r.b + r.i };
   if (M.pace) return M; M.pace = 1; if (!(M.runs || M.lv > 1)) return M;
   for (const f of FOUNDERS) if (f.unlock && f.unlock <= M.lv) (M.friends ||= {})[f.name] = 1;
-  const top = DATA.GIFTS.length + 1; let lv = M.lv > 24 ? top : 1; for (const k in DATA.WAS) if (DATA.WAS[k] <= M.lv) { const [s, id] = k.split('.'); lv = Math.max(lv, PARTS[s][id].lv); } M.lv = Math.max(M.lv, lv, Math.min(36, Math.floor(M.lv / 3) * 4)); return M;
+  const top = 50; let lv = M.lv > 24 ? top : 1; for (const k in DATA.WAS) if (DATA.WAS[k] <= M.lv) { const [s, id] = k.split('.'); lv = Math.max(lv, PARTS[s][id].lv); } M.lv = Math.max(M.lv, lv, Math.min(36, Math.floor(M.lv / 3) * 4)); return M;
 }
 /* Who won each stage last, one line each: M.heirs[stage] = { name, diet, parts, t, c, pat, at }. They live on there, and meet you on the last stage once all fifteen are won */
 const heir = S => ({ name: S.name, diet: S.diet, parts: { ...S.parts }, t: TK.map(k => Math.round(me(S).t[k] * 10) / 10), c: S.coat, pat: S.pat || 0, big: S.big || '', at: S.biome + S.tier });

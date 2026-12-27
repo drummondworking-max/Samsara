@@ -44,7 +44,7 @@ function back(s, A, N, list, lights, cam, G) {
 }
 /* The last five turns: far off, behind everybody, something large says that the end is near, a fifth more of it each turn.
      forest a rainbow that grows from the left, mountain a pillar of light over the ridge that grows wider, city one more balloon, beach one more sail, desert the rain that comes at last */
-const nigh = s => { const S = s.S; return !S || S.tut || S.deep || S.grand || S.show0 || S.none || s.hero || !(S.max > 0) || S.over === 'extinct' ? 0 : cl(6 - (S.max - S.turn), 0, 5); };
+const nigh = s => { const S = s.S; return !S || S.tut || S.deep || S.grand || S.show0 || S.none || s.hero || !(S.max > 0) ? 0 : cl(6 - (S.max - S.turn), 0, 5); };
 const BOW = ['#ff8a78', '#ffb868', '#ffec88', '#98e8a0', '#88c8ff', '#b8a0f4'], B4 = (x, y) => ([0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5][(x >> 1 & 3) + (y >> 1 & 3) * 4] + .5) / 16, two = v => round(v / 2) * 2;
 /* drawn once, kept while the stage has this size */
 const once = (s, k, w, h, f) => { const m = s.signs9?.W === s.W && s.signs9.H === s.hz ? s.signs9 : s.signs9 = { W: s.W, H: s.hz }; if (!m[k]) { const c = m[k] = ART.canvas(max(1, round(w)), max(1, round(h))); f(c.getContext('2d')); } return m[k]; };
@@ -62,5 +62,5 @@ const SIGN = {
 };
 /* on the results the sun is still where it stood */
 const sun = (s, W, hz) => { const D = s.dawn9; return D?.up && !s.hero ? [W / 2, hz * (1.02 - .5 * (s.calm ? 1 : cl((D.t - DAWN) / 1.4)) ** .8)] : 0; };
-globalThis.FLAG = { night, back, front, sun, tick: (s, dt) => { if (s.dawn9) s.dawn9.t += dt; } };
+globalThis.FLAG = { nigh, night, back, front, sun, tick: (s, dt) => { if (s.dawn9) s.dawn9.t += dt; } };
 })();

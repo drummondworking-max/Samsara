@@ -26,7 +26,7 @@ function raid(S, H, R, late) {
 const face = (S, a) => { const v = S.herd()[0]; if (v) a.dir = a.x > v.x ? 4 : 0; a.wait = 2; if (!S.calm) a.one = act('brace', .7); };
 
 /* the held breath: the land goes dark but for the two it is about, everybody stands still, and the hunter draws back in its own way */
-const temper = s => s.apex && !/slink/.test(s.look.body) || s.t.size >= 7 || s.t.armor >= 6 || /ape|titan/.test(s.look.body) ? 'heavy' : /strut|stack|cobra/.test(s.look.body) ? 'proud' : 'sly'; /* as body.js tells them apart */
+const temper = s => ({ heavy: 1, proud: 1 })[ART.airOf(s)] ? ART.airOf(s) : 'sly';
 /* whoever is only passing by leaves the middle before it happens */
 function room(S, a, v, late) { for (const b of S.agents) if (b.kind !== 'you' && b.sp !== a.sp && !b.gone && !b.dead && !b.prey && !b.busy && !b.perch && !b.fly && b.d > .16 && b.st !== 'chase' && !S.wades(b)) { b.busy = 1; b.nap = 0; S.go(b, b.x < v.x ? .1 : .9, .1, .75, 'idle', () => { b.wait = 2; }); S.after(late, () => { b.busy = 0; }); } }
 const DRAW = { heavy: ['threat', .5], proud: ['threat', .5], sly: ['stalk', .5] };

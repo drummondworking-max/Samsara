@@ -82,7 +82,7 @@ const PERCH = { forest: [.89, .36, 58, 0, 8], city: [.9, .36, 58, 1, 0], desert:
 const same = G => JSON.stringify(G, (k, v) => /^(hid|lead|last)$/.test(k) ? undefined : v);
 /* the sky of levels II and III: top, middle, horizon, sun, shade. Autumn first, then each place its own kind of end */
 const AGED = { forest: [['#5a5a86', '#c8946a', '#ffd080', '#ffd8a0', '#5a4a70'], ['#38162c', '#96304a', '#ff7440', '#ff9a78', '#5a2c58']], city: [['#4c5474', '#a89a8c', '#f4cc94', '#ffe0b0', '#544a70'], ['#4a4030', '#94803c', '#e8c050', '#f4d080', '#4a4058']], desert: [['#5a4070', '#d8886a', '#ffc474', '#ffcc90', '#6a3c60'], ['#5a1c2c', '#b4482c', '#ff9438', '#ffa060', '#5c2448']], beach: [['#3c4c84', '#a07eb0', '#ffb890', '#ffd0a8', '#4a4480'], ['#241a4c', '#6c3488', '#f0609c', '#ff9ab8', '#40286c']], mountain: [['#3c4a78', '#7480b0', '#b4b8dc', '#d4d0ec', '#444a78'], ['#161c38', '#38446c', '#7c8cb4', '#a4b0d8', '#30345c']] };
-const FEWER = 1, BACK = { city: [.08, 44], mountain: [.1, 30] }; /* the bins and the rock: x and half their width */
+const FEWER = 1, BACK = { city: [.08, 44], mountain: [.29, 30] }; /* the bins and the rock: x and half their width */
 const PILE = [.05, .48] /* at the edge, half out of the picture: only the home and what the turn brought lie on the strip itself */, NUT = { forest: ['#b87838', '#6a4428'], city: ['#c89050', '#6a4a40'], desert: ['#b04a40', '#f0c878'], beach: ['#a87048', '#5c3c30'], mountain: ['#a8683c', '#4e3834'] };
 /* who gets heard first */
 const SAYS = { loss: 5, born: 4, calm: 3, food: 2, alert: 6, skull: 5, ask: 4, heart: 2, sleep: 1, leaf: 1 };

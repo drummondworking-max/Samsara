@@ -14,7 +14,7 @@ function read(q) {
 }
 /* where the home stands, and where the path comes out of it and runs to the player: x at depth d */
 /* Each kind of thing has its own place, so that they never stand in one heap. The home to the right, what a turn brings in the middle, the store (PILE in scene.js) to the left; the visitors behind, the player's own in front */
-const PLACE = { forest: { home: [.83, .36], find: [.48, .44] }, city: { home: [.83, .36], find: [.48, .46] }, desert: { home: [.83, .36], find: [.48, .44] }, beach: { home: [.83, .4], find: [.48, .46] }, mountain: { home: [.83, .38], find: [.48, .44] } }, HOME = Object.fromEntries(Object.entries(PLACE).map(([b, p]) => [b, p.home]));
+const PLACE = { forest: { home: [.83, .36], find: [.48, .44] }, city: { home: [.83, .36], find: [.48, .46] }, desert: { home: [.83, .36], find: [.48, .44] }, beach: { home: [.83, .4], find: [.48, .46] }, mountain: { home: [.83, .38], find: [.45, .56] } }, HOME = Object.fromEntries(Object.entries(PLACE).map(([b, p]) => [b, p.home]));
 const taken = (b, x, d) => [[...PLACE[b].home, .24, .3], [...PLACE[b].find, .2, .24], [.14, .52, .12, .16], [.42, .02, .3, .1]].some(([X, D, w, h]) => abs(X - x) < w && abs(D - d) < h);
 const DIRT = { forest: ['#8e6238', '#a87a48', '#5a3c2c'], city: ['#6e4c38', '#865e42', '#3c2834'], desert: ['#b06c3c', '#c4844c', '#7c4634'], beach: ['#b07c50', '#c49464', '#7c543c'], mountain: ['#7c8cb8', '#94a4cc', '#4e5a88'] };
 const way = (b, d) => { const [x, d0] = HOME[b], u = clamp((d - d0) / (1.1 - d0), 0, 1); return x + (.5 - x) * u + sin(u * 5) * .13 * (x > .5 ? -1 : 1) * (.4 + u); };

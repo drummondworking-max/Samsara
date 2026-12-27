@@ -539,3 +539,6 @@ u.up,u.dn{display:inline-block;width:0;height:0;border:6px solid transparent;mar
 .grew9 figure{margin:0;display:grid;justify-items:center;gap:4px;font-size:14px;color:var(--dim)}.grew9 canvas{image-rendering:pixelated}.grew9 u{width:27px;height:21px;margin:0 6px 44px;background:#ffd25e;clip-path:polygon(0 33%,56% 33%,56% 0,67% 0,67% 14%,78% 14%,78% 28%,89% 28%,89% 42%,100% 42%,100% 58%,89% 58%,89% 72%,78% 72%,78% 86%,67% 86%,67% 100%,56% 100%,56% 67%,0 67%)}
 .grew9 figure:last-child{color:#ffd25e;animation:grew9 .5s .45s steps(4) both}@keyframes grew9{from{opacity:0;transform:translateY(12px)}}
 @media(prefers-reduced-motion:reduce){.grew9 figure:last-child{animation:none}}
+/* a part just won, worn by the player's own animal */
+.tc>i canvas.worn9{position:absolute;left:50%;top:50%;translate:-50% -50%;image-rendering:pixelated}canvas.worn9.new9{animation:worn9 .4s steps(4)}@keyframes worn9{from{filter:brightness(3)}}
+@media(prefers-reduced-motion:reduce){canvas.worn9.new9{animation:none}}

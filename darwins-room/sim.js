@@ -584,7 +584,7 @@ function renew(M) {
 /* Who won each stage last, one line each: M.heirs[stage] = { name, diet, parts, t, c, pat, at }. They live on there, and meet you on the last stage once all fifteen are won */
 const heir = S => ({ name: S.name, diet: S.diet, parts: { ...S.parts }, t: TK.map(k => Math.round(me(S).t[k] * 10) / 10), c: S.coat, pat: S.pat || 0, big: S.big || '', at: S.biome + S.tier });
 /* a stage won before winners were remembered is held by a descendant of a founder */
-const heirs = M => { const keys = Object.keys(RULES.PRIZES), used = new Set(keys.map(k => M.heirs?.[k]?.name)), free = [...FOUNDERS.filter(f => !used.has(f.name)), ...FOUNDERS]; return keys.map(k => { if (M.heirs?.[k]) return M.heirs[k]; const f = free.shift(), at = [k.slice(0, -1), +k.at(-1)]; return { ...heir(newRun({ biome: at[0], tier: at[1], parts: { ...f.parts }, coat: [...DATA.COATS[f.hue].c], name: f.name, seed: 1 })), pat: f.pat || 0, old: 1 }; }); };
+const heirs = M => { const keys = Object.keys(RULES.PRIZES), used = new Set(keys.map(k => M.heirs?.[k]?.name)), free = [...FOUNDERS.filter(f => !used.has(f.name)), ...FOUNDERS]; return keys.map(k => { if (M.heirs?.[k]) return M.heirs[k]; const f = free.shift(), at = [k.slice(0, -1), +k.at(-1)]; return { ...heir(newRun({ biome: at[0], tier: at[1], parts: { ...f.parts }, coat: [...(f.c || DATA.COATS[f.hue].c)], name: f.name, seed: 1 })), pat: f.pat || 0, old: 1 }; }); };
 const grand = M => isle(M).have < isle(M).of ? null : { biome: 'forest', tier: 2, heirs: heirs(M).sort((a, b) => +b.at.at(-1) - +a.at.at(-1)) };
 /* The end of a run, booked once: experience, levels, medals, what is new. gain: 100 for any run of 16 turns, less for a shorter one that was lost; a win brings more */
 function earn(M, S) {

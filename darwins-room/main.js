@@ -318,10 +318,12 @@ function count(R) {
   return `<div class="count ${one ? 'told' : ''}" role="img" aria-label="Last turn: ${said.join(', ')}">${[['breed', 'born', n0], ...L].map((q, i) => `<span class="${!q[2] ? 'none' : i ? 'bad' : 'good'}" data-say="${cap(said[i])}">${ico(q[0], 1.5)}<b>${!q[2] ? 0 : (i ? '−' : '+') + q[2]}</b>${one && q[2] ? `<em>${q[1]}</em>` : ''}</span>`).join('')}</div>`;
 }
 /* an announced pack hunt always tops the text box: the one line nobody may miss */
-const can = k => knows(k) && !SIM.banned(S, k), best = F => Object.keys(F).filter(can).sort((a, b) => F[b].to - F[a].to)[0], ANSWER = { feed: 'Stand your ground and <b>feed.</b>', breed: 'You can out-<b>breed</b> this.', hide: '<b>Hide!</b>', roam: 'Outrun them: <b>roam.</b>' };
+const can = k => knows(k) && !SIM.banned(S, k), best = F => Object.keys(F).filter(can).sort((a, b) => F[b].to - F[a].to)[0], took = (r, h) => Math.round(r.eatenBy.find(e => e.id === h.id)?.n || 0);
+/* what the best button does against the pack, and no more than that: beats it (one in eight at most), holds it to a number, or is only the least bad */
+const parry = (F, h) => { const b = best(F), n = took(F[b], h), most = Math.max(...Object.keys(F).filter(can).map(k => took(F[k], h))), B = `<b>${cap(b)}</b>`; return n <= F[b].from * .13 ? `${B} beats it.` : n <= most * .75 ? `${B} holds it to ${n}.` : `${most > 2 ? 'Nothing stops it. ' : ''}${B} loses least.`; };
 /* until a stage II is won, the line also says what beats it: 'Now feed, then hide.' */
 let plotted = []; const plot = () => { if (!green() || S.tut) return ''; const k = `${S.seed}.${S.turn}.${S.picks}`; if (plotted[0] !== k) { const q = SIM.ahead(S); plotted = [k, q && can(q.now) && can(q.then) ? ` Now <b>${q.now},</b> then <b>${q.then}.</b>` : '']; } return plotted[1]; };
-function raid(F) { const h = S.hunt, s = h && by(h.id), n = s && F.feed.eatenBy.find(e => e.id === h.id)?.n; return !s || h.at < S.turn ? '' : line(art(h.id), h.at === S.turn ? `<b>${s.name}</b> could take ${Math.max(1, Math.round(n || 0))}. ${ANSWER[best(F)]}` : `<b>${s.name}</b> strikes <b>next turn.</b>${(S.snow || 0) >= SIM.SNOW[1] && S.biome === 'mountain' ? '' : plot()}`, h.at === S.turn ? 'pack now' : 'pack'); }
+function raid(F) { const h = S.hunt, s = h && by(h.id); return !s || h.at < S.turn ? '' : line(art(h.id), h.at === S.turn ? `<b>${s.name}</b> could take ${Math.max(1, ...Object.keys(F).filter(can).map(k => took(F[k], h)))}. ${parry(F, h)}` : `<b>${s.name}</b> strikes <b>next turn.</b>${(S.snow || 0) >= SIM.SNOW[1] && S.biome === 'mountain' ? '' : plot()}`, h.at === S.turn ? 'pack now' : 'pack'); }
 const green = () => !Object.keys(M.medals).some(k => /[12]$/.test(k));
 /* what this turn can take from you, every cause of it in one line: from the least to the most any button would cost. The pack that strikes has its own line above */
 let staked = null; function stake(F) {

@@ -133,7 +133,7 @@ const FORMS = {
   weather:{ name: 'Stormborn', way: 'A long road, then storms are good news', need: { heat: 5, cold: 5 }, perk: 'burrow', text: 'Heat and cold cannot kill you. In dangerous weather, twice as many are born.' },
   wind:   { name: 'Windrunner', way: 'A short road, taken fast', need: { speed: 11 }, perk: 'wander', text: 'Roam feeds you as well as Feed does, and halves hunting losses.' },
   canopy: { name: 'Treetop Kin', way: 'Up, and out of reach', need: { speed: 7, sense: 4 }, can: 'climb', perk: 'alarm', text: 'For climbers. While you are Size 4 or less, hunters that cannot fly catch far fewer of you, and treetops feed you half as well again.' },
-  symb:   { name: 'Symbiont', way: 'The end of ticks', need: { immune: 7 }, perk: 'groom', text: 'Parasites leave you alone and drain your hunters instead.' },
+  symb:   { name: 'Symbiont', way: 'The end of ticks', need: { immune: 7 }, perk: 'groom', text: 'Parasites drain your hunters, not you. Clean and well, you raise 15% more young.' },
 };
 /* Duets: a Form and one habit that multiply. The habit is dealt more often and as an Epic once the Form is there.
    on: by action, all: always, dark / light: dusk and night / dawn and day. food: what is found, hunt: what hunters catch, brood: young as if by Breed, join: share of the herd that joins, fewer when it is crowded, eat: food needed, prey: young a kill; sign: as in cards.js */
@@ -189,9 +189,9 @@ const TRIALS = {
 const GUIDE = [
   ['Pack hunts', 'One hunter gathers, then strikes the turn after next. Hide sets your Stealth against its Senses, and diggers hide best. Roam sets Speed against Speed; flyers and climbers escape those that cannot follow.'],
   ['Standing up to a pack', 'Feed stands its ground: the best of your Armour, Toxin and Bite against their Bite. Breed relies on numbers and Fertility alone.'],
-  ['Waves', 'On II and III hunters and ticks rest between strikes: grow then. A strike takes a quarter of you and 2 more even if you beat it, and up to 50 more at the end of II, 65 of III.'],
-  ['No rest', 'From the middle of II and III on they rest less and less. If no pack has struck for 8 turns, all hunters go out on their own again.'],
-  ['Beating a pack', 'A strike is beaten if it takes 13% of you or less, or on II and III little more than the slowest. Hidden or outrun, you gain 5 evolution. Stood against, a third of the pack dies.'],
+  ['Waves', 'On II and III hunters and ticks rest between strikes: grow then. A strike takes a third of you and 2 more even if you beat it, later up to 65 more. If you are 12 or more, the best answer never costs over half.'],
+  ['No rest', 'From the middle of II and III on they rest less and strikes come faster. If no pack has struck for 8 turns, all hunters go out on their own again.'],
+  ['Beating a pack', 'A pack is beaten if it gets 13% of you or less, or on II and III little more than the slowest: the line then says what it is held to. Hidden or outrun, you gain 5 evolution. Stood against, a third of the pack dies.'],
   ['Pack size', 'Small packs do less to a big herd, and each point of Senses saves 4%.'],
   ['Cracking is loud', 'If you can crack shells and shelled prey is about, hunters come half again as hard whenever you Feed. The reward: shelled prey feeds you 60% better than it feeds anyone else.'],
   ['One good defence', 'Speed, Stealth, Armour and Toxin each keep hunters off. The best of them counts in full, the rest for far less, and none is ever perfect. Hunters answer by growing the trait that beats your best one.'],

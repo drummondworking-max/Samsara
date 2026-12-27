@@ -2,7 +2,7 @@
    ART.prop(id, frame, biome, state) → Sprite standing on y = 0. state: 'full' | 'taken' (somebody else is at it) | 'gone' (what they left).
    ART.prop.n(id) is its frame count, ART.prop.t(id) the seconds one loop takes, ART.prop.far(id) says it belongs on the horizon, ART.prop.ids lists them all */
 {
-const { sin, cos, PI, floor, max, min, abs, hypot } = Math, TAU = PI * 2, C = ART.C, mixc = ART.mixc, canvas = ART.canvas, INK = [18, 12, 34], WHITE = [255, 250, 240], DARK = [58, 40, 104], EYE = [255, 224, 74];
+const { sin, cos, PI, floor, max, min, abs, hypot, round } = Math, TAU = PI * 2, C = ART.C, mixc = ART.mixc, canvas = ART.canvas, INK = [18, 12, 34], WHITE = [255, 250, 240], DARK = [58, 40, 104], EYE = [255, 224, 74];
 const LAND = {
   forest:   { fruit: '#ee3f3a', leaf: '#5fbf45', soil: '#8a5a3c', rock: '#8f93a0', water: '#4bb4e6', petal: '#ff8fc0', far: '#5a6a9a', dust: '#d9bd8c' },
   desert:   { fruit: '#f0459a', leaf: '#6cc070', soil: '#c98a4e', rock: '#c98a62', water: '#3fc4d8', petal: '#ff9f5a', far: '#9a5a7e', dust: '#f2cf8e' },
@@ -106,5 +106,8 @@ function prop(id, frame = 0, biome = 'forest', state = 'full') {
   if (!o) s = herd(+d[4], k, LAND[biome], state); else { const f = new ART.Forge(); o.f(f, k / n, k, LAND[biome], biome, state); s = ART.cel(f, { scale: 1.24, depth: .1, colors: 12 }); }
   if (o && state === 'taken') edge(s); if (d === 'scent') bare(s); s.ground = 0; KEPT.set(at, s); return s;
 }
+/* a herd that wants for nothing: four things grow round the feet of the one with the ring, two of them in flower. They stand still. r: half the width of the ring */
+const GROW = [['..KKKKK..', '.KWWKWWK.', 'KWWWWWWWK', 'KKWYYYWKK', 'KWWWYWWWK', '.KWWKWWK.', '..KKGKK..', '.KKKGKKK.', '.KgGGGgK.', '..KKKKK..'], ['.KKK.KKK.', 'KggGKGggK', 'KgGGKGGgK', '.KKGGGKK.', '...KGK...', '...KKK...']], FED = new Map();
+ART.thrive = r => { let s = FED.get(r); if (s) return s; const w = r * 2 + 48, h = 30, I = { K: INK, W: [255, 250, 232], Y: [255, 190, 60], G: [70, 176, 78], g: [170, 236, 104] }, X = w / 2, draw = f => { const c = canvas(w, h), g = c.getContext('2d'); for (const [k, x, y] of [[0, -r - 6, 20], [0, r + 6, 22], [1, -round(r * .42), 29], [1, round(r * .5), 27]]) GROW[k].forEach((q, j, R) => [...q].forEach((v, i) => { if (v === '.') return; const o = f(v); if (o) { g.fillStyle = `rgb(${o})`; g.fillRect(round((X + x) / 2) * 2 + (i - 4) * 2 - 1, (round(y / 2) - R.length + j) * 2, 2, 2); } })); return c; }; FED.set(r, s = { w, h, u: 2, ox: X, oy: 14, foot: 0, a: draw(v => I[v]), n: draw(() => [128, 84, 26]), s: draw(() => [12, 6, 38]), g: draw(v => v === 'K' ? INK : I[v].map(e => floor(e * .42))) }); return s; };
 ART.prop = Object.assign(prop, { ids: [...Object.keys(DO), 'herd0', 'herd1', 'herd2', 'herd3'], n: id => DO[key(id)]?.n || 4, t: id => DO[key(id)]?.t || .9, far: id => /^herd/.test(key(id)), key });
 }

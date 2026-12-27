@@ -312,7 +312,7 @@ class Scene {
   girth(a, w) { a.hw = !a.hw ? w : a.hw + (w - a.hw) * .04; }
   yOf(d) { const g = this.H - this.hz; return this.hz + g * (this.biome === 'beach' ? .3 : .16) + g * (this.biome === 'beach' ? .62 : .76) * d; }
   look(S, s) { return s.kind === 'you' ? ART.now(S) : wildLook(s.friend ? { ...s, look: { ...s.look, heir: 0 }, muts: [] } : s, S.coat, s.friend ? 0 : S.tier); }
-  ver(S, s) { return s.kind === 'you' ? (S.picks || 0) + 'f' + (S.forms?.length || 0) + (ART.fresh?.(S) ? 'n' : '') + 't' + Math.round(Object.values(s.t).reduce((n, v, i) => n + v * (i + 7) * 3, 0)) : s.muts.length + (s.friend ? 'f' : '') + (s.kind === 'omni' && ART.FOE.has(s.name) ? 'e' : ''); }
+  ver(S, s) { return s.kind === 'you' ? (S.picks || 0) + 'f' + (S.forms?.length || 0) + (ART.fresh?.(S) ? 'n' : '') + (S.turn >= 34 ? 'V' : S.turn >= 24 ? 'v' : '') + 't' + Math.round(Object.values(s.t).reduce((n, v, i) => n + v * (i + 7) * 3, 0)) : s.muts.length + (s.friend ? 'f' : '') + (s.kind === 'omni' && ART.FOE.has(s.name) ? 'e' : ''); }
   /* a few large actors stand for the whole population; the HUD carries the real number */
   /* A few large actors stand in for the whole web: up to three of yours and at most four others, chosen by how much they
      matter to you right now. The HUD and field guide carry the real numbers. */
@@ -361,7 +361,9 @@ class Scene {
   somebody(a) { const q = Math.abs(this.S?.seed | 0), has = this.herd().map(b => b.mark), was = this.folk, L = [q % 3, (q + 1) % 3, (q + 2) % 3, 3].filter(k => !has.includes(k)), k = L.find(k => !was.includes(k)) ?? L[0] ?? 0; this.folk = [...has, k]; a.mark = k; a.small = k === (q >> 2) % 4; a.lazy = k === (q >> 4) % 4; }
   /* the wilder the stage, the more a finished plant leans to the ground it stands on: what glows on II and III is alive */
   muted(p) { const k = [0, .14, .4][this.tier] || 0, d = k && p.A?.data; if (d) { const T = hex({ mountain: '#3c4266', city: '#443a50', forest: '#33483a', beach: '#4a5662', desert: '#6e4648' }[this.biome]); for (let i = 0; i < d.length; i += 4) if (d[i + 3] && !(d[i] === 18 && d[i + 1] === 12 && d[i + 2] === 34)) for (let j = 0; j < 3; j++) d[i + j] += (T[j] - d[i + j]) * k; } return p; }
-  marking(q, F, a, v) { F.foot = q.ground; return a.mark && q.eye && q.geo ? (F.own ||= {})[a.mark] ||= ART.marked(q, F, a.mark, a.fl, (this.tones ||= {})[v] ||= {}) : F; }
+  marking(q, F, a, v) { F.foot = q.ground; if (!q.eye || !q.geo) return F; const M = a.mark ? (F.own ||= {})[a.mark] ||= ART.marked(q, F, a.mark, a.fl, (this.tones ||= {})[v] ||= {}) : F; if (a.kind !== 'you' || a !== this.herd()[0] || !this.worst()) return M; const K = 'cut' + (a.mark || 0); return (F.own ||= {})[K] ||= ART.scarred(q, M, a.fl); }
+  /* has there been a day on which half of them died? */
+  worst() { const h = this.S?.sp?.[0]?.hist || []; if (this.cut?.h !== h || this.cut.n !== h.length) this.cut = { h, n: h.length, on: h.some((v, i) => i && h[i - 1] - v >= 8 && v < h[i - 1] * .55) }; return this.cut.on; }
   /* what grows here stands in a few places. A plant that spreads grows larger where it is: it never becomes a wall */
   sow(S, fresh) {
     const L = S.sp.filter(s => s.kind === 'plant' && s.pop > .5).sort((a, b) => b.pop - a.pop), want = new Map(L.slice(0, 5).map(s => [s.id, 1])); for (const s of L) if (want.size && [...want.values()].reduce((a, b) => a + b, 0) < 4 && s.pop > s.base * .55) want.set(s.id, 2);

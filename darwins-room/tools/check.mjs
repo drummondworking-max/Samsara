@@ -214,4 +214,6 @@ for (const b of DATA.ORDER) { const S = herd(mk('climber', { biome: b, tier: 1, 
   const M = () => ({ lv: 1, xp: 0, runs: 0, wins: 0, medals: { forest1: 1 }, claimed: {}, deeds: { packs: 0, born: 0, deal: 0, up: 0, forms: [], got: 0, owed: 0 } }), T = go({ dares: ['bare', 'habit'] }), P = go({}), A = M(), B = M(); T.over = P.over = 'won'; const a = SIM.earn(A, T), b = SIM.earn(B, P); ok(a.gain - b.gain === 80 && A.dared.forest1 === 2 && !B.dared, 'dares: a win pays and is remembered'); }
 /* a knob named twice silently takes the later value */
 { const l = (await import('fs')).readFileSync(new URL('../sim.js', import.meta.url), 'utf8').split('\n').find(q => q.startsWith('const KN = ')).split('...')[0], k = [...l.matchAll(/[{,] (\w+):/g)].map(m => m[1]); for (const q of new Set(k)) ok(k.indexOf(q) === k.lastIndexOf(q), `the knob ${q} is defined twice`); ok(k.length > 100, 'knobs read'); }
+/* a name nobody has defined only fails when its line is played */
+for (const t of (await import('./undef.mjs')).undef()) (await import('./undef.mjs')).known(t) ? console.log('known', t) : ok(false, t);
 console.log(`${n - bad} of ${n} checks passed`); process.exit(bad ? 1 : 0);

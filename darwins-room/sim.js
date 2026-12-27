@@ -199,9 +199,8 @@ const suits = (S, id, env) => { const h = S.sp.find(s => s.id === id), q = Objec
 /* the hard time: what it asks, and how you stand. left 0: it comes this turn */
 /* hunters learn from whoever does well: met by a pack at KN.reign heads or more you gain evolution, and the packs remember the answer, the last two of them. Either costs more the next time, as long as you are KN.reignLow or more; fewer, and all is forgotten. S.wise = the answers they remember, the newest last, R.wise 1: it was the one you gave, R.reign: evolution gained */
 const learns = S => S.tier && !S.tut && !S.grand && !S.deep, wise = (S, a) => learns(S) && (S.wise || []).includes(a) && heads(S) >= KN.reignLow;
-const many = S => Math.max(0, heads(S) - KN.reign); // in a hard time whoever is over 30 counts double
 const nigh = S => S.hard && (S.hard.at === S.turn + 1 || S.hard.at === S.turn + 2); // no pack sets out for the day itself, nor for the one before
-const hard = S => { const q = S.hard, H = q && HARD[S.biome]; if (!H || q.at < S.turn) return null; const got = Math.round(me(S).t[H.k]), much = many(S), need = H.need + Math.floor(much / 10), store = Math.ceil((heads(S) + much) * HARD.each), have = Math.floor(S.food + S.cache); return { left: q.at - S.turn, name: H.name, k: H.k, need, got, store, have, by: got >= need ? 'trait' : have >= store ? 'larder' : '' }; };
+const hard = S => { const q = S.hard, H = q && HARD[S.biome]; if (!H || q.at < S.turn) return null; const got = Math.round(me(S).t[H.k]), n = heads(S), need = H.need, store = Math.min(n, HARD.few) * HARD.each + Math.max(0, n - HARD.few) * HARD.more, have = Math.floor(S.food + S.cache); return { left: q.at - S.turn, name: H.name, k: H.k, need, got, store, have, by: got >= need ? 'trait' : have >= store ? 'larder' : '' }; };
 /* between strikes hunters and ticks rest; from the middle of the run on they rest less and less */
 const rest = (S, k) => k + KN['dusk' + S.tier] * Math.max(0, S.turn / S.max - .5) * 2;
 const tithe = (S, d = 0) => S.tier && !S.tut ? KN.toe + KN['floor' + S.tier] * ((S.turn + d) / S.max) ** KN.bow : 0; // in heads
@@ -630,7 +629,7 @@ function stalk(S, ev) {
   ev.unshift({ type: 'bad', hunt: h.id, text: `<b>${h.name}</b> ${h.apex ? 'is close. It strikes' : 'are gathering. They strike'} <b>the turn after this one</b>.` });
 }
 const need = S => 13 + S.level * 1.5;
-const foodCap = S => (6 + (me(S).pop + (S.hard?.at >= S.turn ? many(S) : 0)) * (S.turn < (S.feast || 0) || S.hard?.at >= S.turn ? 5.2 : 2.2)) * (1 + .6 * pk(S, 'store'));
+const foodCap = S => (6 + me(S).pop * (S.turn < (S.feast || 0) || S.hard?.at >= S.turn ? 5.2 : 2.2)) * (1 + .6 * pk(S, 'store'));
 
 /* ---------- the biome answers ---------- */
 /* Fitness of species s with trait set A: food gained, minus hunting, weather and parasites.
@@ -792,6 +791,8 @@ function offers(S, q) {
     if (v[0][0].type === 'mut') { can.splice(can.indexOf(v[0][0].id), 1); if (!can.length) break; out[out.indexOf(v[0][0])] = morph(pick(S, can)); }
     else if (i < 5 && pool.length) { const keep = o => o.type === 'mut' || (due && o.id === FORMS[due].perk) || (plan && toward(S, o) && out.filter(o => toward(S, o)).length < 2), w = keep(v[2][0]) ? v[1][0] : v[2][0]; if (w.type === 'part') haveP--; out.splice(out.indexOf(w), 1); deal(); if (out.length < 3) { out.push(w); break; } } else if (v[0][0].rar > (q.rar || 0) && !(PERKS[v[0][0].id]?.min && v[0][0].type === 'perk') && v[0][0].type !== 'mut') { v[0][0].rar--; seen.delete(v[0][0]); } else break; }
   { const fit = o => o.type === 'form' || FUSE[o.id] ? 99 : plan && toward(S, o) ? 50 + o.rar : o.type === 'mut' ? -1 : lead.reduce((n, f, i) => n + (o.type === 'perk' ? (FORMS[f].perk === o.id && !S.perks[o.id] ? 3 : 0) : Object.entries(offerTraits(S, o)).reduce((m, [k, v]) => m + (FORMS[f].need[k] > t[k] ? v : 0), 0)) / (i + 1), 0) + o.rar; out.sort((a, b) => fit(b) - fit(a)); } // the card that leads somewhere comes first
+  /* while a hard time is coming and the body is not ready, one card of the three always raises the trait it names, if the body can */
+  { const h = hard(S), w = out[out.length - 1]; if (h && h.got < h.need && !q.quick && w && w.type !== 'form' && !FUSE[w.id] && !out.some(o => (offerTraits(S, o)[h.k] || 0) > 0)) { const rar = Math.max(1, q.rar || 0), l = h.k === 'heat' || h.k === 'cold' ? [{ type: 'acclim', k: h.k, rar }] : Object.keys(S.parts).filter(s => (S.dev[s] || use.parts < LIMIT.parts) && PARTS[s][S.parts[s]].up[h.k] > 0).map(s => ({ type: 'part', slot: s, id: S.parts[s], rar })).sort((a, b) => offerTraits(S, b)[h.k] - offerTraits(S, a)[h.k]); if (l.length) { const i = out.findIndex(o => o.type === 'acclim' && l[0].type === 'acclim'); out[i < 0 ? out.length - 1 : i] = l[0]; } } }
   return out;
 }
 const scale = (t, r) => Object.fromEntries(Object.entries(t).map(([k, v]) => [k, Math.max(1, Math.round(v * RARITY[r].m))]));

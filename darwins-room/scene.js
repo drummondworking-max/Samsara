@@ -353,7 +353,7 @@ class Scene {
   }
   /* two of yours in one place: the nearer one steps aside, or hurries on if it was only passing. Says whether anybody had to */
   /* a native that came to a halt before the home, the find, the bins or the rock goes where there is room, if there is any: once a turn, never to and fro */
-  clear() {
+  room9() {
     const T = this.things(), B = BACK[this.biome], on = (b, x) => T.some(([tx, , w]) => Math.abs(tx - x) * this.W < ((b.hw || 24) + w) * .7) || B && Math.abs(B[0] - x) * this.W < ((b.hw || 24) + B[1]) * .7;
     for (const b of this.agents) { if (b.kind === 'you' || b.dead || b.gone || b.busy || b.cb || b.perch || b.nap || b.guest || b.stalk || b.lift > 3 || b.d <= 0 || !/idle|eat|rest/.test(b.st) || b.set9 === this.S.turn || !on(b, b.x)) continue; b.set9 = this.S.turn; const was = this.fit(b, b.x, b.d), q = this.room(b); if (this.found > was + 40) { this.go(b, q[0], Math.max(.06, q[1]), .45, 'idle'); return 1; } }
   }
@@ -366,7 +366,7 @@ class Scene {
   front() {
     if (this.busy || this.hero || this.last4 || this.revue || this.star2 || this.grand || !this.S || this.S.show0) return; const at = b => b.st === 'go' ? [b.tx, b.td] : [b.x, b.d], ok = b => !b.dead && !b.gone && !b.perch && !b.up && b.d > 0 && /idle|eat|rest|go/.test(b.st) && !b.busy && !b.cb, you = this.herd().filter(ok);
     if (this.apart(you)) return;
-    if (this.clear()) return;
+    if (this.room9()) return;
     for (const b of this.agents) { if (b.kind === 'you' || !ok(b)) continue; const [x, d] = at(b); if (d > .5 || you.some(a => !a.back && at(a)[1] < d + .02 && Math.abs(at(a)[0] - x) * this.W < (a.hw + b.hw) * .85)) { const q = this.room(b); q[1] = Math.min(q[1], .42, ...you.map(a => at(a)[1] - .08)); this.go(b, q[0], Math.max(.06, q[1]), .3, b.nap ? 'rest' : 'idle'); if (b.nap) b.wait = 1e9; return; } }
   }
   /* a free patch of the clearing: the best of some guesses; with a lane, only what one straight stroll can reach */
@@ -581,7 +581,7 @@ class Scene {
     this.after(late + .45, () => { if (Y.pop > .5 && !this.herd().length) { this.agents = this.agents.filter(a => !a.dead); this.sync(S); } }); /* nobody of yours left in sight: others come */
     this.after(late + .2, () => { const wet = /rain|tide|blizzard/.test(this.wx || ''); this.wx = S.weather ? S.weather.id : null; if (wet && !this.wx) this.after(.7, () => this.shakeOff()); for (const a of this.agents) a.busy = a.marked = a.prey = a.why = 0; });
     /* before the player looks again: whatever they were doing is over, and none stands inside another */
-    for (const w of [.05, .2, .35, .5]) this.after(late + w, () => { const l = this.herd().filter(a => !a.dead && !a.gone && !a.perch && !a.up && !a.target && a.d > 0 && /idle|eat|rest/.test(a.st)); if (this.S !== S || this.hero || this.last4) return; for (const a of l) { a.busy = 0; a.cb = null; } this.apart(l); this.clear(); });
+    for (const w of [.05, .2, .35, .5]) this.after(late + w, () => { const l = this.herd().filter(a => !a.dead && !a.gone && !a.perch && !a.up && !a.target && a.d > 0 && /idle|eat|rest/.test(a.st)); if (this.S !== S || this.hero || this.last4) return; for (const a of l) { a.busy = 0; a.cb = null; } this.apart(l); this.room9(); });
     this.foretell(S); return late + (felt ? 1.1 : .5);
   }
   /* a plant or an insect as it was before this turn's change, until its moment has come */
@@ -850,7 +850,7 @@ class Scene {
     if (w === 'rain' || w === 'tide') { yield_ = () => add({ vx: -46, vy: 270, len: 8, c: '#b8d8ff', life: 2, x: Math.random() * W * 1.25, land: hz + 6 + Math.random() * (H - hz) }); n(120); }
     else if (w === 'blizzard' || w === 'gale' || w === 'frost') { yield_ = () => add({ vx: w === 'frost' ? -12 : -120, vy: w === 'frost' ? 26 : 50, c: w === 'gale' ? GALE[this.biome][Math.random() * 3 | 0] : '#ffffff', big: Math.random() < (w === 'gale' ? .8 : .3), len: w === 'blizzard' && Math.random() < .3 ? -4 : 0, x: Math.random() * W * 1.7, y: w === 'gale' ? Math.random() * H * .8 : -2, life: 5, sway: 1 }); n(w === 'frost' ? 16 : w === 'gale' ? 26 : 90); }
     else if (w === 'sand') { yield_ = () => add({ x: W + 5, y: Math.random() * H, vx: -190 - Math.random() * 120, vy: 8, len: Math.random() < .3 ? -14 : -6, c: Math.random() < .4 ? '#fff0c0' : '#f0b868', big: Math.random() < .25, life: 2.5 }); n(130); }
-    else if (w === 'fire') { yield_ = () => add({ y: H, vy: -40 - Math.random() * 40, vx: 14, c: Math.random() > .5 ? '#ffb040' : '#ff6a30', glow: 1, big: Math.random() < .4, y: hz + Math.random() * (H - hz), sway: 1, life: 4 }); n(44); }
+    else if (w === 'fire') { yield_ = () => add({ vy: -40 - Math.random() * 40, vx: 14, c: Math.random() > .5 ? '#ffb040' : '#ff6a30', glow: 1, big: Math.random() < .4, y: hz + Math.random() * (H - hz), sway: 1, life: 4 }); n(44); }
     else if (w === 'fair') { yield_ = () => add({ vy: 20, vx: 8, c: ['#ff6a8a', '#ffd84a', '#5ad8d0', '#9a90ff'][Math.random() * 4 | 0], life: 9, sway: 1, big: Math.random() < .7 }); n(12); }
     else if (w === 'smog') { yield_ = () => add({ y: Math.random() * H, x: Math.random() * W, vx: 9, vy: 3, c: Math.random() < .5 ? '#c8b478' : '#8a7a68', life: 6, sway: 1, big: Math.random() < .4 }); n(14); }
     else if (w === 'bloom') { yield_ = () => add({ vy: 18, vx: 12, c: ['#ffc8e0', '#fff0b0', '#ffffff'][Math.random() * 3 | 0], life: 9, sway: 1, big: Math.random() < .7 }); n(18); }

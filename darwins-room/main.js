@@ -297,7 +297,7 @@ function stakes() {
 }
 
 /* ---------- the text box ---------- */
-const by = id => S.sp.find(s => s.id === id), line = (ic, html, cls = '') => `<div class="line ${cls}">${ic}<span>${html}</span></div>`, art = id => `<i data-sp="${id}"></i>`, sym = k => `<i class="ic" data-w="${k}">${ico(k, 2)}</i>`;
+const by = id => S.sp.find(s => s.id === id), line = (ic, html, cls = '') => `<div class="line ${cls}">${ic}<span>${html}</span></div>`, art = id => `<i data-sp="${id}"></i>`, sym = k => `<i class="ic" data-sg="${k}">${ico(k, 2)}</i>`;
 /* a change made because of you, in words: what it grew and what that means */
 const told = (s, m, verb) => { const a = s && m.vs === 0 && SIM.answer(S, s, m.trait); return a ? `<b>${s.name}</b> ${verb} ${a[0]} <span class="bad">because of you:</span> ${verb === 'grew' ? '' : `${m.left > 1 ? 'in 2 turns' : 'next turn'} `}${a[1]}` : ''; };
 const why = (s, vs) => vs === 0 ? ` <span class="bad">because of you</span>` : vs === 'climate' ? ' against the climate' : vs != null && by(vs) ? ` against ${by(vs).name}` : '';
@@ -386,7 +386,7 @@ function fresher(L) {
 /* only what was really in sight counts as said */
 function hearing() { if (S.tut) return; const l = panel.querySelectorAll('.box .feed>*'); spoken = spoken.filter(q => q.turn !== S.turn); briefed.forEach((q, i) => { if (!l[i] || l[i].hidden) return; const st = /class="line [^"]*stake/.test(q[1]); spoken.push({ turn: S.turn, k: plain9(q[3] || q[1]), ...st && staked ? { id: staked.id, n: staked.n } : {} }); }); }
 /* a warning whose toll stands in signs right there has nothing red left to hide: its sign is the one it would show */
-const inSight = q => { const c = q[1].match(/data-w="(\w+)"/)?.[1]; return !!c && c !== 'alert' && !!panel.querySelector(`.box .feed .line:not([hidden]) [data-toll="${c}"]`); };
+const inSight = q => { const c = q[1].match(/data-sg="(\w+)"/)?.[1]; return !!c && c !== 'alert' && !!panel.querySelector(`.box .feed .line:not([hidden]) [data-toll="${c}"]`); };
 /* whole lines only: the first always, a second if it fits, never a third but the signs of what this turn could take. What can wait is shown only when there is nothing else */
 function whole(f = panel.querySelector('.box .feed')) {
   if (!f) return; const l = [...f.children], box = f.parentNode, fits = () => f.scrollHeight <= f.clientHeight + 1; f.classList.remove('tight'); l.forEach((e, i) => { e.hidden = i > 0; }); if (l[1] && !l[1].matches('.calm')) { l[1].hidden = false; if (!fits()) l[1].hidden = true; }

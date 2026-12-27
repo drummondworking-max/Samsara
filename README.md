@@ -36,6 +36,7 @@ No build step: open `darwins-room/index.html`.
 | `tools/pall.js` | The hard time: stills of its steps, and the day as a strip: `node tools/pall.js outdir forest steps=1,4,7 ends=larder,trait,lost` |
 | `tools/tour.js` | Every place outside a turn as a contact sheet, with a save about ten runs old, and the words on each: `node tools/tour.js outdir w=360 h=640 only=stats1,guide part=1` |
 | `tools/across.js` | One land on several turns of a run, side by side: `node tools/across.js outdir lands=beach,city turns=5,15,25,35 bare=1 mark=burn` |
+| `tools/moments.js` | Film strips of three short moments: the herd walking in, the home growing, the clouds going from over a new land: `node tools/moments.js outdir what=arrive,home,clouds lands=city press=700` |
 | `pall.js` | The hard time, seen coming: seven steps in each land, the store and its stake, the day itself and the thaw |
 | `hours.js`, `flag.js` | One small thing far off at each dawn, dusk and night, different in every land; the last night, dawn on the flag and the family that made it |
 | `flag.js` | The flag that grows at the last three turns, the last night, and the morning behind it |

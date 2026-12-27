@@ -13,7 +13,7 @@ function read(q) {
   return { path: clamp(floor((T - 2) / 5 * clamp(mean / 12, .5, 1.2)), 0, 5), burn, bones: since < MOURN && since >= 0 ? since : -1, home: T < 6 || mean < 7 ? 0 : 1 + (T >= 13 && mean >= 14) + (T >= 22 && mean >= 22) };
 }
 /* where the home stands, and where the path comes out of it and runs to the player: x at depth d */
-const HOME = { forest: [.63, .1], city: [.5, .16], desert: [.4, .1], beach: [.6, .3], mountain: [.36, .16] };
+const HOME = { forest: [.63, .1], city: [.5, .16], desert: [.4, .1], beach: [.6, .3], mountain: [.77, .36] };
 const DIRT = { forest: ['#8e6238', '#a87a48', '#5a3c2c'], city: ['#6e4c38', '#865e42', '#3c2834'], desert: ['#b06c3c', '#c4844c', '#7c4634'], beach: ['#b07c50', '#c49464', '#7c543c'], mountain: ['#7c8cb8', '#94a4cc', '#4e5a88'] };
 const way = (b, d) => { const [x, d0] = HOME[b], u = clamp((d - d0) / (1.1 - d0), 0, 1); return x + (.5 - x) * u + sin(u * 5) * .13 * (x > .5 ? -1 : 1) * (.4 + u); };
 const flat = (S, k, f) => keep([k, S.biome, S.W, S.H, round(S.hz)].join(), () => { const w = ceil(S.W / 2), y0 = round(S.yOf(0) / 2), h = ceil(S.H / 2) - y0, c = canvas(w * 2, h * 2), g = c.getContext('2d'), D = S.yOf(1) - S.yOf(0); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const q = f((x + .5) / w, y * 2 / D, x, y, w); if (q) { g.globalAlpha = q[1]; g.fillStyle = q[0]; g.fillRect(x * 2, y * 2, 2, 2); } } return { c, y: y0 * 2 }; });
@@ -34,14 +34,28 @@ const home = (b, s) => keep('home' + b + s, () => { const [w, h] = SIZE[s], D = 
   if (b === 'city') return thing(w, h, (x, y, u, v) => { for (const [i, [c, r, t]] of D.entries()) { const a = (u - c) / (r * .92), V = (v - 1 + t) / t; if (abs(a) > 1 || V < 0) continue; const e = 1 - abs(a); if (e * r * w / 2 < 1) return INK; if (hypot(a * 1.9, (V - 1) * 1.5) < .8) return '#2c1a2c'; return V < .16 ? '#f4dca4' : abs(a) < .12 ? '#f8e8c0' : a > .6 ? '#a06c44' : i % 2 ? '#c89058' : '#dca870'; } return 0; });
   const C = STUFF[b]; return thing(w, h, (x, y, u, v) => { for (const [c, r, t] of D) { const a = (u - c) / r; if (abs(a) > 1) continue; const top = 1 - t * Math.sqrt(1 - a * a), V = (v - top) / t; if (V < 0) continue; if (hypot(a * 2.6, (v - 1) / t * 1.7) < 1) return hypot(a * 2.6, (v - 1) / t * 1.7) < .74 ? '#241626' : C[2]; if (V < .13 + (x * 7 % 5) * .035) return a > .35 ? C[4] : C[3]; if (abs(a) > .93) return INK; return a > .5 || v > .9 ? C[2] : (x * 3 + y * 5) % 17 < 3 ? C[2] : a < -.25 ? C[0] : C[1]; } return 0; }); });
 
+/* The home grows while you watch: two of them run over, work on it, and the new piece drops in. Only on a quiet turn; until one comes it stays as it was. A press ends it */
+const LAND9 = .98, quiet = (S, q) => !q.over && !q.queue.length && !S.hero && !S.star2 && !S.come && !(S.perilTo > 0) && !(S.jobs.length > 3) && !(q.hunt && q.hunt.at <= q.turn) && !(q.hard && q.hard.at === q.turn) && SIM.great(q) !== 0 && !document.querySelector('.ban');
+function built(S, q, R) {
+  const h = S.home9; if (!h || h.seed !== q.seed) { S.raise = null; S.home9 = { seed: q.seed, n: R.home }; return R.home; } if (R.bones >= 0 || R.home < h.n || S.calm) { S.raise = null; return h.n = R.home; }
+  const r = S.raise; if (r) { const u = S.t - r.t; if (u > .5 && S.t > (r.dust || 0) && u < LAND9) { r.dust = S.t + .11; dust(S, 3, 40); } if (u >= LAND9 && !r.down) { r.down = 1; h.n = r.n; dust(S, 16, 120); S.onSound('step'); if (!S.soft) S.shake = 2; S.jump(r.l.filter(a => S.herd().includes(a)), 2); } if (u > LAND9 + .35) done(S); return h.n; }
+  if (R.home > h.n && quiet(S, q)) { const [x, d] = HOME[S.biome], l = S.herd().filter(a => !a.perch && !(a.lift > 3) && /idle|eat|rest|go/.test(a.st) && !a.busy && !a.target && !(a.grow < .5)).slice(0, 2); if (!l.length) return h.n; l.sort((a, b) => a.x - b.x); S.raise = { t: S.t, n: h.n + 1, l }; l.forEach((a, i) => { const side = l.length < 2 ? a.x < x ? -1 : 1 : i ? 1 : -1, X = clamp(x + side * (SIZE[h.n + 1][0] + (a.hw || 24) * .8) / S.W, .1, .9), D = d + .07; S.go(a, X, D, max(.5, hypot(X - a.x, (D - a.d) * .8) / .46), 'eat', () => { a.dir = side < 0 ? 0 : 4; a.wait = .8; a.dig = 1; }); }); }
+  return h.n;
+}
+const dust = (S, n, v) => { const [x, d] = HOME[S.biome], C = STUFF[S.biome] || ['#f4dca4', '#a8a0b0', '#8a8090'], y = S.yOf(d) + 4, w = SIZE[S.raise?.n || 1][0]; for (let i = 0; i < n; i++) { const u = Math.random() * 2 - 1; S.bit(x * S.W + u * w, y - 2, u * v, -20 - Math.random() * v * .5, C[i % 3], y + 4, .55, 0, i % 3 ? 2 : 4); } };
+const done = S => { const r = S.raise; S.raise = null; if (S.home9) S.home9.n = max(S.home9.n, r.n); if (S.trace) S.trace.home = S.home9.n; if (!S.busy) for (const a of r.l) if (S.herd().includes(a) && a.d < .4) { const q = S.room(a, a.x < .5 ? .3 : .7, .62, .5); a.dig = 0; S.go(a, q[0], q[1], .42, 'idle'); } };
+/* what drops in: a log, a box, a stone, a striped board, a block of snow */
+const piece = b => keep('piece' + b, () => b === 'forest' ? thing(17, 7, (x, y, u, v) => { const e = hypot((x - 13.5) / 3, (y - 3) / 3.4); return e < 1 ? e < .5 ? '#9a6038' : '#e8b478' : x > 13 ? 0 : v < .3 ? '#c88850' : v > .7 ? '#6a3c2c' : '#9a6038'; }) : b === 'city' ? thing(13, 10, (x, y, u, v) => v < .2 ? '#f4dca4' : abs(u) < .16 ? '#f8e8c0' : u > .6 ? '#a06c44' : '#dca870') : b === 'beach' ? thing(17, 5, (x, y, u, v) => v > .8 ? '#a83c48' : floor(x / 4) % 2 ? '#fff4dc' : '#e85a50') : thing(13, 9, (x, y, u, v) => { if (abs(u) + abs(v * 2 - 1) > 1.55) return 0; const C = b === 'desert' ? ['#f6cc86', '#cc7c50', '#9a5444'] : ['#ffffff', '#d4e0f6', '#98a8d4']; return v < .34 && u < .4 ? C[0] : u > .5 || v > .8 ? C[2] : C[1]; }));
+
 function back(S, A, cam) {
   const q = S.S; if (!q || S.revue || S.aeon) { S.trace = null; return; } if (q.weather?.id === 'fire' && !q.tut) q.burnt = q.turn; /* while a turn plays the land is still the one before it: nobody has fallen yet */
-  if (!S.busy || !S.trace || S.trace.seed !== q.seed) { const R = read(q); S.trace = R && { ...R, seed: q.seed, fire: q.weather?.id === 'fire' }; } const R = S.trace; if (!R) return; const f = R.burn >= 0 && !R.fire ? burnt(S, floor(R.burn / 3)) : R.path ? path(S, R.path) : null; if (f) A.drawImage(f.c, round(-cam), f.y);
+  if (!S.busy || !S.trace || S.trace.seed !== q.seed) { const R = read(q); if (R) R.home = built(S, q, R); S.trace = R && { ...R, seed: q.seed, fire: q.weather?.id === 'fire' }; } else if (S.raise) done(S); const R = S.trace; if (!R) return; const f = R.burn >= 0 && !R.fire ? burnt(S, floor(R.burn / 3)) : R.path ? path(S, R.path) : null; if (f) A.drawImage(f.c, round(-cam), f.y);
 }
 function list(S, L, cx) {
   const R = S.trace; if (!R || S.grave) return; /* a lost run has its own bones */ const [x, d] = HOME[S.biome], y = S.yOf(d) + 4;
   if (R.bones >= 0) L.push({ y, z: y - 30, x: cx(x), s: bones(), noShadow: 1 });
   else if (R.home) L.push({ y, z: y - 30, x: cx(x), s: home(S.biome, R.home), noShadow: 1 });
+  const r = S.raise, u = r ? S.t - r.t : 0; if (r && !r.down && u > .62) { const k = (u - .62) / (LAND9 - .62); L.push({ y: y + 1, z: y - 29, x: cx(x) + round((1 - k) * 10), s: piece(S.biome), up: round((1 - k * k) * 74) + (R.home ? SIZE[R.home][1] : 0), noShadow: 1 }); }
 }
 globalThis.TRACES = { read, back, list };
 })();

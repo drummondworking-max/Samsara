@@ -29,7 +29,8 @@ No build step: open `darwins-room/index.html`.
 | `props.js`, `city.js`, `lands.js`, `last.js`, `map.js`, `photo.js` | Plants, scenery, the last stage, the island map and the family picture |
 | `darwin.js`, `tutorial.js`, `hatch.js` | Darwin, the family line and the guided first life, from the egg |
 | `cards.js` | What a change card shows: gains and every cost as icons, held to the rules by `tools/cards.mjs`; `tools/fits.js` tries every card on the page |
-| `hours.js` | One small thing far off at each dawn, dusk and night, different in every land |
+| `hours.js`, `flag.js` | One small thing far off at each dawn, dusk and night, different in every land; the last night, dawn on the flag and the family that made it |
+| `flag.js` | The flag that grows at the last three turns, the last night, and the morning behind it |
 | `signs.js` | The name of every small picture: a press on one says it, and How to play draws them all. `tools/lines.js` plays whole runs and checks that no line of the text box is cut |
 | `creator.js`, `tries.js`, `room.js`, `main.js` | Species creator, Darwin's room, screens, turn loop, saving |
 | `audio.js` | Generated sound |

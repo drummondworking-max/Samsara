@@ -35,7 +35,7 @@ function fog(S, A, N, k) { const { W, hz } = S, t = S.calm ? 0 : S.t, y0 = hz - 
 /* true: the thing lies here and needs no other picture */
 function show(S, list, lights, cx, A, N, G) {
   const o = S.lot, id = o.id; if (!(id in PIC) && id !== 'sated') return false; const t = S.calm ? 1 : S.t, k = o.st === 'gone' ? o.fade9 = max(0, (o.fade9 ?? 1) - .04) : o.k; if (k <= 0) return true; if (id === 'fog') { wide(S, A, N, G, 'fog' + round(k * 9), (a, n) => fog(S, a, n, k)); return true; }
-  const p = id === 'sated' ? sated(S) : PIC[id](S, t); if (!p) return false; const y = S.yOf(p.d), x = cx(p.x); if (k >= 1 || (k * 8 | 0) % 2) list.push({ y: p.flat ? y - 16 : y, up: p.flat ? -16 : 0, x, s: p.s, noShadow: 1, sway: 0 });
+  const p = id === 'sated' ? sated(S) : PIC[id](S, t); if (!p) return false; const /* on a low screen it stands nearer, so that the boxes at the top do not take its head */ y = min(S.yOf(.5), max(S.yOf(p.d), round(84 / S.css) + p.s.oy + (p.zz ? 16 : 0))), x = cx(p.x); if (k >= 1 || (k * 8 | 0) % 2) list.push({ y: p.flat ? y - 16 : y, up: p.flat ? -16 : 0, x, s: p.s, noShadow: 1, sway: 0 });
   if (p.zz && k >= 1) for (let i = 0; i < 3; i++) { const u = S.calm ? .3 + i * .28 : (t * .35 + i / 3) % 1; if (u < .94) S.late9 = [...(S.late9 || []), [round((x + 10 + u * 26) / 2) * 2, round((y - p.s.oy - 2 - u * 26) / 2) * 2, u > .4 ? 4 : 2]]; }
   if (id !== 'prowl' && k >= 1) lights.push([x, y - 14, 40, '#ffe8a0', .3]); return true;
 }

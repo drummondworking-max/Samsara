@@ -77,7 +77,7 @@ function seeds(S, dt, add) { if (S.calm) return; if (Math.random() < dt * 1.5) a
 
 /* ---------- the ending ----------
    The bar has reached the flag and nobody runs. One after another they walk into the light of the door, are given their colours back, and stand with the last of their line. Whoever never crossed your path comes through the door itself */
-const SEAT = [[.22, .2], [.78, .2], [.13, .6], [.87, .6], [.5, 1]], PACE = .75;
+const SEAT = [[.22, .2], [.78, .2], [.13, .6], [.87, .6], [.5, 1]], PACE = .9;
 function home(S) {
   const st = S.S, act = (k, T) => ({ k, t: 0, T }), herd = S.herd(), rest = (st.heirs || []).filter(h => h.parts), was = st.sp.filter(s => s.look?.heir && s.pop > .5), seen = was.filter(s => S.agents.some(a => a.sp === s.id && !a.gone && !a.dead)), kin = [...seen, ...was.filter(s => !seen.includes(s))].slice(0, 5);
   let id = max(...st.sp.map(s => s.id)); const from = rest.slice(0, max(0, 5 - kin.length)).map(h => ({ id: ++id, name: h.name, kind: 'heir', pop: 1, base: 1, t: Object.fromEntries(Object.keys(DATA.TRAITS).map((k, i) => [k, max(0, h.t[i] || 0)])), look: { ...h.parts, c: h.c, pat: h.pat || 0, heir: h.at, was: h.big || '' }, muts: [], hist: [1] }));
@@ -90,12 +90,14 @@ function home(S) {
   all.forEach((s, i) => { const t0 = .9 + i * PACE, out = i >= kin.length, seat = SEAT[i]; let a = lead.find(b => b.sp === s.id);
     S.after(t0, () => { const come = () => { a.dir = 1; a.wait = 60; S.after(.12, () => { /* the light gives them back */
       const c = s.look.c, L = ART.wildLook({ ...s, look: { ...s.look, heir: 0 }, muts: [] }, st.coat, 0), K = S.seen(S.S, s); S.held.add(s.id); S.looks.set(s.id, { ...K, v0: K.v0, v: 'home', mood: K.mood, L }); a.home = 1; a.glow = .42; a.hop = 1; const [x, y] = S.pos(a); for (let j = 0; j < 26; j++) { const q = j / 26 * TAU, k = 34 + (j % 3) * 20; S.bit(x + Math.cos(q) * 9, y - 12 + sin(q) * 7, Math.cos(q) * k, sin(q) * k * .6 - (j % 3 ? 8 : 40), j % 4 ? c[j % 2] : '#ffffff', y + 14, .7, 1, j % 5 ? 2 : 4); }
-      S.said.delete(s.name); S.say(a, s.name.replace(/ II$/, ''), 'home'); S.onVoice(s.id, 'glad'); if (S.sage9) S.sage9 = { ...S.sage9, k: i % 2 ? 'cheer' : 'write', t: S.t };
+      S.onHome?.(s.name); document.querySelectorAll('#floats .home').forEach(e => e.remove()); /* one name at a time */ S.said.delete(s.name); S.say(a, s.name.replace(/ II$/, ''), 'home'); S.onVoice(s.id, 'glad'); if (S.sage9) S.sage9 = { ...S.sage9, k: i % 2 ? 'cheer' : 'write', t: S.t };
       S.after(.42, () => walk(a, seat[0], seat[1], .62, () => { a.dir = seat[0] < .5 ? 1 : 3; a.wait = 60; S.mark(a, 'heart', 2); })); }); };
       if (!a || out) { a = S.spawn(s, .5, 0, { dir: 1, wait: 60, st: 'idle', grow: 1 }); a.glow = .5; come(); } else walk(a, .5, .08, .85, come); }); });
   const T = .9 + all.length * PACE + 1.5; S.after(T - 1.1, () => { S.finTo = 1; if (S.sage9) S.sage9 = { ...S.sage9, k: 'wave', t: S.t }; S.blaze(.16); S.onSound('relief'); for (const a of [...herd, ...S.agents.filter(a => a.home)]) if (a.st === 'idle') a.one = act('triumph', 9); S.party(); }); return max(6, T + .8);
 }
+/* while Darwin says the last word the morning comes up behind him, and everyone gets to their feet */
+function bye(S) { S.todTo = S.tod + .85; S.sage9 = { k: 'wave', t: S.t }; S.blaze(.14); for (const a of S.agents) if (a.home && a.st === 'idle' && !a.one) a.one = { k: 'triumph', t: 0, T: 2.4 }; }
 /* one of the fifteen in its own colours, for the last page */
 const face = h => ART.creature(ART.wildLook({ name: h.name, kind: 'heir', t: { ...Object.fromEntries(Object.keys(DATA.TRAITS).map(k => [k, 0])), size: 4 }, muts: [], look: { ...h.parts, c: h.c, pat: h.pat || 0, was: h.big || '' } }, 0, 0), { a: 'idle', p: 0 }, .8, { dir: 1 }).lit();
-globalThis.LAST = { face, SKY, dye, scenes, moon, live, seeds, home, on: 0 };
+globalThis.LAST = { face, SKY, dye, scenes, moon, live, seeds, home, bye, on: 0 };
 })();

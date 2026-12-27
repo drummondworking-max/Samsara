@@ -335,13 +335,13 @@ class Scene {
   /* how well somebody would stand there: clear of the others by their real width, in front of nothing that hides them,
      the player's own near the middle and the rest around them */
   /* what has a place of its own here right now: x, d, half its width */
-  things() { const P = TRACES.PLACE[this.biome], n = this.trace ? this.trace.home || 0 : 1, l = []; if (n) l.push([...P.home, TRACES.SIZE[n][0]]); if (this.pile > .6 || this.pall > 0) l.push([...PILE, 16]); if (this.lot && !this.lot.far) l.push([this.lot.x, this.lot.d, 26]); return l; }
+  things() { const P = TRACES.PLACE[this.biome], n = this.trace ? this.trace.home || 0 : 1, l = []; if (n) l.push([...P.home, TRACES.SIZE[n][0]]); if (this.pile > .6 || this.pall > 0) l.push([...PILE, 16]); if (this.lot && !this.lot.far) l.push(this.lot.laid9 ? [this.lot.laid9[0], this.lot.laid9[4], this.lot.laid9[2]] : [this.lot.x, this.lot.d, 26]); return l; }
   gap(me, x, d) { const G = this.deep() * 1.25, hw = me?.hw || 26; let q = 120; for (const b of this.agents) if (b !== me && !b.gone && !b.dead && !b.perch && b.d > -.05) { const go = b.st === 'go'; q = Math.min(q, Math.hypot(((go ? b.tx : b.x) - x) * this.W, ((go ? b.td : b.d) - d) * G) / (hw + (b.hw || 24)) * 90); } return q; }
   fit(me, x, d) {
     const hw = me?.hw || 26, m = Math.max(.13, (hw + 4) / this.W), off = Math.abs(x - .5); let q = this.gap(me, x, d); /* yours in front, everybody else behind them */ if (me && !this.show0) q -= me.back ? 700 * Math.max(0, d - .22) + 150 * Math.max(0, .2 - off) : me.kind === 'you' ? 300 * Math.max(0, .5 - d) : 500 * Math.max(0, d - .42);
     q -= Math.max(0, 90 - q); q -= me?.back ? 0 : me?.kind === 'you' ? 260 * Math.max(0, off - .14) : 130 * Math.max(0, .2 - off); q -= 900 * Math.max(0, m - x, x - 1 + m); if (me?.vast) q -= 500 * Math.max(0, d - .34); else if (me?.kind === 'you' && !me.back && this.agents.some(b => b.vast && !b.gone && !b.dead)) q -= 400 * Math.max(0, .5 - d); /* giants keep to the back, and yours in front of them */ if (x > .66 && d > .8) q -= 60; if (me && d < this.dry(me)) q -= 400;
     if (me && !this.show0) for (const [tx, td, hw2] of this.things()) if (Math.abs(tx - x) * this.W < (hw + hw2) * .85 && d > td - .42 && d < td + .24) q -= 170; /* nobody stands on the home, the store or what was found */
-    if (me?.kind === 'you' && !this.show0) q -= 260 * this.snag(me, x, d);
+    if (me && !this.show0) q -= 260 * this.snag(me, x, d, me.kind !== 'you');
     { const B = me && me.kind !== 'you' && !this.show0 && BACK[this.biome]; if (B && Math.abs(B[0] - x) * this.W < (hw + B[1]) * .85 && d < .5) q -= 120; }
     for (const p of this.plants) if (!p.die && p.d > d - .04 && p.d < d + .34 && Math.abs(p.x - x) < .17) { q -= 50; break; }
     const R = this.arena && this.inRing(me, x, d); if (R) q -= 160 - Math.hypot((x - R.x) * 40, (d - R.d) * 40); 
@@ -373,11 +373,12 @@ class Scene {
   /* a free patch of the clearing: the best of some guesses; with a lane, only what one straight stroll can reach */
   room(me, cx, cd, reach = 9, lane) { let best = null, bs = -1e9; const m = Math.max(.13, ((me?.hw || 26) + 4) / this.W); for (let i = 0; i < 32; i++) { let x = m + Math.random() * (1 - 2 * m), d = .22 + Math.random() * .74; if (cx !== undefined) { x = clamp(cx + (x - .5) * reach, m, 1 - m); d = clamp(cd + (d - .6) * reach, .18, .96); } if (lane) { [x, d] = this.lane(me, [x, d]); if (d < .1 || d > .98) continue; } let q = this.fit(me, x, d); /* and not straight through somebody on the way */ if (lane) for (const k of [.35, .65]) q -= Math.max(0, 70 - this.gap(me, me.x + (x - me.x) * k, me.d + (d - me.d) * k)) * .6; if (q > bs) { bs = q; best = [x, d]; } } this.found = bs; return best || [me.x, me.d]; }
   /* how much of it would lie over somebody else, the home, a find or an edge plant, if it stood there: by the pictures themselves */
-  snag(a, x, d) {
+  snag(a, x, d, only) {
     const box = (x, d, w, h) => [x * this.W - w, this.yOf(d) - h, x * this.W + w, this.yOf(d)], own = b => b?.last ? [b.last.s.w * .46, b.last.s.h * .92] : [b?.hw || 26, (b?.hw || 26) * 1.7], me = box(x, d, ...own(a)), A = (me[2] - me[0]) * (me[3] - me[1]); let n = 0;
     const add = q => { const w = Math.min(me[2], q[2]) - Math.max(me[0], q[0]), h = Math.min(me[3], q[3]) - Math.max(me[1], q[1]); if (w > 0 && h > 0) n += w * h / Math.min(A, (q[2] - q[0]) * (q[3] - q[1])); };
+    const L = this.lot, B = L && !L.far && L.laid9; if (B) { const q = [B[0] * this.W - B[2], B[1] - B[3], B[0] * this.W + B[2], B[1]]; add(q); if (me[3] > B[1] - 4) add(q); } if (only) return n; /* a large picture, above all, is not stood before */
     for (const b of this.agents) if (b !== a && !b.gone && !b.dead && !b.perch && !b.hid && b.d > -.05) { const go = b.st === 'go'; add(box(go ? b.tx : b.x, go ? b.td : b.d, ...own(b))); }
-    for (const [tx, td, w] of this.things()) add(box(tx, td, w + 6, w + 8)); for (const p of this.plants) if (!p.die) add(box(p.x, p.d, (p.sp0?.w || 28) * .86, (p.sp0?.h || 30) * 1.8)); return n;
+    for (const [tx, td, w] of this.things()) if (!B || td !== B[4]) add(box(tx, td, w + 6, w + 8)); for (const p of this.plants) if (!p.die) add(box(p.x, p.d, (p.sp0?.w || 28) * .86, (p.sp0?.h || 30) * 1.8)); return n;
   }
   /* where an act that would end here ends better: the nearest place where it is seen whole. l, r: how far that may be; w: how much room it takes besides its own */
   nook(a, x, d, l = .2, r = .8, w = 0) {
@@ -508,7 +509,7 @@ class Scene {
   lay(c) {
     const o = this.lot, far = c && ART.prop?.far(c.id); if (o && o.id === c?.id) { o.st = 'full'; return; }
     if (o && !c) { if (!o.end) { o.end = 1; o.st = 'gone'; this.after(o.took ? 1.4 : 4, () => { o.out = 1; }); } return; } if (!c || !ART.prop) return;
-    let [x, d] = this.prize ? [.36, .3] : TRACES.PLACE[this.biome].find; if (!this.prize && !far) { /* it turns up where none of yours has to get out of its way */ const at = b => b.st === 'go' ? [b.tx, b.td] : [b.x, b.d], bad = q => this.herd().reduce((n, b) => { const [X, D] = at(b), u = 1 - Math.abs(X - q) * this.W / ((b.hw || 26) + 33), v = 1 - Math.abs(D - d - .1) / .42; return n + (u > 0 && v > 0 ? u * v + .1 : 0); }, 0) + Math.abs(q - x) * .2; x = [.45, .36, .54, .28, .62].map(q => [bad(q), q]).sort((p, q) => p[0] - q[0])[0][1]; } this.lot = { id: c.id, far, x, d: far ? -.06 : d, k: 0, st: 'full' }; if (!far) for (const b of this.agents) if (this.free(b) && Math.abs(b.x - x) < .17 && Math.abs(b.d - d) < .2) { const q = this.room(b); this.go(b, q[0], q[1], .16, 'idle'); }
+    let [x, d] = this.prize ? [.36, .3] : TRACES.PLACE[this.biome].find; if (!this.prize && !far) { /* it turns up where none of yours has to get out of its way */ const at = b => b.st === 'go' ? [b.tx, b.td] : [b.x, b.d], bad = q => this.herd().reduce((n, b) => { const [X, D] = at(b), u = 1 - Math.abs(X - q) * this.W / ((b.hw || 26) + 33), v = 1 - Math.abs(D - d - .1) / .42; return n + (u > 0 && v > 0 ? u * v + .1 : 0); }, 0) + Math.abs(q - x) * .2; x = [.45, .36, .54, .28, .62].map(q => [bad(q), q]).sort((p, q) => p[0] - q[0])[0][1]; } this.lot = { id: c.id, far, x, d: far ? -.06 : d, k: 0, st: 'full' }; if (!far) { const o = this.lot; this.after(.1, () => { if (this.lot !== o) return; const B = o.laid9; for (const b of this.agents) if (this.free(b) && (B ? Math.abs(b.x - B[0]) * this.W < (b.hw || 24) * .8 + B[2] && this.yOf(b.d) - (b.last?.s.h || 36) * .7 < B[1] && b.d > .1 : Math.abs(b.x - x) < .17 && Math.abs(b.d - d) < .2)) { const q = this.room(b); if (!B || this.snag(b, ...q, b.kind !== 'you') < this.snag(b, b.x, b.d, b.kind !== 'you') - .1) this.go(b, q[0], q[1], .16, 'idle'); } }); }
   }
   /* an apex hunter moves in: the light sinks, the ground shakes under its steps, it walks to the middle and calls, and everybody jumps */
   enter(id) {
@@ -850,12 +851,13 @@ class Scene {
         else if (this.busy && a.kind !== 'you') a.wait = .5;
         else if (Math.random() < .12 && this.swims(a) && !this.wx) this.dip(a, .13);
         else if (!this.S?.show0 && a.kind !== 'carn' && Math.random() < (a.kind === 'you' ? .12 : .3)) this.graze(a, a.kind === 'bug' ? .12 : .085);
+        else if (a.kind === 'you' && !this.S?.show0 && Math.random() < .5 && this.snag(a, a.x, a.d) < .1) a.wait = 3 + Math.random() * 4; /* it stands well: why walk */
         else { a.liftTo = 0; const near = a.kind === 'you' || a.kind === 'herb', q = this.room(a, a.x, a.d, 1.3, 1); this.go(a, q[0], q[1], a.kind === 'bug' ? .1 : .085, Math.random() < .35 && near ? 'eat' : 'idle'); } } }
     }
     /* personal space, by actual width, so nobody stacks up or hangs off the edge */
     const G = this.deep(); if (!this.S?.show0) for (let i = 0; i < this.agents.length; i++) { const a = this.agents[i]; if (a.gone || a.dead || a.hid || a.perch || a.d < 0) continue; const m = Math.min(.3, (a.hw || 0) * .96 / this.W), still = /idle|rest|eat/.test(a.st);
       /* standing animals never slide: if somebody is in the way for a moment, they get up and walk */
-      let jam = still && (a.x < m - .02 || a.x > 1 - m + .02 || a.kind === 'you' && Math.abs(a.x - .5) > .24);
+      let jam = still && (a.x < m - .02 || a.x > 1 - m + .02 || a.kind === 'you' && Math.abs(a.x - .5) > .24 && this.snag(a, a.x, a.d) > .15 /* seen whole, it may stay */);
       for (const b of this.agents) { if (b === a || b.gone || b.dead || b.perch || b.d < 0 || a.st === 'chase' || b.st === 'chase') continue; const dx = (a.x - b.x) * this.W, dy = (a.d - b.d) * G * (still ? 1.3 : 1.9), l = Math.hypot(dx, dy) || 1, R = (a.hw || 20) + (b.hw || 20); if (l >= R) continue;
         if (still) { if (l < R * .86 && !(/go|flee/.test(b.st)) && (b.busy || !a.busy) && (b.nap || i > this.agents.indexOf(b))) jam = true; }
         else if (l < R * .8 && a.st === 'go' && !a.busy) { /* walkers drift around, across their path only, so they never fight their own legs */ const f = dt * 16 * (1 - l / R); if (a.ex && !a.ey) a.d = clamp(a.d + (dy >= 0 ? f : -f) / G, .02, 1); else if (a.ey && !a.ex) a.x = clamp(a.x + (dx >= 0 ? f : -f) / this.W, m, 1 - m); } }

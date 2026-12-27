@@ -448,7 +448,7 @@ function decide() {
   label(F); TUTOR.wake(panel); if (S.tut) { $('.skip').onclick = skipIt; TUTOR.turn(S, F); } whole(); hearing(); if (!S.tut && staked) scene.menace(+staked.id.split('.')[0], staked.n / SIM.heads(S)); snug.disconnect(); snug.observe(panel.querySelector('.feed')); panel.querySelector('.box').onclick = e => { if (!S.tut && !busy && !e.target.closest('.count,.trial,.skip')) { AUDIO.play('tap'); news(); } };
   /* a milestone is named once; what cannot wait is said over it */
   if (last?.marks && !S.tut && marked !== S.turn) { marked = S.turn; const [t, s] = last.marks.at(-1); if (struck !== S.turn) banner(t, s, 'evo'); }
-  if (left <= 5 && !S.tut && counted !== S.turn) { counted = S.turn; if (struck !== S.turn) banner(left === 1 ? 'Last turn' : `${left} turns left`, left === 1 ? 'Hold on' : '', left === 1 ? 'grand' : 'evo'); AUDIO.play('drum'); }
+  if (left <= 5 && !S.tut && counted !== S.turn) { counted = S.turn; { const hit9 = struck === S.turn && (by(S.hunt?.id)?.apex ? `${by(S.hunt.id).name} strikes` : 'The pack strikes'), n9 = left === 1 ? 'Last turn' : `${left} turns left`; /* a strike does not hide how near the end is */ hit9 ? banner(left === 1 ? n9 : hit9, left === 1 ? hit9 : n9, 'dire') : banner(n9, left === 1 ? 'Hold on' : '', left === 1 ? 'grand' : 'evo'); } AUDIO.play('drum'); }
 }
 let staged = '', counted = -1, lastly = -1, marked = -1;
 /* the rules move on at once, the picture takes two seconds: time to think about the next question, a small piece in each quiet frame */
@@ -469,7 +469,12 @@ const prize = m => `<div class="prize">${['Survive', 'Hold 40%', 'Take a Form'].
 /* two taps, so that a stray one never ends the lesson */
 const skipIt = e => { if (curtain) return; AUDIO.play('tap'); const b = e.currentTarget; if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Tap again to skip'; setTimeout(() => { delete b.dataset.sure; b.textContent = 'Skip'; }, 2600); return; } swap(() => leave(home)); };
 /* night holds its breath, then the sun */
-const pulse = () => { document.querySelector('.ban')?.remove(); /* nothing stands before the flag */ for (const t of [.25, .8]) scene.after(t, () => AUDIO.play('beat')); }, sunrise = (html, n) => { AUDIO.play('dawn'); const r = stage.getBoundingClientRect(); shine(r.left + r.width / 2, r.top + r.height * .62, ['#ffd25e', '#ff9a5c', '#fff0a8'], 3); panel.innerHTML = `<div class="box form on"><h2>${n} made it</h2>${html}</div>`; };
+const pulse = () => { document.querySelector('.ban')?.remove(); /* nothing stands before the flag */ for (const t of [.25, .8]) scene.after(t, () => AUDIO.play('beat')); }, sunrise = (html, n) => { AUDIO.play('dawn'); const r = stage.getBoundingClientRect(); shine(r.left + r.width / 2, r.top + r.height * .62, ['#ffd25e', '#ff9a5c', '#fff0a8'], 3); panel.innerHTML = `<div class="box form on"><h2>${n} made it</h2>${html}</div>`; grew9(panel.querySelector('h2')); };
+/* at daybreak: how it set out, and beside it what it became */
+const grew9 = at => {
+  const l = album().steps, a = l[0], el = document.createElement('div'); el.className = 'grew9'; el.setAttribute('aria-hidden', 'true'); at.after(el); const both = l.length > 1 && a.t < 6 && a.G?.parts, box = (G, t) => { const f = document.createElement('figure'), c = trim(copy(ART.creature(G, { a: 'idle', p: .15 }, 1.3, { dir: 1 }).lit())); f.append(c); f.insertAdjacentHTML('beforeend', `<figcaption>${t}</figcaption>`); el.append(f); return c; };
+  const L = []; if (both) { L.push(box(a.G, `Turn ${a.t || 1}`)); el.insertAdjacentHTML('beforeend', '<u></u>'); } L.push(box(scene.look(S, S.sp[0]), `Turn ${S.max || S.turn}`)); const w = L.reduce((n, c) => n + c.width, 0), h = Math.max(...L.map(c => c.height)), k = clamp(Math.floor(Math.min((el.clientWidth - (both ? 60 : 10)) / w, (el.clientHeight - 24) / h) * 2) / 2, 1, 4); for (const c of L) c.style.cssText = `width:${c.width * k}px;height:${c.height * k}px`;
+};
 /* the fifteen, each species once, with the number of stages it won; and the page of the register they stand in */
 const plain = n => n.replace(/ I+$/, ''), kinOf = () => Object.values((SIM.grand(M)?.heirs || []).reduce((o, h) => { const k = plain(h.name); o[k] ? o[k].n++ : o[k] = { ...h, name: k, n: 1 }; return o; }, {}));
 const register = l => `<div class="kin">${l.map((h, i) => `<i data-kin="${i}" title="${esc(h.name)}">${h.n > 1 ? `<b>x${h.n}</b>` : ''}</i>`).join('')}</div>`;

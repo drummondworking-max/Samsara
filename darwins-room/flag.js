@@ -4,7 +4,7 @@
      FLAG.front(scene, G)         the eyes, in front of the dark */
 (() => {
 const { round, sin, cos, min, max, PI, floor } = Math, cl = (v, a = 0, b = 1) => min(b, max(a, v)), hash = (a, b) => { const v = sin(a * 127.1 + b * 311.7) * 43758.5453; return v - floor(v); };
-const DAWN = 1.2, END = 3.2; /* seconds */
+const DAWN = 1.2, END = 4.2; /* seconds */
 /* a pole and a cloth, z pixels to each: k 0 hangs, 1 flies */
 const cloth = (z, k, f) => { const W = 21, H = 32, a = ART.canvas(W * z, H * z), n = ART.canvas(W * z, H * z), s = ART.canvas(W * z, H * z), g = a.getContext('2d'), m = n.getContext('2d'), h = s.getContext('2d'), P = [];
   const px = (x, y, c) => P.push([x, y, c]); for (let y = 1; y < H; y++) { px(1, y, '#8a5a34'); px(2, y, y % 7 ? '#5c3826' : '#d8a860'); } px(1, 0, '#ffe890'); px(2, 0, '#ffc93c'); px(1, 1, '#ffc93c'); px(2, 1, '#c8861e');
@@ -16,7 +16,7 @@ const cloth = (z, k, f) => { const W = 21, H = 32, a = ART.canvas(W * z, H * z),
 /* wedges of light, sown thinner the further they reach */
 const fan = (W, H) => { const c = ART.canvas(W, H), g = c.getContext('2d'), X = W / 2, B = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]; for (let y = 0; y < H; y += 2) for (let x = 0; x < W; x += 2) { const dx = x - X, dy = H - y, r = Math.hypot(dx, dy), a = Math.atan2(dy, dx) / PI * 11; if (floor(a) & 1 || a > 11) continue; const v = .52 - r / max(W * .72, H * 1.3) * .5; if (v > (B[(x >> 1 & 3) + (y >> 1 & 3) * 4] + .5) / 16) { g.fillStyle = r < H * .45 ? '#fff2b8' : '#ffd884'; g.fillRect(x, y, 2, 2); } } return c; };
 /* where they stand round the flag: across, down, and how old */
-const SEAT = { 1: [[.5, .5]], 2: [[.34, .5], [.66, .56]], 3: [[.42, .42], [.22, .6], [.78, .6]], 4: [[.46, .42], [.2, .54], [.8, .54], [.5, .92, 1]], 5: [[.44, .36], [.2, .54], [.8, .54], [.36, .92, 1], [.66, .96, 1]] };
+const SEAT = { 1: [[.5, .5]], 2: [[.34, .5], [.66, .56]], 3: [[.42, .42], [.22, .6], [.78, .6]], 4: [[.5, .3], [.17, .52], [.83, .52], [.5, .95, 1]], 5: [[.5, .28], [.17, .5], [.83, .5], [.35, .92, 1], [.66, .96, 1]] };
 function night(s) {
   const S = s.S, act = (k, T) => ({ k, t: 0, T }), n = cl(SIM.heads(S), 1, s.W < s.H * 1.3 && s.herd().some(a => (a.hw || 0) > s.W * .125) ? 4 : 5) /* the largest need the room: on a narrow stage three and a young one */, seats = SEAT[n], h = s.herd().slice(0, n), pad = a => cl(((a.hw || 26) + (s.calm ? 4 : 15)) / s.W, .1, .3) /* the view sways by nine */, off = s.herd().slice(n).forEach(a => { a.leave = 1; a.one = a.show = null; s.go(a, a.x < .5 ? -.3 : 1.3, a.d, .6, 'idle', () => { a.gone = 1; }); }), still = a => Object.assign(a, { one: null, show: null, busy: 0, nap: 0, target: 0, marked: 0, stalk: 0, carry: 0, tree: 0, liftTo: 0, hid: 0, wait: 60 });
   s.perilTo = 0; s.finTo = 0; s.wx = null; s.darkTo = .7; s.todTo = S.turn - .8; s.marks = []; const D = s.dawn9 = { t: 0 };
@@ -38,6 +38,7 @@ function back(s, A, N, list, lights, cam) {
   const S = s.S, D = s.dawn9; if (!S || S.tut && !D || S.deep || S.grand || s.hero || S.show0 || S.none) return; const left = D ? 0 : S.max - S.turn; if (left > 3 || S.over === 'extinct' || !(S.max > 0)) return;
   const near = left < 2, z = left > 2 ? 1 : 2, up = D?.up, X = round(s.W / 2 - (near ? 0 : cam)), y = s.yOf(near ? .2 : -.04);
   if (up && !D.calm) { const u = s.calm ? 1 : cl((D.t - DAWN) / .7), e = 1 - (1 - u) ** 3, hz = s.hz, c = D.fan?.width === s.W ? D.fan : D.fan = fan(s.W, hz + 6), r = e * Math.hypot(s.W / 2, hz) + 2; for (const g of [A, N]) { g.save(); g.beginPath(); for (let q = 0; q <= hz + 6; q += 4) { const w = Math.sqrt(max(0, r * r - q * q)); if (w) g.rect(round(s.W / 2 - w), hz + 6 - q - 4, round(w * 2), 4); } g.clip(); if (g === A) g.drawImage(c, 0, 0); else { const k = D.flat ||= ART.canvas(c.width, c.height), h = k.getContext('2d'); h.drawImage(c, 0, 0); h.globalCompositeOperation = 'source-in'; h.fillStyle = 'rgb(128,90,60)'; h.fillRect(0, 0, k.width, k.height); g.drawImage(k, 0, 0); } g.restore(); } lights.push([s.W / 2, s.yOf(.1) - 18, 150, '#ffd070', .9 * e]); }
+  if (!up) lights.push([X + 8, y - (near ? 46 : 24 * z), near ? 74 : 26 + 14 * (3 - left), '#ffcf78', near ? 1.1 : .5 + .2 * (3 - left)]); /* a light on it, brighter the nearer it is */
   const f = s.calm ? 1 : floor(s.t * (up ? 9 : 5)) % 6; list.push({ y, x: X, s: s.spr(`flag${z}.${up || !near ? 1 : 0}.${f}`, () => cloth(z, up || !near ? 1 : 0, f)), noShadow: !near, keep: 1 });
 }
 /* on the results the sun is still where it stood */

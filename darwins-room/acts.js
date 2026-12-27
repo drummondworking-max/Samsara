@@ -2,7 +2,7 @@
    fruit falls and is eaten, hearts rise, the herd vanishes under cover, stars lie along the road. One piece is worth the same every time, so a rich turn looks rich.
    scene.js asks: ACTS.begin (a turn starts), ACTS.feed / meal / hide / roam / breed (one animal's part), ACTS.tick, ACTS.list */
 (() => {
-const { canvas, clamp, hex, mixc } = ART, { round, abs, max, min, sin, floor } = Math, INK = '#140c24';
+const { canvas, clamp, hex, mixc } = ART, { round, abs, max, min, sin, floor } = Math, TAU = Math.PI * 2, INK = '#140c24';
 const PIC = { fruit: ['...s.', '.aab.', 'awaab', 'aaaab', 'aaabb', '.abb.'], meat: ['..aa..', '.awab.', '.aabb.', '..bb..', '...e..', '..ee..'], star: ['...a...', '..awa..', 'aawwaaa', '.aaaaa.', '..aaa..', '.aa.aa.', '.b...b.'], heart: ['.aa.aa.', 'awaaaab', 'aaaaaab', '.aaaab.', '..aab..', '...b...'], drop: ['..a..', '..a..', '.aaa.', 'awaab', 'aaaab', '.abb.'] };
 PIC.nut = ['..e..', 'bbbbb', 'bcbcb', 'aawaa', 'awaaa', '.aaa.', '..a..'];
 PIC.tick = ['.aaaa..', 'aawaaa.', 'awaaabb', 'aaaabKb', '.aaaab.', 'b.b.b..']; PIC.tick2 = [...PIC.tick.slice(0, 5), '.b.b.b.'];

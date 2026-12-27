@@ -1,4 +1,4 @@
-/* How smooth is it, on a slowed-down machine? node tools/perf.js [lands] [parts: idle,feed,strike,create,runs] [slow=4] [root=dir] [hard=3: with the hard time that many turns off] [wx=gale: with that weather all along] [why=1: the parts of the worst frames] [prof=1: which functions fill the tasks over 50 ms]
+/* How smooth is it, on a slowed-down machine? node tools/perf.js [lands] [parts: idle,feed,strike,create,runs] [slow=4] [root=dir] [hard=3: with the hard time that many turns off] [wx=gale: with that weather all along] [dpr=3] [why=1: the parts of the worst frames] [prof=1: which functions fill the tasks over 50 ms]
    Counts what the page's own thread spends on a frame, in ms. A throttled desktop only resembles a phone: its graphics are drawn by software here, and are not counted */
 const { chromium } = require('playwright'), path = require('path');
 /* inclusive time per function, inside unbroken work of 50 ms and more; the five longest stretches */
@@ -7,7 +7,7 @@ const heavy = (k, P) => { const N = new Map(P.nodes.map(n => [n.id, n])), up = n
 (async () => {
   const lands = (process.argv[2] || 'forest,city,desert,beach,mountain').split(','), parts = (process.argv[3] || 'idle,feed,strike,create,runs').split(','), O = Object.fromEntries(process.argv.slice(4).map(q => q.split('='))), root = O.root || path.resolve(__dirname, '..'), all = {}, put = (k, r) => { (all[k] ||= []).push(r); };
   const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist', '--enable-precise-memory-info', '--js-flags=--expose-gc'] });
-  for (const land of lands) { const p = await b.newPage({ viewport: { width: 390, height: 844 } }), cdp = await p.context().newCDPSession(p); p.on('pageerror', e => console.log('ERR', land, e.stack.slice(0, 300))); await p.route(/googleapis|gstatic/, r => r.abort());
+  for (const land of lands) { const p = await b.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: +O.dpr || 1 }), cdp = await p.context().newCDPSession(p); p.on('pageerror', e => console.log('ERR', land, e.stack.slice(0, 300))); await p.route(/googleapis|gstatic/, r => r.abort());
     await p.addInitScript(() => { const real = requestAnimationFrame.bind(window), F = window.F = { l: [], t0: 0, why: [], on: 0, st: [] }; let last = 0;
       window.requestAnimationFrame = f => real(t => { const a = performance.now(); F.cur = {}; f(t); const ms = performance.now() - a; if (F.on) { F.l.push([ms, t - last]); F.why.push([ms, F.cur]); } last = t; });
       F.wrap = (o, k, tag) => { const f = o[k]; if (!f) return; o[k] = function (...a) { if (!F.on) return f.apply(this, a); const s = { c: 0 }, t = performance.now(); F.st.push(s); try { return f.apply(this, a); } finally { const d = performance.now() - t; F.st.pop(); const u = F.st[F.st.length - 1]; if (u) u.c += d; if (F.cur) { const n = tag ? tag(a) : k; F.cur[n] = (F.cur[n] || 0) + d - s.c; } } }; };

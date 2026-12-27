@@ -25,11 +25,12 @@ No build step: open `darwins-room/index.html`.
 | --- | --- |
 | `data.js`, `rules.js` | All content: parts, clashes, species, biomes, forms, wagers |
 | `sim.js` | The ecosystem. Pure state in, state out |
-| `art.js`, `body.js`, `scene.js`, `acts.js`, `ways.js`, `elements.js`, `great.js` | Generated pixel sprites, 8-way creature rig, lit scene, the four actions and their second and third courses, what the land does, and the great animals on stage |
+| `art.js`, `body.js`, `scene.js`, `acts.js`, `ways.js`, `pack.js`, `elements.js`, `great.js` | Generated pixel sprites, 8-way creature rig, lit scene, the four actions and their second and third courses, the strike from the turn before to the quiet after, what the land does, and the great animals on stage |
 | `props.js`, `city.js`, `lands.js`, `last.js`, `map.js`, `photo.js` | Plants, scenery, the last stage, the island map and the family picture |
 | `darwin.js`, `tutorial.js`, `hatch.js` | Darwin, the family line and the guided first life, from the egg |
 | `cards.js` | What a change card shows: gains and every cost as icons, held to the rules by `tools/cards.mjs`; `tools/fits.js` tries every card on the page |
 | `tools/acts.js` | Film strips of the four actions in any land, on a virtual clock: `node tools/acts.js outdir city feed,hide want=all` shows every course |
+| `tools/strike.js` | One strike as a film strip, beaten or lost: `node tools/strike.js outdir forest beaten,lost pop=34` |
 | `hours.js`, `flag.js` | One small thing far off at each dawn, dusk and night, different in every land; the last night, dawn on the flag and the family that made it |
 | `flag.js` | The flag that grows at the last three turns, the last night, and the morning behind it |
 | `signs.js` | The name of every small picture: a press on one says it, and How to play draws them all. `tools/lines.js` plays whole runs and checks that no line of the text box is cut |

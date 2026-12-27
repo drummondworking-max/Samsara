@@ -417,6 +417,12 @@ class Scene {
   way(a) { return a.kind === 'you' || this.calm || this.soft ? null : ART.mannerOf(this.looks.get(a.sp)?.L); }
   /* nothing in its jaws: for as long as it stands there anyway, it looks a fool */
   flop(a, t) { if (this.way(a)) this.after(t, () => { if (!a.dead && !a.gone && a.st === 'idle') { a.one = act('miss'); a.wait = Math.max(a.wait, .85); } }); }
+  /* and nobody stands before it while it does: who is in the way goes round to the back, and your own turn to look. v is the one that got away */
+  makeway(a, v) {
+    if (!this.way(a)) return; const look = b => { if (b.dead || b.gone || b.st === 'chase' || b.st === 'flee') return; b.dir = a.x > b.x ? 0 : 4; b.wait = Math.max(b.wait, 1.2); };
+    for (const b of this.agents) { if (b === a || b.dead || b.gone || b.perch || b.busy || b.target || b.st === 'chase' || b.one?.k === 'miss') continue; const you = b.kind === 'you', w = ((a.hw || 26) + (b.hw || 24)) * .95 / this.W, go = b.st === 'go', D = Math.abs((go ? b.tx : b.x) - a.x), run = b === v; if (!run && (D > w || (go ? b.td : b.d) < a.d - .02)) { if (you && D < .45 && /idle|rest/.test(b.st) && !b.nap && !b.one) look(b); continue; }
+      let e = b.x < a.x ? -1 : 1; if ((e < 0 ? a.x - .1 : .9 - a.x) < w * .7) e = -e; const d = clamp(a.d - .12, .08, .9); this.go(b, clamp(a.x + e * (w + .02), .1, .9), d, run ? .8 : .55, 'idle', () => { if (you) look(b); }); if (!this.rite) b.td = d; }
+  }
   strike(a, v) {
     const S = this.S, V = S.sp.find(q => q.id === v.sp), A = S.sp.find(q => q.id === a.sp), [x, y0] = this.pos(v), y = y0 - (v.lift || 0) - 10, side = a.x > v.x ? 1 : -1, mine = a.kind === 'you' || v.kind === 'you'; a.one = this.way(a) ? act('hit') : act(A && this.tail(A) === 'sting' ? 'sting' : 'bite', .44);
     if (a.kill) {
@@ -426,7 +432,7 @@ class Scene {
       if (V && A && V.t.toxin >= 5 && V.t.toxin > A.t.detox + 1) this.after(.4, () => this.sicken(a, v.kind === 'you'));
       else if (v.kind === 'you' || Math.random() < .6) this.after(v.kind === 'you' ? .8 : 1.1, () => { if (a.dead || a.gone || a.st !== 'eat' && a.st !== 'idle') return; const q = v.kind === 'you' ? [a.x > .5 ? .86 : .14, clamp(a.d - .15, .15, 1)] /* it takes what it caught aside */ : this.room(a, a.x, a.d, .7); this.haul(a, 'meat', q[0], q[1], .26); });
     } else {
-      const why = a.why ?? this.excuse(v, a), q = this.room(v), back = () => { a.one = { k: 'hurt', t: 0, T: .4 }; a.kick = side * 60; }; if (why !== 'toxin') this.flop(a, .28);
+      const why = a.why ?? this.excuse(v, a), q = this.room(v), back = () => { a.one = { k: 'hurt', t: 0, T: .4 }; a.kick = side * 60; }; if (why !== 'toxin') { this.flop(a, .28); this.after(.02, () => this.makeway(a, /armor|toxin/.test(why) || v.perch || v.fly ? null : v)); this.after(.4, () => this.makeway(a)); }
       if (why === 'armor') { back(); v.one = { ...act('block', 1.5), t: .5 }; for (let i = 0; i < 12; i++) this.bit(x + side * 9, y, side * (20 + Math.random() * 80), (Math.random() - .7) * 110, i % 2 ? '#ffffff' : '#ffe070', y0 + 3, .5, 1); this.hold = this.rate > 1 ? 0 : .08; this.shake = 2; this.onSound('clang'); this.say(v, 'Armour held'); v.st = 'idle'; v.wait = 1.6; }
       else if (why === 'toxin') { v.st = 'idle'; v.wait = 1.6; v.one = act(V && this.tail(V) === 'sting' ? 'sting' : 'spit'); this.sicken(a, v.kind === 'you'); }
       else { v.one = null; this.puff(v, GROUND[this.biome].d, 8); if (v.perch) { a.hop = .6; this.mark(a, 'ask', 1); this.say(v, 'Out of reach'); } else { if (v.fly) v.liftTo = 34; this.go(v, q[0], q[1], .7, 'idle'); if (v.kind === 'you') this.say(v, why === 'fly' ? 'Flew off' : why === 'fast' ? 'Outran it' : 'Escaped'); } if (mine) this.onSound('miss'); }

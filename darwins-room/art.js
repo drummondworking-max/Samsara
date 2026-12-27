@@ -217,6 +217,7 @@ function surf(B, u, v, side = 1, k = .9, w = 0) { const [x, y, r] = spine(B, u),
 
 function skinFn(G, back) {
   const mine = !('feud' in G) && !G.fam?.step /* a marking somebody chose is broad enough to be seen at a glance */, [base, belly, acc] = G.c.map(C), sk = G.parts.skin, lv = G.show?.skin || 0, B = G.body, P0 = G.parts.body, tox = G.toxin || 0;
+  const ux = B.n[3][0] - B.n[0][0], uy = B.n[3][1] - B.n[0][1], upright = mine && /ape|strut/.test(P0) && [ux, uy, ux * ux + uy * uy], marked = G.at?.sig === 'toast' ? mixc(acc, [214, 60, 40], .25) : acc;
   const vivid = tox > 5 && sk !== 'star' ? toxic(tox) : null, light = mixc(base, [255, 250, 220], .2);
   /* asked for a colour at a point on the model, so patterns turn with the animal */
   const [ox, oy] = G.off || [0, 0], wide = Math.max(...B.n.map(n => n[2])), seg = B.n.slice(1).map((b, i) => { const a = B.n[i], dx = b[0] - a[0], dy = b[1] - a[1]; return [a[0], a[1], a[2], dx, dy, b[2] - a[2], dx * dx + dy * dy || .01]; });
@@ -241,12 +242,14 @@ function skinFn(G, back) {
       if (P0 === 'ape' && G.fam?.step && gx < B.n[4][0] + 9 && gy > B.n[3][1] && gx - mix(B.n[1][0], B.n[3][0], clamp((B.n[1][1] - gy) / (B.n[1][1] - B.n[3][1] || 1), 0, 1)) > B.n[2][2] * .42) c = belly; /* a grown ape has a pale chest, or it is a dark column */
       if (G.raw && (G.fam?.step || G.rank?.big) && !back && !/apple|disc|octo|ape/.test(P0) && !/mask|bandit/.test(G.pat)) { const [X, Y, R] = B.n[4]; if (gx > X - R * .1 && gy > Y + R * .02 && gy < Y + R * 1.1) c = belly; } /* a grown one has a pale muzzle: the face is found first, even at night */
       if (G.parts.feat === 'cab' && v > -.46 && v <= .1 && gx < B.n[3][0] + 2) c = (Math.floor(gx / 4.4 + 60) + (v > -.18)) % 2 ? [28, 24, 40] : [255, 250, 240];
+      if (G.pat === 'socks' && upright && P0 === 'strut' && gy > B.n[0][1] + B.n[0][2] * .3) c = marked; /* short legs: the socks come up to the belly */
+      if (G.pat === 'belt' && upright) { const u = ((gx - B.n[0][0]) * upright[0] + (gy - B.n[0][1]) * upright[1]) / upright[2]; if (u > .2 && u < .52) c = marked; } else if (G.pat === 'back' && upright && P0 === 'strut') { if (gx < mix(B.n[0][0], B.n[3][0], .5) + 1 || side > br * .55) c = marked; } else
       if (G.pat === 'belt') { const m = mix(B.n[1][0], B.n[2][0], .55), h = (B.n[3][0] - B.n[0][0]) * .15; if (Math.abs(gx - m) < h) c = acc; }
       if (G.pat === 'patch') for (const [u, w, r] of [[0, -.5, .95], [2.1, .1, .85], [4, -.75, .8]]) { const [a, b, q] = spine(B, u); if (hyp(gx - a, gy - b - w * q, u > 3 ? z * .6 : 0) < q * r * (mine ? 1.2 : 1)) c = acc; }
       if (G.cuts && v > -.62 && v < .2) { const m = mix(B.n[1][0], B.n[2][0], .4), d = gx - m + v * br * .45, w = Math.max(3.6, br * .62); if (Math.abs(d) < w * 1.5 && Math.abs(d / w - Math.round(d / w)) < .24) c = G.cuts; }
       if (vivid && sin(x * .55 - y * .55) > .5) c = vivid;
     }
-    if (p.k === 'limb' && G.pat === 'socks' && !G.fam?.step) c = acc;
+    if (p.k === 'limb' && G.pat === 'socks' && !G.fam?.step) c = upright ? marked : acc;
     /* bold marks on flat colour: a few big shapes per animal, never texture */
     const q = x + z * .3, cell = (w2, h2) => { const row = Math.floor(y / h2), X = q / w2 + (row & 1) * .5, cx = Math.floor(X); return [X - cx - .5, y / h2 - row - .5, cx, row]; };
     if (sk === 'hide' && near && lv >= 1 && v0 < -.62 + Math.min(lv, 4) * .09 && c === base) c = mixc(base, [16, 8, 40], .3); else if (sk === 'hide' && near && !G.pat && c === base && v0 < -.5 && v0 > -.86) c = light;

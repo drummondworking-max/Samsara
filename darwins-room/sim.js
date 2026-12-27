@@ -410,7 +410,7 @@ function step(S, action, dry) {
   let xp = KN.xp0 + Math.min(3, Y.pop * .045) + dominion(S) * 4 + (cx.xp || 0) + (gx.xp || 0);
   if (S.diet === 'carn') xp += Math.min(2.4, kills * .3);
   if (action === 'roam' && !du.some(d => d.slow)) xp += KN.xpr * stale * (1 + .35 * pk(S, 'wander'));
-  if (big >= 0) { const h = S.sp.find(s => s.id === big), n = R.eatenBy.find(e => e.id === big)?.n || 0; R.hunt = { id: big, name: h.name, n, foiled: n <= Math.max(1, R.from * .13, S.tier && !S.tut ? (tithe(S, -1) + R.from * KN.tenth) * 1.15 : 0) }; { const p = n / Math.max(1, R.from); R.hunt.how = R.hunt.foiled && p <= .34 ? 'beaten' : p <= .5 ? 'softened' : 'hit'; } /* foiled is what the rules reward; how is what words and picture say, by the share really lost */
+  if (big >= 0) { const h = S.sp.find(s => s.id === big), n = R.eatenBy.find(e => e.id === big)?.n || 0; R.hunt = { id: big, name: h.name, n, foiled: n <= Math.max(1, R.from * .13, S.tier && !S.tut ? (tithe(S, -1) + R.from * KN.tenth) * 1.15 : 0) }; { const p = n / Math.max(1, R.from); R.hunt.how = R.hunt.foiled && p <= .42 ? 'beaten' : p <= .5 ? 'softened' : 'hit'; } /* foiled is what the rules reward; how is what words and picture say, by the share really lost */
     if (has(S, 'hedgehog')) h.pop *= .5;
     if (has(S, 'stubbed')) { S.mut = S.mut.filter(m => m !== 'stubbed'); S.lost = 'tail'; S.parts = { ...S.parts, tail: 'stub' }; sync(S); R.hunt.tail = 1; }
     if (R.hunt.foiled) { if (action === 'feed') h.pop *= .65; else if (action !== 'breed') xp += 5; } }

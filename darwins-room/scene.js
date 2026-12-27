@@ -983,7 +983,7 @@ class Scene {
       if (away) { const u = r.fly / 1.9, q = u * TAU, h = slim(D).face(true).h; list.push({ y: dy + 1, z: Y + 2, x: Math.round(dx + 6 - sin(q) * 14), up: Math.round(h - 7 + sin(u * Math.PI) * 26), s: slim(this.finch((r.fly * 11 | 0) & 1)).face(cos(q) > 0), noShadow: 1, keep: 1 }); }
     }
     if (this.sage && S && !this.hero) { const q = this.sage, F = q.small ? ART.darwinAfar : ART.darwinFigure, s = F(q.k, this.calm ? 0 : Math.floor(q.t / F.t(q.k) * F.n(q.k))); list.push({ y: this.yOf(q.d), z: q.small ? this.yOf(-.1) : undefined, x: cx(q.x), s: s.face(!!q.f), keep: 1 }); }
-    FLAG.back(this, A, N, list, lights, cam); if (this.grave) list.push({ y: this.yOf(.5), x: cx(.5), s: this.spr('grave', () => plant('bone', ['#c8b8a0', '#fff4e0', 0], {}, 3, 1.7, .1)).face(false), noShadow: 1 }, ...(this.S?.coat ? [this.sprout()] : []));
+    FLAG.back(this, A, N, list, lights, cam, G); if (this.grave) list.push({ y: this.yOf(.5), x: cx(.5), s: this.spr('grave', () => plant('bone', ['#c8b8a0', '#fff4e0', 0], {}, 3, 1.7, .1)).face(false), noShadow: 1 }, ...(this.S?.coat ? [this.sprout()] : []));
     if (S && !PALL.heap(this, list, cx, PILE) && this.pile > .6) { const sp = this.nuts(clamp(Math.ceil(this.pile / 6), 1, this.lot && !this.lot.far ? 3 : 6)); list.push({ y: this.yOf(PILE[1]), x: cx(PILE[0]), s: sp.face(false), over: 1 }); }
     if (this.wxS === 'fire' && this.wxK > .2) for (const q of [.2, .5, .8]) lights.push([q * W, hz + 12, 70, '#ff7a30', .6 * this.wxK]);
     if (this.last4) lights.push([W / 2, this.yOf(.74) - 10, W * .7, '#ffe0b0', 2.6]);

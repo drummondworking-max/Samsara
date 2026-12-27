@@ -31,6 +31,8 @@ No build step: open `darwins-room/index.html`.
 | `cards.js` | What a change card shows: gains and every cost as icons, held to the rules by `tools/cards.mjs`; `tools/fits.js` tries every card on the page |
 | `tools/acts.js` | Film strips of the four actions in any land, on a virtual clock: `node tools/acts.js outdir city feed,hide want=all` shows every course |
 | `tools/strike.js` | One strike as a film strip, beaten or lost: `node tools/strike.js outdir forest beaten,lost pop=34` |
+| `tools/perf.js` | How smooth it runs on a slowed-down machine: frame times, longest stalls, finger to first movement, memory. `why=1` names the parts of the worst frames, `root=dir` measures another copy |
+| `tools/ending.js` | The end of the grand last stage as a strip of whole screens: `node tools/ending.js out.png pages=1` |
 | `hours.js`, `flag.js` | One small thing far off at each dawn, dusk and night, different in every land; the last night, dawn on the flag and the family that made it |
 | `flag.js` | The flag that grows at the last three turns, the last night, and the morning behind it |
 | `signs.js` | The name of every small picture: a press on one says it, and How to play draws them all. `tools/lines.js` plays whole runs and checks that no line of the text box is cut |

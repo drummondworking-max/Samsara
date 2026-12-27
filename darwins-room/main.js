@@ -339,7 +339,7 @@ function count(R) {
 /* an announced pack hunt always tops the text box: the one line nobody may miss */
 const can = k => knows(k) && !SIM.banned(S, k), best = F => Object.keys(F).filter(can).sort((a, b) => F[b].to - F[a].to)[0], took = (r, h) => Math.round(r.eatenBy.find(e => e.id === h.id)?.n || 0);
 /* what the best button does against the pack, and no more than that: beats it (one in eight at most), holds it to a number, or is only the least bad */
-const parry = (F, h) => { const b = best(F), n = took(F[b], h), most = Math.max(...Object.keys(F).filter(can).map(k => took(F[k], h))), B = `<b>${cap(b)}</b>`; return n <= F[b].from * .13 ? `${B} beats it.` : n <= most * .75 ? `${B} holds it to ${n}.` : `${most > 2 ? 'Nothing stops it. ' : ''}${B} loses least.`; };
+const parry = (F, h) => { const b = best(F), n = took(F[b], h), most = Math.max(...Object.keys(F).filter(can).map(k => took(F[k], h))), B = `<b>${cap(b)}</b>`; return n <= F[b].from * .13 ? `${B} beats it.` : n <= most * .75 ? `${B} holds it to ${n}${SIM.wise(S, b) ? ', though it knows that' : ''}.` : `${most > 2 ? 'Nothing stops it. ' : ''}${B} loses least.`; };
 /* until a stage II is won, the line also says what beats it: 'Now feed, then hide.' */
 let plotted = []; const plot = () => { if (!green() || S.tut) return ''; const k = `${S.seed}.${S.turn}.${S.picks}`; if (plotted[0] !== k) { const q = SIM.ahead(S); plotted = [k, q && can(q.now) && can(q.then) ? ` Now <b>${q.now},</b> then <b>${q.then}.</b>` : '']; } return plotted[1]; };
 /* the answers the packs remember, while they still count */

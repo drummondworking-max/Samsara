@@ -320,7 +320,7 @@ function step(S, action, dry) {
   /* fairness: hunters and parasites together can never take more than 50% in a turn, or 65% when a pack hunt lands */
   { const most = Y.pop * KN.tick; if (R.parasites > most) { loss.set(Y, loss.get(Y) - R.parasites + most); R.parasites = most; } } // ticks weaken a herd, they do not wipe it out
   if (S.turn < 6) { const h = R.eatenBy.reduce((n, e) => n + e.n, 0), most = Y.pop * (action === 'hide' ? .2 : 1 / 3); if (h > most) { loss.set(Y, loss.get(Y) - h + most); for (const e of R.eatenBy) e.n *= most / h; } } // the first strikes teach, they do not end the run
-  const hunted = R.eatenBy.reduce((n, e) => n + e.n, 0), cap = Y.pop * (big < 0 ? KN.cap0 : !S.tier ? .65 : Y.pop >= KN.many && suits(S, big, env).includes(action) ? wise(S, action) ? KN['wise' + S.tier] : KN.half : KN.cap), tot = hunted + R.parasites;
+  const suited = big >= 0 && S.tier && Y.pop >= KN.many && suits(S, big, env).includes(action), hunted = R.eatenBy.reduce((n, e) => n + e.n, 0), cap = Y.pop * (big < 0 ? KN.cap0 : !S.tier ? .65 : suited ? wise(S, action) ? KN['wise' + S.tier] : KN.half : KN.cap), tot = hunted + R.parasites;
   if (tot > cap) { const k = cap / tot; for (const e of R.eatenBy) e.n *= k; R.parasites *= k; loss.set(Y, cap); }
 
   /* you feed */
@@ -417,6 +417,7 @@ function step(S, action, dry) {
     }
   }
   const huntedFinal = R.eatenBy.reduce((n, e) => n + e.n, 0);
+  if (suited) { const own = R.hunger + R.exposure, k = own && clamp((cap - huntedFinal - R.parasites) / own, 0, 1); if (k < 1) { R.hunger *= k; R.exposure *= k; } } // for the best answer the cap holds for everything, hunger and weather too
   Y.pop = Math.max(0, Y.pop + births - huntedFinal - R.parasites - R.hunger - R.exposure);
   if (heads(S) < 2 && has(S, 'phoenix') && !S.ash) { S.ash = 1; Y.pop = 8; S.food = Math.max(S.food, 16); S.quiet = S.turn + 5; S.hunt = big < 0 ? null : S.hunt; R.rise = 1; R.food = S.food; ev.push({ type: 'good', rise: 1, text: '<b>Out of the ashes, eight of you.</b> Once is all there is.' }); }
   if (dare(S, 'small') && Y.pop > DARES.small.most) { const n = Math.round(Y.pop) - DARES.small.most; Y.pop = DARES.small.most; if (n) ev.push({ type: 'calm', text: `<b>${n}</b> ${n > 1 ? 'move' : 'moves'} on: ${DARES.small.most} is all you dared.` }); }

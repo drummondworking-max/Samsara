@@ -35,7 +35,8 @@ const home = (b, s) => keep('home' + b + s, () => { const [w, h] = SIZE[s], D = 
   const C = STUFF[b]; return thing(w, h, (x, y, u, v) => { for (const [c, r, t] of D) { const a = (u - c) / r; if (abs(a) > 1) continue; const top = 1 - t * Math.sqrt(1 - a * a), V = (v - top) / t; if (V < 0) continue; if (hypot(a * 2.6, (v - 1) / t * 1.7) < 1) return hypot(a * 2.6, (v - 1) / t * 1.7) < .74 ? '#241626' : C[2]; if (V < .13 + (x * 7 % 5) * .035) return a > .35 ? C[4] : C[3]; if (abs(a) > .93) return INK; return a > .5 || v > .9 ? C[2] : (x * 3 + y * 5) % 17 < 3 ? C[2] : a < -.25 ? C[0] : C[1]; } return 0; }); });
 
 function back(S, A, cam) {
-  const q = S.S; S.trace = null; if (!q || S.revue || S.aeon) return; if (q.weather?.id === 'fire' && !q.tut) q.burnt = q.turn; const R = S.trace = read(q); if (!R) return; const f = R.burn >= 0 && !(q.weather?.id === 'fire') ? burnt(S, floor(R.burn / 3)) : R.path ? path(S, R.path) : null; if (f) A.drawImage(f.c, round(-cam), f.y);
+  const q = S.S; if (!q || S.revue || S.aeon) { S.trace = null; return; } if (q.weather?.id === 'fire' && !q.tut) q.burnt = q.turn; /* while a turn plays the land is still the one before it: nobody has fallen yet */
+  if (!S.busy || !S.trace || S.trace.seed !== q.seed) { const R = read(q); S.trace = R && { ...R, seed: q.seed, fire: q.weather?.id === 'fire' }; } const R = S.trace; if (!R) return; const f = R.burn >= 0 && !R.fire ? burnt(S, floor(R.burn / 3)) : R.path ? path(S, R.path) : null; if (f) A.drawImage(f.c, round(-cam), f.y);
 }
 function list(S, L, cx) {
   const R = S.trace; if (!R || S.grave) return; /* a lost run has its own bones */ const [x, d] = HOME[S.biome], y = S.yOf(d) + 4;

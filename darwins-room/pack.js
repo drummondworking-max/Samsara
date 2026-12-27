@@ -16,7 +16,7 @@ function near(S, n) {
 /* it strikes. A lone great one needs no pack; the others run in from both sides at once, and one keeps the way out shut */
 function raid(S, H, R, late) {
   const s = S.S.sp.find(q => q.id === H.id), sp = a => a.sp === H.id && !a.gone && !a.dead, lead = S.agents.find(sp); S.eyes = 0; S.moodTo = .7; S.shake = 3; S.quiet9 = 0; S.onSound('growl'); S.after(.5, () => S.onVoice(H.id, 'alarm')); if (!s) return;
-  const side = lead && lead.x < .5 ? 1 : -1, one = !!s.apex, come = (x, d) => { const a = S.spawn(s, x, d, { guest: 1, busy: 1 }); if (a.fly) a.lift = a.liftTo = 40; return a; };
+  const side = lead && lead.x < .5 ? 1 : -1, one = !!s.apex || s.t?.size >= 6 && !!lead /* of the large ones there is never a second */, come = (x, d) => { const a = S.spawn(s, x, d, { guest: 1, busy: 1 }); if (a.fly) a.lift = a.liftTo = 40; return a; };
   if (!one) {
     const b = come(side > 0 ? 1.12 : -.12, .3); S.after(.5, () => { const l = S.herd().filter(v => !v.marked && !v.perch && !v.up), v = l[l.length - 1]; if (v && l.length > 1 && !H.foiled && H.n >= 3) { v.marked = 1; S.mark(v, 'alert', .5); S.chase(b, v, .55, 1, true, () => { S.shake = 4; }); } else S.go(b, side > 0 ? .8 : .2, .3, .85, 'idle', () => face(S, b)); });
     if (!S.calm) { const c = come(side > 0 ? -.14 : 1.14, .1); c.stalk = 1; S.go(c, side > 0 ? .3 : .7, .08, .7, 'idle', () => { c.stalk = 0; face(S, c); }); for (let i = 0; i < 3; i++) S.after(.12 + i * .17, () => S.onSound('step')); }
@@ -27,9 +27,10 @@ const face = (S, a) => { const v = S.herd()[0]; if (v) a.dir = a.x > v.x ? 4 : 0
 
 /* what came of it: they had nothing, they had some, or they had too many of you. And then the land breathes out */
 function after(S, H, R, sp) {
-  const l = S.agents.filter(sp), h = S.herd(), lost = Math.round(H.n), part = H.n / max(1, R.from), how = H.foiled && part <= .34 ? 'beaten' : part <= .5 ? 'softened' : 'hit'; /* the rules call it foiled when it came near the least a strike can take; of a small herd that is most of it, and nobody cheers then */ S.strike9 = how; S.moodTo = 0;
+  const l = S.agents.filter(sp), h = S.herd(), lost = Math.round(H.n), part = H.n / max(1, R.from), how = H.foiled && part <= .42 ? 'beaten' : part <= .5 ? 'softened' : 'hit'; /* the rules call it foiled when it came near the least a strike can take; of a small herd that is most of it, and nobody cheers then */ S.strike9 = how; S.moodTo = 0;
   const leave = (a, i) => S.after((how === 'beaten' ? .75 : .3) + i * .12, () => { if (a.gone || a.dead) return; a.busy = a.stalk = 0; a.one = null; if (a.guest) Object.assign(a, { guest: 0, gone: 1, st: 'go', cb: null, then: null, tx: a.x > .5 ? 1.25 : -.25, td: a.d, spd: how === 'beaten' ? .5 : .3, liftTo: a.fly ? 40 : 0 }); else S.go(a, a.x < .5 ? .08 : .92, .06, how === 'beaten' ? .3 : .16, 'rest', () => { a.wait = 9; }); });
-  l.forEach((a, i) => { if (how === 'beaten' && !S.calm && a.st !== 'chase') { a.st = 'idle'; a.one = act(S.way(a) ? 'miss' : 'brace', .7); } leave(a, i); });
+  const fool = l.find(a => a.x > .1 && a.x < .9 && a.st !== 'chase' && S.way(a)); /* one fool is enough; yours step aside to look */
+  l.forEach((a, i) => { if (how === 'beaten' && !S.calm && a.st !== 'chase') { a.st = 'idle'; a.one = act(a === fool ? 'miss' : 'brace', .7); if (a === fool) S.makeway(a); } leave(a, i); });
   if (how === 'beaten') { for (const a of h) if (!a.perch) S.leap(a); if (l[0]) S.say(l[0], lost ? 'Only the slowest' : 'Went hungry'); S.onSound('relief'); S.blaze(.12); }
   else if (how === 'softened') { S.onSound('spared'); S.after(.35, () => S.shakeOff()); }
   else if (S.S.over !== 'extinct') { S.onSound('bereft'); if (!S.calm) { S.souls = Array.from({ length: clamp(lost, 2, 9) }, (_, i) => ({ x: clamp((h[0]?.x ?? .5) + (hash(i + 3) - .5) * .55, .1, .9), d: .25 + hash(i + 17) * .55, t0: S.t + i * .09 })); S.moodTo = .5; S.darkTo = .4; S.after(1.1, () => { if (!S.last4 && S.S?.over !== 'extinct') { S.darkTo = 0; if (S.eyes < 2) S.moodTo = 0; } }); } for (const a of h) if (!a.perch && !a.fly && a.st === 'idle') { a.wait = 2; if (!S.calm) a.one = act('bow', 1.4); } }

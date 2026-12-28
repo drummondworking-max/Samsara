@@ -1,5 +1,5 @@
 /* The lower half is the ground under the stage: turf hangs over its edge, old stones lie in it, and all that can be pressed is a block cut from it. One tone a land, cells of 3 px. */
-const SLAB = (() => {
+globalThis.SLAB = (() => {
   const LAND = { /* the lit edge, the cap, its shade; the foot of a block; a stone in the ground */
     forest: ['#a6dc62', '#58a83e', '#2f7038', '#33211c', '#143029'], desert: ['#ffe0a0', '#eeb060', '#b8683c', '#4a2320', '#351e27'], beach: ['#ffffff', '#a8ecec', '#4cb4c8', '#10364c', '#102d44'],
     city: ['#ffd0f0', '#f070b0', '#8a3c8c', '#2a2150', '#231e46'], mountain: ['#ffffff', '#dce8ff', '#8fa8ea', '#262f58', '#1c2748'] };

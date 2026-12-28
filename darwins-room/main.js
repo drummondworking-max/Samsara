@@ -806,7 +806,7 @@ function settle() {
 /* the picture of a won run: painted behind the party, a slice at a time, and it develops on the last page */
 function family() {
   const R = result, up = () => { const b = $('#fam'); if (!b || !R.photo || result !== R) return; const c = ART.canvas(R.photo.width, R.photo.height); c.getContext('2d').drawImage(R.photo, 0, 0); b.firstChild.replaceChildren(c); b.disabled = false; b.onclick = () => { AUDIO.play('tap'); PHOTO.open(R.photo, PHOTO.says(R.note)); }; };
-  if (R.photo) return up(); if (R.shoot) return R.shoot.next && setTimeout(() => { if (result === R && !R.photo) easel = R.shoot; }, 60); /* a page was turned: go on where it stopped */ R.shoot = 1; const go = function* () { R.photo = yield* PHOTO.take(scene, R.note); ROOM.print?.(R.note, R.photo); up(); }; setTimeout(() => { if (result === R) easel = R.shoot = go(); }, scene.calm ? 300 : 1200);
+  if (R.photo) return up(); { /* paper first, with a pencil sketch of who it will show */ const i = $('#fam i'); if (i && !i.firstChild) { const c = R.sketch ||= CREATOR.shot(ART.now(R.S)); c.className = 'draft9'; i.append(c); } } if (R.shoot) return R.shoot.next && setTimeout(() => { if (result === R && !R.photo) easel = R.shoot; }, 60); /* a page was turned: go on where it stopped */ R.shoot = 1; const go = function* () { R.photo = yield* PHOTO.take(scene, R.note); ROOM.print?.(R.note, R.photo); up(); }; setTimeout(() => { if (result === R) easel = R.shoot = go(); }, 300);
 }
 
 /* ---------- go ---------- */

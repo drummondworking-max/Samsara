@@ -15,7 +15,7 @@ function near(S, n) {
 
 /* it strikes. A lone great one needs no pack; the others run in from both sides at once, and one keeps the way out shut */
 function raid(S, H, R, late) {
-  S.only9 = S.t + late + .6; const s = S.S.sp.find(q => q.id === H.id), sp = a => a.sp === H.id && !a.gone && !a.dead, lead = S.agents.find(sp); S.eyes = 0; S.moodTo = .7; S.shake = 3; S.quiet9 = 0; S.onSound('growl'); S.after(.5, () => S.onVoice(H.id, 'alarm')); if (!s) return;
+  S.only9 = S.t + late + .6; S.lone9 = { id: H.id, a: S.t + .1, b: S.t + late + 1.2 }; const s = S.S.sp.find(q => q.id === H.id), sp = a => a.sp === H.id && !a.gone && !a.dead, lead = S.agents.find(sp); S.eyes = 0; S.moodTo = .7; S.shake = 3; S.quiet9 = 0; S.onSound('growl'); S.after(.5, () => S.onVoice(H.id, 'alarm')); if (!s) return;
   const side = lead && lead.x < .5 ? 1 : -1, one = !!s.apex || s.t?.size >= 6 && !!lead /* of the large ones there is never a second */, come = (x, d) => { const a = S.spawn(s, x, d, { guest: 1, busy: 1 }); if (a.fly) a.lift = a.liftTo = 40; return a; };
   if (!one) {
     const b = come(side > 0 ? 1.12 : -.12, .3); S.after(.5, () => { S.go(b, side > 0 ? .8 : .2, .3, .85, 'idle', () => face(S, b)); });
@@ -64,5 +64,7 @@ function list(S, L, cx, lights) {
   const K = S.fled; if (K) for (let i = 0; i < K.n; i++) { const t = K.t - hash(i + 1) * (K.up ? .4 : 1.1); if (t < 0) continue; const d = .02 + hash(i + 50) * (K.up ? .5 : .2), r = (i % 4 ? 1 : -1), x = K.up ? .2 + hash(i + 30) * .6 + r * t * (.16 + hash(i + 9) * .2) : -.1 - i * .035 + t * (.42 + hash(i + 9) * .12), up = K.up ? t * (60 + hash(i + 70) * 50) + t * t * 50 : S.hz * .3 + 26 + sin(t * 2.4 + i) * 7 + (i % 3) * 14; if (x < -.1 || x > 1.1 || up > S.H) continue; L.push({ y: S.yOf(d), x: cx(x), s: pic(K.up ? S.biome : 'home', floor(K.t * (K.up ? 12 : 6) + i * 1.7) % 3, r < 0 && K.up ? 1 : 0), up, noShadow: 1 }); }
   for (const q of S.souls || []) { const t = S.t - q.t0; if (t < 0) continue; const x = cx(q.x) + sin(t * 3 + q.x * 40) * 5, up = 8 + t * 34; L.push({ y: S.yOf(q.d) + 2, x, s: pic('soul', 0, 0), up, noShadow: 1 }); if (lights.length < 9) lights.push([x, S.yOf(q.d) - up, 20, '#a8dcff', .6]); }
 }
-globalThis.PACK = { near, raid, room, breath, tell, tick, list };
+/* a strike is about them and you: whoever else is on the stage thins out, is gone, and thins back in. 0 here, 1 half gone, 2 gone */
+const lone = (S, a) => { const q = S.lone9; if (!q || S.t < q.a || S.t > q.b) return 0; if (a && (a.kind === 'you' || a.sp === q.id || a.prey || a.st === 'chase')) return 0; return S.t < q.a + .16 || S.t > q.b - .16 ? 1 : 2; };
+globalThis.PACK = { lone, near, raid, room, breath, tell, tick, list };
 })();

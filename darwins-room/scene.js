@@ -91,6 +91,7 @@ const GALE = { forest: ['#a8d468', '#e8c060', '#6aa850'], city: ['#e8e0d0', '#c8
 /* what this biome's hoarders carry in the mouth, and what each diet brings a mate */
 const LOAD = { forest: 'nut', city: 'nut', desert: 'berry', beach: 'nut', mountain: 'nut' }, GIFT = { carn: 'meat', omni: 'berry', herb: 'leaf' };
 const ebb = u => u * u * (3 - 2 * u), act = (k, T = POSES[k].t) => ({ k, t: 0, T });
+const KIN = [[.13, .3], [.88, .26], [.31, .1], [.7, .08]];
 class Scene {
   static n = 0;
   constructor(cv) {
@@ -1020,6 +1021,8 @@ class Scene {
     if (this.trek && S && !this.hero && !PACK.lone(this)) { const h = this.trek, id = 'herd' + h.i, n = ART.prop.n(id), sp = ART.prop(id, Math.floor(t / ART.prop.t(id) * n) % n, this.biome, 'full'); list.push({ y: hz + 5, x: Math.round(h.x), s: sp.face(h.v < 0), noShadow: 1 }); }
     if (this.star2 && !this.star2.a.gone) { const a = this.star2.a, y = this.yOf(a.d); lights.push([cx(a.x), y - 14, 84, '#ffb088', 1 + (L.night < .12 && this.biome !== 'city' ? 6 : .5) * (this.dark || 0)]); }
     if (this.lot && S && !this.hero && !(PACK.lone(this) && !this.lot.took) && !OMENS.show(this, list, lights, cx, A, N, G)) { const o = this.lot, P = ART.prop, n = P.n(o.id), f = this.calm ? 0 : Math.floor(t / P.t(o.id) * n) % n, s = P(o.id, f, this.biome, o.st), y = this.yOf(o.d), x = cx(o.x); if (o.k >= 1 || (o.k * 8 | 0) % 2) list.push({ y, x, s: s.face(false), noShadow: o.far, sway: 0, over: !o.far && t < this.redTill /* nobody strikes from behind it */ }); if (!o.far && o.st === 'full' && !o.end) lights.push([x, y - 12, 34 + (this.calm ? 0 : sin(t * 2.4) * 3), '#ffe8a0', .32]); }
+    /* your own winners, small and further back: they come to watch whoever sets out next. One more for every win, four at most */
+    if (this.kin && (!S || S.show0)) this.kin.forEach((G, i) => { const [kx, kd] = KIN[i], q = ((t + i * 2.3) % 7.2) / .5, f = this.calm ? 0 : (t * 1.6 + i | 0) % 2 * 3; G.hid ||= ++Scene.n; const s = this.spr(`kin${G.hid}.${f}`, () => creature(G, { a: 'idle', p: f / 6 }, .78 + kd * .5, { dir: 1 })); list.push({ y: this.yOf(kd), x: cx(kx), s: { ...s.face(kx > .5), foot: s.ground }, up: !this.calm && q < 1 ? sin(q * Math.PI) * 6 : 0 }); });
     for (const g of [this.leaver, this.guest]) { if (!g) continue; const n = 8, own = g.st !== 'go' && g.act >= 0, hop = !own && g.one !== undefined, pose = g.st === 'go' ? g.fly ? 'air' : 'walk' : own ? 'quirk' : hop ? 'hop' : 'idle', P = own ? { n: g.Q.n } : POSES[pose], m = P.n, f = own ? Math.min(m - 1, g.act / g.Q.t * m | 0) : hop ? Math.min(m - 1, g.one / .62 * m | 0) : Math.floor(g.p * m) % m, [hd, fl] = heading(g.dir ?? 1), mk = blink => creature(g.G, { a: pose, p: P.loop ? f / m : f / (m - 1), blink }, g.sc, { dir: hd });
       const sp = g.last = this.ease(`g${g.G.hid}.${g.dark ? 'd' : ''}${g.sc.toFixed(2)}.${pose}${f}.${hd}`, g.last, () => { const s = mk(false), a = s.face(false); if (!g.dark) return s; const l = { ...this.lurk(a, mk(true).face(false), '#ffd25e'), foot: s.ground }, w = this.mirror(l); return { ground: s.ground, face: q => q ? w : l }; });
       list.push({ y: H * .9, x: Math.round(g.x * W), s: { ...sp.face(fl), foot: sp.ground }, up: g.fly && g.st === 'go' ? 16 + sin(g.t * 5) * 3 : 0 }); }

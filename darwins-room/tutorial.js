@@ -19,7 +19,7 @@ function ready(S) {
   const t = S.turn, f = foe(S); S.known = BUTTONS[Math.min(t, 4)].slice(); S.chance = null; S.hunt = null; S.weather = S.next = null; if (f) { f.pop = PACK[t] ?? 4; f.evo = 0; } for (const s of S.sp) if (s.kind !== 'you') { s.evo = 0; s.plan = null; }
   if (t === 1) S.xp = Math.max(S.xp, SIM.need(S) - 6); if (t === 4) S.xp = SIM.need(S) - 8.6; if (t === 2 || t === 3) S.xp = Math.min(S.xp, 5); if (t > 4) S.xp = Math.min(S.xp, 4);
   if (f && (t === 2 || t === 3)) S.hunt = { id: f.id, at: 3 };
-  if (f && t === 5) f.plan = { trait: S.last === 'legs' || S.last === 'tail' ? 'speed' : 'sense', amt: 2, vs: 0, left: 1 };
+  if (f && t === 4) /* so it has happened, before their eyes, when he speaks of it */ f.plan = { trait: 'sense' /* the part one sees best on a small dark hunter */, amt: 2, vs: 0, left: 1 };
 }
 /* a promise is kept to the letter: of all the dice, the ones that do what the button said */
 function steer(S, a) {
@@ -46,7 +46,7 @@ const LINES = {
     { say: `They are here. In the open they would take ${num(Math.max(1, Math.round(F.feed.hunt?.n || 0)))} of you. <b>Hide!</b>`, mood: 'surprised', at: '[data-a=hide]', do: 'use', why: 'Not in the open. Hide!' }],
   4: S => [
     { say: 'Gone home hungry. <b>Roam</b> evolves you twice as fast, but in the open.', mood: 'pleased', at: '[data-a=roam]', do: 'use', why: 'Roam, while they lick their wounds.' }],
-  5: S => { const f = foe(S), a = f?.plan && SIM.answer(S, f, f.plan.trait); return [
+  5: S => { const f = foe(S), m = f?.muts.filter(m => m.vs === 0).at(-1), a = m && SIM.answer(S, f, m.trait); return [
     { say: `You changed, so it did: <b>${a ? a[0] : 'longer legs'}</b>. <b>Red</b> means it was you. <b>Tap it.</b>`, mood: 'thinking', at: '@bad', do: 'tap' },
     { say: 'That is the whole game. Now <b>your turn</b>: any button. I shall only watch.', mood: 'idle', free: 1 }]; },
   6: () => [{ say: 'Two turns to the flag. Get there with <b>two of you alive</b> and your kind endures.', mood: 'speaking', free: 1 }],

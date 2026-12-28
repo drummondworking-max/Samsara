@@ -290,5 +290,40 @@ function second(S, L) {
     else { const V = H / 285 * 2.05, X = x0 + 20 + W * .37, Y = hz - 2, f = floor(t * 6) % 3, u = Q.calm ? .5 : .5 + .5 * sin(t * .4); for (const [x, y] of [[-13, 8], [-8, 6.5], [-3, 6], [2, 6], [7, 6.5], [12, 8]]) { const k = 1 - min(1, abs((u - .5) * 26 - x) / 12); dot(G, k > .5 ? '#f0ffe0' : k > .1 ? '#7affb8' : '#3cc890', X + x * V, Y - y * V, 4, 4); } /* and a cold flame stands on the mast */ const mx = X + 6 * V, my = Y - 27 * V; for (let y = 0; y < 20 * V; y += 2) for (let x = -2; x < 10; x += 2) if ((x + y) % 4 === 0) dot(G, '#1c6a58', X + x * V * .7 + y * .2, Y - 8 * V - y, 2, 2); dot(G, '#2a9a7c', mx - 4, my - 6, 10, 8); dot(G, '#6affc0', mx - 2, my - 8 - f, 6, 10); dot(G, '#f0fff0', mx, my - 4, 2, 6); }
     G.globalAlpha = 1; };
 }
-globalThis.LANDS = { second, bet, LEAF, deep, wild, WILD, tale, shrine, SHRINE, AIR, dress: (S, L, age) => ({ forest, desert, beach, mountain })[S.biome]?.(S, L, age) || [], comet, lighthouse, garland, shafts };
+/* ---------- the ground of the second and the third stage ---------- */
+/* Going up a stage is arriving somewhere else, so the ground is another one too: a wood of moss with fairy rings, then a carpet of red leaves; a street that has become a meadow
+   with its rails still in it, then asphalt torn open; a temple floor under the sand, then burnt clay; flats at low tide, then black sand that glows; a frozen lake, then rock with fire in it.
+   x, y: the picture; d: 0 at the back, 1 in front; u, v: the land itself, in perspective; p, q: slow and fine noise; c: what stage I has there. Gives [colour, lean x, lean y] */
+const plate = (u, v, s) => { const U = u / s, Q = v / s, i = floor(U), j = floor(Q); let a = 9, b = 9, id = 0; for (let n = j - 1; n <= j + 1; n++) for (let m = i - 1; m <= i + 1; m++) { const e = hypot(U - m - .15 - hash(m, n) * .7, Q - n - .15 - hash(m + 31, n + 7) * .7); if (e < a) { b = a; a = e; id = hash(m + 5, n + 11); } else if (e < b) b = e; } return [b - a, id, a]; };
+const FLOOR = {
+  forest1(x, y, d, u, v, p, q, c) {
+    const path = abs(u - 300 - sin(v * .055) * 60 - 20) / 26, m = clamp((fbm(u * .05 + 9, v * .09) - .4) * 3, 0, 1); let k = mixc([40, 92, 92], [92, 156, 116], m); if (path < 1 + (q - .5) * .5) k = mixc([112, 116, 116], [158, 158, 136], q);
+    else { const [, id, a] = plate(u + 20, v + 9, 74); if (id > .3 && abs(a - .3) < .045 && vnoise(u * .5, v * .5) > .36) return [q > .5 ? [250, 236, 206] : [228, 120, 104], 0, -.7]; if (id > .3 && a < .28) k = mixc(k, [156, 206, 140], .4); if (q > .84) k = mixc(k, [180, 226, 170], .6); else if (q < .16) k = mixc(k, [20, 48, 70], .45); }
+    return [k, (q - .5) * .5, -.35]; },
+  forest2(x, y, d, u, v, p, q, c) {
+    const path = abs(u - 300 - sin(v * .055) * 60 - 20) / 26, m = fbm(u * .06 + 9, v * .1), l = hash(floor(u / 2.6), floor(v / 3.4)); if (path < 1 + (q - .5) * .5) return [mixc([78, 58, 74], [126, 98, 104], q), 0, -.2];
+    let k = mixc([84, 34, 54], [128, 48, 54], clamp((m - .34) * 3, 0, 1)); if (l > .97) k = [222, 146, 74]; else if (l > .8) k = mixc(k, [186, 72, 58], .6); else if (l < .14) k = [58, 26, 50]; return [k, (l - .5) * .5, -.35]; },
+  city1(x, y, d, u, v, p, q, c) {
+    if (d < .135) return null; const r = u - 322 - sin(v * .012) * 10, g = fbm(u * .3, v * .3), rail = min(abs(r - 13), abs(r + 13)); if (rail < 1.5) return [rail < .7 ? [214, 206, 214] : [84, 66, 78], 0, -.8]; if (abs(r) < 21) { const s = ((v % 11) + 11) % 11; if (s < 4.4) return [mixc([92, 62, 58], [128, 90, 72], q), 0, s < 1.4 ? .3 : -.5]; }
+    const old = fbm(u * .026 + 13, v * .034 + 2); if (abs(r) > 26 && old > .585) return null; let k = mixc([62, 112, 76], [128, 172, 86], clamp(g * 1.7 - .4, 0, 1)); if (abs(r) < 21) k = mixc(k, [104, 100, 76], .35); const f = hash(x >> 1, y >> 1); if (f > .988) k = f > .994 ? [255, 236, 150] : [240, 150, 180]; else if (q < .16) k = mixc(k, [28, 58, 70], .4); return [k, (g - .5) * .8, -.4]; },
+  city2(x, y, d, u, v, p, q, c) {
+    if (d < .135) return null; const f = abs(u - 306 - (fbm(v * .06, 3) - .5) * 120 - (vnoise(v * .22, 8) - .5) * 22), w = 3 + d * 5; if (f < w) return [f < w * .55 ? mixc([176, 196, 66], [238, 244, 140], clamp(1 - f / w - .2 + (q - .5) * .6, 0, 1)) : [36, 24, 48], 0, .2]; const [e, id] = plate(u, v, 46); if (e < .05 || f < w + 2) return [[42, 32, 54], 0, .5];
+    let k = mixc([82, 70, 86], [120, 104, 106], id); if (f < w + 16) k = mixc(k, [170, 180, 74], .34 * (1 - (f - w) / 16)); const m = abs(((u - 380 + v * .2) % 90 + 90) % 90 - 45); if (m < 3.2 && ((v % 26) + 26) % 26 < 15 && q > .22) k = mixc(k, [226, 196, 110], .75); return [mixc(k, INK, (1 - q) * .16), (id - .5) * .9, e < .12 ? -.8 : -.35]; },
+  desert1(x, y, d, u, v, p, q, c) {
+    const r = abs(u - 300), sand = fbm(u * .03 + 17, v * .05 + 4) + (r > 60 ? .3 : -.05); if (sand > .56) return null; if (sand > .535) return [mixc([176, 120, 88], [208, 152, 104], q), 0, .1]; if (r > 50 && r < 60) { const s = ((v % 14) + 14) % 14; return [s < 1.4 ? [104, 62, 74] : floor(v / 14) % 2 ? [48, 158, 168] : [226, 104, 78], 0, -.6]; }
+    const n = floor(v / 24), U = (u + (n & 1 ? 21 : 0)) / 42, fu = U - floor(U), fv = v / 24 - n, id = hash(floor(U), n); if (fu < .045 || fv < .08) return [[122, 78, 82], 0, .4]; let k = mixc([176, 136, 118], [240, 206, 158], id); const X = abs(fu - .52), Y = abs(fv - .54); if (id > .62 && (abs(X * 1.7 + Y - .34) < .05 || X + Y < .07)) k = [132, 82, 88]; return [mixc(k, INK, (1 - q) * .1), 0, fv < .18 ? -.7 : -.35]; },
+  desert2(x, y, d, u, v, p, q, c) {
+    const [e, id, a] = plate(u, v, 34), [f] = plate(u + 7, v + 90, 13); if (e < .075) return [e < .04 ? [44, 14, 32] : [86, 30, 42], 0, .6]; let k = mixc([134, 52, 48], [182, 88, 60], id * .7 + p * .4); if (f < .06 && id > .4) k = mixc(k, [82, 28, 42], .6); if (e < .15) k = mixc(k, [238, 156, 104], .5); if (id > .9) k = mixc(k, [240, 206, 180], .55); return [k, (id - .5) * .5, e < .15 ? -.8 : -.35]; },
+  beach1(x, y, d, u, v, p, q, c) {
+    const r = sin(v * .85 + fbm(u * .05, v * .08) * 8), m = fbm(u * .03 + 5, v * .05); let k = mixc([136, 128, 138], [196, 178, 160], clamp(m * 2 - .5 + r * .1, 0, 1)); if (m > .53) k = m < .545 ? [250, 246, 236] : r > .1 ? [172, 222, 236] : [116, 178, 208]; else if (r > .78) k = mixc(k, [212, 208, 206], .6); else if (r < -.7) k = mixc(k, [78, 78, 104], .5);
+    const h = hash(x >> 1, y >> 1); if (h > .994) k = [255, 224, 206]; else if (h < .006) k = [56, 50, 74]; return [k, 0, r * .4 - .3]; },
+  beach2(x, y, d, u, v, p, q, c) {
+    const w = fbm(u * .03 + 2, v * .06), r = abs(sin(v * .16 + w * 11)), h = hash(x >> 1, y >> 1); let k = mixc([54, 40, 82], [100, 74, 126], clamp(w * 2 - .5 + (q - .5) * .4, 0, 1)); if (r < .1) k = h > .45 ? [120, 246, 224] : [60, 160, 176]; else if (r < .24) k = mixc(k, [58, 140, 160], .4); else if (h > .993) k = [196, 255, 240]; return [k, 0, -.35]; },
+  mountain1(x, y, d, u, v, p, q, c) {
+    const s = fbm(u * .03 + 40, v * .05 + 6); if (s > .57) return null; if (s > .545) return [[238, 246, 255], 0, -.8]; const [e, id, a] = plate(u + 11, v, 62), [f] = plate(u + 60, v + 40, 23); if (e < .035) return [[246, 252, 255], 0, -.5]; let k = mixc([84, 148, 206], [146, 206, 236], clamp(id * .5 + fbm(u * .06, v * .03) * .9 - .1, 0, 1)); if (e < .09) k = mixc(k, [48, 96, 160], .5); if (f < .03 && id > .5) k = mixc(k, [226, 244, 255], .6); const g = ((u * .7 + v * .8) % 70 + 70) % 70; if (g < 6 || g > 9 && g < 11) k = mixc(k, [236, 250, 255], .42); return [k, 0, -.3]; },
+  mountain2(x, y, d, u, v, p, q, c) {
+    const s = fbm(u * .045 + 31, v * .08); if (s > .6) return [mixc([168, 158, 184], [206, 200, 220], q), 0, -.5]; const [e, id] = plate(u, v, 48), hot = fbm(u * .02 + 7, v * .03) > .44; if (e < .06) return [hot ? e < .03 ? [255, 206, 110] : [240, 104, 48] : [34, 24, 48], 0, .2]; let k = mixc([62, 52, 74], [104, 88, 104], id * .8 + (q - .5) * .4); if (hot && e < .17) k = mixc(k, [206, 74, 52], .45); return [k, (id - .5) * .9, e < .14 ? -.7 : -.35]; },
+};
+const floor9 = S => S.aeon || S.grand ? null : FLOOR[S.biome + S.tier];
+globalThis.LANDS = { floor9, second, bet, LEAF, deep, wild, WILD, tale, shrine, SHRINE, AIR, dress: (S, L, age) => ({ forest, desert, beach, mountain })[S.biome]?.(S, L, age) || [], comet, lighthouse, garland, shafts };
 })();

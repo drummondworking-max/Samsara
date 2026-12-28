@@ -25,7 +25,7 @@ const trim = c => { const w = c.width, h = c.height, d = c.getContext('2d').getI
 const fill = root => { root.querySelectorAll('[data-sp]').forEach(i => { const s = S.sp.find(q => q.id === +i.dataset.sp); if (s) i.replaceWith(s.kind === 'you' ? copy(ART.creature(scene.look(S, s), { a: 'idle', p: .15 }, 1.2, { dir: 1 }).lit()) : pic(s)); }); };
 const traitLine = (t, inv) => Object.entries(t).filter(([, v]) => v).map(([k, v]) => `<span>${TRAITS[k][0]} <b class="${v < 0 !== !!inv ? 'neg' : ''}">${sgn(v)}</b></span>`).join('');
 const must = f => curtain ? setTimeout(must, 60, f) : swap(f);
-const show = (name, html) => { HATCH.close(); $('#floats').innerHTML = ''; $('#fit')?.remove(); scene.hero = null; TUTOR.hush(); if (name !== 'founders') scene.guest = scene.leaver = null; screen = name; if (name !== 'run') scene.zoom = M.zoom || 1; app.dataset.screen = name; tags = []; panel.innerHTML = html; panel.scrollTop = 0; $('#hero').innerHTML = ''; hud.hidden = name !== 'run'; tools.innerHTML = ''; if (name !== 'create') CREATOR.close(); easel = null; if (name !== 'stages') MAP.close(); size(); };
+const show = (name, html) => { HATCH.close(); $('#floats').innerHTML = ''; $('#fit')?.remove(); scene.hero = null; TUTOR.hush(); if (name !== 'founders') scene.guest = scene.leaver = null; if (!['title', 'founders', 'create'].includes(name)) scene.kin = null; else scene.kin = kin9().slice(0, name === 'create' ? 2 : 4); screen = name; if (name !== 'run') scene.zoom = M.zoom || 1; app.dataset.screen = name; tags = []; panel.innerHTML = html; panel.scrollTop = 0; $('#hero').innerHTML = ''; hud.hidden = name !== 'run'; tools.innerHTML = ''; if (name !== 'create') CREATOR.close(); easel = null; if (name !== 'stages') MAP.close(); size(); };
 const size = () => { if (MAP.on) return MAP.size(); const was = scene.W + '.' + scene.H; scene.resize(); if (was !== scene.W + '.' + scene.H && started) scene.draw(); /* a new size wipes the picture: it is painted again before anyone sees it empty */ CREATOR.draw(); };
 const biome = b => { SLAB.wear(b); app.dataset.biome = $('#sheet').dataset.biome = b; AUDIO.biome(b); };
 /* twelve-pixel icons, one letter per colour */
@@ -159,6 +159,8 @@ const wanted = b => { const B = SIM.bounties(M, today()); if (!B) return ''; con
 
 /* ---------- title ---------- */
 /* the line the title plays: the player's own, from its last album or its last winner; before there is one, Tufflet's. It ends in something that might yet be, never the same twice running */
+/* who won for you, the newest first, each name once */
+const kin9 = () => { const L = []; for (const r of [...(M.room?.r || [])]) if (r.w && r.g?.parts && !L.some(q => q.name === r.n)) L.push({ name: r.n, G: { ...JSON.parse(JSON.stringify(r.g)), news: false } }); return L.slice(0, 4).map(q => q.G); };
 let dreamt = -1; const ancestry = () => {
   const c = o => JSON.parse(JSON.stringify(o)), sized = (G, n) => { G.traits = { ...G.traits, size: n }; G.fit = n; return G; }, plain = G => sized({ ...c(G), show: {}, perks: {}, form: [], mut: [], last: undefined, lead: undefined, news: false, armor: 0, toxin: 0, traits: {} }, 2);
   let L = (A?.steps || []).filter(q => q.G?.parts).map(q => c(q.G)); if (L.length < 2) { const w = (M.room?.r || []).filter(q => q.w && q.g?.parts).at(-1)?.g; L = w ? [plain(w), c(w)] : [L[0] || plain(CREATOR.genome(S?.tut || !D ? CREATOR.fresh(FOUNDERS[0]) : D))]; }

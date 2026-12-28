@@ -32,6 +32,7 @@ No build step: open `darwins-room/index.html`.
 | `tools/acts.js` | Film strips of the four actions in any land, on a virtual clock: `node tools/acts.js outdir city feed,hide want=all` shows every course |
 | `tools/strike.js` | One strike as a film strip, beaten or lost: `node tools/strike.js outdir forest beaten,lost pop=34` |
 | `tools/perf.js` | How smooth it runs on a slowed-down machine: frame times, longest stalls, finger to first movement, memory. `why=1` names the parts of the worst frames, `root=dir` measures another copy |
+| `tools/fit.js` | Every page and question as a contact sheet, with the longest names and numbers, and a list of all writing that touches, is cut or leaves its button |
 | `tools/lag.js` | Whole runs through the real interface, in processor time, so a busy desktop does not spoil it: every stretch of work that would make a phone stumble, and memory over several runs. `why=20` says what the longest are made of |
 | `tools/ending.js` | The end of the grand last stage as a strip of whole screens: `node tools/ending.js out.png pages=1` |
 | `tools/pall.js` | The hard time: stills of its steps, and the day as a strip: `node tools/pall.js outdir forest steps=1,4,7 ends=larder,trait,lost` |

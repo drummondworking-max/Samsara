@@ -253,7 +253,6 @@ const GUIDE = [
   ['Learned the hard way', 'Each time you lose a stage, hunters and parasites take 12% less of the next ones to try it, up to five times. A win there starts the count again. Not in deep time or the daily run.'],
   ['First turns', 'The first pack of a run can be met: the best answer to it costs a tenth of you at most. In the first six turns hunters take at most a third of your herd in one turn, and at most a fifth if you hide.'],
   ['One leads to the next', 'On II and III each action prepares one other, and its button says <b>fresh</b>: Breed after Feed and Hide after Breed raise 80% more young, Feed after Roam gathers 60% more, Roam after Hide brings evolution ×3.'],
-  ['Rested for a strike', 'On II and III the right answer to a pack costs a tenth less if you spent the turn before in Hide or on Roam.'],
   ['Too much to keep', 'On II and III food for more than five turns does not keep: half of what lies above that spoils each turn. The buttons count it in.'],
   ['Variety pays', 'An action works 15% less well the second turn in a row, 30% the third, 45% from the fourth. Hide then feeds less, Breed raises fewer, Feed gathers less, Roam teaches less.'],
   ['Worn out', 'An action that fills over two in five of your last ten turns or so wears further. This builds up over 12 turns, is milder on stage I, and waits until you know all four actions.'],

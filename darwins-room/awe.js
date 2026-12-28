@@ -42,5 +42,7 @@ function back(S, A, G, cam, lights) {
 /* an apex hunter comes in larger than life, and goes back to its own size once it has been seen */
 function king(S, a) { a.huge = 1.6; S.after(4.2, () => [1.4, 1.2, 0].forEach((z, i) => S.after(i * .14, () => { a.huge = z; }))); }
 const thud = (S, x, side) => { if (S.calm || S.soft) return; S.gust9 = { t: S.t, v: .8, s: side }; };
-globalThis.AWE = { king, thud, tick, part, lean: gust, swell, back, reset(S) { S.awe = 0; S.left9 = S.gust9 = S.sea9 = null; } };
+/* on a low stage the sky ends behind the boxes at the top: what flies there flies lower, so that its face is seen */
+const low = S => { const y = round(60 / S.css) + 66; return S.star9?.id !== 'mountain' || S.hz >= y ? S : Object.create(S, { hz: { value: y } }); };
+globalThis.AWE = { low, king, thud, tick, part, lean: gust, swell, back, reset(S) { S.awe = 0; S.left9 = S.gust9 = S.sea9 = null; } };
 })();

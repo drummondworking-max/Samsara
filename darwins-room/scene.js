@@ -207,7 +207,7 @@ class Scene {
         [.22, yield* this.layer((A, N, w) => this.ridge(A, N, w, { y: hz - 6, amp: 78, f: .02, seed: 52, col: '#4a5480', hi: '#8088b0', depth: .56, snow: .5 }))],
         [.5, yield* this.layer(function* (A, N, w) { row(A, N, w, 'pine', ['#54445c', '#2f6a68', '#eef6ff'], 10 * k, hz + 3, .5, .42, 5); yield* me.ridge(A, N, w, { y: hz + 4, amp: 10, f: .04, seed: 9, col: '#a8b8dc', hi: '#f0f6ff', depth: .34, to: hz + 14 }); })]);
     }
-    yield; yield* LANDS.dress(this, L, age); yield; if (b !== 'city') for (const [, l] of L) l.m = this.shade(l.a); if (!this.aeon && this.tier > 1 && LANDS.WILD[b]) { L.unshift([.05, yield* LANDS.wild(this)]); if (this.city) this.city.far = 1; yield; } if (this.aeon) { L.unshift([.05, LANDS.deep(this, this.aeon)]); if (this.city) this.city.far = 1; yield; } // nearer hills put out the lights behind them
+    yield; yield* LANDS.dress(this, L, age); yield; if (this.tier === 1 && !this.aeon) LANDS.second(this, L); if (b !== 'city') for (const [, l] of L) l.m = this.shade(l.a); if (!this.aeon && this.tier > 1 && LANDS.WILD[b]) { L.unshift([.05, yield* LANDS.wild(this)]); if (this.city) this.city.far = 1; yield; } if (this.aeon) { L.unshift([.05, LANDS.deep(this, this.aeon)]); if (this.city) this.city.far = 1; yield; } // nearer hills put out the lights behind them
     L.push([1, yield* this.layer((A, N, w) => this.ground(A, N, w))]);
     yield; /* framing trees, near the lens */
     const F = { forest: ['tree', ['#6a4a48', '#4f9a50', '#a8cc58'], 1.75], city: ['tree', ['#5a4a58', '#5a8a50', '#b0b858'], 1.5], desert: ['saguaro', ['#5a4a40', '#4f9070', '#ff7a90'], 1.6], beach: ['palm', ['#a87a58', '#4ca458', '#c87840'], 1.95], mountain: ['pine', ['#5c4458', '#2f7068', '#f2f8ff'], 1.55] }[b];

@@ -281,5 +281,14 @@ function* bet(id, G, n, put) { /* the place first, then one animal a step */
   }
   return c;
 }
-globalThis.LANDS = { bet, LEAF, deep, wild, WILD, tale, shrine, SHRINE, AIR, dress: (S, L, age) => ({ forest, desert, beach, mountain })[S.biome]?.(S, L, age) || [], comet, lighthouse, garland, shafts };
+/* stage II by night: its landmark wakes. The wheel turns its lamps on, the cat opens its eyes, a light goes round in the wreck */
+function second(S, L) {
+  const { W, H, hz, biome: b } = S, at = b === 'city' ? L.findIndex(l => l[0] === .4) : b === 'desert' ? L.findIndex(l => l[0] === .36) : b === 'beach' ? 1 : -1, l = L[at]?.[1]; if (!l) return; const was = l.life, dot = (G, c, x, y, w, h) => { G.fillStyle = c; G.fillRect(round(x / 2) * 2, round(y / 2) * 2, w, h); };
+  l.life = (Q, A, N, G, x0) => { was?.(Q, A, N, G, x0); const n = Q.night || 0, t = Q.calm ? 0 : Q.t; if (n < .35 || Q.city?.dead > .5) return; G.globalAlpha = min(1, n * 1.3);
+    if (b === 'city') { const V = H / 240, X = x0 + 20 + W * .485, Y = hz + 7 - 41 * V, R = 28 * V, C = ['#ff5a6a', '#ffd050', '#4ae0c0', '#ff90c0', '#7aa0ff'], f = floor(t * 3); for (let i = 0; i < 30; i++) { const a = i / 30 * TAU; dot(G, (i + f) % 3 ? C[(i / 3 | 0) % 5] : '#fff8e0', X + cos(a) * R, Y + sin(a) * R, 2, 2); } for (let i = 0; i < 12; i++) { const a = i / 12 * TAU + .13; for (let j = 1; j < 5; j++) dot(G, (j + f + i) % 4 ? '#7a5a9c' : '#ffe8a0', X + cos(a) * R * j / 5.4, Y + sin(a) * R * j / 5.4, 2, 2); } dot(G, '#ffe08a', X - 3, Y - 3, 6, 6); }
+    else if (b === 'desert') { const V = H / 300, B = hz + 8, X = x0 + round(20 + W * .47), open = t % 7 < .18 ? 0 : 1, look = round(sin(t * .35) * 2 * V); for (const d of [-1, 1]) { const x = X + d * 10 * V, y = B - 49 * V; dot(G, '#1a6a78', x - 7 * V, y - 3, 14 * V, open ? 8 : 2); if (open) { dot(G, '#5affe4', x - 5 * V, y - 3, 10 * V, 6); dot(G, '#08202c', x - 1 + look, y - 3, 2, 6); } } for (let i = 0; i < 5; i++) dot(G, '#3ab8b0', X + (i - 2) * 6 * V, B - (65 - abs(i - 2) * 1.5) * V, 2, 2); }
+    else { const V = H / 285 * 2.05, X = x0 + 20 + W * .37, Y = hz - 2, f = floor(t * 6) % 3, u = Q.calm ? .5 : .5 + .5 * sin(t * .4); for (const [x, y] of [[-13, 8], [-8, 6.5], [-3, 6], [2, 6], [7, 6.5], [12, 8]]) { const k = 1 - min(1, abs((u - .5) * 26 - x) / 12); dot(G, k > .5 ? '#f0ffe0' : k > .1 ? '#7affb8' : '#3cc890', X + x * V, Y - y * V, 4, 4); } /* and a cold flame stands on the mast */ const mx = X + 6 * V, my = Y - 27 * V; for (let y = 0; y < 20 * V; y += 2) for (let x = -2; x < 10; x += 2) if ((x + y) % 4 === 0) dot(G, '#1c6a58', X + x * V * .7 + y * .2, Y - 8 * V - y, 2, 2); dot(G, '#2a9a7c', mx - 4, my - 6, 10, 8); dot(G, '#6affc0', mx - 2, my - 8 - f, 6, 10); dot(G, '#f0fff0', mx, my - 4, 2, 6); }
+    G.globalAlpha = 1; };
+}
+globalThis.LANDS = { second, bet, LEAF, deep, wild, WILD, tale, shrine, SHRINE, AIR, dress: (S, L, age) => ({ forest, desert, beach, mountain })[S.biome]?.(S, L, age) || [], comet, lighthouse, garland, shafts };
 })();

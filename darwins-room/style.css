@@ -620,3 +620,4 @@ u.up,u.dn{display:inline-block;width:0;height:0;border:6px solid transparent;mar
 @media(max-height:680px) and (max-aspect-ratio:1/1){#chal:empty{display:none}}
 /* a great animal is announced below its own silhouette */
 .ban.far9{top:auto!important;bottom:0;display:flex;align-items:baseline;justify-content:center;gap:12px;padding:5px 14px 7px}.ban.far9 b{font-size:min(32px,8vw)}
+.help9 .late{background:#28305c;box-shadow:0 0 0 2px #120c22,inset 0 3px 0 #6a7ad8,inset 0 -3px 0 #1b2044}

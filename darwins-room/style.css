@@ -22,6 +22,8 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid
 [data-screen=title] #stage{flex:1 1 60dvh}[data-screen=title] #panel{flex:0 0 auto}
 [data-screen=stages] #stage{flex-basis:53dvh}@media(min-height:800px){[data-screen=stages] #stage{flex-basis:58dvh}}@media(max-height:700px){[data-screen=stages] #stage{flex-basis:50dvh}}[data-screen=end] #stage{flex-basis:42dvh}
 #wipe{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated;z-index:9;pointer-events:none}
+/* steps on the shut curtain, for a phone that needs longer than a blink; they run while the page itself is busy */
+#paws{position:fixed;inset:0;z-index:10;display:flex;gap:16px;align-items:center;justify-content:center;pointer-events:none}#paws i{width:12px;height:12px;background:var(--gold);opacity:0;animation:paws .72s calc(.22s + var(--k,0)*.16s) steps(2,jump-none) infinite}#paws i:nth-child(2){--k:1}#paws i:nth-child(3){--k:2}@keyframes paws{0%{opacity:1}70%,100%{opacity:0}}
 .px-i{image-rendering:pixelated;display:block;flex:none}.mid{text-align:center}
 [data-screen=create] #stage{flex-basis:47.5dvh}
 

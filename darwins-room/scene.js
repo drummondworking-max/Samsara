@@ -500,6 +500,14 @@ class Scene {
       else if (why === 'toxin') { v.st = 'idle'; v.wait = 1.6; v.one = act(V && this.tail(V) === 'sting' ? 'sting' : 'spit'); this.sicken(a, v.kind === 'you'); }
       else { v.one = null; this.puff(v, GROUND[this.biome].d, 8); if (v.perch) { a.hop = .6; this.mark(a, 'ask', 1); this.say(v, 'Out of reach'); } else { if (v.fly) v.liftTo = 34; this.go(v, q[0], q[1], .7, 'idle'); if (v.kind === 'you') this.say(v, why === 'fly' ? 'Flew off' : why === 'fast' ? 'Outran it' : 'Escaped'); } if (mine) this.onSound('miss'); }
     }
+    if (a.kind !== 'you') for (const t of [1.7, 3]) this.after(t, () => this.stepoff(a)); /* once more if it was busy the first time */
+  }
+  /* a hunter that has had its try does not stay in front of the lead */
+  stepoff(a) {
+    const l = this.herd()[0]; if (!l || l === a || a.dead || a.gone || a.nap || a.perch || a.busy || a.target || !/^(idle|eat)$/.test(a.st)) return;
+    const w = ((a.hw || 26) + (l.hw || 24)) * .95 / this.W, X0 = l.st === 'go' ? l.tx : l.x, D0 = l.st === 'go' ? l.td : l.d; if (Math.abs(a.x - X0) > w || a.d < D0 - .45) return;
+    const m = Math.max(.12, ((a.hw || 26) + 4) / this.W); let q, bs = 1e9; for (let i = 0; i <= 8; i++) for (const o of [0, .16, .32]) { const X = m + (1 - 2 * m) * i / 8, D = clamp(D0 - o, .1, .9), n = Math.max(0, w - Math.abs(X - X0)) * 12 + this.snag(a, X, D) * 2 + Math.abs(X - a.x) + ((X - X0) * (a.x - X0) < 0 ? .5 : 0); if (n < bs) { bs = n; q = [X, D]; } }
+    if (Math.hypot(q[0] - a.x, q[1] - a.d) > .08) this.go(a, q[0], q[1], .34, 'idle', () => { a.dir = l.x > a.x ? 0 : 4; a.wait = Math.max(a.wait || 0, 2); });
   }
   sicken(a, tell) { if (a.dead) return; a.one = { k: 'hurt', t: 0, T: .45 }; a.kick = (a.dir > 2 && a.dir < 6 ? 1 : -1) * 70; a.st = 'idle'; a.wait = 1.4; const [x, y] = this.pos(a); for (let i = 0; i < 18; i++) this.bit(x + (Math.random() - .5) * 18, y - 12 - Math.random() * 12, (Math.random() - .5) * 40, -24 - Math.random() * 40, i % 3 ? '#a8f04a' : '#c060e0', y + 2, 1.1, i % 2); if (tell || a.kind === 'you') { this.onSound('venom'); this.say(a, a.kind === 'you' ? 'It was poisonous' : 'Poisoned'); } }
   /* up the big tree, out of reach */

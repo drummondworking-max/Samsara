@@ -31,6 +31,7 @@ const NOTES = {
   'Lamp moth': 'Has loved one lamp all its life. The lamp has said nothing.',
   'Drain roach': 'Will outlive us all, and has already chosen the furniture.',
   Statuedove: 'So still that a second pigeon had already sat on it.',
+  Hydrangutan: 'I asked it the way to the zoo. It offered me a shower.',
   Pineapigeon: 'Prickly outside, sweet within, and on my window sill at five.',
   'Signal fox': 'Its tail showed green. I crossed. I should not have crossed.',
   'Mattress bug': 'We have been sharing a bed. Only one of us was told.',

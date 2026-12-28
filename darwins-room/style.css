@@ -622,3 +622,4 @@ u.up,u.dn{display:inline-block;width:0;height:0;border:6px solid transparent;mar
 .ban.far9{top:auto!important;bottom:0}.ban.far8{top:calc(62px + env(safe-area-inset-top))!important}.ban:is(.far8,.far9){display:flex;align-items:baseline;justify-content:center;gap:12px;padding:5px 14px 7px}.ban:is(.far8,.far9) b{font-size:min(32px,8vw)}
 .help9 .late{background:#28305c;box-shadow:0 0 0 2px #120c22,inset 0 3px 0 #6a7ad8,inset 0 -3px 0 #1b2044}
 @media(max-width:380px){.chip.store{flex:1 0 116px}.chip.store b{flex:none}.chip.store .pips{min-width:20px}}
+.cut9 .more9{display:none}

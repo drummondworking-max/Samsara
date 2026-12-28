@@ -266,6 +266,7 @@ const M = {
   corncobra: S('Corncobra', 'carn', 5, { size: 5, speed: 5, sense: 4, bite: 5, toxin: 3, heat: 4, stealth: 2 }, g('cobra', 'fang', 'hunter', 'hood', 'none', 'none', 'cob', 'whip', ['#ffd83c', '#fff4b0', '#c06a1c'], 0, { ears: { s: 1.15 } }), { mix: 'Corn × cobra' }),
   coralligator: S('Coralligator', 'carn', 3, { size: 9, speed: 3, sense: 4, bite: 8, armor: 6, heat: 3 }, g('croc', 'jaws', 'hunter', 'none', 'paw', 'none', 'coral', 'whip', ['#2c9a92', '#d8f0b8', '#1c5a6a'], 0, { tail: { s: .8 }, eyes: { v: -.6, s: 1.5 } }, { feat: 'reef', big: 1.36, leg: 4, n: [[-10, 0, 6], [-4, -1, 8], [3, -1, 7.6], [8, -2, 5], [11, -5, 4.4]] }), { mix: 'Coral × alligator', apex: 1 }),
   strawbeary: S('Strawbeary', 'omni', 7, { size: 5, speed: 4, sense: 5, bite: 5, armor: 2, stealth: 1, cold: 4 }, g('hunch', 'mixed', 'bead', 'nub', 'paw', 'claw', 'hide', 'stub', ['#b8744a', '#ffe0bc', '#6a3a28'], 0, 0, { feat: 'strawb' }), { mix: 'Strawberry × bear' }),
+  hydrangutan: S('Hydrangutan', 'herb', 12, { size: 3, speed: 3, armor: 6, sense: 2, gut: 2, bite: 2, fert: 2 }, g('ape', 'none', 'bead', 'none', 'paw', 'none', 'hide', 'none', ['#ee8238', '#ffe2b0', '#7a3018'], 0, { eyes: { x: 2.2 } }, { feat: 'hydrant' }), { mix: 'Hydrant × orangutan' }),
   pineapigeon: S('Pineapigeon', 'herb', 12, { size: 3, speed: 3, armor: 6, sense: 2, gut: 2, bite: 2, fert: 2 }, g('dove', 'beak', 'bead', 'none', 'web', 'wing', 'scale', 'fan', ['#f2c23c', '#fff0a0', '#b0702a'], 0, { tail: { s: .8 }, arms: { s: .95, v: 0 }, mouth: { s: .8 } }, { feat: 'pine' }), { mix: 'Pineapple × pigeon' }),
   coconoon: S('Coconoon', 'omni', 7, { size: 4, speed: 3, sense: 4, bite: 3, armor: 6, detox: 2 }, g('puff', 'mixed', 'bead', 'nub', 'paw', 'fore', 'hide', 'brush', ['#c8a27a', '#fff6e6', '#38221e'], 'bandit', { tail: { s: .7 }, ears: { s: .9 } }, { feat: 'shell' }), { mix: 'Coconut × raccoon', raid: 1 }),
   bananape: S('Bananape', 'omni', 6, { size: 6, speed: 4, sense: 4, bite: 5, gut: 3, armor: 2 }, g('ape', 'none', 'bead', 'none', 'paw', 'none', 'hide', 'none', ['#7a4c30', '#f0c898', '#3c2420'], 0, { eyes: { x: 2.2 } }, { feat: 'peel' }), { mix: 'Banana × ape' }),
@@ -296,7 +297,7 @@ const BIOMES = {
       M.toadstool,
       S('Bramblebuck', 'herb', 12, { size: 5, speed: 3, sense: 3, armor: 2, gut: 2, bite: 2 }, g('lope', 'molar', 'bead', 'antler', 'hoof', 'fore', 'fur', 'stub', ['#a8623a', '#efd2a4', '#5a3a24'], 'spot', { ears: { s: 1.15 } }, { feat: 'bramble' })),
       S('Duskfang', 'carn', 10, { size: 4, speed: 3, sense: 3, bite: 3, stealth: 2 }, g('slink', 'fang', 'hunter', 'tall', 'paw', 'fore', 'fur', 'none', ['#5a4478', '#f0dcd0', '#2e2248'], 0, 0, { feat: 'dusk', leg: 6 }), { mix: 'Maple leaf × fox' }),
-      S('Needlegnat', 'para', 21, { bite: 2, speed: 2, fert: 3 }, { bug: 'gnat', kin: 'gnat', c: ['#8a3a4a', '#e87a7a', '#3a1420'] }),
+      S('Needlegnat', 'para', 21, { bite: 2, speed: 2, fert: 3 }, { bug: 'gnat', kin: 'gnat', c: ['#6a4a8a', '#e87a7a', '#3a1c40'] }, { mix: 'Needle × gnat' }),
     ],
     alt: [
       { for: 'Toadstool', ...S('Conkerhog', 'herb', 14, { size: 3, speed: 2, armor: 6, gut: 3, fert: 3, sense: 1, bite: 1 }, g('puff', 'molar', 'bead', 'nub', 'paw', 'fore', 'hide', 'none', ['#8a4426', '#f0cf9c', '#5a2818'], 0, 0, { feat: 'conker' }), { mix: 'Horse chestnut × hedgehog', when: 'night' }) },
@@ -321,20 +322,21 @@ const BIOMES = {
       S('Lamp moth', 'bug', 50, { speed: 3, fert: 3 }, { bug: 'moth', kin: 'lamp', c: ['#b89ae0', '#fff0ff', '#6a4a8a'] }, { helps: 1 }),
       S('Drain roach', 'bug', 45, { armor: 4, speed: 1, fert: 3 }, { bug: 'beetle', kin: 'roach', c: ['#a0522c', '#d89058', '#3a1a18'] }, { mix: 'Rat × cockroach' }),
       S('Statuedove', 'herb', 20, { size: 2, speed: 5, sense: 3, fert: 3, gut: 2, bite: 1 }, g('dove', 'beak', 'bead', 'none', 'web', 'wing', 'hide', 'fan', ['#5cb098', '#a8e0c8', '#2f7468'], 0, { tail: { s: .72 }, arms: { s: .78 }, mouth: { s: .72 } }, { feat: 'statue', leg: 11 })),
-      M.pineapigeon,
+      M.hydrangutan,
       S('Signal fox', 'carn', 8, { size: 3, speed: 4, sense: 4, bite: 3, stealth: 3 }, g('slink', 'fang', 'hunter', 'tall', 'paw', 'fore', 'fur', 'signal', ['#e07a3c', '#fff2e2', '#3a2438'], 'socks', { tail: { s: 1.15 }, ears: { s: 1.15 } }, { leg: 6 }), { mix: 'Traffic light × fox' }),
       S('Mattress bug', 'para', 21, { bite: 3, stealth: 2, fert: 3 }, { bug: 'gnat', kin: 'mattress', c: ['#c86a5a', '#fff0e8', '#4a1a28'] }),
     ],
     alt: [
       { for: 'Statuedove', ...S('Crumbdove', 'herb', 22, { size: 2, speed: 5, sense: 2, fert: 4, gut: 3, bite: 1 }, g('dove', 'beak', 'bead', 'none', 'web', 'wing', 'hide', 'fan', ['#9a8a9c', '#e4d8e0', '#5c4e66'], 0, { tail: { s: .72 }, arms: { s: .78 }, mouth: { s: .72 } }, { feat: 'toast' }), { mix: 'Toast × pigeon', when: 'day' }) },
+      { for: 'Hydrangutan', ...M.pineapigeon },
       { for: 'Signal fox', ...S('Brollybat', 'carn', 8, { size: 3, speed: 5, sense: 5, bite: 3, stealth: 2 }, g('puff', 'fang', 'wide', 'tall', 'paw', 'none', 'fur', 'none', ['#5a4a78', '#d8c8e4', '#34284c'], 0, 0, { feat: 'brolly' }), { mix: 'Umbrella × bat', when: 'night' }) },
-      { for: 'Bin bandit', ...S('Potholer', 'omni', 7, { size: 4, speed: 2, sense: 1, bite: 5, armor: 4, stealth: 3, gut: 2 }, g('puff', 'none', 'bead', 'none', 'paw', 'spade', 'fur', 'none', ['#5a5470', '#e8b8a8', '#ff8a2a'], 'belt', 0, { feat: 'drill' }), { mix: 'Drill × mole', when: 'day' }) },
+      { for: 'The Commuter', ...S('Potholer', 'omni', 7, { size: 4, speed: 2, sense: 1, bite: 5, armor: 4, stealth: 3, gut: 2 }, g('puff', 'none', 'bead', 'none', 'paw', 'spade', 'fur', 'none', ['#5a5470', '#e8b8a8', '#ff8a2a'], 'belt', 0, { feat: 'drill' }), { mix: 'Drill × mole', when: 'day' }) },
       { for: 'Lampcap', ...S('Kerbthistle', 'plant', 60, { armor: 1, toxin: 2, fert: 2 }, { plant: 'kerb', c: ['#5a8a4a', '#a8c860', '#f070b8'] }) },
     ],
     arrive: [
       [0.2, S('Bin bandit', 'omni', 8, { size: 3, speed: 3, sense: 4, bite: 3, detox: 4, stealth: 3, gut: 1 }, g('puff', 'mixed', 'bead', 'nub', 'paw', 'fore', 'fur', 'brush', ['#8c8ca4', '#f0f0f4', '#2a2638'], 'bandit', { tail: { s: 1.3 }, ears: { s: 1.2 } }, { feat: 'bin' }), { raid: 1 }), M.coconoon],
       [0.4, S('The Commuter', 'omni', 6, { size: 5, speed: 4, sense: 6, bite: 4, stealth: 4, detox: 2 }, g('stack', 'mixed', 'bead', 'none', 'paw', 'none', 'hide', 'none', ['#8c8ca4', '#f0f0f4', '#2a2638'], 'bandit', 0, { feat: 'coat' }), { raid: 1 }), M.bananape],
-      [0.58, S('Underpass king', 'carn', 3, { size: 9, speed: 3, sense: 5, bite: 7, armor: 4 }, g('ape', 'none', 'hunter', 'none', 'paw', 'none', 'hide', 'none', ['#46426c', '#d0a890', '#262040'], 0, { eyes: { x: 2.2 } }, { feat: 'crown' }), { apex: 1 }), M.taxigator],
+      [0.58, S('Underpass king', 'carn', 3, { size: 9, speed: 3, sense: 5, bite: 7, armor: 4 }, g('ape', 'none', 'hunter', 'none', 'paw', 'none', 'hide', 'none', ['#46426c', '#a8a6cc', '#262040'], 0, { eyes: { x: 2.2 } }, { feat: 'crown' }), { apex: 1 }), M.taxigator],
     ],
   },
   desert: { trees: 1.5,
@@ -377,7 +379,7 @@ const BIOMES = {
       S('Pebbleback', 'herb', 14, { size: 4, armor: 6, gut: 2, bite: 2, heat: 1, detox: 1 }, g('puff', 'beak', 'bead', 'none', 'web', 'fore', 'hide', 'stub', ['#4aa6a2', '#f0e8c0', '#2a5a70'], 0, 0, { feat: 'cairn' })),
       M.jellyhart,
       S('Reef stoat', 'carn', 9, { size: 3, speed: 4, sense: 4, bite: 3, stealth: 3, detox: 1 }, g('slink', 'fang', 'bead', 'nub', 'paw', 'fore', 'fur', 'brush', ['#8a5444', '#ffe8c8', '#3a2030'], 0, 0, { feat: 'starfish', leg: 5 }), { mix: 'Starfish × stoat' }),
-      S('Kelp louse', 'para', 23, { bite: 3, armor: 1, fert: 3 }, { bug: 'gnat', kin: 'louse', c: ['#6a5a30', '#c8c070', '#2a2410'] }),
+      S('Kelp louse', 'para', 23, { bite: 3, armor: 1, fert: 3 }, { bug: 'gnat', kin: 'louse', c: ['#e8b048', '#4aa860', '#4a3010'] }, { mix: 'Kelp × louse' }),
     ],
     alt: [
       { for: 'Pebbleback', ...S('Cloudcalf', 'herb', 13, { size: 5, speed: 2, armor: 4, gut: 3, fert: 2, cold: 2, bite: 1 }, g('puff', 'molar', 'bead', 'none', 'paw', 'none', 'hide', 'none', ['#4a86c8', '#e4f2ff', '#2c5488'], 0, 0, { feat: 'cloud', leg: 2.4 }), { mix: 'Cloud × whale', when: 'day' }) },
@@ -404,7 +406,7 @@ const BIOMES = {
       S('Pikling', 'herb', 20, { size: 1, speed: 3, sense: 4, fert: 3, stealth: 2, cold: 4, gut: 2, bite: 2 }, g('puff', 'molar', 'bead', 'nub', 'paw', 'fore', 'fur', 'stub', ['#a08e96', '#fff8f0', '#6a5a68'], 0, 0, { feat: 'hay' }), { mix: 'Haystack × pika' }),
       M.ramshell,
       S('Whitefoot', 'carn', 7, { size: 4, speed: 4, sense: 4, bite: 4, stealth: 4, cold: 5 }, g('lope', 'fang', 'hunter', 'tall', 'paw', 'claw', 'fur', 'brush', ['#e4ecfa', '#ffffff', '#7c8cc0'], 0, 0, { feat: 'boots', leg: 10 }), { mix: 'Snow boots × arctic fox' }),
-      S('Chill mite', 'para', 17, { bite: 3, stealth: 1, fert: 2, cold: 4 }, { bug: 'gnat', kin: 'mite', c: ['#5a88b8', '#c0f0ff', '#1a3048'] }),
+      S('Chill mite', 'para', 17, { bite: 3, stealth: 1, fert: 2, cold: 4 }, { bug: 'gnat', kin: 'mite', c: ['#74c4f4', '#b8ecff', '#2a5088'] }, { mix: 'Ice cube × mite' }),
     ],
     alt: [
       { for: 'Pikling', ...S('Marmitten', 'herb', 18, { size: 3, speed: 2, sense: 4, fert: 3, armor: 1, cold: 6, gut: 2, bite: 1 }, g('puff', 'molar', 'bead', 'nub', 'paw', 'none', 'hide', 'stub', ['#b07c4c', '#ffe6c0', '#6a4428'], 0, 0, { feat: 'mitten' }), { mix: 'Mitten × marmot', when: 'day' }) },
@@ -445,7 +447,7 @@ const TIERS = [
   { name: 'II',  turns: 40, evo: 1.3,  boost: 1, harsh: 1, press: 1, start: 14 },
   { name: 'III', turns: 48, evo: 1.6,  boost: 2, harsh: 2, press: 1.45, start: 14 },
 ];
-const WHEN = {'Lamp moth': 'night', 'Drain roach': 'night', 'Statuedove': 'day', 'Pineapigeon': 'day', 'Signal fox': 'night', 'Bin bandit': 'night', 'Coconoon': 'night', 'The Commuter': 'day', 'Bananape': 'day', 'Taxigator': 'night', 'Gilt moth': 'night', 'Rotweevil': 'day', 'Bramblebuck': 'day', 'Duskfang': 'night', 'Snufflemaw': 'day', 'Gloamwing': 'night', 'Briar King': 'day', 'Ember locust': 'day', 'Glass scarab': 'night', 'Dune jerrit': 'night', 'Sandwhip': 'night', 'Kettle skink': 'day', 'Sunstalker': 'day', 'Mirage wyrm': 'day', 'Foamfly': 'day', 'Sandhopper': 'night', 'Pebbleback': 'day', 'Reef stoat': 'night', 'Gull warden': 'day', 'Brinejaw': 'night', 'Drowned queen': 'night', 'Frostmidge': 'day', 'Pikling': 'day', 'Whitefoot': 'night', 'Raven duke': 'day', 'Talus wolf': 'night', 'Avalanche': 'day', 'Toadstool': 'night', 'Crabapple': 'day', 'Lunawolf': 'night', 'Pavobear': 'day', 'Sunflowl': 'day', 'Scorvulture': 'day', 'Jellyhart': 'night', 'Lobstrich': 'day', 'Kraquila': 'day', 'Ramshell': 'day', 'Pinegolin': 'night', 'Mantoth': 'day'};
+const WHEN = {'Lamp moth': 'night', 'Drain roach': 'night', 'Statuedove': 'day', 'Pineapigeon': 'day', 'Hydrangutan': 'day', 'Signal fox': 'night', 'Bin bandit': 'night', 'Coconoon': 'night', 'The Commuter': 'day', 'Bananape': 'day', 'Taxigator': 'night', 'Gilt moth': 'night', 'Rotweevil': 'day', 'Bramblebuck': 'day', 'Duskfang': 'night', 'Snufflemaw': 'day', 'Gloamwing': 'night', 'Briar King': 'day', 'Ember locust': 'day', 'Glass scarab': 'night', 'Dune jerrit': 'night', 'Sandwhip': 'night', 'Kettle skink': 'day', 'Sunstalker': 'day', 'Mirage wyrm': 'day', 'Foamfly': 'day', 'Sandhopper': 'night', 'Pebbleback': 'day', 'Reef stoat': 'night', 'Gull warden': 'day', 'Brinejaw': 'night', 'Drowned queen': 'night', 'Frostmidge': 'day', 'Pikling': 'day', 'Whitefoot': 'night', 'Raven duke': 'day', 'Talus wolf': 'night', 'Avalanche': 'day', 'Toadstool': 'night', 'Crabapple': 'day', 'Lunawolf': 'night', 'Pavobear': 'day', 'Sunflowl': 'day', 'Scorvulture': 'day', 'Jellyhart': 'night', 'Lobstrich': 'day', 'Kraquila': 'day', 'Ramshell': 'day', 'Pinegolin': 'night', 'Mantoth': 'day'};
 for (const b of ORDER) BIOMES[b].alt = (BIOMES[b].alt || []).map(a => a.sp ? { ...a.sp, for: a.for } : a); // stand-ins read like any other native, plus who they stand in for
 for (const d of [...Object.values(M), ...ORDER.flatMap(b => [...BIOMES[b].start, ...(BIOMES[b].alt || []), ...BIOMES[b].arrive.flatMap(a => a.slice(1))])]) if (WHEN[d.name]) d.when = WHEN[d.name];
 globalThis.DATA = { GIFT_MORE, GIFTS, GIFT_COATS, WAS, clash, budget, spent, TRAITS, PARTS, SLOTS, FOUNDERS, COATS, WEARS, DIETS, PERKS, RARITY, ACTIONS, BIOMES, ORDER, STARS, WEATHER, PHASES, TIERS, CHIMERAS: M, EVENTS };

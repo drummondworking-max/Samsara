@@ -1,9 +1,10 @@
 /* Darwin's Room: the flag and the morning behind it. It is a speck on the ridge three turns before the end, larger at each turn, and close by on the last.
      FLAG.night(scene)            what is left of the herd stands together under it; round about, eyes. Returns the seconds until the results
      FLAG.back(scene, A, N, list, lights, cam, G)   the flag and the light, behind the animals
-     FLAG.front(scene, G)         the eyes, in front of the dark */
+     FLAG.front(scene, G)         the eyes, in front of the dark, and the line of those who came before, in the stars (scene.kin: their bodies, oldest first)
+     FLAG.dawn(scene)             when the sun comes up: a longer line, a longer night */
 (() => {
-const { round, sin, cos, min, max, PI, floor } = Math, cl = (v, a = 0, b = 1) => min(b, max(a, v)), hash = (a, b) => { const v = sin(a * 127.1 + b * 311.7) * 43758.5453; return v - floor(v); };
+const { round, ceil, sin, cos, min, max, PI, floor } = Math, cl = (v, a = 0, b = 1) => min(b, max(a, v)), hash = (a, b) => { const v = sin(a * 127.1 + b * 311.7) * 43758.5453; return v - floor(v); };
 const DAWN = 1.2, END = 4.2; /* seconds */
 /* a pole and a cloth, z pixels to each: k 0 hangs, 1 flies */
 const cloth = (z, k, f) => { const W = 21, H = 32, a = ART.canvas(W * z, H * z), n = ART.canvas(W * z, H * z), s = ART.canvas(W * z, H * z), g = a.getContext('2d'), m = n.getContext('2d'), h = s.getContext('2d'), P = [];
@@ -17,23 +18,32 @@ const cloth = (z, k, f) => { const W = 21, H = 32, a = ART.canvas(W * z, H * z),
 const fan = (W, H) => { const c = ART.canvas(W, H), g = c.getContext('2d'), X = W / 2, B = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]; for (let y = 0; y < H; y += 2) for (let x = 0; x < W; x += 2) { const dx = x - X, dy = H - y, r = Math.hypot(dx, dy), a = Math.atan2(dy, dx) / PI * 11; if (floor(a) & 1 || a > 11) continue; const v = .52 - r / max(W * .72, H * 1.3) * .5; if (v > (B[(x >> 1 & 3) + (y >> 1 & 3) * 4] + .5) / 16) { g.fillStyle = r < H * .45 ? '#fff2b8' : '#ffd884'; g.fillRect(x, y, 2, 2); } } return c; };
 /* where they stand round the flag: across, down, and how old */
 const SEAT = { 1: [[.5, .5]], 2: [[.34, .5], [.66, .56]], 3: [[.42, .42], [.22, .6], [.78, .6]], 4: [[.5, .3], [.17, .52], [.83, .52], [.5, .95, 1]], 5: [[.5, .28], [.17, .5], [.83, .5], [.35, .92, 1], [.66, .96, 1]] };
+/* a body as a figure of stars: a golden outline, the face and the pattern in night blue, and a few stars on its edge */
+const starry = (G, p, h, wide) => { const mk = z => ART.creature(G, { a: 'walk', p }, z, { dir: 1 }).lit(), box = c => { const { width: w, height: h } = c, d = c.getContext('2d').getImageData(0, 0, w, h).data; let a = w, b = h, x1 = 0, y1 = 0; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 90) { if (x < a) a = x; if (x > x1) x1 = x; if (y < b) b = y; y1 = y; } return [a, b, x1 + 1 - a, y1 + 1 - b]; }, q = box(mk(1.5)), a = mk(cl(1.5 * min(h / q[3], wide / q[2]), .3, 5)), [bx, by, bw, bh] = box(a), w = ceil(bw / 2), H = ceil(bh / 2), t = ART.canvas(w, H), g = t.getContext('2d', { willReadFrequently: true }); g.imageSmoothingEnabled = false; g.drawImage(a, bx, by, bw, bh, 0, 0, w, H); const D = g.getImageData(0, 0, w, H).data, on = (x, y) => x >= 0 && y >= 0 && x < w && y < H && D[(y * w + x) * 4 + 3] > 90, c = ART.canvas(w * 2 + 4, H * 2 + 4), k = c.getContext('2d'), P = [];
+  for (let y = 0; y < H; y++) for (let x = 0; x < w; x++) if (on(x, y)) { const e = !on(x - 1, y) || !on(x + 1, y) || !on(x, y - 1) || !on(x, y + 1), star = e && hash(x, y) > .94; const j = (y * w + x) * 4, l = D[j] * .3 + D[j + 1] * .59 + D[j + 2] * .11; k.fillStyle = star ? '#ffffff' : e ? '#e0bc68' : l < 45 ? '#06051a' : l < 95 ? '#2c265c' : l < 160 ? '#484088' : l < 215 ? '#6c66ae' : '#a8a4dc'; k.fillRect(x * 2 + 2, y * 2 + 2, 2, 2); if (e) P.push([x * 2 + 2, y * 2 + 2]); if (star && hash(y, x) > .6) { k.fillRect(x * 2, y * 2 + 2, 6, 2); k.fillRect(x * 2 + 2, y * 2, 2, 6); } }
+  return { c, P, w: c.width, h: c.height }; };
+const EVERY = .4, wait = n => n ? .35 + n * EVERY : 0, dawn = s => DAWN + wait(s.kin?.length || 0);
+function heirs(s, D) { /* drawn one a frame while the eyes still look on */ const L = s.kin, n = L.length, top = 68 / s.css, room = s.hz - top, h = min(s.hz * .44, room * .86), wide = s.W / max(3, n) * .94; D.kin = L.map((_, i) => { const u = (i + .5) / n; return { x: s.W * (.03 + .94 * u), y: s.hz - 2 - max(0, room - h - 4) * (.35 + .5 * sin(u * PI)), at: DAWN - .1 + i * EVERY, f: [] }; }); s.apiece(L.flatMap((G, i) => [.1, .6].map((p, j) => () => { D.kin[i].f[j] = starry(G, p, h, wide); })), () => s.dawn9 === D); L.forEach((_, i) => s.after(D.kin[i].at, () => s.onSound('heir' + i))); }
+function kin(s, G, D) { const T = dawn(s); for (const q of D.kin) { const t = D.t - q.at; if (t < 0 || !q.f[0]) continue; const go = s.calm ? 1 : cl(t / .7), f = q.f[go < 1 && floor(t * 6) & 1] || q.f[0], X = round((q.x - f.w / 2 - (1 - go) * 22) / 2) * 2, Y = round((q.y - f.h) / 2) * 2, out = D.t - T;
+    if (out > 0) { if (!q.gone) { q.gone = 1; const a = s.herd()[0], [x1, y1] = a ? [a.x * s.W, s.yOf(a.d) - 18] : [s.W / 2, s.H * .7]; if (!s.calm) f.P.forEach(([x, y], i) => { if (i % 3) return; const v = 1.5 + hash(i, 4) * .9; s.bit(X + x, Y + y, (x1 - X - x) * v, (y1 - Y - y) * v, i % 2 ? '#ffe9a8' : '#ffc85a', 1e4, 1 / v, 1, 2); }); } continue; }
+    if (go > .8 || (go * 9 | 0) % 2) G.drawImage(f.c, X, Y); } }
 function night(s) {
   const S = s.S, act = (k, T) => ({ k, t: 0, T }), n = cl(SIM.heads(S), 1, s.W < s.H * 1.3 && s.herd().some(a => (a.hw || 0) > s.W * .125) ? 4 : 5) /* the largest need the room: on a narrow stage three and a young one */, seats = SEAT[n], h = s.herd().slice(0, n), pad = a => cl(((a.hw || 26) + (s.calm ? 4 : 15)) / s.W, .1, .3) /* the view sways by nine */, off = s.herd().slice(n).forEach(a => { a.leave = 1; a.one = a.show = null; s.go(a, a.x < .5 ? -.3 : 1.3, a.d, .6, 'idle', () => { a.gone = 1; }); }), still = a => Object.assign(a, { one: null, show: null, busy: 0, nap: 0, target: 0, marked: 0, stalk: 0, carry: 0, tree: 0, liftTo: 0, hid: 0, wait: 60 });
-  s.perilTo = 0; s.finTo = 0; s.wx = null; s.darkTo = .7; s.todTo = S.turn - .8; s.marks = []; const D = s.dawn9 = { t: 0 };
+  s.perilTo = 0; s.finTo = 0; s.wx = null; s.darkTo = .7; s.todTo = S.turn - .8; s.marks = []; const D = s.dawn9 = { t: 0 }, late = wait(s.kin?.length || 0); if (late) heirs(s, D);
   /* the others leave the light to them */
   for (const a of s.agents) if (!h.includes(a) && !a.gone && !a.dead) { still(a); a.perch = 0; a.gone = 1; Object.assign(a, { st: 'go', cb: null, then: null, tx: a.x < .5 ? -.35 : 1.35, td: a.d, spd: .5 }); }
   for (const p of s.plants) if (p.d > .3) p.die = 1;
   const walk = (a, x, d, v, f) => { s.go(a, x, d, v, 'idle', f); a.tx = x; a.td = d; }, glad = (a, x) => { a.dir = x > .55 ? 3 : 1; a.wait = 60; a.hop = 1; s.mark(a, 'heart', 1.6); };
   h.forEach((a, i) => { still(a); walk(a, .5 + (i - (h.length - 1) / 2) * .26, .46 + (i & 1) * .1, .5, () => { a.dir = i ? 3 : 1; a.wait = 60; }); });
-  s.after(DAWN, () => { s.darkTo = 0; s.dark = .3; s.finTo = 1; s.todTo = S.turn + .42; D.up = 1; D.home = 1; if (s.tod < S.turn - .35) s.tod = S.turn - .35; s.blaze(.2);
+  s.after(DAWN + late, () => { s.darkTo = 0; s.dark = .3; s.finTo = 1; s.todTo = S.turn + .42; D.up = 1; D.home = 1; if (s.tod < S.turn - .35) s.tod = S.turn - .35; s.blaze(.2);
     /* whoever is there takes the nearest place; the rest come in from both sides, the young last */
     const free = seats.map((q, i) => ({ q, i })), take = (a, o, v) => { let [x, d] = o.q; x = cl(x, pad(a), 1 - pad(a)); walk(a, x, d, v, () => glad(a, x)); }; for (const a of h) { const l = free.filter(o => !o.q[2] === !(a.grow < .95)), o = (l.length ? l : free).sort((p, q) => Math.abs(p.q[0] - a.x) - Math.abs(q.q[0] - a.x))[0]; free.splice(free.indexOf(o), 1); take(a, o, .6); }
     free.sort((p, q) => p.i - q.i).forEach((o, i) => s.after(i * .13, () => { const l = o.q[0] < .5 || o.q[0] === .5 && i & 1, a = s.spawn(S.sp[0], l ? -.16 : 1.16, o.q[1], { grow: o.q[2] ? .4 : 1, wait: 60 }); a.hw ||= h[0]?.hw; take(a, o, .8); })); });
-  s.after(END - .75, () => { for (const a of s.herd()) { a.hop = 0; a.one = act('triumph', 9); } s.party(); });
-  return END;
+  s.after(END + late - .75, () => { for (const a of s.herd()) { a.hop = 0; a.one = act('triumph', 9); } s.party(); });
+  return END + late;
 }
 const HAND = [[.12, .3], [.87, .4], [.17, .86], [.82, .9], [.27, .08], [.74, .1]];
-function front(s, G) { const D = s.dawn9; if (!D || D.up || s.hero) return; HAND.forEach(([x, d], i) => { const t = D.t - .28 - i * .11; if (t < 0 || D.t > DAWN - .16 + (i & 1) * .08) return; const X = round(x * s.W / 2) * 2, Y = s.yOf(d) - 14 - (i % 3) * 5, shut = t < .07 || hash(i, floor(D.t * 5)) < .1; const c = i % 3 ? '#ffb03c' : '#ff6a4a', p = x < .5 ? 4 : 0; for (const k of [-10, 4]) { G.fillStyle = c; if (shut) { G.fillRect(X + k, Y + 2, 6, 2); continue; } G.fillRect(X + k, Y, 6, 6); G.fillStyle = '#1a0a18'; G.fillRect(X + k + p / 2, Y, 2, 6); } }); }
+function front(s, G) { const D = s.dawn9; if (D?.kin && !s.hero) kin(s, G, D); if (!D || D.up || s.hero) return; HAND.forEach(([x, d], i) => { const t = D.t - .28 - i * .11; if (t < 0 || D.t > DAWN - .16 + (i & 1) * .08) return; const X = round(x * s.W / 2) * 2, Y = s.yOf(d) - 14 - (i % 3) * 5, shut = t < .07 || hash(i, floor(D.t * 5)) < .1; const c = i % 3 ? '#ffb03c' : '#ff6a4a', p = x < .5 ? 4 : 0; for (const k of [-10, 4]) { G.fillStyle = c; if (shut) { G.fillRect(X + k, Y + 2, 6, 2); continue; } G.fillRect(X + k, Y, 6, 6); G.fillStyle = '#1a0a18'; G.fillRect(X + k + p / 2, Y, 2, 6); } }); }
 function back(s, A, N, list, lights, cam, G) {
   { const n = grow9(s); if (n && SIGN[s.biome]) SIGN[s.biome](s, A, G, n, s.calm ? 0 : s.t, cam, lights, N); }
   const S = s.S, D = s.dawn9; if (!S || S.tut && !D || S.deep || S.grand || s.hero || S.show0 || S.none) return; const left = D ? 0 : S.max - S.turn; if (left > 3 || S.over === 'extinct' || !(S.max > 0)) return;
@@ -63,6 +73,6 @@ const SIGN = {
     A.globalAlpha = .55; A.drawImage(rain, X, 0); A.globalAlpha = 1; A.drawImage(c, X, 0); }
 };
 /* on the results the sun is still where it stood */
-const sun = (s, W, hz) => { const D = s.dawn9; return D?.up && !s.hero ? [W / 2, hz * (1.02 - .5 * (s.calm ? 1 : cl((D.t - DAWN) / 1.4)) ** .8)] : 0; };
-globalThis.FLAG = { nigh, night, back, front, sun, tick: (s, dt) => { if (s.dawn9) s.dawn9.t += dt; } };
+const sun = (s, W, hz) => { const D = s.dawn9; return D?.up && !s.hero ? [W / 2, hz * (1.02 - .5 * (s.calm ? 1 : cl((D.t - dawn(s)) / 1.4)) ** .8)] : 0; };
+globalThis.FLAG = { nigh, night, dawn, back, front, sun, tick: (s, dt) => { if (s.dawn9) s.dawn9.t += dt; } };
 })();

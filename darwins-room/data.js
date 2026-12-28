@@ -347,7 +347,7 @@ const BIOMES = {
       S('Rustbrush', 'plant', 80, { toxin: 3, fert: 3 }, { plant: 'shrub', c: ['#c04c30', '#f49a4c', '#ffe48c'] }),
       S('Ember locust', 'bug', 50, { speed: 4, fert: 3 }, { bug: 'moth', kin: 'locust', c: ['#e8743a', '#ffd080', '#8a2a1a'] }),
       S('Glass scarab', 'bug', 40, { armor: 5, fert: 2 }, { bug: 'beetle', kin: 'scarab', c: ['#3aa8a0', '#c0fff0', '#1a4a58'] }, { helps: 1 }),
-      S('Dune jerrit', 'herb', 20, { size: 1, speed: 5, sense: 3, fert: 3, stealth: 2, heat: 3, gut: 1, bite: 2 }, g('puff', 'molar', 'wide', 'fan', 'spring', 'fore', 'fur', 'whip', ['#d8743e', '#ffc48c', '#8c4650'], 0, { ears: { s: 1.3 } }, { feat: 'egg', leg: 8 }), { mix: 'Ostrich egg × jerboa' }),
+      S('Dune jerrit', 'herb', 20, { size: 1, speed: 5, sense: 3, fert: 3, stealth: 2, heat: 3, gut: 1, bite: 2 }, g('puff', 'molar', 'wide', 'tall', 'spring', 'fore', 'fur', 'whip', ['#d8743e', '#ffc48c', '#8c4650'], 0, { ears: { s: 1.7 } }, { feat: 'egg', leg: 8 }), { mix: 'Ostrich egg × jerboa' }),
       M.cactupine,
       S('Sandwhip', 'carn', 7, { size: 3, speed: 4, sense: 3, bite: 3, stealth: 4, heat: 3 }, g('slink', 'fang', 'hunter', 'none', 'paw', 'none', 'hide', 'none', ['#5f86a8', '#ffffff', '#34506e'], 0, 0, { feat: 'fin' }), { mix: 'Shark × lizard' }),
       S('Dust tick', 'para', 18, { bite: 3, stealth: 2, fert: 2 }, { bug: 'gnat', kin: 'tick', c: ['#a8483a', '#f0a070', '#4a1a18'] }),
@@ -403,7 +403,7 @@ const BIOMES = {
       S('Stone beetle', 'bug', 40, { armor: 5, fert: 2, cold: 4 }, { bug: 'beetle', kin: 'boulder', c: ['#6a6a7a', '#b8b8c8', '#2a2a3a'] }, { mix: 'Rhinoceros × beetle' }),
       S('Pikling', 'herb', 20, { size: 1, speed: 3, sense: 4, fert: 3, stealth: 2, cold: 4, gut: 2, bite: 2 }, g('puff', 'molar', 'bead', 'nub', 'paw', 'fore', 'fur', 'stub', ['#a08e96', '#fff8f0', '#6a5a68'], 0, 0, { feat: 'hay' }), { mix: 'Haystack × pika' }),
       M.ramshell,
-      S('Whitefoot', 'carn', 7, { size: 4, speed: 4, sense: 4, bite: 4, stealth: 4, cold: 5 }, g('lope', 'fang', 'hunter', 'tall', 'paw', 'claw', 'fur', 'brush', ['#e4ecfa', '#ffffff', '#7c8cc0'], 0, 0, { feat: 'boots' }), { mix: 'Snow boots × arctic fox' }),
+      S('Whitefoot', 'carn', 7, { size: 4, speed: 4, sense: 4, bite: 4, stealth: 4, cold: 5 }, g('lope', 'fang', 'hunter', 'tall', 'paw', 'claw', 'fur', 'brush', ['#e4ecfa', '#ffffff', '#7c8cc0'], 0, 0, { feat: 'boots', leg: 10 }), { mix: 'Snow boots × arctic fox' }),
       S('Chill mite', 'para', 17, { bite: 3, stealth: 1, fert: 2, cold: 4 }, { bug: 'gnat', kin: 'mite', c: ['#5a88b8', '#c0f0ff', '#1a3048'] }),
     ],
     alt: [

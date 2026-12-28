@@ -10,5 +10,14 @@ globalThis.SLAB = (() => {
     foot: tile(48, 3, p => { p(0, 1, 48, 2, foot); for (const [x, w] of [[6, 3], [21, 5], [37, 2]]) p(x, 0, w, 1, foot); }),
     turf: tile(48, 6, p => { for (const [x, w, d] of D) { p(x, 0, w, d + 2, cap); p(x, d + 2, w, 1, shade); } p(0, 0, 48, 1, lit); }),
     deep: tile(96, 72, p => { for (const [x, y, w, h] of ROCK) { p(x + 1, y, w - 2, h, rock); p(x, y + 1, w, h - 2, rock); } }) }; };
-  return { wear(id) { if (!LAND[id]) id = 'forest'; if (!cut.has(id)) cut.set(id, make(id)); for (const [k, v] of Object.entries(cut.get(id))) document.documentElement.style.setProperty('--' + k, v); } };
+  /* what a pressed block throws up, one way a choice: crumbs from a bite, hearts, leaves closing over it, clods from running feet. It moves by itself, however busy the page is */
+  const TREAD = { /* from where on the block, how far, how high, when; what it is made of */
+    feed: [[30, 14, -26, 34, 0, 'r'], [40, 20, 18, 46, 0, 'c'], [48, 12, 44, 30, 0, 'r'], [22, 26, -40, 20, 30, 'c'], [44, 26, 62, 22, 30, 'l'], [36, 10, 4, 56, 60, 'r']],
+    breed: [[14, 4, -8, 44, 0, 'h'], [36, 0, 6, 62, 90, 'h'], [56, 8, 16, 40, 180, 'h']],
+    hide: [[8, -40, 6, -44, 0, 'l'], [30, -56, -4, -56, 30, 'c'], [52, -44, 6, -46, 0, 's'], [76, -52, -6, -52, 60, 'l'], [104, -46, 6, -46, 30, 'c'], [134, -54, -4, -54, 70, 's']],
+    roam: [[40, 6, -46, 22, 0, 'c'], [34, 8, -62, 12, 0, 's'], [44, 4, -30, 34, 30, 'l'], [84, 6, -46, 22, 130, 'c'], [78, 8, -62, 12, 130, 's'], [88, 4, -30, 34, 160, 'l']] };
+  const tread = (e, a, id, heart) => { const b = e.getBoundingClientRect(), [lit, cap, shade] = LAND[id] || LAND.forest, C = { l: lit, c: cap, s: shade, r: id === 'mountain' ? '#ffd25e' : '#ff5a5a' }, box = document.body.appendChild(Object.assign(document.createElement('div'), { className: 'clods' })); let left = 0;
+    for (const [x, y, dx, up, wait, k] of TREAD[a] || []) { const i = box.appendChild(k === 'h' ? Object.assign(new Image(), { src: heart, width: 28, height: 26 }) : document.createElement('i')); i.style.cssText += `left:${Math.round(b.left + x)}px;top:${Math.round(b.top + y)}px;${k === 'h' ? '' : `background:${C[k]};`}`; const at = (u, v, o = 1) => ({ transform: `translate(${Math.round(u / 3) * 3}px,${Math.round(v / 3) * 3}px)`, opacity: o, easing: 'steps(3, jump-start)' });
+      left++; const m = i.animate(a === 'breed' ? [at(0, 0), at(dx, -up * .7), at(dx, -up), at(dx, -up - 6, 0)] : a === 'hide' ? [at(0, 0), at(dx * 3, -up * .5), at(dx, -up), at(dx, -up, 0)] : [at(0, 0), at(dx * .5, -up), at(dx * .85, -up * .5), at(dx, 24, 0)], { duration: 380, delay: wait, fill: 'both' }); m.onfinish = m.oncancel = () => --left || box.remove(); } };
+  return { tread, wear(id) { if (!LAND[id]) id = 'forest'; if (!cut.has(id)) cut.set(id, make(id)); for (const [k, v] of Object.entries(cut.get(id))) document.documentElement.style.setProperty('--' + k, v); } };
 })();

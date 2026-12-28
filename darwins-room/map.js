@@ -63,9 +63,9 @@ const height = (x, y) => { let v = -9; for (const b of ORDER) { const [a, c] = s
 function kind(x, y) { let best = 'meadow', m = .175 + (fbm(x * .08, y * .1 + 40) - .5) * .13; for (const b of ORDER) { const [a, c] = site(b), d = hypot((x - a) / W, (y - c + 3) / H * .86) * (b === 'mountain' ? .92 : 1); if (d < m) { m = d; best = b; } } return best; }
 /* painted once for every state of the island and size; a state that is likely next can be painted ahead, a few rows a frame */
 const kept = new Map(), stateOf = o => W + '.' + H + JSON.stringify([won, ORDER.map(b => o.places[b].open)]), hold = k => { kept.delete(k); kept.set(k, { base, toys, lights, glints, roads, dry }); if (kept.size > 4) kept.delete(kept.keys().next().value); };
-let soon = null; function ahead(o, w, h) {
+let soon = null; function ahead(o, w, h, ms = 5) {
   if (on || !w || !h) return false; const had = { O, W, H, won, heirs, base, toys, lights, glints, roads, dry }; O = o; W = w; H = h; ready(o); const k = stateOf(o); let more = false;
-  if (!kept.has(k)) { if (soon?.k !== k) soon = { k, go: strokes(), at: {} }; else ({ base, toys, lights, glints, roads, dry } = soon.at); const t0 = performance.now(); let e; do e = soon.go.next(); while (!e.done && performance.now() - t0 < 5); if (e.done) { hold(k); soon = null; } else { soon.at = { base, toys, lights, glints, roads, dry }; more = true; } }
+  if (!kept.has(k)) { if (soon?.k !== k) soon = { k, go: strokes(), at: {} }; else ({ base, toys, lights, glints, roads, dry } = soon.at); const t0 = performance.now(); let e; do e = soon.go.next(); while (!e.done && performance.now() - t0 < ms); if (e.done) { hold(k); soon = null; } else { soon.at = { base, toys, lights, glints, roads, dry }; more = true; } }
   ({ O, W, H, won, heirs, base, toys, lights, glints, roads, dry } = had); return more;
 }
 function paint() {
@@ -183,8 +183,9 @@ function tick(dt) {
   const w = me, q = w.go; if (q) { q.d += q.v * dt; w.p += dt * 2.6; let i = q.L.findIndex(v => v >= q.d); if (i < 0) { [w.x, w.y] = q.l.at(-1); w.go = null; w.dir = 1; w.near = cur; const f = done; done = null; f && f(); } else { i = max(1, i); const a = q.l[i - 1], c = q.l[i], u = clamp((q.d - q.L[i - 1]) / (q.L[i] - q.L[i - 1] || 1), 0, 1), dx = c[0] - a[0], dy = c[1] - a[1]; w.x = a[0] + dx * u; w.y = a[1] + dy * u; if (abs(dx) + abs(dy) > .3) { const dir = abs(dy) < abs(dx) * .5 ? dx > 0 ? 0 : 4 : dy > 0 ? dx > 0 ? 1 : 3 : dx > 0 ? 7 : 5; if (dir !== w.dir && (w.turn = (w.turn || 0) + dt) > .09) { w.dir = dir; w.turn = 0; } } let m = 1e9; for (const b of ORDER) { const e = hypot(foot(b)[0] - w.x, foot(b)[1] - w.y); if (e < m && O.places[b].open) { m = e; w.near = b; } } } }
   draw();
 }
+const fit = r => { const dpr = min(4, devicePixelRatio || 1), k = max(1, floor(min(r.width * dpr / 176, r.height * dpr / 146))), px = k / dpr; return [px, Math.ceil(r.width / px), Math.ceil(r.height / px)]; };
 function size() {
-  if (!on) return; const r = $('#stage').getBoundingClientRect(), dpr = min(4, devicePixelRatio || 1), k = max(1, floor(min(r.width * dpr / 176, r.height * dpr / 146))); px = k / dpr; const w = Math.ceil(r.width / px), h = Math.ceil(r.height / px); if (!w || !h) return; if (w !== W || h !== H || !base) { W = cv.width = w; H = cv.height = h; g.imageSmoothingEnabled = false; paint(); me.go = null; [me.x, me.y] = foot(cur); const f = done; done = null; f && f(); }
+  if (!on) return; let w, h; [px, w, h] = fit($('#stage').getBoundingClientRect()); if (!w || !h) return; if (w !== W || h !== H || !base) { W = cv.width = w; H = cv.height = h; g.imageSmoothingEnabled = false; paint(); me.go = null; [me.x, me.y] = foot(cur); const f = done; done = null; f && f(); }
   cv.style.width = W * px + 'px'; cv.style.height = H * px + 'px'; for (const e of document.querySelectorAll('.pl')) { const [x, y] = site(e.dataset.b); e.style.left = x * px + 'px'; e.style.top = (y + 16) * px + 'px'; } draw();
 }
 /* who has won what, and who of them walks about */
@@ -210,5 +211,5 @@ function lift(o, w, h, who, then) {
 const mark = b => document.querySelectorAll('.pl').forEach(e => { e.classList.toggle('on', e.dataset.b === b); e.setAttribute('aria-pressed', e.dataset.b === b); });
 function close() { if (!on) return; on = false; base = null; $('#map').hidden = true; $('#places').hidden = true; $('#places').innerHTML = ''; frames.clear(); }
 const bills = [];
-globalThis.MAP = { poster, shot, ahead, get dims() { return [W, H]; }, lift, open, close, tick, walk, size, mark, get on() { return on; }, get at() { return cur; }, get walking() { return !!me?.go || !!act || acts.length > 0; }, get act() { return act; } };
+globalThis.MAP = { fit, poster, shot, ahead, get dims() { return [W, H]; }, lift, open, close, tick, walk, size, mark, get on() { return on; }, get at() { return cur; }, get walking() { return !!me?.go || !!act || acts.length > 0; }, get act() { return act; } };
 })();

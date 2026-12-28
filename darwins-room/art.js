@@ -249,7 +249,7 @@ function skinFn(G, back) {
       if (G.cuts && v > -.62 && v < .2) { const m = mix(B.n[1][0], B.n[2][0], .4), d = gx - m + v * br * .45, w = Math.max(3.6, br * .62); if (Math.abs(d) < w * 1.5 && Math.abs(d / w - Math.round(d / w)) < .24) c = G.cuts; }
       if (vivid && sin(x * .55 - y * .55) > .5) c = vivid;
     }
-    if (p.k === 'limb' && G.pat === 'socks' && !G.fam?.step) c = upright ? marked : acc;
+    if (p.k === 'limb' && G.pat === 'socks' && !G.fam?.step) c = B.sock && gy < B.sock ? base : upright ? marked : acc; /* on a grown leg a sock ends at the knee, or it would be the whole animal */
     /* bold marks on flat colour: a few big shapes per animal, never texture */
     const q = x + z * .3, cell = (w2, h2) => { const row = Math.floor(y / h2), X = q / w2 + (row & 1) * .5, cx = Math.floor(X); return [X - cx - .5, y / h2 - row - .5, cx, row]; };
     if (sk === 'hide' && near && lv >= 1 && v0 < -.62 + Math.min(lv, 4) * .09 && c === base) c = mixc(base, [16, 8, 40], .3); else if (sk === 'hide' && near && !G.pat && c === base && v0 < -.5 && v0 > -.86) c = light;

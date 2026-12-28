@@ -540,8 +540,8 @@ class Scene {
   /* an apex hunter moves in: the light sinks, the ground shakes under its steps, it walks to the middle and calls, and everybody jumps */
   enter(id) {
     const a = this.agents.find(b => b.sp === id && !b.gone && !b.dead), s = this.S.sp.find(q => q.id === id); if (!a || this.hero) return 0; const side = a.x > .5 ? 1 : -1, quiet = this.soft || this.calm, x = .5 + side * .06, d = (this.H - this.hz) * this.k < 220 ? .88 : .48;
-    for (const b of this.agents) if (b !== a && !b.gone && !b.dead && !b.perch && !b.nap && b.d > 0) { b.show = b.one = null; if (Math.abs(b.x - x) < .26 && Math.abs(b.d - d) < .3 || b.d > d && Math.abs(b.x - x) < .2) { const q = b.x < x ? -1 : 1; this.go(b, x + q * (.3 + Math.random() * .08), clamp(b.d, .2, .8), .4, 'idle'); } else { b.st = 'idle'; } b.wait = 4; }
-    this.star2 = { a, t: 3.6 }; this.cue = 6; this.darkTo = .56; this.moodTo = .8; Object.assign(a, { x: side > 0 ? 1.14 : -.14, d, nap: 0, one: null, show: null }); for (let i = 0; i < 3; i++) this.after(.15 + i * .34, () => { this.onSound('step'); if (!quiet) this.shake = 2.5; });
+    for (const b of this.agents) if (b !== a && !b.gone && !b.dead && !b.perch && !b.nap && b.d > 0) { b.show = b.one = null; { const q = b.kind === 'you' ? -side : b.x < x ? -1 : 1; this.go(b, x + q * (.3 + Math.random() * .08), b.kind === 'you' ? clamp(b.d, .62, .85) : clamp(b.d, .2, .8), .5, 'idle', () => { b.wait = 5; b.dir = q < 0 ? 7 : 5; }); } b.wait = 5; }
+    this.star2 = { a, t: 3.6 }; AWE.king(this, a); this.cue = 6; this.darkTo = .56; this.moodTo = .8; Object.assign(a, { x: side > 0 ? 1.14 : -.14, d, nap: 0, one: null, show: null }); for (let i = 0; i < 3; i++) this.after(.15 + i * .34, () => { this.onSound('step'); if (!quiet) this.shake = 2.5; AWE.thud(this, a.x, side); });
     this.go(a, x, d, .62, 'idle', () => { a.busy = 0; a.wait = 4; a.dir = 1; a.one = act('call', 1.6); this.onCry(s); this.after(.25, () => { if (!quiet) this.shake = 5; const l = this.agents.filter(b => b !== a && b.d > 0); for (const b of l) if (/idle|eat/.test(b.st)) b.dir = b.x < a.x ? 0 : 4; this.jump(l, 9); }); this.after(1.7, () => { this.darkTo = 0; this.moodTo = this.eyes === 2 ? .45 : 0; }); });
     this.after(3.4, () => { this.darkTo = 0; }); this.onEnter(s); return 2.9;
   }
@@ -951,7 +951,7 @@ class Scene {
     const f = this.k / this.k0, m = K.wild ? 0 : Math.min(K.size, 10) * .003, q = Math.min((K.wild ? .36 : .29 + m) * this.W * f / K.w1, K.wild ? 9 : (.32 + m) * this.H * f / K.h1); return q >= 1 ? 1 : Math.max(.4, Math.floor(q * 20) / 20); }
   /* yours has grown so large that one of it fills the clearing: one stands for the herd, and a second far off */
   giant() { const s = this.S?.sp[0]; if (!s || this.S.show0 || this.last4 || !this.W) return false; const K = this.seen(this.S, s), z = this.snug(K) * this.k0 / this.k; return K.w1 * z / this.W * (K.h1 * z / this.H) > .11; }
-  frame(a, s, K, z, pose, k, dir = a.face ?? a.dir) { z = a.close ? a.close.to || (this.held.has(s.id) ? a.close.k : a.close.k1) : +(z * this.snug(K)).toFixed(2);
+  frame(a, s, K, z, pose, k, dir = a.face ?? a.dir) { z = a.close ? a.close.to || (this.held.has(s.id) ? a.close.k : a.close.k1) : +(z * this.snug(K) * (a.huge || 1)).toFixed(2);
     let f = 0, n, blink = 0; const o = a.one; if (pose) f = k;
     else if (o) { pose = o.k; n = o.n || POSES[pose].n; f = Math.min(n - 1, o.t / (POSES[pose]?.hold ? POSES[pose].t : o.T) * n | 0); }
     else if (a.show && a.grow !== undefined && a.st === 'idle') { const w = a.show, P = POSES[w.k]; pose = w.k; n = P.n; f = P.loop ? Math.floor((w.t / P.t + w.off) * n) % n : Math.min(n - 1, w.t / P.t * n | 0); }

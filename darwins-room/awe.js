@@ -39,5 +39,8 @@ function back(S, A, G, cam, lights) {
   if (S.awe > .05 && g.ph !== 'sign' && g.id !== 'mountain') { const X = round((g.x * S.W - cam) / 4) * 4, Y = S.yOf(g.d) - 52 * g.k; A.fillStyle = LIGHT[g.id]; A.globalAlpha = .2; [.62, .47, .33].forEach((r, i) => { const R = S.W * r * ease(S.awe) + (S.calm ? 0 : round(sin(S.t * 1.4 + i)) * 4); for (let y = -R; y < R; y += 4) { if (Y + y > S.hz + (g.id === 'beach' ? -10 : 2)) break; const w = round(Math.sqrt(R * R - y * y) / 4) * 4; A.fillRect(X - w, round((Y + y) / 4) * 4, w * 2, 4); } }); A.globalAlpha = 1; }
   if (S.awe > .05 && g.ph !== 'sign') { const X = g.x * S.W - cam; lights.unshift([X, S.hz - 20, S.W * .42, LIGHT[g.id], 1.1 * S.awe], [X, S.yOf(.25), S.W * .34, LIGHT[g.id], .7 * S.awe]); }
 }
-globalThis.AWE = { tick, part, lean: gust, swell, back, reset(S) { S.awe = 0; S.left9 = S.gust9 = S.sea9 = null; } };
+/* an apex hunter comes in larger than life, and goes back to its own size once it has been seen */
+function king(S, a) { a.huge = 1.6; S.after(4.2, () => [1.4, 1.2, 0].forEach((z, i) => S.after(i * .14, () => { a.huge = z; }))); }
+const thud = (S, x, side) => { if (S.calm || S.soft) return; S.gust9 = { t: S.t, v: .8, s: side }; };
+globalThis.AWE = { king, thud, tick, part, lean: gust, swell, back, reset(S) { S.awe = 0; S.left9 = S.gust9 = S.sea9 = null; } };
 })();

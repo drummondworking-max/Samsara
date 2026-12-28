@@ -7,7 +7,7 @@ const NUM = ['none', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eig
 
 /* ---------- the arranged life ---------- */
 const BUTTONS = [['feed'], ['feed', 'breed'], ['feed', 'breed'], ['feed', 'breed', 'hide'], ['feed', 'breed', 'hide', 'roam']];
-const CARDS = { 2: [{ type: 'part', slot: 'legs', id: 'paw', rar: 1 }, { type: 'part', slot: 'tail', id: 'brush', rar: 1 }, { type: 'part', slot: 'skin', id: 'fur', rar: 1 }], 5: [{ type: 'part', slot: 'ears', id: 'nub', rar: 1 }, { type: 'grow', rar: 1 }, { type: 'perk', id: 'alarm', rar: 1 }] };
+const CARDS = { 2: [{ type: 'part', slot: 'legs', id: 'paw', rar: 1 }, { type: 'part', slot: 'tail', id: 'brush', rar: 1 }, { type: 'part', slot: 'skin', id: 'fur', rar: 1 }], 5: ['store', 'nursery', 'ambush'].map(id => ({ type: 'perk', id, rar: 1 })) }; // the second hand is one road for each of three buttons: food, young, hiding
 const PACK = [6, 6, 2, 16, 4, 5, 5, 4]; // how many hunters there are each turn: few at dusk so that Feed gains, many at night so that Hide is plainly the best button on it
 function make(d) {
   const S = SIM.newRun({ biome: 'forest', tier: 0, parts: { ...d.parts }, coat: [...d.c], name: d.name, seed: SEED, rerolls: 0, body: d.body });
@@ -54,7 +54,7 @@ const LINES = {
 };
 const DEAL = {
   2: [{ say: 'Your young came out different! <b>Tap one</b> to try it on.', mood: 'surprised', at: '#panel .card.tc', do: 'use', why: 'Tap a card. Trying costs nothing.' }, { say: 'Look at you! <b>Evolve</b> keeps it.', mood: 'pleased', at: '#panel .card.tc, #ev', do: 'use', why: 'A card, or Evolve.' }],
-  5: [{ say: 'Green helps, red costs. <b>Tap a sign</b> and it says its name.', mood: 'pleased', at: '#panel .card.tc, #ev', do: 'use', why: 'A card, then Evolve.' }],
+  5: [{ say: 'Each helps another <b>button</b>. Which do you press most?', mood: 'thinking', at: '#panel .card.tc, #ev', do: 'use', why: 'A card, then Evolve.' }],
 };
 /* the first real lives: one word about each new thing, once */
 const NOTES = {

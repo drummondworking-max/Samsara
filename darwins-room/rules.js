@@ -49,7 +49,7 @@ const CHANCES = {
   den:     { name: 'A dry old den', act: ['hide'], text: '<b>Hide:</b> 60% more young and half the parasites.', young: 1.6, ticks: .5, left: 2, won: 'You slept well. Mostly slept.', gone: 'moved into the den you left', rival: 'omni' },
   flood:   { name: 'The dens are flooded', act: ['hide'], text: '<b>Hide</b> costs you 15% now. Anything else: half the ticks.', lose: .15, other: { ticks: .5 }, left: 2, bad: 1, won: 'It was as wet as it looked.' },
   mast:    { name: 'Acorns everywhere', act: ['feed', 'roam'], text: '<b>Feed or Roam:</b> +0.7 food each.', food: .7, in: 'forest', diet: 'herb omni', left: 1, won: 'Cheeks full.' },
-  fog:     { name: 'Fog between the trees', act: ['roam', 'breed'], text: '<b>Roam or Breed:</b> hunters catch half as many.', hunt: .5, in: 'forest', left: 1, won: 'Nobody saw a thing.' },
+  fog:     { name: 'Fog between the trees', act: ['roam', 'breed'], text: '<b>Roam or Breed:</b> hunters catch half as many.', hunt: .5, in: 'forest', left: 1, if: S => S.weather?.id !== 'fire' && S.next?.id !== 'fire', won: 'Nobody saw a thing.' },
   crate:   { name: 'The market is closing', act: ['roam'], text: '<b>Roam:</b> +1.4 food each, if you hurry.', food: 1.4, in: 'city', left: 1, won: 'You cleared the stalls.', gone: 'cleared the stalls', rival: 'omni', phase: 2 },
   bins:    { name: 'Bins put out early', act: ['feed'], text: '<b>Feed:</b> +1.2 food each, under a street lamp: hunters 50% harder.', food: 1.2, hunt: 1.5, in: 'city', left: 1, won: 'Three courses and a pizza box.' },
   oasis:   { name: 'Rain in the distance', act: ['roam'], text: '<b>Roam</b> to it: +1 food each, and your plants grow by a fifth.', food: 1, plants: 1.2, in: 'desert', left: 2, won: 'You drank until you sloshed.' },

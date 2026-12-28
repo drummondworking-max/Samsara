@@ -43,7 +43,7 @@ const LINES = {
     { say: 'A skull! A pack strikes <b>next</b> turn. You always get one turn of warning. <b>Tap it.</b>', mood: 'surprised', at: '.track img[src]', skull: 1, do: 'tap' },
     { say: `<b>Buttons keep their word</b>, give or take one. Now <b>Feed</b> while you can.`, mood: 'thinking', glint: '.chip', at: '[data-a=feed]', do: 'use', why: 'They strike next turn. Eat now.' }],
   3: (S, F) => [
-    { say: `They are here. In the open they would take ${num(Math.max(1, Math.round(F.feed.hunt?.n || 0)))} of you. <b>Hide!</b>`, mood: 'surprised', at: '[data-a=hide]', do: 'use', why: 'Not in the open. Hide!' }],
+    { say: `They are here. In the open you would lose ${num(Math.max(1, SIM.heads(S) - Math.round(F.feed.to)))}. <b>Hide!</b>`, mood: 'surprised', at: '[data-a=hide]', do: 'use', why: 'Not in the open. Hide!' }],
   4: S => [
     { say: 'Gone home hungry. <b>Roam</b> evolves you twice as fast, but in the open.', mood: 'pleased', at: '[data-a=roam]', do: 'use', why: 'Roam, while they lick their wounds.' }],
   5: S => { const f = foe(S), a = f?.plan && SIM.answer(S, f, f.plan.trait); return [

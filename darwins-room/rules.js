@@ -167,7 +167,7 @@ const FORMS = {
   weather:{ name: 'Stormborn', way: 'A long road, then storms are good news', need: { heat: 5, cold: 5 }, perk: 'burrow', text: 'Heat and cold cannot kill you. In dangerous weather, twice as many are born.' },
   wind:   { name: 'Windrunner', way: 'A short road, taken fast', need: { speed: 11 }, perk: 'wander', text: 'Roam feeds you as well as Feed does, and halves hunting losses.' },
   canopy: { name: 'Treetop Kin', way: 'Up, and out of reach', need: { speed: 7, sense: 4 }, can: 'climb', perk: 'alarm', text: 'For climbers. While you are Size 4 or less, hunters that cannot fly catch far fewer of you, and treetops feed you half as well again.' },
-  symb:   { name: 'Symbiont', way: 'The end of ticks', need: { immune: 7 }, perk: 'groom', text: 'Parasites drain your hunters, not you. Clean and well, you raise 15% more young.' },
+  symb:   { name: 'Symbiont', way: 'The end of ticks', need: { immune: 7 }, perk: 'groom', text: 'Parasites drain your hunters, not you. Clean and well, you raise 45% more young.' },
 };
 /* Duets: a Form and one habit that multiply. The habit is dealt more often and as an Epic once the Form is there.
    on: by action, all: always, dark / light: dusk and night / dawn and day. food: what is found, hunt: what hunters catch, brood: young as if by Breed, join: share of the herd that joins, fewer when it is crowded, eat: food needed, prey: young a kill; sign: as in cards.js */
@@ -233,12 +233,13 @@ const TRIALS = {
 const GUIDE = [
   ['Pack hunts', 'One hunter gathers, then strikes the turn after next. Hide sets your Stealth against its Senses, and diggers hide best. Roam sets Speed against Speed; flyers and climbers escape those that cannot follow.'],
   ['Standing up to a pack', 'Feed stands its ground: the best of your Armour, Toxin and Bite against their Bite. Breed relies on numbers and Fertility alone.'],
-  ['Waves', 'On II and III hunters and ticks rest between strikes: grow then. Even beaten, a pack takes a third of you, two fifths on III, and 2 more, late up to 60. The best answer costs half at most, three fifths on III, seven tenths at 6 to 11.'],
+  ['Waves', 'On II and III hunters and ticks rest between strikes: grow then. From the second strike on, fear makes you eat half again as much that turn, whatever you do. So the right answer has to be paid for: keep food for it.'],
+  ['The wrong answer', 'On II and III, from turn 7, any answer but the best costs about half of you or more, on III three fifths. The best costs half at most, on III three fifths, or seven tenths at 6 to 11, however bad the match.'],
   ['The hard time', 'Late on II, twice on III, told 7 turns ahead. Pass it with 5 food for each of the first 20 of you and 3 for each more (2 each are eaten), or with the trait it names. Pass: an Epic upgrade, a fifth more of you. Fail: lose seven in ten and 2.'],
   ['Before a hard time', 'Your larder holds twice as much, and one upgrade in three raises the trait you lack. No pack strikes that turn or the one before, and on the day nobody hunts you. The turn after, all hunt twice as hard.'],
   ['They remember', 'On II and III, meeting a pack with 30 or more brings 3 evolution, but packs remember your last two answers there. Repeat one: it costs 60% or more, 75% on III. Under 12 they forget.'],
   ['No rest', 'From the middle of II and III on strikes come faster, and on III hunters rest less and less between them. If no pack has struck for 8 turns, all hunters go out on their own again.'],
-  ['Beating a pack', 'A pack is beaten if it gets 13% of you or less, or on II and III little more than the slowest: the line then says what it is held to. Hidden or outrun, you gain 5 evolution. Stood against, a third of the pack dies.'],
+  ['Beating a pack', 'A pack is beaten if it gets only the slowest: 13% of you, on II later up to 18%, on III 17 to 25%. Hidden or outrun, you gain 5 evolution. Stood against, a third of the pack dies.'],
   ['Pack size', 'Small packs do less to a big herd, and each point of Senses saves 4%.'],
   ['Cracking is loud', 'If you can crack shells and shelled prey is about, hunters come half again as hard whenever you Feed. The reward: shelled prey feeds you 60% better than it feeds anyone else.'],
   ['One good defence', 'Speed, Stealth, Armour and Toxin each keep hunters off. The best of them counts in full, the rest for far less, and none is ever perfect. Hunters answer by growing the trait that beats your best one.'],
@@ -247,7 +248,7 @@ const GUIDE = [
   ['Shelled', 'From Armour 5, hunters with less Bite than your Armour catch 30% fewer of you, and their size stops helping them.'],
   ['Unseen', 'From Stealth 7, Hide raises young like a den, and the biome pays 45% less attention to you. The turn after hiding, hunters catch 70% fewer of you whatever you do.'],
   ['Flying', 'You get away from pack hunts on the ground, and those hunters catch 10% fewer of you, but you need 30% more food and raise 8% fewer young.'],
-  ['Mastery', 'On II and III each point past 12 in every trait your Form asks for takes 5% off the least a pack takes, and off the most when you give the right answer. It stops at 45%.'],
+  ['Mastery', 'On II and III each point past 12 in every trait your Form asks for takes 5% off what a pack takes when you give the right answer. It stops at 45%, and does not help with an answer they remember.'],
   ['Hard-won', 'Each evolution makes hunters and parasites take about 5% less of you. II and III start gently. On II it builds until turn 24, to twice as many as on I; on III until turn 12, to a third more.'],
   ['Learned the hard way', 'Each time you lose a stage, hunters and parasites take 12% less of the next ones to try it, up to five times. A win there starts the count again. Not in deep time or the daily run.'],
   ['First turns', 'The first pack of a run can be met: the best answer to it costs a tenth of you at most. In the first six turns hunters take at most a third of your herd in one turn, and at most a fifth if you hide.'],

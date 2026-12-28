@@ -247,6 +247,7 @@ const GUIDE = [
   ['Shelled', 'From Armour 5, hunters with less Bite than your Armour catch 30% fewer of you, and their size stops helping them.'],
   ['Unseen', 'From Stealth 7, Hide raises young like a den, and the biome pays 45% less attention to you. The turn after hiding, hunters catch 70% fewer of you whatever you do.'],
   ['Flying', 'You get away from pack hunts on the ground, and those hunters catch 10% fewer of you, but you need 30% more food and raise 8% fewer young.'],
+  ['Mastery', 'On II and III each point past 12 in every trait your Form asks for takes 5% off the least a pack takes, and off the most when you give the right answer. It stops at 45%.'],
   ['Hard-won', 'Each evolution makes hunters and parasites take about 5% less of you. II and III start gently. On II it builds until turn 24, to twice as many as on I; on III until turn 12, to a third more.'],
   ['Learned the hard way', 'Each time you lose a stage, hunters and parasites take 12% less of the next ones to try it, up to five times. A win there starts the count again. Not in deep time or the daily run.'],
   ['First turns', 'The first pack of a run can be met: the best answer to it costs a tenth of you at most. In the first six turns hunters take at most a third of your herd in one turn, and at most a fifth if you hide.'],
@@ -299,7 +300,7 @@ const GUIDE = [
   ['Ticks need a crowd', 'Parasites take their full share from 14 of you or more, and down to half from smaller herds. They never take more than three in ten in a turn.'],
   ['Tall and low', 'Hunters catch climbers a third less often in the Forest and a fifth less in the City, but half again as often in the Desert, where nothing grows tall.'],
   ['Eaten thin', 'When fewer than half the plants are left, food runs short. Roam then finds fresh ground: as much food as Feed, and the plants at home recover. An empty larder halves your young but never stops them.'],
-  ['Forms', 'Once your traits are high enough for your first Form, the ability it still needs is always among your next choices. The first card is the one that leads towards your nearest Form.'],
+  ['Forms', 'Once your traits are high enough for your first Form, the ability it still needs is always among your next choices. The first card is the one that leads towards your nearest Form. On II and III the best rarity goes to a card for your aim or your Form.'],
 ];
 /* The great animals, one to a land: on II and III, at most once a run, in two runs of three, announced a turn ahead. Each gives and each has its price.
    on: what holds for one action, all: for every action, after: for the turn that follows. food a head, nut: food a head for each ripe nut, hunt/young: times, keep: share of the larder kept, crush: share of you lost, prize: rarity of an upgrade */

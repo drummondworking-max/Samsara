@@ -634,3 +634,6 @@ u.up,u.dn{display:inline-block;width:0;height:0;border:6px solid transparent;mar
 .duel9{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:3px 8px;align-items:center}.duel9>span{display:flex;align-items:center;gap:6px;color:var(--dim)}.duel9>b{display:flex;align-items:center;gap:6px;font:400 26px/1 var(--px)}
 @media(max-aspect-ratio:1/1){.book .plate{grid-template-columns:150px minmax(0,1fr);justify-items:start;text-align:left;align-items:center;gap:2px 14px;padding:8px 14px}.book .plate i{width:150px;height:118px}.now9{justify-content:flex-start}}
 .few>span{width:76px}
+/* the finer rules: two in a row, and the open one takes the whole width */
+#sheet .fold{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}#sheet .fold>*{grid-column:1/-1}#sheet .fold>.fine{grid-column:auto}#sheet .fold>.fine[open]{grid-column:1/-1}#sheet .fine p{font-size:15px;line-height:1.4}
+#sheet .fold .how{margin-bottom:12px}#sheet .fold .how+.fine{margin-top:0}#sheet .fold::details-content{display:contents}#sheet .fold:not([open])::details-content{display:none}

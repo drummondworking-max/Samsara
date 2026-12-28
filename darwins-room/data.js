@@ -296,7 +296,7 @@ const BIOMES = {
       M.toadstool,
       S('Bramblebuck', 'herb', 12, { size: 5, speed: 3, sense: 3, armor: 2, gut: 2, bite: 2 }, g('lope', 'molar', 'bead', 'antler', 'hoof', 'fore', 'fur', 'stub', ['#a8623a', '#efd2a4', '#5a3a24'], 'spot', { ears: { s: 1.15 } }, { feat: 'bramble' })),
       S('Duskfang', 'carn', 10, { size: 4, speed: 3, sense: 3, bite: 3, stealth: 2 }, g('slink', 'fang', 'hunter', 'tall', 'paw', 'fore', 'fur', 'none', ['#5a4478', '#f0dcd0', '#2e2248'], 0, 0, { feat: 'dusk', leg: 6 }), { mix: 'Maple leaf × fox' }),
-      S('Needlegnat', 'para', 21, { bite: 2, speed: 2, fert: 3 }, { bug: 'gnat', kin: 'gnat', c: ['#8a3a4a', '#e87a7a', '#3a1420'] }),
+      S('Needlegnat', 'para', 21, { bite: 2, speed: 2, fert: 3 }, { bug: 'gnat', kin: 'gnat', c: ['#6a4a8a', '#e87a7a', '#3a1c40'] }, { mix: 'Needle × gnat' }),
     ],
     alt: [
       { for: 'Toadstool', ...S('Conkerhog', 'herb', 14, { size: 3, speed: 2, armor: 6, gut: 3, fert: 3, sense: 1, bite: 1 }, g('puff', 'molar', 'bead', 'nub', 'paw', 'fore', 'hide', 'none', ['#8a4426', '#f0cf9c', '#5a2818'], 0, 0, { feat: 'conker' }), { mix: 'Horse chestnut × hedgehog', when: 'night' }) },
@@ -377,7 +377,7 @@ const BIOMES = {
       S('Pebbleback', 'herb', 14, { size: 4, armor: 6, gut: 2, bite: 2, heat: 1, detox: 1 }, g('puff', 'beak', 'bead', 'none', 'web', 'fore', 'hide', 'stub', ['#4aa6a2', '#f0e8c0', '#2a5a70'], 0, 0, { feat: 'cairn' })),
       M.jellyhart,
       S('Reef stoat', 'carn', 9, { size: 3, speed: 4, sense: 4, bite: 3, stealth: 3, detox: 1 }, g('slink', 'fang', 'bead', 'nub', 'paw', 'fore', 'fur', 'brush', ['#8a5444', '#ffe8c8', '#3a2030'], 0, 0, { feat: 'starfish', leg: 5 }), { mix: 'Starfish × stoat' }),
-      S('Kelp louse', 'para', 23, { bite: 3, armor: 1, fert: 3 }, { bug: 'gnat', kin: 'louse', c: ['#6a5a30', '#c8c070', '#2a2410'] }),
+      S('Kelp louse', 'para', 23, { bite: 3, armor: 1, fert: 3 }, { bug: 'gnat', kin: 'louse', c: ['#e8b048', '#4aa860', '#4a3010'] }, { mix: 'Kelp × louse' }),
     ],
     alt: [
       { for: 'Pebbleback', ...S('Cloudcalf', 'herb', 13, { size: 5, speed: 2, armor: 4, gut: 3, fert: 2, cold: 2, bite: 1 }, g('puff', 'molar', 'bead', 'none', 'paw', 'none', 'hide', 'none', ['#4a86c8', '#e4f2ff', '#2c5488'], 0, 0, { feat: 'cloud', leg: 2.4 }), { mix: 'Cloud × whale', when: 'day' }) },
@@ -404,7 +404,7 @@ const BIOMES = {
       S('Pikling', 'herb', 20, { size: 1, speed: 3, sense: 4, fert: 3, stealth: 2, cold: 4, gut: 2, bite: 2 }, g('puff', 'molar', 'bead', 'nub', 'paw', 'fore', 'fur', 'stub', ['#a08e96', '#fff8f0', '#6a5a68'], 0, 0, { feat: 'hay' }), { mix: 'Haystack × pika' }),
       M.ramshell,
       S('Whitefoot', 'carn', 7, { size: 4, speed: 4, sense: 4, bite: 4, stealth: 4, cold: 5 }, g('lope', 'fang', 'hunter', 'tall', 'paw', 'claw', 'fur', 'brush', ['#e4ecfa', '#ffffff', '#7c8cc0'], 0, 0, { feat: 'boots', leg: 10 }), { mix: 'Snow boots × arctic fox' }),
-      S('Chill mite', 'para', 17, { bite: 3, stealth: 1, fert: 2, cold: 4 }, { bug: 'gnat', kin: 'mite', c: ['#5a88b8', '#c0f0ff', '#1a3048'] }),
+      S('Chill mite', 'para', 17, { bite: 3, stealth: 1, fert: 2, cold: 4 }, { bug: 'gnat', kin: 'mite', c: ['#74c4f4', '#b8ecff', '#2a5088'] }, { mix: 'Ice cube × mite' }),
     ],
     alt: [
       { for: 'Pikling', ...S('Marmitten', 'herb', 18, { size: 3, speed: 2, sense: 4, fert: 3, armor: 1, cold: 6, gut: 2, bite: 1 }, g('puff', 'molar', 'bead', 'nub', 'paw', 'none', 'hide', 'stub', ['#b07c4c', '#ffe6c0', '#6a4428'], 0, 0, { feat: 'mitten' }), { mix: 'Mitten × marmot', when: 'day' }) },

@@ -618,3 +618,5 @@ u.up,u.dn{display:inline-block;width:0;height:0;border:6px solid transparent;mar
 .know9{position:absolute;left:0;right:0;top:34px;display:flex;justify-content:center;align-items:center;gap:20px;font:400 34px/1 var(--px);color:var(--gold);pointer-events:none}.know9 img,.know9 canvas{height:52px!important;width:auto!important}[data-q=grad] #panel{position:relative}
 @media(max-height:700px){.know9{top:26px}.know9 img,.know9 canvas{height:40px!important}}
 @media(max-height:680px) and (max-aspect-ratio:1/1){#chal:empty{display:none}}
+/* a great animal is announced below its own silhouette */
+.ban.far9{top:auto!important;bottom:0;display:flex;align-items:baseline;justify-content:center;gap:12px;padding:5px 14px 7px}.ban.far9 b{font-size:min(32px,8vw)}

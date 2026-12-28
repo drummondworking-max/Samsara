@@ -330,7 +330,7 @@ const BIOMES = {
       { for: 'Statuedove', ...S('Crumbdove', 'herb', 22, { size: 2, speed: 5, sense: 2, fert: 4, gut: 3, bite: 1 }, g('dove', 'beak', 'bead', 'none', 'web', 'wing', 'hide', 'fan', ['#9a8a9c', '#e4d8e0', '#5c4e66'], 0, { tail: { s: .72 }, arms: { s: .78 }, mouth: { s: .72 } }, { feat: 'toast' }), { mix: 'Toast × pigeon', when: 'day' }) },
       { for: 'Hydrangutan', ...M.pineapigeon },
       { for: 'Signal fox', ...S('Brollybat', 'carn', 8, { size: 3, speed: 5, sense: 5, bite: 3, stealth: 2 }, g('puff', 'fang', 'wide', 'tall', 'paw', 'none', 'fur', 'none', ['#5a4a78', '#d8c8e4', '#34284c'], 0, 0, { feat: 'brolly' }), { mix: 'Umbrella × bat', when: 'night' }) },
-      { for: 'Bin bandit', ...S('Potholer', 'omni', 7, { size: 4, speed: 2, sense: 1, bite: 5, armor: 4, stealth: 3, gut: 2 }, g('puff', 'none', 'bead', 'none', 'paw', 'spade', 'fur', 'none', ['#5a5470', '#e8b8a8', '#ff8a2a'], 'belt', 0, { feat: 'drill' }), { mix: 'Drill × mole', when: 'day' }) },
+      { for: 'The Commuter', ...S('Potholer', 'omni', 7, { size: 4, speed: 2, sense: 1, bite: 5, armor: 4, stealth: 3, gut: 2 }, g('puff', 'none', 'bead', 'none', 'paw', 'spade', 'fur', 'none', ['#5a5470', '#e8b8a8', '#ff8a2a'], 'belt', 0, { feat: 'drill' }), { mix: 'Drill × mole', when: 'day' }) },
       { for: 'Lampcap', ...S('Kerbthistle', 'plant', 60, { armor: 1, toxin: 2, fert: 2 }, { plant: 'kerb', c: ['#5a8a4a', '#a8c860', '#f070b8'] }) },
     ],
     arrive: [
